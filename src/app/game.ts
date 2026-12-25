@@ -89,7 +89,7 @@ export class Game {
   private readonly joyView = new JoyView()
   private readonly whispers = new Whispers()
   private readonly darkness = new Darkness()
-  private readonly sound = new Sound(storage.readSound())
+  private readonly sound = new Sound(storage.readSound(), Math.random)
   private readonly hud: Hud
   private readonly notices: Notices
   private readonly help: HelpCard
