@@ -24,4 +24,4 @@ All three steps of the plan.
 - Screenshot: `docs/previews/sound/button.png`
 
 ## Owner's play test
-Waits.
+- 2026-12-25: approved («Так, зливай»).
