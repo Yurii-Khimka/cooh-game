@@ -13,6 +13,35 @@ body {
 
 #game canvas {
   display: block;
+  touch-action: none;
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  margin: 0;
+  padding: 9px 18px;
+  transform: translateX(-50%);
+  border: 1px solid rgb(143 227 240 / 34%);
+  border-radius: 999px;
+  background: radial-gradient(
+    120% 160% at 18% -10%,
+    rgb(190 240 250 / 20%),
+    rgb(20 70 90 / 28%) 38%,
+    rgb(6 24 36 / 72%)
+  );
+  color: #c6dae2;
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 1s;
+}
+
+.hint.gone {
+  opacity: 0;
 }
 
 .message {

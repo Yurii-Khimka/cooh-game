@@ -23,7 +23,7 @@ Tables, first idea: `players` (home sector) · `creatures` (the one in work) · 
 
 - **Game rules are separate from drawing.** The rules are plain TypeScript with no PixiJS and no browser code. They can be tested alone and later run on the server.
 - **All balance numbers live in one place** in the code and match `06_ENERGY_MATH.md`.
-- **Movement depends on time, not on frames** (see `03_MECHANICS.md` → *Control*).
+- **Movement depends on time, not on frames.** The game runs 60 equal steps a second and draws smoothly between them, so it feels like the prototype on every screen (see `03_MECHANICS.md` → *Control*).
 
 ## Saving and starting again
 - Progress is saved by itself.
@@ -32,7 +32,7 @@ Tables, first idea: `players` (home sector) · `creatures` (the one in work) · 
 ## Performance
 - Stable **60 FPS** on an average laptop.
 - No memory leaks in 30 minutes of play.
-- **The whole build is at most 350 KB (gzip).** A script checks it on every pull request. The skeleton takes 156 KB.
+- **The whole build is at most 350 KB (gzip).** A script checks it on every pull request. The skeleton took 156 KB, with the water and the atom 209 KB.
 
 ## Folders of the code
 | Folder | Job |

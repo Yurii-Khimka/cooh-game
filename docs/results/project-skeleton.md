@@ -10,8 +10,7 @@ All six steps of the plan.
 - The gradient is drawn once at half size and stretched, not every frame.
 
 ## Warnings
-- Publishing works only after the repository is public and Pages is switched on (Settings → Pages → Source: GitHub Actions).
-- The workflows have not run on GitHub yet.
+- On GitHub the check and the publishing both passed (2026-12-25).
 
 ## Performance
 - Build: 156 KB gzip of 350.

@@ -1,5 +1,13 @@
 /** Colours and sizes of the game. Source: discovering/07_UI_UX.md and the prototype. */
 export const theme = {
+  font: { name: 'Unbounded', weight: 600 },
+  text: '#F4FAFC',
+  atoms: {
+    H: { colour: '#E9E4DA', radius: 16 },
+    O: { colour: '#62D2F0', radius: 18 },
+    C: { colour: '#F0A35A', radius: 19 },
+    N: { colour: '#A57BF0', radius: 18 },
+  },
   water: {
     centre: { x: 0.5, y: 0.45 },
     /** Radius as a share of the longer side of the screen. */
@@ -18,5 +26,15 @@ export const theme = {
       [0, 'rgba(255, 205, 120, 0.5)'],
       [1, 'rgba(255, 205, 120, 0)'],
     ],
+  },
+  /** Three slow waves across the whole water. */
+  currents: { colour: '#82DCEB', count: 3 },
+  /** Three soft ribbons that bring energy from the source to the player. */
+  stream: { colour: '#96E6F0', count: 3 },
+  paleMolecules: { colour: '#9FD8E6', count: 12 },
+  player: {
+    shell: { colour: '#8FE3F0', extraRadius: 16, glow: 0.25 },
+    core: { extraRadius: 6, glow: 0.5 },
+    orbit: { colour: '#C8F5FF', alpha: 0.45, width: 1.2, electron: '#BFF3FF', electronRadius: 3 },
   },
 } as const
