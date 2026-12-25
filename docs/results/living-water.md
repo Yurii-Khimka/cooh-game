@@ -26,4 +26,4 @@ All five steps of the plan.
 - Screenshots: `docs/previews/living-water/`
 
 ## Owner's play test
-Waits.
+- 2026-12-25: approved («Так, зливай»).
