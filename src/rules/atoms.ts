@@ -1,5 +1,5 @@
 import type { Body, Lead, Size } from './motion'
-import type { Random } from './random'
+import { between, type Random } from './random'
 import { STEP } from './time'
 
 export type AtomKind = 'H' | 'O' | 'C' | 'N'
@@ -30,7 +30,6 @@ export const WATER_LIFE = {
     gap: 2,
     partingPush: 40,
   },
-  bounceSpeed: 40,
 } as const
 
 /** The size of an atom matters for the rules too: it decides when two atoms touch. */
@@ -49,15 +48,16 @@ export interface Atom extends Body {
   pair: Pair | null
   /** True for the second atom of a pair. */
   held: boolean
+  /** True while the atom spins around the player: during a try or a temporary bond. */
+  tied: boolean
+  /** Seconds until the atom can touch the player again. */
+  rest: number
 }
 
 export interface Atoms {
   list: Atom[]
   nextArrival: number
 }
-
-const between = (range: { from: number; to: number }, random: Random): number =>
-  range.from + random() * (range.to - range.from)
 
 export function createAtoms(size: Size, player: Body, random: Random): Atoms {
   const list = Array.from({ length: WATER_LIFE.atStart }, () => {
@@ -98,7 +98,8 @@ export function stepAtoms(
   }
 
   for (const atom of atoms.list) {
-    if (atom.held) continue
+    atom.rest = Math.max(0, atom.rest - STEP)
+    if (atom.held || atom.tied) continue
     if (atom.pair) turnTogether(atom, atom.pair, random)
     else swimAway(atom, player, lead !== null)
     atom.x += atom.vx * STEP
@@ -115,7 +116,6 @@ export function stepAtoms(
       made.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, kinds: a.kind + b.kind })
     }
   }
-  for (const atom of atoms.list) bounceOff(atom, player)
   removeGone(atoms, size)
   return made ?? NO_PAIRS
 }
@@ -134,17 +134,27 @@ function arrive(size: Size, random: Random): Atom {
   )
   const pace = between(speed, random)
   const kind = pickKind(random)
+  const atom = createAtom(kind, x, y)
+  atom.vx = Math.cos(angle) * pace
+  atom.vy = Math.sin(angle) * pace
+  return atom
+}
+
+/** An atom that stands still. */
+export function createAtom(kind: AtomKind, x: number, y: number): Atom {
   return {
     kind,
     x,
     y,
     fromX: x,
     fromY: y,
-    vx: Math.cos(angle) * pace,
-    vy: Math.sin(angle) * pace,
+    vx: 0,
+    vy: 0,
     radius: ATOM_RADIUS[kind],
     pair: null,
     held: false,
+    tied: false,
+    rest: 0,
   }
 }
 
@@ -193,6 +203,7 @@ const isPaired = (atom: Atom): boolean => atom.held || atom.pair !== null
 /** Two atoms near each other: a light pull, then a pair or a soft bounce. Returns true for a new pair. */
 function meet(a: Atom, b: Atom, random: Random): boolean {
   const { pullDistance, pull, chance, lasts } = WATER_LIFE.pairs
+  if (a.tied || b.tied) return false
   if (a.pair?.partner === b || b.pair?.partner === a) return false
   const dx = b.x - a.x
   const dy = b.y - a.y
@@ -223,28 +234,13 @@ function meet(a: Atom, b: Atom, random: Random): boolean {
   return false
 }
 
-/** Until joining exists (task 1.6), an atom that touches the player bounces off. */
-function bounceOff(atom: Atom, player: Body): void {
-  if (isPaired(atom)) return
-  const dx = atom.x - player.x
-  const dy = atom.y - player.y
-  const distance = Math.hypot(dx, dy) || 1
-  if (distance >= atom.radius + player.radius) return
-  const nx = dx / distance
-  const ny = dy / distance
-  const push = player.vx * nx + player.vy * ny
-  const speed = Math.max(WATER_LIFE.bounceSpeed, Math.hypot(atom.vx, atom.vy), push)
-  atom.vx = nx * speed
-  atom.vy = ny * speed
-}
-
 function removeGone(atoms: Atoms, size: Size): void {
   const margin = WATER_LIFE.exitMargin
   const isOut = ({ x, y }: Atom): boolean =>
     x < -margin || x > size.width + margin || y < -margin || y > size.height + margin
   const gone = new Set<Atom>()
   for (const atom of atoms.list) {
-    if (atom.held || !isOut(atom)) continue
+    if (atom.held || atom.tied || !isOut(atom)) continue
     gone.add(atom)
     if (atom.pair) gone.add(atom.pair.partner)
   }

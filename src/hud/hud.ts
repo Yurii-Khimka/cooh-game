@@ -1,6 +1,7 @@
 import { incomeOf, storeOf } from '../rules/energy'
 import { nearestGoal } from '../rules/goals'
-import type { Player } from '../rules/world'
+import { stageOf, type Stage } from '../rules/molecules'
+import type { Player } from '../rules/player'
 import { texts } from '../texts/en'
 import { theme } from '../view/theme'
 import { element, setText } from './dom'
@@ -9,6 +10,9 @@ import { RoundButton } from './roundButton'
 
 /** How long the hint about steering stays, in seconds of play. The same as in the prototype. */
 const HINT_TIME = 40
+
+/** The stages that exist so far, in the order of the ladder. */
+const STAGES: readonly Stage[] = ['atom', 'molecule', 'aminoAcid']
 
 /** Everything around the water: energy, stages, the goal and the buttons. */
 export class Hud {
@@ -20,7 +24,9 @@ export class Hud {
   private readonly slots = element('div', 'slots')
   private readonly hint = element('p', 'hint glass')
   private readonly pause: RoundButton
-  private shownAtoms = ''
+  private readonly steps: HTMLElement[]
+  private readonly stageName = element('b')
+  private shownFormula = ''
   private shownLevel = -1
 
   constructor(parent: HTMLElement, onPause: () => void) {
@@ -35,14 +41,13 @@ export class Hud {
 
     const steps = element('ol')
     steps.setAttribute('aria-label', texts.stagesLabel)
-    // Only the first stages exist so far, so the ladder always stands on the atom.
-    texts.stages.forEach((name, i) => {
-      const step = element('li', i === 0 ? 'now' : '')
+    this.steps = texts.stages.map((name) => {
+      const step = element('li')
       step.setAttribute('aria-label', name)
-      if (i === 0) step.setAttribute('aria-current', 'step')
-      steps.append(step)
+      return step
     })
-    const ladder = element('div', 'ladder', steps, element('b', '', texts.stages[0]))
+    steps.append(...this.steps)
+    const ladder = element('div', 'ladder', steps, this.stageName)
 
     this.pause = new RoundButton('pause', onPause)
     const buttons = element('div', 'buttons', this.pause.node)
@@ -61,7 +66,7 @@ export class Hud {
   }
 
   update(player: Player, time: number): void {
-    const store = storeOf(player.atoms)
+    const store = storeOf(player.molecule.atoms)
     setText(this.amount, `${Math.floor(player.energy)} / ${store}`)
     const level = Math.round((player.energy / store) * 200) / 2
     if (level !== this.shownLevel) {
@@ -70,18 +75,31 @@ export class Hud {
     }
     if (time > HINT_TIME) this.hint.classList.add('gone')
 
-    const atoms = player.atoms.join('')
-    if (atoms === this.shownAtoms) return
-    this.shownAtoms = atoms
-    setText(this.income, texts.income(incomeOf(player.atoms)))
+    const { formula, atoms } = player.molecule
+    if (formula === this.shownFormula) return
+    this.shownFormula = formula
+    setText(this.income, texts.income(incomeOf(atoms)))
+    this.showStage(STAGES.indexOf(stageOf(player.molecule)))
     this.showGoal(player)
   }
 
-  private showGoal(player: Player): void {
-    const [first = 'O'] = player.atoms
-    const goal = nearestGoal(player.atoms)
-    setText(this.goalName, texts.atoms[first])
-    setText(this.goalNote, texts.nearest(texts.aminoAcids[goal.name]))
+  private showStage(now: number): void {
+    setText(this.stageName, texts.stages[now] ?? '')
+    this.steps.forEach((step, i) => {
+      step.className = i < now ? 'done' : i === now ? 'now' : ''
+      if (i === now) step.setAttribute('aria-current', 'step')
+      else step.removeAttribute('aria-current')
+    })
+  }
+
+  private showGoal({ molecule }: Player): void {
+    const goal = nearestGoal(molecule.atoms)
+    const [first = 'O'] = molecule.atoms
+    const alone = molecule.atoms.length === 1
+    const isGoal = stageOf(molecule) === 'aminoAcid'
+    const name = alone ? texts.atoms[first].toLowerCase() : molecule.name
+    setText(this.goalName, molecule.formula)
+    setText(this.goalNote, isGoal ? name : texts.nearest(name, texts.aminoAcids[goal.name]))
     this.slots.setAttribute('role', 'img')
     this.slots.setAttribute(
       'aria-label',

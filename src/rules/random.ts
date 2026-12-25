@@ -1,6 +1,10 @@
 /** Gives a number from 0 (included) to 1 (not included). */
 export type Random = () => number
 
+/** A random number in a range. */
+export const between = (range: { from: number; to: number }, random: Random): number =>
+  range.from + random() * (range.to - range.from)
+
 /** Luck that can be repeated: the same seed always gives the same numbers (mulberry32). */
 export function createRandom(seed: number): Random {
   let state = seed | 0

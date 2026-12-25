@@ -22,7 +22,7 @@ If this document and the prototype disagree about the look, the prototype wins. 
 Progress text example: «до гліцину: C 1/2 · H 3/5 · N 0/1 · O 2/2».
 
 ## Appears when needed
-- **Steering:** a dotted line to the nearest atom, with the chance and the price.
+- **Steering:** a dotted line to the nearest atom that has a place, with the chance, the price and the result. The words stand behind the atom and never cover the player.
 - **Pointing at something:** a card with its name, price, benefit and chance.
 - **Pause:** the word «Пауза» and a short hint.
 - **Toasts** (short messages at the top, at most 3): discoveries, joins, meetings.

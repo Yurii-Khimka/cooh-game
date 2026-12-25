@@ -52,7 +52,7 @@ describe('the first atom', () => {
     const random = createRandom(1)
     const count: Record<string, number> = {}
     for (let i = 0; i < 6000; i++) {
-      const [atom = '-'] = createWorld(water, random).player.atoms
+      const [atom = '-'] = createWorld(water, random).player.molecule.atoms
       count[atom] = (count[atom] ?? 0) + 1
     }
     expect(Object.keys(count).sort()).toEqual([...FIRST_ATOMS].sort())

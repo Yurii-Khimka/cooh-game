@@ -1,7 +1,10 @@
 import { createAtoms, stepAtoms, type AtomKind, type Atoms } from './atoms'
 import { BALANCE } from './balance'
-import { incomeOf, storeOf } from './energy'
+import { incomeOf } from './energy'
+import { stepJoining } from './joining'
+import { moleculeOf } from './molecules'
 import { keepInside, stepPlayer, type Body, type Lead, type Size } from './motion'
+import { addEnergy, SINGLE_ATOM_RADIUS, type News, type Player } from './player'
 import type { Random } from './random'
 import { createSparks, stepSparks, type Sparks } from './sparks'
 import { STEP } from './time'
@@ -11,21 +14,6 @@ export const FIRST_ATOMS = ['O', 'C', 'H'] as const satisfies readonly AtomKind[
 
 /** Seconds between two notes about the income, as in the prototype. */
 const INCOME_NEWS_EVERY = 1.6
-
-/** Radius of the player while it is one atom. */
-export const SINGLE_ATOM_RADIUS = 28
-
-export interface Player extends Body {
-  /** The first atom is the core. */
-  atoms: AtomKind[]
-  energy: number
-}
-
-/** Something the player should see. The screen reads the news after every frame and clears them. */
-export type News =
-  | { type: 'spark'; energy: number }
-  | { type: 'income'; energy: number }
-  | { type: 'pair'; x: number; y: number; kinds: string }
 
 /** Everything that lives in the water. */
 export interface World {
@@ -45,8 +33,12 @@ export function createWorld(size: Size, random: Random): World {
   const x = size.width * 0.45
   const y = size.height * 0.5
   const player: Player = {
-    atoms: [FIRST_ATOMS[Math.floor(random() * FIRST_ATOMS.length)] ?? 'O'],
+    molecule: moleculeOf(FIRST_ATOMS[Math.floor(random() * FIRST_ATOMS.length)] ?? 'O'),
     energy: BALANCE.energyAtStart,
+    attempt: null,
+    latched: [],
+    hasTried: false,
+    discovered: new Set(),
     x,
     y,
     fromX: x,
@@ -78,8 +70,9 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   for (const { x, y, kinds } of stepAtoms(atoms, player, lead, size, random)) {
     news.push({ type: 'pair', x, y, kinds })
   }
+  stepJoining(player, atoms, lead, random, news)
   earn(world)
-  const caught = stepSparks(sparks, player, incomeOf(player.atoms), size, random)
+  const caught = stepSparks(sparks, player, incomeOf(player.molecule.atoms), size, random)
   for (let i = 0; i < caught; i++) {
     news.push({ type: 'spark', energy: BALANCE.spark.energy })
     addEnergy(player, BALANCE.spark.energy)
@@ -92,16 +85,9 @@ export function resizeWorld(world: World, size: Size): void {
   remember(world.player)
 }
 
-/** Adds energy, but never more than the store can hold. Returns how much went in. */
-export function addEnergy(player: Player, energy: number): number {
-  const before = player.energy
-  player.energy = Math.min(Math.max(before, storeOf(player.atoms)), before + energy)
-  return player.energy - before
-}
-
 /** The passive income. Small gains are collected, so the player sees whole numbers from time to time. */
 function earn(world: World): void {
-  world.quietIncome += addEnergy(world.player, incomeOf(world.player.atoms) * STEP)
+  world.quietIncome += addEnergy(world.player, incomeOf(world.player.molecule.atoms) * STEP)
   world.sinceIncomeNews += STEP
   const whole = Math.floor(world.quietIncome + 1e-9)
   if (whole < 1 || world.sinceIncomeNews < INCOME_NEWS_EVERY) return
