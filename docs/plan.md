@@ -3,4 +3,4 @@ _Updated: 2026-12-25_
 
 No active tasks.
 
-**Next:** 1.14 First performance audit (`docs/roadmap.md`).
+**Next:** the diary, the last part of 1.23 (`docs/roadmap.md`).
