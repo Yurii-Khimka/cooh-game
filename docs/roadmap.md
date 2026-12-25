@@ -24,7 +24,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [x] **1.2 The water** (Developer) — background, currents, energy source, pale molecules.
 - [x] **1.3 The player's atom** (Developer) — look, steering, drift, screen edges. **The owner plays it: does it feel like the prototype?**
 - [x] **1.4 Living water** (Developer) — atoms that swim off and come back, run away, make pairs.
-- [ ] **1.5 Energy and the interface** (Developer) — income, sparks, store, energy arc, stage name, progress.
+- [x] **1.5 Energy and the interface** (Developer) — income, sparks, store, energy arc, stage name, progress.
 - [ ] **1.6 Joining atoms** (Developer) — try, chance, return of energy, temporary bonds, the joy effects.
 - [ ] **1.7 Pause, cards, help** (Developer)
 - [ ] **1.8 Saving and "Start again"** (Developer) — in the browser for now, offline growth, full reset.
@@ -37,7 +37,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 
 ### C. New stages
 - [x] **1.22 Concept: forms, interface, notifications** (Game Designer) — `docs/research/concepts-v1/`. Approved 2026-12-25.
-- [ ] **1.23 New interface, notifications and full screen** (Developer) — build 1.5 and 1.7 in this style at once.
+- [ ] **1.23 New interface, notifications and full screen** (Developer) — build 1.5 and 1.7 in this style at once. Built with 1.5: the drop, stages, goal, whispers, pause, full screen. Left: bubbles, moments, diary, sound and help buttons.
 - [ ] **1.15 Organelle** (Developer) — ten looks, random.
 - [ ] **1.16 Cell** (Developer) — ten looks, random.
 - [~] **1.17 Cell fights with NPCs** — cancelled 2026-12-25 (D-20)

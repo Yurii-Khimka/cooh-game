@@ -1,6 +1,7 @@
 /** Colours and sizes of the game. Source: discovering/07_UI_UX.md and the prototype. */
 export const theme = {
   font: { name: 'Unbounded', weight: 600 },
+  textFont: { name: 'Inter', weight: 600 },
   text: '#F4FAFC',
   atoms: {
     H: '#E9E4DA',
@@ -8,6 +9,11 @@ export const theme = {
     C: '#F0A35A',
     N: '#A57BF0',
   },
+  sparks: {
+    big: { colour: '#FFD38A', glow: 0.6 },
+    small: { colour: 'rgba(255, 210, 130, 0.75)', width: 2, longest: 22 },
+  },
+  whispers: { size: 14, rise: 22, life: 2, energy: '#FFD58F', spark: '#FFC56B', pair: '#C8E6F0' },
   /** Atoms in the water shine less than the player. */
   atomGlow: 0.28,
   pairBond: { colour: '#BFE3EE', width: 2 },
@@ -36,7 +42,7 @@ export const theme = {
   stream: { colour: '#96E6F0', count: 3 },
   paleMolecules: { colour: '#9FD8E6', count: 12 },
   player: {
-    shell: { colour: '#8FE3F0', extraRadius: 16, glow: 0.25 },
+    shell: { colour: '#8FE3F0', readyColour: '#FFD99A', extraRadius: 16, glow: 0.25, changeTime: 0.6 },
     core: { extraRadius: 6, glow: 0.5 },
     orbit: { colour: '#C8F5FF', alpha: 0.45, width: 1.2, electron: '#BFF3FF', electronRadius: 3 },
   },
