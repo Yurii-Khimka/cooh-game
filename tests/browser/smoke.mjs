@@ -60,6 +60,48 @@ async function checkIntro() {
   await page.close()
 }
 
+async function checkDiary() {
+  const page = await open('diary', { width: 1280, height: 800 }, '')
+  await page.evaluate(() => {
+    const save = { version: 1, savedAt: Date.now(), time: 900, formula: 'CH₃OH', energy: 500, hasTried: true }
+    sessionStorage.setItem('test-save', JSON.stringify({ ...save, discovered: ['O₂', 'CO₂', 'CH₃OH'] }))
+    const news = [{ title: '<i>Discovered</i>', note: 'Hydrogen joined you' }]
+    sessionStorage.setItem('test-diary', JSON.stringify({ news, isNew: true }))
+  })
+  // The page saves when it closes, so the test data goes in before the next one starts.
+  await page.addInitScript(() => {
+    const [save, diary] = ['test-save', 'test-diary'].map((key) => sessionStorage.getItem(key))
+    if (!save || !diary) return
+    localStorage.setItem('cooh-save', save)
+    localStorage.setItem('cooh-diary', diary)
+    sessionStorage.clear()
+  })
+  await page.reload()
+  await page.waitForSelector('#game[data-ready] canvas')
+  const button = page.locator('[data-button=diary]')
+  const dot = async () => (await button.getAttribute('aria-label')) === 'Diary: something new'
+  if (!(await dot())) problems.push('Diary: no sign of something new')
+  await button.click()
+  const [pages, news] = [
+    await page.locator('.pages li').count(),
+    await page.locator('.story li').allTextContents(),
+  ]
+  if (pages !== 3) problems.push(`Diary: ${pages} pages, not 3`)
+  if (!news.at(-1)?.startsWith('<i>Discovered</i>')) problems.push(`Diary news: ${JSON.stringify(news)}`)
+  await shoot(page, 'diary')
+  await page.keyboard.press('Escape')
+  await page.reload()
+  await page.waitForSelector('#game[data-ready] canvas')
+  if (await dot()) problems.push('Diary: still new after it was read')
+  await page.click('[data-button=help]')
+  await page.click('.help .quiet >> visible=true')
+  await page.click('.help .quiet >> visible=true')
+  await button.click()
+  if ((await page.locator('.pages li, .story li').count()) > 0)
+    problems.push('Diary: not empty after a new start')
+  await page.close()
+}
+
 async function checkSound() {
   const page = await open('sound', { width: 1280, height: 800 })
   const label = () => page.getAttribute('[data-button=sound]', 'aria-label')
@@ -178,6 +220,7 @@ async function checkSaving() {
 await Promise.all([checkScreens(), checkControl(), checkSaving()])
 await checkSound()
 await checkIntro()
+await checkDiary()
 await browser.close()
 await server.close()
 console.log(problems.length ? problems.join('\n') : 'Browser check: no problems')

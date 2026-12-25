@@ -1,5 +1,6 @@
 import { texts } from '../texts/en'
 import { element } from './dom'
+import { svgElement } from './svg'
 
 type Step = 'alone' | 'way' | 'swim'
 
@@ -8,7 +9,6 @@ const STAY: Readonly<Record<Step, number>> = { alone: 6, way: 8, swim: Number.PO
 /** A click right after a new step does not skip it. */
 const LEAST = 0.8
 
-const SVG = 'http://www.w3.org/2000/svg'
 /** The six stages as small drawings on a 48 × 48 field: circles as x, y, radius, and lines. */
 const FORMS: readonly { circles: readonly (readonly [number, number, number])[]; lines?: string }[] = [
   { circles: [[24, 24, 7]] },
@@ -122,21 +122,13 @@ export class Intro {
 function createWay(): HTMLElement {
   const way = element('ol', 'way')
   texts.stages.forEach((name, i) => {
-    const svg = document.createElementNS(SVG, 'svg')
-    svg.setAttribute('viewBox', '0 0 48 48')
-    svg.setAttribute('aria-hidden', 'true')
+    const svg = svgElement('svg', { viewBox: '0 0 48 48', 'aria-hidden': 'true' })
     const { circles, lines } = FORMS[i] ?? { circles: [] }
-    if (lines) svg.append(createPart('path', { d: lines }))
-    for (const [cx, cy, r] of circles) svg.append(createPart('circle', { cx, cy, r }))
+    if (lines) svg.append(svgElement('path', { d: lines }))
+    for (const [cx, cy, r] of circles) svg.append(svgElement('circle', { cx, cy, r }))
     const item = element('li', i === 0 ? 'now' : '', svg, element('span', '', name))
     item.style.setProperty('--delay', `${0.5 + i * 0.35}s`)
     way.append(item)
   })
   return way
-}
-
-function createPart(tag: 'path' | 'circle', attributes: Record<string, string | number>): SVGElement {
-  const node = document.createElementNS(SVG, tag)
-  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, `${value}`)
-  return node
 }

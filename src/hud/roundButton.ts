@@ -1,20 +1,15 @@
 import { element } from './dom'
-
-const SVG = 'http://www.w3.org/2000/svg'
+import { svgElement } from './svg'
 
 /** A round glass button with an icon. The label is for screen readers and for the hint of the browser. */
 export class RoundButton {
   readonly node = element('button', 'round glass')
-  private readonly path = document.createElementNS(SVG, 'path')
+  private readonly path = svgElement('path', {})
 
   constructor(name: string, onPress: () => void) {
     this.node.type = 'button'
     this.node.dataset.button = name
-    const svg = document.createElementNS(SVG, 'svg')
-    svg.setAttribute('viewBox', '0 0 24 24')
-    svg.setAttribute('aria-hidden', 'true')
-    svg.append(this.path)
-    this.node.append(svg)
+    this.node.append(svgElement('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, this.path))
     this.node.addEventListener('click', (event) => {
       // A mouse click does not leave the focus here, so the space bar still means "pause".
       // It goes first: a card that opens now would bring the focus back when it closes.

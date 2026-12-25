@@ -367,7 +367,7 @@ em {
   font-size: 13px;
 }
 
-.help {
+.sheet {
   width: min(480px, calc(100% - 32px));
   max-height: calc(100% - 32px);
   padding: 30px 32px;
@@ -379,18 +379,18 @@ em {
   user-select: none;
 }
 
-.help::backdrop {
+.sheet::backdrop {
   background: rgb(5 19 32 / 55%);
 }
 
-.help h2 {
+.sheet h2 {
   margin: 0 0 14px;
   font:
     600 22px/1.3 Unbounded,
     sans-serif;
 }
 
-.help p {
+.sheet p {
   margin: 0;
   color: #c6dae2;
 }
@@ -418,6 +418,131 @@ em {
   height: 11px;
   border-radius: 50%;
   background: radial-gradient(circle at 32% 28%, #fff, #62d2f0 55%);
+}
+
+.diary {
+  width: min(720px, calc(100% - 32px));
+  overflow: hidden;
+}
+
+.diary[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.diary .scroll {
+  min-height: 0;
+  margin-top: 16px;
+  padding: 4px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--edge) transparent;
+}
+
+.diary .scroll:focus-visible {
+  border-radius: 12px;
+  outline: 2px solid var(--gold);
+}
+
+.diary h2,
+.diary .choice {
+  flex: none;
+}
+
+.diary h3 {
+  margin: 26px 0 10px;
+  font: var(--name);
+}
+
+.pages,
+.story {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pages {
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 18px 12px;
+}
+
+.pages:empty {
+  display: none;
+}
+
+.pages li {
+  text-align: center;
+}
+
+.pages svg {
+  display: block;
+  width: 116px;
+  height: 116px;
+  margin: 0 auto 8px;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 24%, rgb(190 240 250 / 22%), rgb(18 64 84 / 35%) 60%);
+}
+
+.pages line {
+  stroke: rgb(230 238 242 / 60%);
+  stroke-width: 3;
+}
+
+.pages circle {
+  fill: color-mix(in srgb, var(--colour) 55%, #0b2a3b);
+  stroke: var(--colour);
+  stroke-width: 2;
+}
+
+.pages text {
+  fill: #fff;
+  font-family: Unbounded, sans-serif;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.pages b,
+.pages span,
+.story b,
+.story span {
+  display: block;
+}
+
+.pages b,
+.story b {
+  font:
+    600 14px/1.3 Inter,
+    system-ui,
+    sans-serif;
+}
+
+.pages b::first-letter {
+  text-transform: uppercase;
+}
+
+.pages span,
+.story span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.story {
+  gap: 10px;
+}
+
+.has-news::before {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
 }
 
 .choice {
@@ -653,6 +778,14 @@ em {
   }
 }
 
+/* Five buttons and the goal do not fit in one row: the goal goes under the buttons. */
+@media (width <= 1500px) {
+  .right {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+  }
+}
+
 /* A narrow window: energy and buttons first, then the stages, then the goal. */
 @media (width <= 860px) {
   .hud {
@@ -694,7 +827,26 @@ em {
 @media (width <= 560px) {
   .buttons {
     flex-wrap: wrap;
-    width: 116px;
+    gap: 6px;
+    width: 144px;
+  }
+
+  .round {
+    width: 44px;
+    height: 44px;
+  }
+
+  .energy {
+    gap: 10px;
+  }
+
+  .energy b {
+    font-size: 15px;
+  }
+
+  .drop {
+    width: 48px;
+    height: 48px;
   }
 }
 

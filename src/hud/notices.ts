@@ -4,7 +4,7 @@ import { element } from './dom'
 const BUBBLE_TIME = 5200
 const MOMENT_TIME = 5500
 
-interface Bubble {
+export interface Bubble {
   /** A few letters inside the small ball. */
   sign: string
   colour: string

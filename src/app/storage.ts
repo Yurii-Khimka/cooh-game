@@ -1,6 +1,8 @@
+import { emptyDiary, readDiary, type Diary } from '../rules/diary'
 import { readSave, type Save } from '../rules/save'
 
 const KEY = 'cooh-save'
+const DIARY_KEY = 'cooh-diary'
 const SOUND_KEY = 'cooh-sound'
 const INTRO_KEY = 'cooh-intro'
 
@@ -21,6 +23,22 @@ export const storage = {
       return true
     } catch {
       return false
+    }
+  },
+
+  readDiary(): Diary {
+    try {
+      return readDiary(JSON.parse(localStorage.getItem(DIARY_KEY) ?? 'null'))
+    } catch {
+      return emptyDiary()
+    }
+  },
+
+  writeDiary(diary: Diary): void {
+    try {
+      localStorage.setItem(DIARY_KEY, JSON.stringify(diary))
+    } catch {
+      // The game says it once, when it cannot keep the progress.
     }
   },
 

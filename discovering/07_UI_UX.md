@@ -45,7 +45,7 @@ The owner likes the water, atoms and molecules as they are, and asked for a more
 | Energy | an arc | a glass drop that fills with golden liquid |
 | Stage | a line of text | six small bubbles; the current one is gold, its name is below |
 | Goal | "C 1/2 · H 3/5" | small atoms: full ones are collected, empty ones are missing. It shows the nearest amino acid |
-| Pause, sound, full screen, diary, help | square buttons, words | five round glass buttons with icons |
+| Pause, sound, full screen, diary, help | square buttons, words | five round glass buttons with icons. In a window up to 1500 px wide the goal stands under them |
 
 **Full screen.** One button hides the browser: only the water stays. The same button or Esc brings the browser back. Pressing Esc only leaves full screen; it must not close or restart anything. Where the browser does not allow full screen (for example, Safari on an iPhone), the button is hidden.
 
@@ -62,7 +62,9 @@ Three levels. The calmer the news, the smaller the sign.
 
 - One bubble at a time; the others wait. Never over the creature.
 - No red, no alarm, no button to close.
-- Bubbles and moments are kept in the **diary**. A gold dot on its button means something new.
+- Bubbles and moments are kept in the **diary**: the last 30, the newest first. News that is only for now (tips, energy for the time away, no saving) is not kept.
+- The diary also has a **page for every discovered molecule**: its real shape, name and formula. It says how many there are, but not how many are left: one creature cannot meet them all.
+- **A gold dot** on the button means a new discovery or a new stage. While the diary is open, the world waits. "Start again" clears it.
 - "Start again" is the only question that stops the game.
 
 ## Visual style
