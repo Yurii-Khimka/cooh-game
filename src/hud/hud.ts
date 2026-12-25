@@ -30,6 +30,7 @@ export class Hud {
   private readonly goalNote = element('span')
   private readonly slots = element('div', 'slots')
   private readonly hint = element('p', 'hint glass')
+  private readonly panel: HTMLElement
   private readonly pause: RoundButton
   private readonly sound: RoundButton
   private readonly steps: HTMLElement[]
@@ -67,7 +68,8 @@ export class Hud {
     buttons.append(help.node)
 
     const goal = element('div', 'goal glass', this.goalName, this.goalNote, this.slots)
-    parent.append(element('div', 'hud', energy, ladder, element('div', 'right', goal, buttons)), this.hint)
+    this.panel = element('div', 'hud', energy, ladder, element('div', 'right', goal, buttons))
+    parent.append(this.panel, this.hint)
     this.showPause(false)
   }
 
@@ -75,6 +77,11 @@ export class Hud {
     this.pause.show(paused ? icons.play : icons.pause, paused ? texts.resume : texts.pause)
     this.hint.textContent = paused ? texts.paused : texts.steeringHint
     this.hint.classList.toggle('stays', paused)
+  }
+
+  /** A new player first sees only the water. */
+  hide(isHidden: boolean): void {
+    for (const part of [this.panel, this.hint]) part.classList.toggle('away', isHidden)
   }
 
   showSound(on: boolean): void {

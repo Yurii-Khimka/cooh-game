@@ -52,6 +52,8 @@ export interface Atom extends Body {
   tied: boolean
   /** Seconds until the atom can touch the player again. */
   rest: number
+  /** True for the atom of the first join: it stays in its place until the player swims to it. */
+  waits: boolean
 }
 
 export interface Atoms {
@@ -101,7 +103,7 @@ export function stepAtoms(
     atom.rest = Math.max(0, atom.rest - STEP)
     if (atom.held || atom.tied) continue
     if (atom.pair) turnTogether(atom, atom.pair, random)
-    else swimAway(atom, player, lead !== null)
+    else if (!atom.waits) swimAway(atom, player, lead !== null)
     atom.x += atom.vx * STEP
     atom.y += atom.vy * STEP
     if (atom.pair) placePartner(atom, atom.pair)
@@ -155,6 +157,7 @@ export function createAtom(kind: AtomKind, x: number, y: number): Atom {
     held: false,
     tied: false,
     rest: 0,
+    waits: false,
   }
 }
 

@@ -67,6 +67,8 @@ export const theme = {
   },
   /** Molecules in the water and everything about meeting them. */
   meeting: { colour: '#B9A0F0' },
+  /** The first minute of a new player: the light around the player, in pixels, and the fade in seconds. */
+  darkness: { colour: '3, 12, 20', light: 70, edge: 260, fade: 2.5 },
   aim: {
     /** The nearest atom shows its chance from this distance between the edges. */
     reach: 170,

@@ -83,6 +83,7 @@ function stepLatched(player: Player, water: Atoms, random: Random, news: News[])
 function touch(player: Player, water: Atoms, led: boolean, random: Random, news: News[]): void {
   for (const atom of water.list) {
     if (atom.tied || atom.held || atom.pair || atom.rest > 0) continue
+    if (atom.waits && !led) continue
     const angle = Math.atan2(atom.y - player.y, atom.x - player.x)
     if (distanceTo(player, atom) >= atom.radius) continue
 

@@ -1,7 +1,7 @@
-import { createAtoms, stepAtoms, type AtomKind, type Atoms } from './atoms'
+import { createAtom, createAtoms, stepAtoms, type AtomKind, type Atoms } from './atoms'
 import { BALANCE } from './balance'
 import { stepJoining } from './joining'
-import { moleculeOf } from './molecules'
+import { moleculeOf, reactionOf } from './molecules'
 import { keepInside, stepPlayer, type Body, type Lead, type Size } from './motion'
 import { addEnergy, incomeFor, SINGLE_ATOM_RADIUS, type News, type Player } from './player'
 import type { Random } from './random'
@@ -15,6 +15,9 @@ export const FIRST_ATOMS = ['O', 'C', 'H'] as const satisfies readonly AtomKind[
 
 /** Seconds between two notes about the income, as in the prototype. */
 const INCOME_NEWS_EVERY = 1.6
+
+/** Where the first other atom waits: from the player, and at least this far from the edge. */
+const FIRST_ATOM = { distance: 230, margin: 48 }
 
 /** Everything that lives in the water. */
 export interface World {
@@ -92,6 +95,33 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
     news.push({ type: 'spark', energy: BALANCE.spark.energy })
     addEnergy(player, BALANCE.spark.energy)
   }
+}
+
+/** Before the first minute: the player is alone. */
+export function emptyWater(world: World): void {
+  world.atoms = { list: [], nextArrival: Number.POSITIVE_INFINITY }
+  world.sparks = { ...createSparks(), nextBig: Number.POSITIVE_INFINITY }
+}
+
+/** The first other atom waits near the player. The first join makes a real molecule of the two. */
+export function bringFirstAtom({ player, size, atoms }: World): void {
+  const kind = (['H', 'O', 'C', 'N'] as const).find((candidate) => {
+    const reaction = reactionOf(player.molecule, candidate)
+    return reaction && !reaction.out && moleculeOf(reaction.result).stable
+  })
+  if (!kind) return
+  const side = player.x < size.width / 2 ? 1 : -1
+  const x = player.x + side * FIRST_ATOM.distance
+  const { margin } = FIRST_ATOM
+  const atom = createAtom(kind, Math.max(margin, Math.min(size.width - margin, x)), player.y)
+  atom.waits = true
+  atoms.list.push(atom)
+}
+
+/** Life swims in from all sides. */
+export function openWater(world: World): void {
+  world.atoms.nextArrival = 0
+  world.sparks.nextBig = BALANCE.spark.first
 }
 
 export function resizeWorld(world: World, size: Size): void {

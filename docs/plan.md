@@ -3,4 +3,4 @@ _Updated: 2026-12-25_
 
 No active tasks.
 
-**Next:** 1.13 Onboarding (`docs/roadmap.md`).
+**Next:** 1.14 First performance audit (`docs/roadmap.md`).

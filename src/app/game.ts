@@ -1,6 +1,7 @@
 import { Application } from 'pixi.js'
 import { HelpCard } from '../hud/helpCard'
 import { Hud } from '../hud/hud'
+import { Intro } from '../hud/intro'
 import { Notices } from '../hud/notices'
 import { PointCard } from '../hud/pointCard'
 import type { AcidName } from '../rules/acids'
@@ -9,7 +10,7 @@ import { CHAIN } from '../rules/balance'
 import { priceOf } from '../rules/energy'
 import { forecast } from '../rules/joining'
 import { stageOf } from '../rules/molecules'
-import type { Body } from '../rules/motion'
+import type { Body, Lead } from '../rules/motion'
 import {
   become,
   distanceTo,
@@ -25,7 +26,15 @@ import { growWhileAway, restore, saveOf, type Save } from '../rules/save'
 import { STEP, StepClock, toSeconds } from '../rules/time'
 import { createAcid, enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
 import { createWaterMolecule } from '../rules/waterMolecules'
-import { createWorld, resizeWorld, stepWorld, type World } from '../rules/world'
+import {
+  createWorld,
+  bringFirstAtom,
+  emptyWater,
+  openWater,
+  resizeWorld,
+  stepWorld,
+  type World,
+} from '../rules/world'
 import { melodyFor } from '../sound/melodies'
 import { Sound } from '../sound/sound'
 import { texts } from '../texts/en'
@@ -33,6 +42,7 @@ import { AcidsView } from '../view/acidsView'
 import { AimView, type Aim } from '../view/aimView'
 import { AtomsView } from '../view/atomsView'
 import { ChainView } from '../view/chainView'
+import { Darkness } from '../view/darkness'
 import { JoyView } from '../view/joyView'
 import { MoleculesView } from '../view/moleculesView'
 import { PlayerView } from '../view/playerView'
@@ -76,11 +86,14 @@ export class Game {
   private readonly aimView = new AimView()
   private readonly joyView = new JoyView()
   private readonly whispers = new Whispers()
+  private readonly darkness = new Darkness()
   private readonly sound = new Sound(storage.readSound())
   private readonly hud: Hud
   private readonly notices: Notices
   private readonly help: HelpCard
   private readonly card: PointCard
+  /** Only for a new player, until the first join. */
+  private intro: Intro | null = null
   /** The try whose first sound was played. */
   private heardTrial: Attempt | Bonding | null = null
   private savedAt = Date.now()
@@ -91,7 +104,7 @@ export class Game {
   private paused = false
 
   private constructor(
-    parent: HTMLElement,
+    private readonly parent: HTMLElement,
     private readonly pixi: Application,
     private world: World,
     private readonly random: () => number,
@@ -119,6 +132,7 @@ export class Game {
       this.aimView,
       this.joyView,
       this.whispers,
+      this.darkness,
     )
     water.resize(world.size)
     pixi.renderer.on('resize', () => this.layOut())
@@ -131,6 +145,7 @@ export class Game {
       if (!document.hidden) this.save()
     })
     this.comeBack()
+    if (!this.world.player.hasTried && !storage.hasSeenIntro()) this.meetNewPlayer()
   }
 
   static async start(parent: HTMLElement, seed: number): Promise<Game> {
@@ -174,6 +189,7 @@ export class Game {
 
   /** Makes the long way short: first the amino acid, then full energy and amino acids near. Not for players. */
   skipAhead(): void {
+    this.endIntro()
     const { player, acids, size } = this.world
     if (player.chain.length === 0) become(player, 'NH₂CH₂COOH')
     player.energy = storeFor(player)
@@ -182,14 +198,42 @@ export class Game {
     }
   }
 
+  /** A new game from the first minute. Not for players. */
+  replayIntro(): void {
+    if (this.intro) return
+    this.startAgain()
+    this.meetNewPlayer()
+  }
+
   /** Two molecules near the player. Not for players. */
   callMolecules(): void {
+    this.endIntro()
     const { player, molecules, size } = this.world
     if (molecules.length > 0) return
     molecules.push(
       createWaterMolecule('H₂O', 200, player.x + (player.x < size.width / 2 ? 260 : -260), player.y),
       createWaterMolecule('CO₂', 900, size.width / 2, size.height * 0.8),
     )
+  }
+
+  private meetNewPlayer(): void {
+    emptyWater(this.world)
+    this.hud.hide(true)
+    this.darkness.start(this.world.size)
+    this.intro = new Intro(this.parent, () => bringFirstAtom(this.world))
+  }
+
+  /** After the first join: the whole interface and three short tips. */
+  private endIntro(): void {
+    if (!this.intro) return
+    this.intro.finish()
+    this.intro = null
+    storage.rememberIntro()
+    openWater(this.world)
+    this.hud.hide(false)
+    for (const [title, note] of texts.firstTips) {
+      this.notices.bubble({ sign: '?', colour: theme.joy.gold, title, note })
+    }
   }
 
   /** Continues from the save, and adds the energy for the time away. */
@@ -248,6 +292,7 @@ export class Game {
       event.code !== 'Space' ||
       event.repeat ||
       event.target instanceof HTMLButtonElement ||
+      this.intro ||
       this.help.isOpen
     )
       return
@@ -255,11 +300,17 @@ export class Game {
     this.togglePause()
   }
 
+  /** In the dark the player stays in the middle, away from the words. */
+  private get lead(): Lead {
+    const { width, height } = this.world.size
+    return this.intro?.isDark ? { x: width / 2, y: height / 2 } : this.pointer.lead
+  }
+
   private frame(elapsedMs: number): void {
     // On pause no time passes, but the picture still follows the size of the window.
     const seconds = this.paused || this.help.isOpen ? 0 : toSeconds(elapsedMs)
     const between = this.clock.advance(seconds * this.speed, () =>
-      stepWorld(this.world, this.pointer.lead, this.random),
+      stepWorld(this.world, this.lead, this.random),
     )
     const { player, atoms, acids, molecules, sparks, size, news } = this.world
     const time = this.world.time + (between - 1) * STEP
@@ -267,6 +318,9 @@ export class Game {
 
     for (const item of news) this.tell(item)
     this.playSounds(news)
+    if (news.some(({ type }) => type === 'joined')) this.endIntro()
+    this.intro?.update(seconds)
+    this.darkness.update(this.intro?.isDark ?? false, seconds, this.shown.x, this.shown.y)
     // A new part is dear: it is saved at once, not only when the page closes.
     if (news.some(({ type }) => type === 'joined' || type === 'acidJoined' || type === 'parted')) this.save()
     news.length = 0
@@ -363,6 +417,7 @@ export class Game {
       case 'parted':
         return this.tellParted(news)
       case 'income': {
+        if (this.intro) return
         // Around the player, each time on another side.
         const angle = this.world.time * 2.4
         const place = [x + Math.cos(angle) * (radius + 40), y + Math.sin(angle) * (radius + 30)] as const
