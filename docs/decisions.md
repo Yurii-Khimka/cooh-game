@@ -33,7 +33,7 @@ A calm online browser game: atom → molecule → amino acid → organelle → c
 
 ### D-05 · Version plan v0.1 → v1.0 — `CONFIRMED` 2026-12-25 (start brief)
 **Owner:** «v0.1 — один гравець до клітини + бої клітин з NPC; v0.2 — карта з шестикутними секторами і справжні гравці; v0.3 — бої клітин між гравцями; v1.0 — організми. Геном організму зберігається в базі для майбутнього PvP.»
-**Details:** `discovering/08_TECH.md` → *Version plan*. What else is in v0.1 is open: Q-08.
+**Details:** `discovering/08_TECH.md` → *Version plan*. What else is in v0.1: D-17.
 
 ### D-06 · The team and the way of working — `CONFIRMED` 2026-12-25 (start brief)
 Planner, Game Designer, Developer and QA, as in the owner's farnel and my-portfolio projects.
@@ -76,6 +76,20 @@ Planner, Game Designer, Developer and QA, as in the owner's farnel and my-portfo
 
 ### D-16 · Vite as the build tool — `PROPOSED` 2026-12-25 (start brief)
 **Owner:** «Збірка — Vite (пропозиція, підтвердь у Планера).» Waits for the Planner, before task 1.1.
+
+### D-17 · v0.1 has sign-up and a donate button, no map — `CONFIRMED` 2026-12-25
+**Owner:** «там має бути реєстрація, донат. Карти не потрібно.»
+**Means:** the player signs up, so progress is saved in the account and v0.1 needs a server. No sectors, no sector bonus. The owner said "version 1.0"; it was the answer to a question about v0.1.
+**Details:** `discovering/08_TECH.md` → *Version plan*
+
+### D-18 · Balance numbers for the first cell — `CONFIRMED` 2026-12-25
+**Owner:** «потрібно зробити так, щоб баланс сходився з ціллю.»
+**Means:** 3 organelles of 10 amino acids; higher join price; amino acids and organelles give income. A typical player gets the first cell in about 19 hours. **Owner:** «Так, затверди.»
+**Details:** `discovering/06_ENERGY_MATH.md` → *Balance for v0.1*
+
+### D-19 · Motion feels the same on every screen — `CONFIRMED` 2026-12-25
+**Owner:** «треба зробити, щоб був однаковий» (understood as the answer about motion on 60 and 120 Hz screens).
+**Details:** `discovering/03_MECHANICS.md` → *Control*
 
 ---
 
