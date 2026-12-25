@@ -2,7 +2,7 @@
 _Last updated: 2026-12-25_
 
 ## Current phase
-**Phase 0 — set-up.** Structure and documents are ready. The water, the atom and the living water are built (1.2–1.4), and so are energy and the interface (1.5). Joining atoms and real molecules are built too (1.6, 1.9). So are saving, help and "Start again" (1.7, 1.8). Next: amino acids (1.11).
+**Phase 0 — set-up.** Structure and documents are ready. The water, the atom and the living water are built (1.2–1.4), and so are energy and the interface (1.5). Joining atoms and real molecules are built too (1.6, 1.9). So are saving, help and "Start again" (1.7, 1.8). So are amino acids and the chain (1.11). Next: molecules in the water (1.10).
 
 ## Environment
 - Repository: `Yurii-Khimka/cooh-game` (public)
@@ -10,6 +10,7 @@ _Last updated: 2026-12-25_
 - Live: https://yurii-khimka.github.io/cooh-game/ (GitHub Pages, updates after every merge that changes the game)
 
 ## Completed
+- [2026-12-25] Amino acids — they live in the water, push or join the player; the chain of ten
 - [2026-12-25] Saving and help — progress stays in the browser, energy grows while away, help card, "Start again", card of an atom
 - [2026-12-25] Joining atoms — tries, temporary bonds, 105 real molecules in their real shapes, places taken, the way to the amino acid
 - [2026-12-25] Energy and the interface — income, sparks, glass drop, stages, goal, pause, full screen

@@ -13,10 +13,11 @@ async function main(parent: HTMLElement): Promise<void> {
   const game = await Game.start(parent, seed)
   parent.dataset.ready = 'true'
 
-  // A test build for the owner: the F key plays ten times faster.
+  // A test build for the owner: F plays ten times faster, G jumps ahead.
   if (import.meta.env.DEV || import.meta.env.VITE_PLAY_TEST) {
     window.addEventListener('keydown', ({ code, repeat }) => {
       if (code === 'KeyF' && !repeat) game.toggleFastPlay()
+      if (code === 'KeyG' && !repeat) game.skipAhead()
     })
     Object.assign(window, { cooh: game })
   }

@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-25 — feat(chain): amino acids and the chain
+
+- Amino acids are born in the water. They push the player away until the player is one too.
+- An amino acid joins others into a chain of ten: a protein.
+
 ## 2026-12-25 — feat(save): saving, help and "Start again"
 
 - The game saves by itself in the browser. Energy grows while the player is away.

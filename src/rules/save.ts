@@ -1,7 +1,9 @@
-import { BALANCE } from './balance'
-import { incomeOf, storeOf } from './energy'
+import { isAcidName, type AcidName } from './acids'
+import { BALANCE, CHAIN } from './balance'
 import { MOLECULE_TABLE } from './moleculeTable'
-import { addEnergy, become } from './player'
+import { addEnergy, become, extendChain, incomeFor } from './player'
+import type { Random } from './random'
+import { ACID_LIFE, distantAcid } from './waterAcids'
 import type { World } from './world'
 
 const VERSION = 1
@@ -16,40 +18,64 @@ export interface Save {
   energy: number
   hasTried: boolean
   discovered: string[]
+  /** The amino acids after the player's own one. */
+  chain: AcidName[]
+  /** Amino acids in the water: they are rare, so they wait for the player. */
+  acids: AcidName[]
 }
 
-export function saveOf({ time, player }: World, now: number): Save {
-  const { attempt, energy, molecule, hasTried, discovered } = player
+export function saveOf({ time, player, acids }: World, now: number): Save {
+  const { attempt, bonding, chain, energy, molecule, hasTried, discovered } = player
   return {
     version: VERSION,
     savedAt: now,
     time,
     formula: molecule.formula,
     // A try that has no answer yet did not happen: the player gets the whole price back.
-    energy: energy + (attempt?.spent ?? 0),
+    energy: energy + (attempt?.spent ?? 0) + (bonding?.spent ?? 0),
     hasTried: hasTried && attempt?.chance !== 1,
     discovered: [...discovered],
+    chain: chain.slice(1),
+    acids: acids.map(({ name }) => name),
   }
 }
 
 /** Checks data that comes from outside. Returns null if it is not a good save. */
 export function readSave(data: unknown): Save | null {
   if (typeof data !== 'object' || data === null) return null
-  const { version, savedAt, time, formula, energy, hasTried, discovered } = data as Record<string, unknown>
+  const { version, savedAt, time, formula, energy, hasTried, discovered, chain, acids } = data as Record<
+    string,
+    unknown
+  >
   const isAmount = (value: unknown): value is number =>
     typeof value === 'number' && Number.isFinite(value) && value >= 0
   const isFormula = (value: unknown): value is string =>
     typeof value === 'string' && Object.hasOwn(MOLECULE_TABLE, value)
   if (version !== VERSION || !isAmount(savedAt) || !isAmount(time) || !isAmount(energy)) return null
   if (!isFormula(formula) || typeof hasTried !== 'boolean' || !Array.isArray(discovered)) return null
-  return { version, savedAt, time, formula, energy, hasTried, discovered: discovered.filter(isFormula) }
+  // The first saves had no chain and no amino acids in the water.
+  const names = (value: unknown, most: number): AcidName[] =>
+    Array.isArray(value) ? value.filter(isAcidName).slice(0, most) : []
+  return {
+    version,
+    savedAt,
+    time,
+    formula,
+    energy,
+    hasTried,
+    discovered: discovered.filter(isFormula),
+    chain: names(chain, CHAIN.length - 1),
+    acids: names(acids, ACID_LIFE.most),
+  }
 }
 
 /** Puts a save into a new world. */
-export function restore(world: World, save: Save): void {
+export function restore(world: World, save: Save, random: Random): void {
   const { player } = world
   become(player, save.formula)
-  player.energy = Math.min(save.energy, storeOf(player.molecule.atoms))
+  if (player.chain.length > 0) for (const name of save.chain) extendChain(player, name)
+  world.acids = save.acids.map((name) => distantAcid(name, random))
+  player.energy = save.energy
   player.hasTried = save.hasTried
   player.discovered = new Set(save.discovered)
   world.time = save.time
@@ -60,5 +86,5 @@ export function growWhileAway(world: World, awayMs: number): number {
   const { share, most, least } = BALANCE.away
   const seconds = Math.min(most, awayMs / 1000)
   if (!(seconds >= least)) return 0
-  return addEnergy(world.player, incomeOf(world.player.molecule.atoms) * share * seconds)
+  return addEnergy(world.player, incomeFor(world.player) * share * seconds)
 }

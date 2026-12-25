@@ -1,13 +1,13 @@
 import { createAtoms, stepAtoms, type AtomKind, type Atoms } from './atoms'
 import { BALANCE } from './balance'
-import { incomeOf } from './energy'
 import { stepJoining } from './joining'
 import { moleculeOf } from './molecules'
 import { keepInside, stepPlayer, type Body, type Lead, type Size } from './motion'
-import { addEnergy, SINGLE_ATOM_RADIUS, type News, type Player } from './player'
+import { addEnergy, incomeFor, SINGLE_ATOM_RADIUS, type News, type Player } from './player'
 import type { Random } from './random'
 import { createSparks, stepSparks, type Sparks } from './sparks'
 import { STEP } from './time'
+import { stepAcids, type Acid } from './waterAcids'
 
 /** The first atom is one of these, with equal chances. Source: discovering/10_MOLECULES.md. */
 export const FIRST_ATOMS = ['O', 'C', 'H'] as const satisfies readonly AtomKind[]
@@ -22,6 +22,7 @@ export interface World {
   size: Size
   player: Player
   atoms: Atoms
+  acids: Acid[]
   sparks: Sparks
   /** Income that is not shown to the player yet. */
   quietIncome: number
@@ -34,6 +35,8 @@ export function createWorld(size: Size, random: Random): World {
   const y = size.height * 0.5
   const player: Player = {
     molecule: moleculeOf(FIRST_ATOMS[Math.floor(random() * FIRST_ATOMS.length)] ?? 'O'),
+    chain: [],
+    bonding: null,
     energy: BALANCE.energyAtStart,
     attempt: null,
     latched: [],
@@ -52,6 +55,7 @@ export function createWorld(size: Size, random: Random): World {
     size,
     player,
     atoms: createAtoms(size, player, random),
+    acids: [],
     sparks: createSparks(),
     quietIncome: 0,
     sinceIncomeNews: 0,
@@ -61,9 +65,10 @@ export function createWorld(size: Size, random: Random): World {
 
 export function stepWorld(world: World, lead: Lead, random: Random): void {
   world.time += STEP
-  const { player, atoms, sparks, size, news } = world
+  const { player, atoms, acids, sparks, size, news } = world
   remember(player)
   for (const atom of atoms.list) remember(atom)
+  for (const acid of acids) remember(acid)
   for (const spark of sparks.list) remember(spark)
 
   stepPlayer(player, lead, size, random)
@@ -71,8 +76,11 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
     news.push({ type: 'pair', x, y, kinds })
   }
   stepJoining(player, atoms, lead, random, news)
+  stepAcids(acids, player, atoms, lead, size, random, news)
+  // The player may have grown right at the edge.
+  keepInside(player, size)
   earn(world)
-  const caught = stepSparks(sparks, player, incomeOf(player.molecule.atoms), size, random)
+  const caught = stepSparks(sparks, player, incomeFor(player), size, random)
   for (let i = 0; i < caught; i++) {
     news.push({ type: 'spark', energy: BALANCE.spark.energy })
     addEnergy(player, BALANCE.spark.energy)
@@ -87,7 +95,7 @@ export function resizeWorld(world: World, size: Size): void {
 
 /** The passive income. Small gains are collected, so the player sees whole numbers from time to time. */
 function earn(world: World): void {
-  world.quietIncome += addEnergy(world.player, incomeOf(world.player.molecule.atoms) * STEP)
+  world.quietIncome += addEnergy(world.player, incomeFor(world.player) * STEP)
   world.sinceIncomeNews += STEP
   const whole = Math.floor(world.quietIncome + 1e-9)
   if (whole < 1 || world.sinceIncomeNews < INCOME_NEWS_EVERY) return

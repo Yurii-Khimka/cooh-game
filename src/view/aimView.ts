@@ -11,12 +11,14 @@ interface Point {
 export interface Aim {
   from: Point
   to: Point
+  /** Radius of the thing at the end of the line. */
+  size: number
   chance: number
   title: string
   note: string
 }
 
-const TEXT_GAP = 30
+const TEXT_GAP = 12
 const EDGE = 8
 
 /** The dotted line to the nearest atom with the chance and the price, and the chance during a try. */
@@ -42,7 +44,8 @@ export class AimView extends Container {
   show(aim: Aim | null, screenWidth: number): void {
     for (const part of [this.line, this.mark, this.title, this.note]) part.visible = aim !== null
     if (!aim) return
-    const { from, to, chance, title, note } = aim
+    const { from, to, size, chance, title, note } = aim
+    const gap = size + TEXT_GAP
     this.line.position.copyFrom(from)
     this.line.width = Math.hypot(to.x - from.x, to.y - from.y)
     this.line.rotation = Math.atan2(to.y - from.y, to.x - from.x)
@@ -56,7 +59,7 @@ export class AimView extends Container {
     // The words stand behind the atom, so they never cover the player.
     const width = Math.max(this.title.width, this.note.width)
     const isLeft = to.x < from.x
-    const left = isLeft ? to.x - TEXT_GAP - width : to.x + TEXT_GAP
+    const left = isLeft ? to.x - gap - width : to.x + gap
     if (left > EDGE && left + width < screenWidth - EDGE) {
       this.title.position.set(left, to.y - 17)
       this.note.position.set(left, to.y + 2)
@@ -64,16 +67,16 @@ export class AimView extends Container {
     }
     // No room on that side: above or below the atom.
     const middle = Math.min(screenWidth - EDGE - width, Math.max(EDGE, to.x - width / 2))
-    const top = to.y < from.y && to.y > 90 ? to.y - 62 : to.y + 26
+    const top = to.y < from.y && to.y > size + 74 ? to.y - size - 44 : to.y + size + 8
     this.title.position.set(middle, top)
     this.note.position.set(middle, top + 19)
   }
 
-  showWaiting(words: string, place: Point | null): void {
+  showWaiting(words: string, place: Point | null, size: number): void {
     this.waiting.visible = place !== null
     if (!place) return
     setText(this.waiting, words)
-    this.waiting.position.set(place.x, place.y - 32)
+    this.waiting.position.set(place.x, place.y - size - 14)
   }
 }
 

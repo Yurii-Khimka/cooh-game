@@ -8,7 +8,7 @@ if (!target) throw new Error('Name the file to write')
 
 const { output } = await build({
   logLevel: 'error',
-  // Turns on the F key: ten times faster.
+  // Turns on the F key (ten times faster) and the G key (jumps ahead).
   define: { 'import.meta.env.VITE_PLAY_TEST': 'true' },
   build: {
     write: false,
@@ -30,7 +30,7 @@ writeFileSync(
 <head>
 <meta charset="utf-8">
 <title>COOH — play test</title>
-<meta name="claude:search" content="A private build of the browser game COOH before the merge: living dark water, a glass atom of the player, other atoms that swim by, sparks of energy, a glass interface and real molecules that grow atom by atom. Hold the mouse to lead the atom, let go to let it drift.">
+<meta name="claude:search" content="A private build of the browser game COOH before the merge: living dark water, a glass atom of the player, other atoms that swim by, sparks of energy, a glass interface and real molecules that grow atom by atom into a chain of amino acids. Hold the mouse to lead the atom, let go to let it drift.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>${styles}</style>
 </head>

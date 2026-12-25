@@ -5,7 +5,7 @@ A calm online browser game. You start as one atom and grow a living creature: at
 ## Status
 **Live:** https://yurii-khimka.github.io/cooh-game/
 
-Ready: the living water with atoms, your own atom that you lead with the mouse, energy, the interface, and the way from one atom to an amino acid through real molecules. What comes next: `docs/roadmap.md`.
+Ready: the living water with atoms, your own atom that you lead with the mouse, energy, the interface, the way from one atom to an amino acid through real molecules, a chain of ten amino acids, and saving in the browser. What comes next: `docs/roadmap.md`.
 
 ## Run it
 Needs Node 22 or newer.

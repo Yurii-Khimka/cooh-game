@@ -30,7 +30,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [x] **1.8 Saving and "Start again"** (Developer) — in the browser for now, offline growth, full reset.
 - [x] **1.9 Real molecules and dead-end protection** (Developer) — `discovering/10_MOLECULES.md`. Random start (D-28).
 - [ ] **1.10 Meeting molecules** (Developer)
-- [ ] **1.11 Amino acids** (Developer) — glycine, alanine and serine as goals; amino acids in the water, the chain.
+- [x] **1.11 Amino acids** (Developer) — glycine, alanine and serine as goals; amino acids in the water, the chain.
 - [ ] **1.12 Sound** (Developer)
 - [ ] **1.13 Onboarding** (Game Designer → Developer)
 - [ ] **1.14 First performance audit** (QA)
