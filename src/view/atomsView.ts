@@ -1,16 +1,14 @@
-import { Container, Sprite } from 'pixi.js'
+import { Container, type Sprite } from 'pixi.js'
 import type { Atom } from '../rules/atoms'
-import { createBubble, drawTexture, withAlpha } from './bubble'
+import { createBond, stretch } from './bond'
+import { createBubble } from './bubble'
 import { theme } from './theme'
-
-const BOND_LENGTH = 32
 
 /** All atoms that swim in the water, and the thin bonds of the pairs. */
 export class AtomsView extends Container {
-  private readonly bonds = new Container()
+  private readonly bonds = new Container<Sprite>()
   private readonly bubbles = new Container()
   private readonly shown = new Map<Atom, Sprite>()
-  private readonly bondTexture = drawBond()
 
   constructor() {
     super()
@@ -56,29 +54,8 @@ export class AtomsView extends Container {
   }
 
   private stretchBond(index: number, from: Sprite, to: Sprite): void {
-    let bond = this.bonds.children[index]
-    if (!bond) {
-      const sprite = new Sprite(this.bondTexture)
-      sprite.anchor.set(0, 0.5)
-      bond = this.bonds.addChild(sprite)
-    }
-    const dx = to.x - from.x
-    const dy = to.y - from.y
+    const bond = this.bonds.children[index] ?? this.bonds.addChild(createBond(theme.pairBond))
     bond.visible = true
-    bond.position.copyFrom(from.position)
-    bond.rotation = Math.atan2(dy, dx)
-    bond.scale.x = Math.hypot(dx, dy) / BOND_LENGTH
+    stretch(bond, from, to)
   }
-}
-
-function drawBond() {
-  const { colour, width } = theme.pairBond
-  const height = width + 2
-  return drawTexture(BOND_LENGTH, height, 2, (ctx) => {
-    const fade = ctx.createLinearGradient(0, 0, BOND_LENGTH, 0)
-    fade.addColorStop(0, withAlpha(colour, 0.9))
-    fade.addColorStop(1, withAlpha(colour, 0.35))
-    ctx.fillStyle = fade
-    ctx.fillRect(0, 1, BOND_LENGTH, width)
-  })
 }

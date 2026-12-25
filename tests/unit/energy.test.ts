@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { BALANCE } from '../../src/rules/balance'
-import { incomeOf, priceOf, storeOf } from '../../src/rules/energy'
+import { chanceOf, incomeOf, priceOf, storeOf } from '../../src/rules/energy'
 import { nearestGoal } from '../../src/rules/goals'
 import { createRandom } from '../../src/rules/random'
 import { STEP } from '../../src/rules/time'
-import { addEnergy, createWorld, stepWorld } from '../../src/rules/world'
+import { addEnergy } from '../../src/rules/player'
+import { createWorld, stepWorld } from '../../src/rules/world'
 
 const water = { width: 1280, height: 800 }
 
@@ -17,6 +18,16 @@ describe('energy numbers from 06_ENERGY_MATH.md', () => {
   it('counts prices', () => {
     expect(priceOf('H', ['O'])).toBe(180)
     expect(priceOf('C', ['O', 'H', 'H'])).toBe(720)
+  })
+
+  it('counts the chance', () => {
+    expect(chanceOf(0, 180, ['O'])).toBe(0.005)
+    expect(chanceOf(90, 180, ['O'])).toBeCloseTo(0.02 * (0.5 / 0.6))
+    expect(chanceOf(108, 180, ['O'])).toBeCloseTo(0.1)
+    expect(chanceOf(180, 180, ['O'])).toBeCloseTo(0.4)
+    expect(chanceOf(180, 180, ['O', 'H', 'H'])).toBeCloseTo(0.42)
+    expect(chanceOf(9999, 180, ['O'])).toBeCloseTo(0.55)
+    expect(chanceOf(9999, 180, Array(20).fill('H'))).toBeCloseTo(0.7)
   })
 
   it('counts the store', () => {
@@ -32,25 +43,30 @@ describe('energy in play', () => {
     const world = createWorld(water, random)
     world.sparks.nextBig = Number.POSITIVE_INFINITY
     for (let i = 0; i < 100 / STEP; i++) stepWorld(world, null, random)
-    expect(world.player.energy).toBeCloseTo(BALANCE.energyAtStart + 100 * incomeOf(world.player.atoms), 3)
+    expect(world.player.energy).toBeCloseTo(
+      BALANCE.energyAtStart + 100 * incomeOf(world.player.molecule.atoms),
+      3,
+    )
     const told = world.news.reduce((sum, item) => sum + (item.type === 'income' ? item.energy : 0), 0)
-    expect(Math.abs(told - 100 * incomeOf(world.player.atoms))).toBeLessThan(2)
+    expect(Math.abs(told - 100 * incomeOf(world.player.molecule.atoms))).toBeLessThan(2)
   })
 
   it('never goes over the store', () => {
     const world = createWorld(water, createRandom(2))
     addEnergy(world.player, 1e6)
-    expect(world.player.energy).toBe(storeOf(world.player.atoms))
+    expect(world.player.energy).toBe(storeOf(world.player.molecule.atoms))
     expect(addEnergy(world.player, 40)).toBe(0)
   })
 
   it('gives 40 for a big spark, once, and nothing for the small ones', () => {
     const random = createRandom(3)
     const world = createWorld(water, random)
+    // No atoms: a try would take energy.
+    world.atoms = { list: [], nextArrival: Number.POSITIVE_INFINITY }
     let caught = 0
     for (let i = 0; i < 600 / STEP; i++) {
       const target = world.sparks.list.find((spark) => spark.big)
-      const income = incomeOf(world.player.atoms) * STEP
+      const income = incomeOf(world.player.molecule.atoms) * STEP
       const before = world.player.energy
       stepWorld(world, target ?? { x: 200, y: 400 }, random)
       const gained = world.player.energy - before

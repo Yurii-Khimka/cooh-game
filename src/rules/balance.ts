@@ -10,3 +10,25 @@ export const BALANCE = {
   growthPerAtom: 0.22,
   store: { timesDearestAtom: 1.4, perCarbon: 200 },
 } as const
+
+/** Chance and price of a try. `r` is the energy of the player divided by the price. */
+export const JOINING = {
+  /** Below this r a try is almost hopeless. */
+  enoughEnergy: 0.6,
+  chance: {
+    hopeless: 0.02,
+    atEnough: 0.1,
+    atFullPrice: 0.4,
+    /** For each extra price in the store, up to the most. */
+    perExtra: 0.3,
+    mostExtra: 0.15,
+    perHydrogen: 0.01,
+    mostFromHydrogen: 0.15,
+    least: 0.005,
+    most: 0.7,
+  },
+  /** Share of the energy that comes back after a failed try. */
+  returned: 0.5,
+  /** An atom that came by itself stays with this share of the normal chance. */
+  latchedShare: 0.35,
+} as const

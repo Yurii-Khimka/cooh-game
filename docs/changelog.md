@@ -1,6 +1,12 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-25 — feat(atoms): joining atoms and real molecules
+
+- The player pays energy for a try; a failed try returns half. A drifting player sometimes gets an atom for a while.
+- 105 real molecules and fragments. An atom can take the place of another one; there are no dead ends.
+- Molecules show their real shape. News: bubbles for discoveries, big words for a new stage.
+
 ## 2026-12-25 — feat(energy): energy, sparks and the glass interface
 
 - Passive income, big sparks (+40), the energy store.

@@ -1,18 +1,28 @@
 import { Application } from 'pixi.js'
 import { Hud } from '../hud/hud'
+import { Notices } from '../hud/notices'
+import type { Atom } from '../rules/atoms'
 import { priceOf } from '../rules/energy'
+import { forecast } from '../rules/joining'
+import { stageOf } from '../rules/molecules'
 import type { Body } from '../rules/motion'
+import { SHELL_EXTRA, type Joined, type News } from '../rules/player'
 import { createRandom } from '../rules/random'
 import { STEP, StepClock, toSeconds } from '../rules/time'
-import { createWorld, resizeWorld, stepWorld, type News, type World } from '../rules/world'
+import { createWorld, resizeWorld, stepWorld, type World } from '../rules/world'
 import { texts } from '../texts/en'
+import { AimView } from '../view/aimView'
 import { AtomsView } from '../view/atomsView'
+import { JoyView } from '../view/joyView'
 import { PlayerView } from '../view/playerView'
 import { SparksView } from '../view/sparksView'
 import { theme } from '../view/theme'
 import { Water } from '../view/water/water'
 import { Whispers } from '../view/whispers'
 import { Pointer } from './pointer'
+
+/** How many times faster the game runs in a test build after the F key. */
+const FAST_PLAY = 10
 
 type FrameListener = (elapsedMs: number) => void
 
@@ -24,8 +34,14 @@ export class Game {
   private readonly shown: Body
   private readonly sparksView = new SparksView()
   private readonly atomsView = new AtomsView()
+  private readonly playerView = new PlayerView()
+  private readonly aimView = new AimView()
+  private readonly joyView = new JoyView()
   private readonly whispers = new Whispers()
   private readonly hud: Hud
+  private readonly notices: Notices
+  /** More than 1 only in a test build. */
+  private speed = 1
   private paused = false
 
   private constructor(
@@ -34,12 +50,20 @@ export class Game {
     private readonly world: World,
     private readonly random: () => number,
     private readonly water: Water,
-    private readonly playerView: PlayerView,
     private readonly pointer: Pointer,
   ) {
     this.shown = { ...world.player }
     this.hud = new Hud(parent, () => this.togglePause())
-    pixi.stage.addChild(water, this.sparksView, this.atomsView, playerView, this.whispers)
+    this.notices = new Notices(parent)
+    pixi.stage.addChild(
+      water,
+      this.sparksView,
+      this.atomsView,
+      this.playerView,
+      this.aimView,
+      this.joyView,
+      this.whispers,
+    )
     water.resize(world.size)
     pixi.renderer.on('resize', () => this.layOut())
     window.addEventListener('keydown', (event) => this.onKey(event))
@@ -64,7 +88,7 @@ export class Game {
     // The water has its own luck: decoration must not change what happens in the game.
     const water = new Water(createRandom(seed + 1))
     const pointer = new Pointer(pixi.canvas)
-    return new Game(parent, pixi, world, luck, water, new PlayerView(world.player), pointer)
+    return new Game(parent, pixi, world, luck, water, pointer)
   }
 
   /** Where the player is on the screen now. For development tools. */
@@ -72,8 +96,18 @@ export class Game {
     return this.shown
   }
 
+  /** The world itself. For development tools. */
+  get state(): Readonly<World> {
+    return this.world
+  }
+
   onFrame(listener: FrameListener): void {
     this.listeners.push(listener)
+  }
+
+  /** Plays faster, to test the long way of the game. Not for players. */
+  toggleFastPlay(): void {
+    this.speed = this.speed === 1 ? FAST_PLAY : 1
   }
 
   private togglePause(): void {
@@ -91,36 +125,125 @@ export class Game {
   private frame(elapsedMs: number): void {
     // On pause no time passes, but the picture still follows the size of the window.
     const seconds = this.paused ? 0 : toSeconds(elapsedMs)
-    const between = this.clock.advance(seconds, () => stepWorld(this.world, this.pointer.lead, this.random))
+    const between = this.clock.advance(seconds * this.speed, () =>
+      stepWorld(this.world, this.pointer.lead, this.random),
+    )
     const { player, atoms, sparks, size, news } = this.world
     const time = this.world.time + (between - 1) * STEP
-    this.shown.x = player.fromX + (player.x - player.fromX) * between
-    this.shown.y = player.fromY + (player.y - player.fromY) * between
+    Object.assign(this.shown, placeBetween(player, between))
 
     for (const item of news) this.tell(item)
     news.length = 0
 
-    const ready = player.energy >= priceOf('H', player.atoms)
+    const ready =
+      stageOf(player.molecule) !== 'aminoAcid' && player.energy >= priceOf('H', player.molecule.atoms)
+    const tried = player.attempt?.atom ?? null
+    const triedPlace = tried && placeBetween(tried, between)
     this.water.update(time, seconds, this.shown, size)
     this.sparksView.update(sparks.list, between)
     this.atomsView.update(atoms.list, between)
-    this.playerView.update(time, seconds, this.shown.x, this.shown.y, ready)
+    this.playerView.update(player, time, seconds, this.shown, ready, triedPlace)
+    this.showAim(between)
+    this.aimView.showWaiting(texts.chance(player.attempt?.chance ?? 0), triedPlace)
+    this.joyView.update(seconds, size)
     this.whispers.update(seconds)
     this.hud.update(player, time)
     for (const listener of this.listeners) listener(elapsedMs)
   }
 
   private tell(news: News): void {
-    const { x, y, radius } = this.shown
-    const { energy, spark, pair } = theme.whispers
-    if (news.type === 'pair') this.whispers.say(news.kinds, news.x, news.y - 18, pair)
-    if (news.type === 'spark') this.whispers.say(texts.spark(news.energy), x, y - radius - 14, spark)
-    if (news.type === 'income') {
-      // Around the player, each time on another side.
-      const angle = this.world.time * 2.4
-      const place = [x + Math.cos(angle) * (radius + 40), y + Math.sin(angle) * (radius + 30)] as const
-      this.whispers.say(texts.gained(news.energy), ...place, energy)
+    const { x, y } = this.shown
+    const { radius } = this.world.player
+    const { energy, spark, pair, quiet } = theme.whispers
+    switch (news.type) {
+      case 'joined':
+        return this.tellJoined(news)
+      case 'spark':
+        return this.sayAbove(texts.spark(news.energy), spark)
+      case 'latched':
+        return this.sayAbove(texts.latched(news.kind), theme.joy.gold)
+      case 'pair':
+        return this.whispers.say(news.kinds, news.x, news.y - 18, pair)
+      case 'left':
+        return this.whispers.say(texts.left, news.x, news.y - 26, quiet)
+      case 'failed':
+        return this.whispers.say(texts.failed(news.returned), news.x, news.y - 26, quiet)
+      case 'noPlace': {
+        const isFull = stageOf(this.world.player.molecule) === 'aminoAcid'
+        return this.whispers.say(isFull ? texts.full : texts.noPlace(news.kind), news.x, news.y - 26, quiet)
+      }
+      case 'income': {
+        // Around the player, each time on another side.
+        const angle = this.world.time * 2.4
+        const place = [x + Math.cos(angle) * (radius + 40), y + Math.sin(angle) * (radius + 30)] as const
+        return this.whispers.say(texts.gained(news.energy), ...place, energy)
+      }
     }
+  }
+
+  private tellJoined({ kind, out, from, to, isDiscovery }: Joined): void {
+    const { x, y } = this.shown
+    const stage = stageOf(to)
+    const isNewStage = stage !== stageOf(from)
+    this.joyView.celebrate(x, y, theme.atoms[kind], isNewStage)
+    this.sayAbove(texts.held(to.formula), theme.whispers.good)
+    if (isNewStage) {
+      const [title, note] = texts.newStage[stage]
+      this.notices.moment(title, note)
+    }
+
+    const placeTaken = out && texts.placeTaken(texts.atoms[kind], texts.atoms[out])
+    const colour = theme.atoms[kind]
+    if (isDiscovery) {
+      const title = texts.discovered(to.name)
+      this.notices.bubble({
+        sign: to.formula,
+        colour,
+        title,
+        note: placeTaken ?? texts.joinedYou(texts.atoms[kind]),
+      })
+    } else if (placeTaken) {
+      const note = texts.nowYouAre(to.name, to.formula)
+      this.notices.bubble({ sign: kind, colour, title: placeTaken, note })
+    }
+  }
+
+  private sayAbove(words: string, colour: string): void {
+    const { x, y } = this.shown
+    this.whispers.say(words, x, y - this.world.player.radius - 30, colour)
+  }
+
+  /** The dotted line to the nearest atom that has a place, while the player steers. */
+  private showAim(between: number): void {
+    const { player, atoms, size } = this.world
+    const target = this.pointer.lead && !player.attempt ? this.nearestAtom(atoms.list) : null
+    const plan = target && forecast(player, target.kind)
+    if (!target || !plan) return this.aimView.show(null, size.width)
+    const { chance, price, reaction } = plan
+    const note = reaction.out
+      ? texts.placePlan(target.kind, reaction.out, price)
+      : texts.joinPlan(player.molecule.formula, reaction.result, price)
+    const to = placeBetween(target, between)
+    // The line starts at the shell, so it does not cross the atoms inside.
+    const distance = Math.hypot(to.x - this.shown.x, to.y - this.shown.y) || 1
+    const part = Math.min(1, (player.radius + SHELL_EXTRA) / distance)
+    const from = {
+      x: this.shown.x + (to.x - this.shown.x) * part,
+      y: this.shown.y + (to.y - this.shown.y) * part,
+    }
+    this.aimView.show({ from, to, chance, title: texts.chance(chance), note }, size.width)
+  }
+
+  private nearestAtom(list: readonly Atom[]): Atom | null {
+    const { player } = this.world
+    let best: Atom | null = null
+    let least = player.radius + theme.aim.reach
+    for (const atom of list) {
+      if (atom.tied || atom.held || atom.pair || !forecast(player, atom.kind)) continue
+      const distance = Math.hypot(atom.x - player.x, atom.y - player.y) - atom.radius
+      if (distance < least) [least, best] = [distance, atom]
+    }
+    return best
   }
 
   private layOut(): void {
@@ -128,4 +251,8 @@ export class Game {
     resizeWorld(this.world, { width, height })
     this.water.resize(this.world.size)
   }
+}
+
+function placeBetween({ x, y, fromX, fromY }: Body, between: number): { x: number; y: number } {
+  return { x: fromX + (x - fromX) * between, y: fromY + (y - fromY) * between }
 }

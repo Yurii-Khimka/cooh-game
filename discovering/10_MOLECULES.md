@@ -42,6 +42,7 @@ The game looks at the table in this order and takes the first rule that works:
 - A place is taken only when the player **steers**. A drifting atom can only add itself.
 - The knocked-out atom swims away and stays in the water.
 - When an amino acid in the water knocks out an atom, the rest must also be in the table. If it is not, nothing is knocked out.
+- The game reads this table with `node scripts/molecules.mjs`. After a change here, run it; `npm run check` fails if it was forgotten.
 - After a join the atoms move smoothly into the new shape. Real molecules do not always change this easily; this is a simplification for the game.
 
 ## Molecules and fragments

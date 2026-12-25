@@ -205,6 +205,10 @@ em {
   box-shadow: 0 0 18px rgb(255 197 107 / 60%);
 }
 
+.ladder li.done {
+  background: radial-gradient(circle at 32% 28%, #fff, #62d2f0 55%);
+}
+
 .right {
   display: flex;
   justify-content: flex-end;
@@ -323,6 +327,108 @@ em {
   transition-duration: 0.2s;
 }
 
+/* News: a glass bubble that rises at the bottom left. */
+.bubbles {
+  position: absolute;
+  bottom: 20px;
+  left: 16px;
+  max-width: calc(100% - 32px);
+  pointer-events: none;
+}
+
+.bubble {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 24px 10px 10px;
+  border-radius: 34px;
+  animation:
+    rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
+    pop 0.5s ease-in 4.7s forwards;
+}
+
+.bubble u {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 46px;
+  height: 46px;
+  padding: 0 8px;
+  border: 1px solid var(--colour);
+  border-radius: 23px;
+  background: radial-gradient(
+    circle at 32% 26%,
+    rgb(255 255 255 / 60%),
+    color-mix(in srgb, var(--colour) 45%, transparent) 40%,
+    color-mix(in srgb, var(--colour) 18%, transparent)
+  );
+  box-shadow: 0 0 18px color-mix(in srgb, var(--colour) 45%, transparent);
+  font:
+    600 13px Unbounded,
+    sans-serif;
+  text-decoration: none;
+}
+
+.bubble span {
+  display: block;
+  color: #c6dae2;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(46px) scale(0.8);
+  }
+}
+
+@keyframes pop {
+  to {
+    opacity: 0;
+    transform: translateY(-14px) scale(1.06);
+  }
+}
+
+/* A new stage: big quiet words. */
+.moments {
+  position: absolute;
+  right: 0;
+  bottom: 112px;
+  left: 0;
+  padding: 0 16px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.moment {
+  animation: moment 5.5s ease both;
+}
+
+.moment h2 {
+  margin: 0;
+  font:
+    600 clamp(24px, 3.4vw, 42px) / 1.2 Unbounded,
+    sans-serif;
+  text-shadow: 0 0 34px rgb(255 214 140 / 75%);
+}
+
+.moment p {
+  margin: 6px 0 0;
+  color: #ffe2a8;
+  font-size: 16px;
+}
+
+@keyframes moment {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  18%,
+  75% {
+    opacity: 1;
+  }
+}
+
 /* A narrow window: energy and buttons first, then the stages, then the goal. */
 @media (width <= 860px) {
   .hud {
@@ -353,9 +459,24 @@ em {
   }
 }
 
+/* The hint stands in the middle: without room at its side the news stay above it. */
+@media (width <= 1240px) {
+  .bubbles {
+    bottom: 76px;
+  }
+
+  .moments {
+    bottom: 156px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .drop-level i {
     animation: none;
+  }
+
+  .bubble {
+    animation: pop 0.1s linear 5.1s forwards;
   }
 }
 

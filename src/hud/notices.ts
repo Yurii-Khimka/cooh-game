@@ -1,0 +1,58 @@
+import { element } from './dom'
+
+/** How long a bubble and a moment stay, in milliseconds. The end of the CSS animations. */
+const BUBBLE_TIME = 5200
+const MOMENT_TIME = 5500
+
+interface Bubble {
+  /** A few letters inside the small ball. */
+  sign: string
+  colour: string
+  title: string
+  note: string
+}
+
+/** Calm news: a glass bubble at the bottom left, one at a time, and big quiet words for a new stage. */
+export class Notices {
+  private readonly bubbles = element('div', 'bubbles')
+  private readonly moments = element('div', 'moments')
+  private readonly waiting: Bubble[] = []
+  private busy = false
+
+  constructor(parent: HTMLElement) {
+    this.bubbles.setAttribute('role', 'status')
+    this.moments.setAttribute('role', 'status')
+    parent.append(this.bubbles, this.moments)
+  }
+
+  bubble(news: Bubble): void {
+    this.waiting.push(news)
+    if (!this.busy) this.next()
+  }
+
+  moment(title: string, note: string): void {
+    const node = element('div', 'moment', element('h2', '', title), element('p', '', note))
+    this.moments.replaceChildren(node)
+    setTimeout(() => node.remove(), MOMENT_TIME)
+  }
+
+  private next(): void {
+    const news = this.waiting.shift()
+    this.busy = news !== undefined
+    if (!news) return
+    const sign = element('u', '', news.sign)
+    sign.setAttribute('aria-hidden', 'true')
+    const node = element(
+      'div',
+      'bubble glass',
+      sign,
+      element('div', '', element('b', '', news.title), element('span', '', news.note)),
+    )
+    node.style.setProperty('--colour', news.colour)
+    this.bubbles.replaceChildren(node)
+    setTimeout(() => {
+      node.remove()
+      this.next()
+    }, BUBBLE_TIME)
+  }
+}

@@ -13,6 +13,14 @@ async function main(parent: HTMLElement): Promise<void> {
   const game = await Game.start(parent, seed)
   parent.dataset.ready = 'true'
 
+  // A test build for the owner: the F key plays ten times faster.
+  if (import.meta.env.DEV || import.meta.env.VITE_PLAY_TEST) {
+    window.addEventListener('keydown', ({ code, repeat }) => {
+      if (code === 'KeyF' && !repeat) game.toggleFastPlay()
+    })
+    Object.assign(window, { cooh: game })
+  }
+
   if (import.meta.env.DEV || new URLSearchParams(location.search).has('meter')) {
     const { FrameMeter } = await import('./dev/frameMeter')
     const meter = new FrameMeter(document.body)

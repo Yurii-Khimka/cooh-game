@@ -16,7 +16,7 @@
     "test": "vitest run",
     "test:browser": "node tests/browser/smoke.mjs",
     "budget": "node scripts/budget.mjs",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run budget"
+    "check": "node scripts/molecules.mjs --check && npm run lint && npm run typecheck && npm run test && npm run build && npm run budget"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.0",
