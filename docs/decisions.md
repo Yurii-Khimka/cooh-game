@@ -113,10 +113,10 @@ Planner, Game Designer, Developer and QA, as in the owner's farnel and my-portfo
 **Changes:** D-02, only for the interface. The water, atoms, molecules and motion stay as in the prototype.
 **Details:** `discovering/07_UI_UX.md` → *Interface v1*
 
-### D-25 · The molecule matrix — `PROPOSED` 2026-12-25
+### D-25 · The molecule matrix — `CONFIRMED` 2026-12-25
 43 real entries; a new atom can take the place of another; from every entry there is a way to glycine. `discovering/10_MOLECULES.md`
 
-### D-26 · Concept v1 — `PROPOSED` 2026-12-25
+### D-26 · Concept v1 — `CONFIRMED` 2026-12-25
 The look of the organelle, cell and organism; the interface and notifications; the fight formula; three cells in an organism; a planet of 2,562 sectors. `docs/research/concepts-v1/index.html`
 
 ---
