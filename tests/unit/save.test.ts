@@ -21,7 +21,7 @@ describe('a save', () => {
     const save = readSave(JSON.parse(JSON.stringify(saveOf(playedWorld(), 5000))))
     if (!save) throw new Error('The save cannot be read')
     const world = newWorld(2)
-    restore(world, save)
+    restore(world, save, createRandom(3))
     expect(saveOf(world, 5000)).toEqual(save)
     expect(world.player.molecule.formula).toBe('CH₃OH')
     expect(world.player.radius).toBeGreaterThan(50)
@@ -54,6 +54,8 @@ describe('a save', () => {
       { ...good, savedAt: '5' },
     ]
     for (const data of bad) expect(readSave(data)).toBeNull()
+    // A save of the first version, without a chain.
+    expect(readSave({ ...good, chain: undefined, acids: undefined })).toEqual(good)
     expect(readSave({ ...good, discovered: ['CO', 'XX', 3] })?.discovered).toEqual(['CO'])
   })
 })

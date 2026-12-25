@@ -1,7 +1,8 @@
-import { incomeOf, storeOf } from '../rules/energy'
+import type { AcidName } from '../rules/acids'
+import { CHAIN } from '../rules/balance'
 import { nearestGoal } from '../rules/goals'
 import { stageOf, type Stage } from '../rules/molecules'
-import type { Player } from '../rules/player'
+import { incomeFor, storeFor, type Player } from '../rules/player'
 import { texts } from '../texts/en'
 import { theme } from '../view/theme'
 import { element, setText } from './dom'
@@ -26,7 +27,7 @@ export class Hud {
   private readonly pause: RoundButton
   private readonly steps: HTMLElement[]
   private readonly stageName = element('b')
-  private shownFormula = ''
+  private shownPlayer = ''
   private shownLevel = -1
 
   constructor(parent: HTMLElement, { onPause, onHelp }: { onPause: () => void; onHelp: () => void }) {
@@ -69,21 +70,22 @@ export class Hud {
   }
 
   update(player: Player, time: number): void {
-    const store = storeOf(player.molecule.atoms)
+    const store = storeFor(player)
     setText(this.amount, `${Math.floor(player.energy)} / ${store}`)
-    const level = Math.round((player.energy / store) * 200) / 2
+    const level = Math.min(100, Math.round((player.energy / store) * 200) / 2)
     if (level !== this.shownLevel) {
       this.shownLevel = level
       this.level.style.transform = `translateY(${100 - level}%)`
     }
     this.hint.classList.toggle('gone', time > HINT_TIME)
 
-    const { formula, atoms } = player.molecule
-    if (formula === this.shownFormula) return
-    this.shownFormula = formula
-    setText(this.income, texts.income(incomeOf(atoms)))
+    const now = `${player.molecule.formula} ${player.chain.join()}`
+    if (now === this.shownPlayer) return
+    this.shownPlayer = now
+    setText(this.income, texts.income(incomeFor(player)))
     this.showStage(STAGES.indexOf(stageOf(player.molecule)))
-    this.showGoal(player)
+    if (player.chain.length > 0) this.showChain(player.chain)
+    else this.showGoal(player)
   }
 
   private showStage(now: number): void {
@@ -95,14 +97,32 @@ export class Hud {
     })
   }
 
+  private showChain(chain: readonly AcidName[]): void {
+    const { length } = chain
+    const [first = 'glycine'] = chain
+    const name =
+      length === CHAIN.length ? texts.protein : length > 1 ? texts.peptide(length) : texts.aminoAcids[first]
+    setText(this.goalName, name)
+    setText(this.goalNote, texts.chainNote(length, CHAIN.length))
+    this.slots.setAttribute('role', 'img')
+    this.slots.setAttribute('aria-label', texts.chainSlots(length, CHAIN.length))
+    const group = element('span')
+    for (let i = 0; i < CHAIN.length; i++) {
+      const acid = chain[i]
+      const slot = element('i', acid ? 'full' : '')
+      slot.style.setProperty('--colour', theme.acids[acid ?? 'glycine'])
+      group.append(slot)
+    }
+    this.slots.replaceChildren(group)
+  }
+
   private showGoal({ molecule }: Player): void {
     const goal = nearestGoal(molecule.atoms)
     const [first = 'O'] = molecule.atoms
     const alone = molecule.atoms.length === 1
-    const isGoal = stageOf(molecule) === 'aminoAcid'
     const name = alone ? texts.atoms[first].toLowerCase() : molecule.name
     setText(this.goalName, molecule.formula)
-    setText(this.goalNote, isGoal ? name : texts.nearest(name, texts.aminoAcids[goal.name]))
+    setText(this.goalNote, texts.nearest(name, texts.aminoAcids[goal.name]))
     this.slots.setAttribute('role', 'img')
     this.slots.setAttribute(
       'aria-label',

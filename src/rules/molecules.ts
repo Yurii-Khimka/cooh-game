@@ -40,6 +40,23 @@ export function reactionOf(molecule: Molecule, kind: AtomKind): Reaction | null 
   return found ? { result: found[0], out: found[1] } : null
 }
 
+const countsKey = (atoms: readonly AtomKind[]): string => [...atoms].sort().join('')
+const byCounts = new Map<string, string>()
+
+/** What is left when an atom is knocked out. Only real molecules may stay; null when there is no such way. */
+export function knockOutPlan(molecule: Molecule, luck: number): { result: string; out: AtomKind } | null {
+  if (byCounts.size === 0) {
+    for (const formula of Object.keys(MOLECULE_TABLE)) {
+      byCounts.set(countsKey(moleculeOf(formula).atoms), formula)
+    }
+  }
+  const plans = molecule.atoms.flatMap((out, i) => {
+    const result = byCounts.get(countsKey(molecule.atoms.filter((_, other) => other !== i)))
+    return result ? [{ result, out }] : []
+  })
+  return plans[Math.floor(luck * plans.length)] ?? null
+}
+
 export type Stage = 'atom' | 'molecule' | 'aminoAcid'
 
 export function stageOf({ name, atoms }: Molecule): Stage {

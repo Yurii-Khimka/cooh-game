@@ -4,16 +4,24 @@ import { forecast } from '../rules/joining'
 import { stageOf } from '../rules/molecules'
 import type { Size } from '../rules/motion'
 import type { Player } from '../rules/player'
+import { enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
 import { texts } from '../texts/en'
 import { theme } from '../view/theme'
 import { element, setText } from './dom'
 
+interface Point {
+  x: number
+  y: number
+}
+
 const GAP = 18
+/** The hint at the bottom stays free. */
+const HINT_ROOM = 72
 /** The card is never wider or higher than this; the same as in style.css. */
 const CARD: Size = { width: 260, height: 150 }
 
-/** A small card about the atom under the cursor. */
-export class AtomCard {
+/** A small card about the atom or the amino acid under the cursor. */
+export class PointCard {
   private readonly name = element('b')
   private readonly gives = element('span')
   private readonly result = element('span')
@@ -21,7 +29,7 @@ export class AtomCard {
   private readonly note = element('small')
   private readonly node = element(
     'div',
-    'atom-card glass',
+    'point-card glass',
     this.name,
     this.gives,
     this.result,
@@ -38,7 +46,21 @@ export class AtomCard {
     if (!this.node.hidden) this.node.hidden = true
   }
 
-  show(atom: Atom, player: Player, cursor: { x: number; y: number }, screen: Size): void {
+  showAcid({ name }: Acid, player: Player, cursor: Point, screen: Size): void {
+    const words = texts.card.acid
+    const plan = forecastAcid(player)
+    setText(this.name, `${words.title} · ${texts.aminoAcids[name]}`)
+    this.name.style.color = theme.acids[name]
+    setText(this.gives, words.gives)
+    const reason = player.chain.length === 0 ? words.notYet : words.full
+    setText(this.result, plan ? texts.acidPlan(plan.price) : reason)
+    setText(this.chance, plan ? texts.chance(plan.chance) : '')
+    const poor = plan && !plan.isEnough
+    setText(this.note, !plan ? '' : poor ? texts.acidPoor(enoughFor(plan.price)) : texts.card.halfBack)
+    this.place(cursor, screen)
+  }
+
+  showAtom(atom: Atom, player: Player, cursor: Point, screen: Size): void {
     const plan = forecast(player, atom.kind)
     const words = texts.card
     setText(this.name, `${texts.atoms[atom.kind]} · ${atom.kind}`)
@@ -59,9 +81,13 @@ export class AtomCard {
       setText(this.chance, '')
       setText(this.note, '')
     }
+    this.place(cursor, screen)
+  }
+
+  private place(cursor: Point, screen: Size): void {
     this.node.hidden = false
     const x = cursor.x + GAP + CARD.width > screen.width ? cursor.x - GAP - CARD.width : cursor.x + GAP
-    const y = Math.min(cursor.y + GAP, screen.height - CARD.height)
+    const y = Math.min(cursor.y + GAP, screen.height - CARD.height - HINT_ROOM)
     this.node.style.transform = `translate(${Math.max(8, x)}px, ${Math.max(8, y)}px)`
   }
 }

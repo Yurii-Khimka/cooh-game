@@ -1,9 +1,9 @@
-import { createAtom, type Atom, type AtomKind, type Atoms } from './atoms'
+import type { Atom, AtomKind, Atoms } from './atoms'
 import { JOINING } from './balance'
 import { chanceOf, priceOf } from './energy'
 import { reactionOf, type Reaction } from './molecules'
 import type { Lead } from './motion'
-import { addEnergy, become, type News, type Player } from './player'
+import { addEnergy, become, distanceTo, looseAtom, type News, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 
@@ -12,7 +12,7 @@ export const TIE = {
   attempt: { lasts: { from: 1.4, to: 3.2 }, spin: 3, gap: 4, shake: { size: 2, speed: 30 }, flyAway: 120 },
   latch: { chance: 0.45, lasts: { from: 2, to: 6 }, spin: 1.2, gap: 6, flyAway: 110 },
   /** Seconds in which the player and an atom do not touch each other again. */
-  rest: { failed: 2.5, left: 4, noPlace: 2, bounced: 0.6, knockedOut: 4 },
+  rest: { failed: 2.5, left: 4, noPlace: 2, bounced: 0.6 },
   bounceSpeed: 40,
 } as const
 
@@ -32,7 +32,7 @@ export function forecast(
 export function stepJoining(player: Player, water: Atoms, lead: Lead, random: Random, news: News[]): void {
   if (player.latched.length > 0) stepLatched(player, water, random, news)
   if (player.attempt) stepAttempt(player, water, random, news)
-  else touch(player, water, lead !== null, random, news)
+  else if (!player.bonding) touch(player, water, lead !== null, random, news)
 }
 
 function stepAttempt(player: Player, water: Atoms, random: Random, news: News[]): void {
@@ -84,7 +84,7 @@ function touch(player: Player, water: Atoms, led: boolean, random: Random, news:
   for (const atom of water.list) {
     if (atom.tied || atom.held || atom.pair || atom.rest > 0) continue
     const angle = Math.atan2(atom.y - player.y, atom.x - player.x)
-    if (Math.hypot(atom.x - player.x, atom.y - player.y) >= player.radius + atom.radius) continue
+    if (distanceTo(player, atom) >= atom.radius) continue
 
     const plan = forecast(player, atom.kind)
     if (plan && led) return startTry(player, atom, angle, plan, random)
@@ -121,25 +121,15 @@ function join(player: Player, water: Atoms, atom: Atom, news: News[]): boolean {
   const reaction = reactionOf(from, atom.kind)
   if (!reaction) return false
   water.list = water.list.filter((other) => other !== atom)
-  become(player, reaction.result)
-  if (reaction.out) knockOut(player, water, reaction.out, atom)
+  const angle = Math.atan2(atom.y - player.y, atom.x - player.x)
+  if (reaction.out) looseAtom(player, water, reaction.result, reaction.out, angle)
+  else become(player, reaction.result)
 
   const to = player.molecule
   const isDiscovery = to.stable && !player.discovered.has(to.formula)
   if (isDiscovery) player.discovered.add(to.formula)
   news.push({ type: 'joined', kind: atom.kind, out: reaction.out, from, to, isDiscovery })
   return true
-}
-
-/** The atom that lost its place swims away on the other side. */
-function knockOut(player: Player, water: Atoms, kind: AtomKind, newcomer: Atom): void {
-  const angle = Math.atan2(player.y - newcomer.y, player.x - newcomer.x)
-  const atom = createAtom(kind, player.x, player.y)
-  placeAt(player, atom, angle, TIE.latch.gap)
-  atom.fromX = atom.x
-  atom.fromY = atom.y
-  letGo(atom, angle, TIE.latch.flyAway, TIE.rest.knockedOut)
-  water.list.push(atom)
 }
 
 function letGo(atom: Atom, angle: number, speed: number, rest: number): void {

@@ -226,6 +226,11 @@ em {
   display: block;
 }
 
+/* Names start with a capital letter. */
+.goal > b::first-letter {
+  text-transform: uppercase;
+}
+
 .goal > span {
   color: var(--muted);
   font-size: 13px;
@@ -327,8 +332,8 @@ em {
   transition-duration: 0.2s;
 }
 
-/* The atom under the cursor. */
-.atom-card {
+/* The atom or the amino acid under the cursor. */
+.point-card {
   position: absolute;
   top: 0;
   left: 0;
@@ -338,25 +343,25 @@ em {
   pointer-events: none;
 }
 
-.atom-card > * {
+.point-card > * {
   display: block;
 }
 
-.atom-card[hidden] {
+.point-card[hidden] {
   display: none;
 }
 
-.atom-card span {
+.point-card span {
   color: #c6dae2;
 }
 
-.atom-card em {
+.point-card em {
   margin-top: 4px;
   color: #ffd58f;
   font-weight: 600;
 }
 
-.atom-card small {
+.point-card small {
   color: var(--muted);
   font-size: 13px;
 }

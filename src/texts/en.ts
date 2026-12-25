@@ -14,6 +14,16 @@ export const texts = {
   noPlace: (kind: string) => `no place for ${kind} now`,
   full: 'an amino acid does not take atoms',
 
+  acidPlan: (price: number) => `joins your chain · ${price} energy`,
+  acidPoor: (energy: number) => `needs at least ${energy} energy`,
+  acidBorn: (name: string) => `an amino acid was born: ${name}`,
+  pushed: (name: string) => `${name} pushed you away`,
+  knockedOut: (name: string, kind: string) => `${name} knocked out ${kind}`,
+  peptideBond: 'A peptide bond',
+  acidJoined: (name: string, length: number, all: number) =>
+    `${name} joined your chain · ${length} of ${all}`,
+  proteinReady: ['Protein', 'Ten amino acids hold together'],
+
   discovered: (name: string) => `Discovered: ${name}`,
   joinedYou: (kind: string) => `${kind} joined you`,
   placeTaken: (kind: string, out: string) => `${kind} took the place of ${out.toLowerCase()}`,
@@ -30,7 +40,11 @@ export const texts = {
   stagesLabel: 'Stages of life',
   stages: ['Atom', 'Molecule', 'Amino acid', 'Organelle', 'Cell', 'Organism'],
   atoms: { H: 'Hydrogen', O: 'Oxygen', C: 'Carbon', N: 'Nitrogen' },
-  aminoAcids: { glycine: 'glycine', alanine: 'alanine', serine: 'serine' },
+  aminoAcids: { glycine: 'glycine', alanine: 'alanine', serine: 'serine', valine: 'valine' },
+  peptide: (length: number) => `Peptide × ${length}`,
+  protein: 'Protein',
+  chainNote: (length: number, all: number) => `amino acids ${length} of ${all} · next: organelle`,
+  chainSlots: (length: number, all: number) => `Amino acids ${length} of ${all}`,
   nearest: (name: string, goal: string) => `${name} · nearest: ${goal}`,
   collected: (atom: string, have: number, need: number) => `${atom} ${have} of ${need}`,
 
@@ -38,7 +52,7 @@ export const texts = {
   resume: 'Continue',
   fullScreen: 'Full screen',
   leaveFullScreen: 'Leave full screen',
-  steeringHint: 'Hold the mouse to lead the atom · space to pause',
+  steeringHint: 'Hold the mouse to swim · space to pause',
   paused: 'Paused · point at an atom to see its chance · space to continue',
 
   /** The card of the atom under the cursor. */
@@ -52,6 +66,12 @@ export const texts = {
     inPair: 'It is in a pair now: wait until they part',
     hopeless: 'Less than 60% of the price: almost no chance',
     first: 'The first try always holds',
+    acid: {
+      title: 'Amino acid',
+      gives: 'Gives +0.2 energy per second and more room for energy',
+      notYet: 'It pushes you away until you are an amino acid too',
+      full: 'Your chain is complete',
+    },
     halfBack: 'If it lets go, half of the energy comes back',
   },
 
@@ -64,6 +84,7 @@ export const texts = {
       'Swim into an atom to join it. More energy means a better chance.',
       'If it lets go, half of the energy comes back.',
       'A new atom can take the place of an old one. You can never get stuck.',
+      'Become an amino acid, then join ten of them into a chain.',
       'Energy grows a little even while you are away.',
     ],
     back: 'Back to the water',

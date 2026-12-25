@@ -50,6 +50,21 @@ export const theme = {
   /** Three soft ribbons that bring energy from the source to the player. */
   stream: { colour: '#96E6F0', count: 3 },
   paleMolecules: { colour: '#9FD8E6', count: 12 },
+  acids: { glycine: '#8FE3F0', alanine: '#F2B880', serine: '#B8A6F5', valine: '#9BE0B0' },
+  acid: {
+    glow: 0.3,
+    bond: 'rgba(169, 240, 245, 0.7)',
+    nameSize: 12,
+    nameColour: '#DDEFF4',
+    nameGap: 3,
+  },
+  chain: {
+    bond: { colour: '#FFD68C', width: 3, from: 0.85, to: 0.85 },
+    /** Inside the balls of a chain: small atoms and thin lines, so ten molecules stay calm. */
+    atomSize: 0.55,
+    lineSize: 0.5,
+    sway: { angle: 0.06, speed: 0.5 },
+  },
   aim: {
     /** The nearest atom shows its chance from this distance between the edges. */
     reach: 170,

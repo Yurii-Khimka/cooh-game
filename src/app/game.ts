@@ -1,21 +1,26 @@
 import { Application } from 'pixi.js'
-import { AtomCard } from '../hud/atomCard'
 import { HelpCard } from '../hud/helpCard'
 import { Hud } from '../hud/hud'
 import { Notices } from '../hud/notices'
+import { PointCard } from '../hud/pointCard'
+import type { AcidName } from '../rules/acids'
 import type { Atom } from '../rules/atoms'
+import { CHAIN } from '../rules/balance'
 import { priceOf } from '../rules/energy'
 import { forecast } from '../rules/joining'
 import { stageOf } from '../rules/molecules'
 import type { Body } from '../rules/motion'
-import { SHELL_EXTRA, type Joined, type News } from '../rules/player'
+import { become, distanceTo, SHELL_EXTRA, storeFor, type Joined, type News } from '../rules/player'
 import { createRandom } from '../rules/random'
 import { growWhileAway, restore, saveOf, type Save } from '../rules/save'
 import { STEP, StepClock, toSeconds } from '../rules/time'
+import { createAcid, enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
 import { createWorld, resizeWorld, stepWorld, type World } from '../rules/world'
 import { texts } from '../texts/en'
-import { AimView } from '../view/aimView'
+import { AcidsView } from '../view/acidsView'
+import { AimView, type Aim } from '../view/aimView'
 import { AtomsView } from '../view/atomsView'
+import { ChainView } from '../view/chainView'
 import { JoyView } from '../view/joyView'
 import { PlayerView } from '../view/playerView'
 import { SparksView } from '../view/sparksView'
@@ -34,6 +39,13 @@ const SAVE_EVERY = 5000
 /** The cursor is over an atom when it is this close to its edge. */
 const POINT_MARGIN = 12
 
+/** Something the player can try to join. */
+interface Target {
+  target: Body
+  chance: number
+  note: string
+}
+
 type FrameListener = (elapsedMs: number) => void
 
 /** Puts the game together: the world, the layers on the screen and the main loop. */
@@ -44,14 +56,16 @@ export class Game {
   private readonly shown: Body
   private readonly sparksView = new SparksView()
   private readonly atomsView = new AtomsView()
+  private readonly acidsView = new AcidsView()
   private readonly playerView = new PlayerView()
+  private readonly chainView = new ChainView()
   private readonly aimView = new AimView()
   private readonly joyView = new JoyView()
   private readonly whispers = new Whispers()
   private readonly hud: Hud
   private readonly notices: Notices
   private readonly help: HelpCard
-  private readonly atomCard: AtomCard
+  private readonly card: PointCard
   private savedAt = Date.now()
   private sinceSave = 0
   private canSave = true
@@ -70,13 +84,15 @@ export class Game {
     this.shown = { ...world.player }
     this.hud = new Hud(parent, { onPause: () => this.togglePause(), onHelp: () => this.help.open() })
     this.notices = new Notices(parent)
-    this.atomCard = new AtomCard(parent)
+    this.card = new PointCard(parent)
     this.help = new HelpCard(parent, () => this.startAgain())
     pixi.stage.addChild(
       water,
       this.sparksView,
       this.atomsView,
+      this.acidsView,
       this.playerView,
+      this.chainView,
       this.aimView,
       this.joyView,
       this.whispers,
@@ -133,6 +149,16 @@ export class Game {
     this.speed = this.speed === 1 ? FAST_PLAY : 1
   }
 
+  /** Makes the long way short: first the amino acid, then full energy and amino acids near. Not for players. */
+  skipAhead(): void {
+    const { player, acids, size } = this.world
+    if (player.chain.length === 0) become(player, 'NH₂CH₂COOH')
+    player.energy = storeFor(player)
+    for (const [i, name] of (['alanine', 'serine', 'valine'] as const).entries()) {
+      if (acids.length < 3) acids.push(createAcid(name, size.width * (0.2 + 0.3 * i), size.height * 0.75))
+    }
+  }
+
   /** Continues from the save, and adds the energy for the time away. */
   private comeBack(): void {
     const save = storage.read()
@@ -148,7 +174,7 @@ export class Game {
 
   private load(save: Save): void {
     this.world = createWorld(this.world.size, this.random)
-    restore(this.world, save)
+    restore(this.world, save, this.random)
     this.savedAt = save.savedAt
   }
 
@@ -196,27 +222,34 @@ export class Game {
     const between = this.clock.advance(seconds * this.speed, () =>
       stepWorld(this.world, this.pointer.lead, this.random),
     )
-    const { player, atoms, sparks, size, news } = this.world
+    const { player, atoms, acids, sparks, size, news } = this.world
     const time = this.world.time + (between - 1) * STEP
     Object.assign(this.shown, placeBetween(player, between))
 
     for (const item of news) this.tell(item)
+    // A new part is dear: it is saved at once, not only when the page closes.
+    if (news.some(({ type }) => type === 'joined' || type === 'acidJoined')) this.save()
     news.length = 0
 
-    const ready =
-      stageOf(player.molecule) !== 'aminoAcid' && player.energy >= priceOf('H', player.molecule.atoms)
-    const tried = player.attempt?.atom ?? null
+    const isReady =
+      player.chain.length > 0
+        ? (forecastAcid(player)?.isEnough ?? false)
+        : player.energy >= priceOf('H', player.molecule.atoms)
+    const trial = player.attempt ?? player.bonding
+    const tried = player.attempt?.atom ?? player.bonding?.acid ?? null
     const triedPlace = tried && placeBetween(tried, between)
     this.water.update(time, seconds, this.shown, size)
     this.sparksView.update(sparks.list, between)
     this.atomsView.update(atoms.list, between)
-    this.playerView.update(player, time, seconds, this.shown, ready, triedPlace)
+    this.playerView.update(player, time, seconds, this.shown, isReady, triedPlace)
+    this.acidsView.update(acids, between, time)
+    this.chainView.update(player.chain, time, seconds, this.shown, triedPlace)
     this.showAim(between)
-    this.aimView.showWaiting(texts.chance(player.attempt?.chance ?? 0), triedPlace)
+    this.aimView.showWaiting(texts.chance(trial?.chance ?? 0), triedPlace, tried?.radius ?? 0)
     this.joyView.update(seconds, size)
     this.whispers.update(seconds)
     this.hud.update(player, time)
-    this.showAtomCard()
+    this.showCard()
     this.sinceSave += elapsedMs
     if (this.sinceSave > SAVE_EVERY) this.save()
     for (const listener of this.listeners) listener(elapsedMs)
@@ -243,6 +276,22 @@ export class Game {
         const isFull = stageOf(this.world.player.molecule) === 'aminoAcid'
         return this.whispers.say(isFull ? texts.full : texts.noPlace(news.kind), news.x, news.y - 26, quiet)
       }
+      case 'acidBorn':
+        return this.whispers.say(
+          texts.acidBorn(texts.aminoAcids[news.name]),
+          news.x,
+          news.y - 78,
+          theme.joy.gold,
+        )
+      case 'acidTooDear':
+        return this.whispers.say(texts.acidPoor(news.energy), news.x, news.y - 72, quiet)
+      case 'pushed': {
+        const name = texts.aminoAcids[news.name]
+        const words = news.out ? texts.knockedOut(name, news.out) : texts.pushed(name)
+        return this.whispers.say(words, news.x, news.y - 72, quiet)
+      }
+      case 'acidJoined':
+        return this.tellAcidJoined(news.name, news.length)
       case 'income': {
         // Around the player, each time on another side.
         const angle = this.world.time * 2.4
@@ -279,55 +328,92 @@ export class Game {
     }
   }
 
+  private tellAcidJoined(acid: AcidName, length: number): void {
+    const { x, y } = this.shown
+    const isWhole = length === CHAIN.length
+    this.joyView.celebrate(x, y, theme.acids[acid], isWhole)
+    this.notices.bubble({
+      sign: `${length}`,
+      colour: theme.acids[acid],
+      title: texts.peptideBond,
+      note: texts.acidJoined(texts.aminoAcids[acid], length, CHAIN.length),
+    })
+    if (!isWhole) return
+    const [title, note] = texts.proteinReady
+    this.notices.moment(title, note)
+  }
+
   private sayAbove(words: string, colour: string): void {
     const { x, y } = this.shown
     this.whispers.say(words, x, y - this.world.player.radius - 30, colour)
   }
 
-  /** The dotted line to the nearest atom that has a place, while the player steers. */
+  /** The dotted line to the nearest thing that can join, while the player steers. */
   private showAim(between: number): void {
-    const { player, atoms, size } = this.world
-    const target = this.pointer.lead && !player.attempt ? this.nearestAtom(atoms.list) : null
-    const plan = target && forecast(player, target.kind)
-    if (!target || !plan) return this.aimView.show(null, size.width)
-    const { chance, price, reaction } = plan
-    const note = reaction.out
-      ? texts.placePlan(target.kind, reaction.out, price)
-      : texts.joinPlan(player.molecule.formula, reaction.result, price)
+    const { player, atoms, acids, size } = this.world
+    if (!this.pointer.lead || player.attempt || player.bonding) return this.aimView.show(null, size.width)
+    const aim = player.chain.length > 0 ? this.aimAtAcid(acids) : this.aimAtAtom(atoms.list)
+    if (!aim) return this.aimView.show(null, size.width)
+    const { target, chance, note } = aim
     const to = placeBetween(target, between)
-    // The line starts at the shell, so it does not cross the atoms inside.
+    // The line starts at the edge, so it does not cross the player.
     const distance = Math.hypot(to.x - this.shown.x, to.y - this.shown.y) || 1
-    const part = Math.min(1, (player.radius + SHELL_EXTRA) / distance)
+    const edge = player.chain.length > 1 ? player.radius : player.radius + SHELL_EXTRA
+    const part = Math.min(1, edge / distance)
     const from = {
       x: this.shown.x + (to.x - this.shown.x) * part,
       y: this.shown.y + (to.y - this.shown.y) * part,
     }
-    this.aimView.show({ from, to, chance, title: texts.chance(chance), note }, size.width)
+    const line: Aim = { from, to, size: target.radius, chance, title: texts.chance(chance), note }
+    this.aimView.show(line, size.width)
   }
 
-  /** The card of the atom under the free cursor. */
-  private showAtomCard(): void {
-    const { hover } = this.pointer
-    const { atoms, player, size } = this.world
-    const near = ({ x, y, radius }: Atom): boolean =>
-      hover !== null && Math.hypot(x - hover.x, y - hover.y) < radius + POINT_MARGIN
-    const atom = this.help.isOpen
-      ? undefined
-      : atoms.list.find((candidate) => !candidate.tied && near(candidate))
-    if (hover && atom) this.atomCard.show(atom, player, hover, size)
-    else this.atomCard.hide()
-  }
-
-  private nearestAtom(list: readonly Atom[]): Atom | null {
+  private aimAtAtom(list: readonly Atom[]): Target | null {
     const { player } = this.world
-    let best: Atom | null = null
-    let least = player.radius + theme.aim.reach
-    for (const atom of list) {
-      if (atom.tied || atom.held || atom.pair || !forecast(player, atom.kind)) continue
-      const distance = Math.hypot(atom.x - player.x, atom.y - player.y) - atom.radius
-      if (distance < least) [least, best] = [distance, atom]
+    const isFree = (atom: Atom): boolean => !atom.tied && !atom.held && !atom.pair
+    const target = this.nearest(list.filter((atom) => isFree(atom) && forecast(player, atom.kind)))
+    const plan = target && forecast(player, target.kind)
+    if (!target || !plan) return null
+    const { chance, price, reaction } = plan
+    const note = reaction.out
+      ? texts.placePlan(target.kind, reaction.out, price)
+      : texts.joinPlan(player.molecule.formula, reaction.result, price)
+    return { target, chance, note }
+  }
+
+  private aimAtAcid(acids: readonly Acid[]): Target | null {
+    const target = this.nearest(acids.filter(({ away }) => away <= 0))
+    const plan = target && forecastAcid(this.world.player)
+    if (!target || !plan) return null
+    const { chance, price, isEnough } = plan
+    const note = isEnough ? texts.acidPlan(price) : texts.acidPoor(enoughFor(price))
+    return { target, chance: isEnough ? chance : 0, note }
+  }
+
+  private nearest<T extends Body>(list: readonly T[]): T | null {
+    let best: T | null = null
+    let least: number = theme.aim.reach
+    for (const body of list) {
+      const distance = distanceTo(this.world.player, body) - body.radius
+      if (distance < least) [least, best] = [distance, body]
     }
     return best
+  }
+
+  /** The card of the atom or the amino acid under the free cursor. */
+  private showCard(): void {
+    const { hover } = this.pointer
+    const { atoms, acids, player, size } = this.world
+    if (!hover || this.help.isOpen) return this.card.hide()
+    const isNear = ({ x, y, radius }: Body): boolean =>
+      Math.hypot(x - hover.x, y - hover.y) < radius + POINT_MARGIN
+    const atom = atoms.list.find((candidate) => !candidate.tied && isNear(candidate))
+    if (atom) return this.card.showAtom(atom, player, hover, size)
+    const acid = acids.find(
+      (candidate) => candidate.away <= 0 && candidate !== player.bonding?.acid && isNear(candidate),
+    )
+    if (acid) this.card.showAcid(acid, player, hover, size)
+    else this.card.hide()
   }
 
   private layOut(): void {

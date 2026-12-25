@@ -13,6 +13,16 @@ export const BALANCE = {
   store: { timesDearestAtom: 1.4, perCarbon: 200 },
 } as const
 
+/** The chain of amino acids. Source: 06_ENERGY_MATH.md → Balance for v0.1. */
+export const CHAIN = {
+  /** So many amino acids make a protein. */
+  length: 10,
+  joinPrice: 1800,
+  growthPerAcid: 0.5,
+  storeTimesPrice: 1.4,
+  incomePerAcid: 0.2,
+} as const
+
 /** Chance and price of a try. `r` is the energy of the player divided by the price. */
 export const JOINING = {
   /** Below this r a try is almost hopeless. */
