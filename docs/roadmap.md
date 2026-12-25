@@ -36,7 +36,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [ ] **1.14 First performance audit** (QA)
 
 ### C. New stages
-- [ ] **1.15 Organelle** (Developer) — *needs B-2 and the owner's yes to D-18.*
+- [ ] **1.15 Organelle** (Developer) — *needs B-2.*
 - [ ] **1.16 Cell** (Developer) — *needs B-2.*
 - [ ] **1.17 Cell fights with NPCs** (Game Designer → Developer) — *Q-04.*
 
@@ -64,5 +64,5 @@ The Planner takes these when a task needs them.
 
 - **B-1 Bond matrix / database of real molecules** (Game Designer) — *Q-01, Q-07.* Needed for 1.9.
 - **B-2 Design of the organelle stage, then the cell, then the organism** (Game Designer) — *Q-02, Q-05.* Needed for 1.15.
-- **B-3 Energy balance table** (Game Designer) — *Q-03.* The way to the first cell is calculated (`discovering/06_ENERGY_MATH.md`, D-18 waits for the owner). Left: fights, sectors, organisms.
+- **B-3 Energy balance table** (Game Designer) — *Q-03.* The way to the first cell is calculated (`discovering/06_ENERGY_MATH.md`, D-18). Left: fights, sectors, organisms.
 - **B-4 Softer outline of the amino acid** (Game Designer) — a blurred shape in place of the clear frame. An experiment, the owner has not decided. *Q-12.*

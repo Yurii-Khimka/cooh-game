@@ -3,7 +3,7 @@
 
 ## 2026-12-25 — docs(design): balance the first cell to 20 hours, set the v0.1 scope
 
-- Proposed numbers from the first amino acid to the first cell, checked with a simulation (D-18).
+- Numbers from the first amino acid to the first cell, checked with a simulation (D-18).
 - v0.1: sign-up and donate button, no map (D-17). Q-08 closed; Q-02 and Q-03 made smaller.
 - Motion must feel the same on every screen (D-19).
 - `main` exists and is the default branch.
