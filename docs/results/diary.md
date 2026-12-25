@@ -25,4 +25,4 @@ All four steps of the plan.
 - Not checked: Safari, Firefox
 
 ## Owner's play test
-Waits.
+- 2026-12-25: approved («Так, зливай»). The question about "Start again" is still open.
