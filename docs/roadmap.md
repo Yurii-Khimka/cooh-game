@@ -38,7 +38,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 ### C. New stages
 - [x] **1.22 Concept: forms, interface, notifications** (Game Designer) — `docs/research/concepts-v1/`. Approved 2026-12-25.
 - [x] **1.23 New interface, notifications and full screen** (Developer) — build 1.5 and 1.7 in this style at once. Built with 1.5: the drop, stages, goal, whispers, pause, full screen. Built with 1.6: bubbles and moments. The help button came with 1.7. The sound button came with 1.12. The diary came last.
-- [→] **1.15 Organelle** (Developer) — ten looks, random.
+- [x] **1.15 Organelle** (Developer) — ten looks, random.
 - [ ] **1.16 Cell** (Developer) — ten looks, random.
 - [~] **1.17 Cell fights with NPCs** — cancelled 2026-12-25 (D-20)
 - [ ] **1.24 Organism generator** (Developer) — seed, ten families, parameters.

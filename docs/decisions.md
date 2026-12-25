@@ -169,7 +169,7 @@ The look of the organelle, cell and organism; the interface and notifications; t
 
 ### D-38 · Four organelles — `CONFIRMED` 2026-12-25
 **Owner:** «роби 4 типи органел за цією пропозицією.»
-**Means:** the most common amino acid of the chain decides the organelle. Q-02 is closed. The size of each extra came from a simulation later and waits for the owner's yes.
+**Means:** the most common amino acid of the chain decides the organelle. Q-02 is closed. The size of each extra came from a simulation; the owner approved the numbers («Так, зливай»).
 **Details:** `discovering/02_STAGES.md` → *Organelles*, `discovering/06_ENERGY_MATH.md` → *Organelles*
 
 ---

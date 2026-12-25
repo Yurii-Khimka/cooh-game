@@ -26,4 +26,4 @@ All four steps of the plan. Pictures: `docs/previews/organelle-and-music/` (pict
 - Not checked: how the music sounds to a person — the owner listens; Safari, Firefox
 
 ## Owner's play test
-Waits.
+- 2026-12-25: approved («Так, зливай»), with the numbers and the 23 hours named in the question.
