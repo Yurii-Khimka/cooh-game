@@ -5,7 +5,7 @@ _Date: 2026-12-25_
 All four steps of the plan, and the fix for the amino acids.
 
 ## Decisions Made
-- **An amino acid knocks out an atom only when the player steers into it, 10%** (D-36, waits for the owner). It was 25% at every touch.
+- **An amino acid knocks out an atom only when the player steers into it, 10%** (D-36). It was 25% at every touch.
 - **A new molecule comes about every 8 minutes** (D-36). The prototype's number made the first stage half an hour long.
 - **Only real molecules swim in the water**, stable ones of 3 to 5 atoms. The prototype had random sets.
 - **Defence is shown next to the income** from the first meeting on. It has no use yet except in meetings.
@@ -28,4 +28,4 @@ All four steps of the plan, and the fix for the amino acids.
 - Screenshots: `docs/previews/meeting-molecules/`
 
 ## Owner's play test
-Waits.
+- 2026-12-25: approved («Так, зливай»).
