@@ -2,6 +2,22 @@
 
 The planet is divided into **hexagonal sectors**.
 
+**The map is not shown in v0.1, but it already exists in the data:** every new player gets a home sector, and every organism belongs to a sector.
+
+## Size of the planet — PROPOSED
+**2,562 sectors: 2,550 hexagons and 12 pentagons.** A ball cannot be covered with hexagons alone; it always needs exactly 12 pentagons. We make them special places, for example hot springs.
+
+| Sectors | Places (20 in a sector) | |
+|---|---|---|
+| 642 | 12,840 | full too soon |
+| **2,562** | **51,240** | **enough for the start, and still easy to see on a small ball** |
+| 10,242 | 204,840 | too empty for a new game |
+
+- **A new player gets the nearest free sector to the starting point.** The living area grows like a spot, so players have neighbours, not an empty planet.
+- All organisms of a player live in the home sector until moving exists.
+- When every sector has an owner, new players share sectors, up to 20 players in each. After that a second planet opens.
+- The size can still change cheaply until the map is shown to players.
+
 The main idea: a sector's energy is shared by everyone who lives there. So good land does not mean faster growth — a rich sector gets crowded.
 
 ## Sector
@@ -16,7 +32,7 @@ The player can go to any sector, but only one step at a time, into a neighbourin
 How many molecules, amino acids, organelles, cells and organisms live in each sector.
 
 ## Eviction
-- From the cell stage on, a player can attack neighbours and push them out.
+- A player's organism can attack neighbours and push them out (once fights exist).
 - The share of the evicted player is divided among those who stay.
 - The evicted player cannot come back to that sector for a few hours (starting value: **3 hours**).
 
