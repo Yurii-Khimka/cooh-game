@@ -4,6 +4,7 @@ import type { Random } from '../../rules/random'
 import { theme } from '../theme'
 import { Backdrop } from './backdrop'
 import { Currents } from './currents'
+import { placeEnergyLight } from './energyLight'
 import { EnergyStream } from './energyStream'
 import { PaleMolecules } from './paleMolecules'
 
@@ -15,10 +16,8 @@ export class Water extends Container {
     radius: Math.max(width, height) * theme.water.radius,
     stops: theme.water.stops,
   }))
-  private readonly light = new Backdrop(({ height }) => ({
-    x: 0,
-    y: height / 2,
-    radius: height * theme.energySource.radius,
+  private readonly light = new Backdrop((size) => ({
+    ...placeEnergyLight(size),
     stops: theme.energySource.stops,
   }))
   private readonly currents = new Currents()

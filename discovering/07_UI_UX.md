@@ -66,7 +66,7 @@ Three levels. The calmer the news, the smaller the sign.
 - "Start again" is the only question that stops the game.
 
 ## Visual style
-Dark water, glass bubble atoms, light currents, pale molecule shapes in the background, a warm light on the left as the energy source.
+Dark water, glass bubble atoms, light currents, pale molecule shapes in the background, a warm light on the left as the energy source. In a narrow window the light moves further to the left; it must never end with a visible line.
 
 Fonts: **Unbounded** (names, numbers, atom letters) and **Inter** (everything else).
 

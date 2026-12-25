@@ -29,4 +29,4 @@ All six steps of the plan.
 - Look compared next to the prototype: `docs/previews/water-and-atom/`
 
 ## Owner's play test
-Waits.
+- 2026-12-25: in a narrow window the warm light was cut by a straight line (the prototype has it too). Fixed: the light moves to the left and fades out softly.
