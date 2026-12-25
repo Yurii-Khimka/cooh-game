@@ -28,4 +28,4 @@ All four steps of the plan.
 - Screenshots: `docs/previews/saving-and-help/`
 
 ## Owner's play test
-Waits.
+- 2026-12-25: approved («Так, зливай»).

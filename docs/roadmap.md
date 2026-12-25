@@ -26,8 +26,8 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [x] **1.4 Living water** (Developer) — atoms that swim off and come back, run away, make pairs.
 - [x] **1.5 Energy and the interface** (Developer) — income, sparks, store, energy arc, stage name, progress.
 - [x] **1.6 Joining atoms** (Developer) — try, chance, return of energy, temporary bonds, the joy effects.
-- [→] **1.7 Pause, cards, help** (Developer)
-- [→] **1.8 Saving and "Start again"** (Developer) — in the browser for now, offline growth, full reset.
+- [x] **1.7 Pause, cards, help** (Developer)
+- [x] **1.8 Saving and "Start again"** (Developer) — in the browser for now, offline growth, full reset.
 - [x] **1.9 Real molecules and dead-end protection** (Developer) — `discovering/10_MOLECULES.md`. Random start (D-28).
 - [ ] **1.10 Meeting molecules** (Developer)
 - [ ] **1.11 Amino acids** (Developer) — glycine, alanine and serine as goals; amino acids in the water, the chain.
