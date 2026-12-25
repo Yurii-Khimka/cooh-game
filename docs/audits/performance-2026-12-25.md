@@ -2,7 +2,10 @@
 _Date: 2026-12-25 · Build: `15b6a84` · Machine: cloud session, 4 processor cores, no graphics card_
 
 ## In short
-The game is light. The code needs about 0.5 ms of the 16.7 ms that one frame has at 60 FPS. Real smoothness still needs one look on a real laptop.
+The game is light. The code needs about 0.5 ms of the 16.7 ms that one frame has at 60 FPS. On the owner's Mac it runs at 120 FPS.
+
+## On a real computer
+The owner's Mac with a 120 Hz screen, Chrome, a molecule of two atoms: **120 FPS, 8.3 ms on average, the worst frame 9.1–9.3 ms** (two readings of half a second each). The target is 60.
 
 ## Work in one frame (1440×900)
 | | One atom | Chain of ten, busy water |
@@ -43,4 +46,4 @@ The whole build is 269 KB gzip of 350; a player does not download the parts for 
 - Ask for the fonts together with the main file: on slow 4G this could save up to half a second. Not tried.
 
 ## Not checked
-- Real FPS with a real graphics card, a dense (Retina) screen, Safari, Firefox. A person opens https://yurii-khimka.github.io/cooh-game/?meter and reads the line with the numbers.
+- An average laptop without a strong graphics card; a long chain on a real computer; Safari; Firefox. A person opens https://yurii-khimka.github.io/cooh-game/?meter and reads the line with the numbers.
