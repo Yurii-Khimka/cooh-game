@@ -6,7 +6,7 @@
 | Language | TypeScript | CONFIRMED |
 | Graphics and animation | PixiJS (WebGL) | CONFIRMED |
 | Build tool | Vite | PROPOSED — the Planner confirms |
-| Accounts and saving | a server with a database; candidate: Supabase (sign-in + Postgres) | PROPOSED, comes later |
+| Accounts and saving | a server with a database; candidate: Supabase (sign-in + Postgres) | PROPOSED — needed before v0.1 is released |
 | Preview hosting | Vercel | PROPOSED — `09_OPEN_QUESTIONS.md` → Q-10 |
 
 The new game is written from scratch. The prototype is the standard for design, **not a base for code**.
@@ -36,9 +36,9 @@ A donate button. It is only support or cosmetics. **Never an advantage in the ga
 ## Version plan
 | Version | What the player gets |
 |---|---|
-| **v0.1** | one player, from atom to cell; cells fight NPCs |
+| **v0.1** | one player, from atom to cell; cells fight NPCs; sign-up with saving in the account; donate button. **No map.** |
 | **v0.2** | the map with hexagonal sectors and real players: moving between sectors, sharing energy, eviction |
 | **v0.3** | fights between players' cells, adaptation |
 | **v1.0** | organisms and their fights for the title "the most resilient in the Universe" |
 
-The GDD also puts sign-up, cloud saving, the donate button and a first map with a starting bonus into v0.1. The later start brief moves the map to v0.2 and the server to "later". What exactly is in v0.1 is open: Q-08.
+v0.1 has no sectors and no sector bonus (`docs/decisions.md` → D-17). The old GDD page still says that it has a map: do not follow it.

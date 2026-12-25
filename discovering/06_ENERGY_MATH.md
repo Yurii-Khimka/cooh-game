@@ -81,19 +81,41 @@ Energy of a molecule: 150–500 at random, + 0.4 for every second of play. For a
 ## Fights
 The winner takes part of the loser's energy. Guide value: 10–20% (estimate).
 
-## Check needed: the prototype may be too slow
-_Rough estimate, 2026-12-25. For the Game Designer (`docs/roadmap.md` → B-3)._
+## Balance for v0.1 — PROPOSED
+_Calculated 2026-12-25 with a simulation (1,500 runs for each case). Waits for the owner (`docs/decisions.md` → D-18). The final check is a real playthrough (`docs/roadmap.md` → 1.19)._
 
-A chain of 10 amino acids needs 9 joins. Their prices add up to 32,400. With failed tries it is about 45,000 energy (a 57% chance: full store and 5 hydrogens).
+The atom stage does not change: it is in the approved prototype. The changes start at the amino acid stage.
 
-| How the player gets energy | Per second | Time for one chain |
+| What | Prototype | v0.1 |
 |---|---|---|
-| Passive only (glycine has 2 oxygens) | 0.55 | about 22 hours |
-| Passive + every spark caught | about 2.55 | about 5 hours |
+| Amino acids in one organelle | 10 | 10 |
+| Organelles in the first cell | — | **3** |
+| Base price to join an amino acid | 1200 | **1800** (it still grows by 50% of the base with each link) |
+| Income from each amino acid in the current chain | 0 | **+0.2 per second** |
+| Income from each finished organelle | 0 | **+0.5 per second** |
 
-One chain is only **one organelle**, and a cell needs several. So with these numbers a passive player misses the 20-hour target before the first organelle is ready. The number of amino acids per organelle, the prices or the income must change.
+After an organelle is ready, the player builds the next chain from zero, so the second and third chains need 10 joins each. The first of these costs the base price.
+
+### Hours of play until the first cell
+| Player | Glycine | 1st organelle | 2nd | 3rd = cell |
+|---|---|---|---|---|
+| Catches half of the sparks (**typical**) | 1.3 | 7.9 | 14.0 | **19.2** |
+| Catches every spark | 0.8 | 6.0 | 10.6 | 14.7 |
+| Catches no sparks | 3.1 | 14.2 | 22.8 | 29.7 |
+
+With luck, 8 of 10 typical players finish between 17.5 and 21.3 hours. At 2–4 hours a day the typical result stays between 18.6 and 19.7 hours. At 3 hours a day it is about a week.
+
+### Why not keep the prototype's numbers
+With 3 organelles they also give a typical player about 24 hours. But a player who catches no sparks needs 57 hours, almost four times more than one who catches them all (15.7). Income that grows with the creature makes the gap smaller (two times) and suits a calm game: you get stronger, not only quicker.
+
+### Assumptions
+- 3 hours of play a day; offline income as in the table above.
+- The player waits for a full store before each try. Trying at 100% of the price changes the result by less than an hour.
+- Finding an amino acid takes 45 seconds. With 2 minutes the result is about 1 hour longer.
+- Not counted: energy from molecules, atoms knocked out, the special effects of organelles.
+- The price of a cell is only its organelles; there is no extra price for the change itself.
 
 ## Not calculated yet
-- the price of moving from stage to stage
+- the price of moving from cell to organism
 - the exact share the winner takes
 - the inflow of different sectors

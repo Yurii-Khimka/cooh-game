@@ -21,9 +21,9 @@ What each parameter does: `03_MECHANICS.md` → *Entity parameters*.
 - From this moment the player is **only** the amino acid. Extra atoms fly away.
 - The amino acid does not accept single atoms any more. It joins only with other amino acids.
 
-**Amino acid → organelle.** Amino acids join by a peptide bond into a chain. The chain becomes a protein, and an organelle is built from it. In the prototype the chain is 10 amino acids long; the final number is open (`09_OPEN_QUESTIONS.md` → Q-02).
+**Amino acid → organelle.** Amino acids join by a peptide bond into a chain. The chain becomes a protein, and an organelle is built from it. How long the chain is: `06_ENERGY_MATH.md` → *Balance for v0.1*.
 
-**Organelle → cell.** Several organelles make the first cell. The number is open (Q-02). Fights start here.
+**Organelle → cell.** Several organelles make the first cell. How many: `06_ENERGY_MATH.md` → *Balance for v0.1*. Fights start here.
 
 **Cell → organism.** After collecting a certain number of cells, the player builds a primitive organism with its own look (Q-05).
 
