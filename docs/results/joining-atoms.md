@@ -41,4 +41,4 @@ The calculation did not count temporary bonds that stay, or sparks that touch th
 - Screenshots: `docs/previews/joining-atoms/`
 
 ## Owner's play test
-Waits.
+- 2026-12-25: approved («Так, зливай»).
