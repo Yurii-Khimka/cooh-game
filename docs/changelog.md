@@ -1,6 +1,10 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-25 — feat(water): atoms that live in the water
+
+- Up to six atoms swim in and out, hide from the player, hold each other in pairs and part.
+
 ## 2026-12-25 — feat(water): living water and the player's atom
 
 - Water with currents, pale molecules and the energy stream; the player's atom (O, C or H at random).
