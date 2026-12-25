@@ -26,7 +26,7 @@ Tables, first idea: `players` (home sector) · `creatures` (the one in work) · 
 - **Movement depends on time, not on frames.** The game runs 60 equal steps a second and draws smoothly between them, so it feels like the prototype on every screen (see `03_MECHANICS.md` → *Control*).
 
 ## Saving and starting again
-- Progress is saved by itself.
+- Progress is saved by itself. Until sign-up exists it stays in the browser: molecule, energy, discoveries and time of play. The water is new each time.
 - **"Start again" clears the whole state** — everything, including what is on the screen now. Only the collection of finished organisms stays. An earlier prototype had a bug where the old state stayed.
 
 ## Performance
@@ -39,6 +39,7 @@ Tables, first idea: `players` (home sector) · `creatures` (the one in work) · 
 |---|---|
 | `src/rules/` | rules of the game; no drawing, no browser |
 | `src/view/` | drawing with PixiJS; colours and sizes in `theme.ts` |
+| `src/hud/` | the interface around the water: plain HTML and CSS |
 | `src/app/` | puts the game together, the main loop |
 | `src/texts/` | every text the player reads |
 | `src/dev/` | tools for development; players do not load them |

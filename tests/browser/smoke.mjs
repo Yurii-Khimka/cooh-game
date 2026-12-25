@@ -19,7 +19,7 @@ async function open(name, viewport, path = '?meter') {
   return page
 }
 
-const save = (page, name) => shots && page.screenshot({ path: `${shots}/${name}.png` })
+const shoot = (page, name) => shots && page.screenshot({ path: `${shots}/${name}.png` })
 
 async function checkScreens() {
   for (const [width, height] of [
@@ -29,7 +29,7 @@ async function checkScreens() {
   ]) {
     const page = await open(`${width}x${height}`, { width, height })
     await page.waitForFunction(() => document.querySelector('.frame-meter')?.textContent.includes('FPS'))
-    await save(page, `water-${width}x${height}`)
+    await shoot(page, `water-${width}x${height}`)
 
     await page.setViewportSize({ width: 900, height: 600 })
     await page.waitForFunction(() => document.querySelector('canvas').getBoundingClientRect().width === 900)
@@ -67,7 +67,7 @@ async function checkControl() {
 
   await page.mouse.down()
   await mustReach(980, 250, 'it did not come to the cursor')
-  await save(page, 'steering')
+  await shoot(page, 'steering')
 
   await page.mouse.move(1500, 1200)
   await mustReach(1252, 772, 'it did not come to the corner')
@@ -83,7 +83,67 @@ async function checkControl() {
   await page.close()
 }
 
-await Promise.all([checkScreens(), checkControl()])
+async function checkSaving() {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+  const visit = async (name, stored) => {
+    const page = await context.newPage()
+    page.on('pageerror', (e) => problems.push(`${name}: ${e.message}`))
+    if (stored !== undefined)
+      await page.addInitScript((data) => localStorage.setItem('cooh-save', data), stored)
+    await page.goto(url)
+    await page.waitForSelector('#game[data-ready] canvas')
+    return page
+  }
+  const read = async (page) => ({
+    formula: await page.locator('.goal b').textContent(),
+    energy: Number.parseInt(await page.locator('.energy b').textContent()),
+  })
+  const expect = (what, isTrue, found) => isTrue || problems.push(`${what}: ${JSON.stringify(found)}`)
+
+  const hour = 3600_000
+  const save = { version: 1, time: 900, formula: 'CH₃OH', energy: 500, hasTried: true, discovered: ['CH₃OH'] }
+  const first = await visit('save', JSON.stringify({ ...save, savedAt: Date.now() - hour }))
+  let found = await read(first)
+  // Half of 0.4 a second for one hour.
+  expect('away for an hour', found.formula === 'CH₃OH' && Math.abs(found.energy - 1220) < 5, found)
+  await first.waitForSelector('.bubble')
+  await shoot(first, 'welcome-back')
+  await first.close({ runBeforeUnload: true })
+  await new Promise((resolve) => setTimeout(resolve, 300))
+
+  const second = await visit('second visit')
+  found = await read(second)
+  expect('second visit', found.formula === 'CH₃OH' && Math.abs(found.energy - 1220) < 10, found)
+  await second.click('[data-button=help]')
+  await shoot(second, 'help')
+  const before = await read(second)
+  await second.waitForTimeout(3000)
+  expect('help stops the world', (await read(second)).energy === before.energy, before)
+  await second.keyboard.press('Escape')
+  await second.keyboard.press('Space')
+  const label = await second.getAttribute('[data-button=pause]', 'aria-label')
+  expect('space after help', label === 'Continue' && !(await second.locator('.help').isVisible()), label)
+  await second.click('[data-button=help]')
+  await second.click('.help .quiet >> visible=true')
+  await shoot(second, 'start-again')
+  await second.click('.help .quiet >> visible=true')
+  await second.waitForTimeout(300)
+  found = await read(second)
+  expect('start again', 'OCH'.includes(found.formula) && found.energy === 120, found)
+  await second.reload()
+  await second.waitForSelector('#game[data-ready] canvas')
+  const after = await read(second)
+  expect('after start again', after.formula === found.formula && after.energy < 130, after)
+
+  for (const broken of ['{', '{"version":1}', JSON.stringify({ ...save, savedAt: 1, formula: 'XX' })]) {
+    const page = await visit('broken save', broken)
+    expect('broken save', (await read(page)).energy === 120, broken)
+    await page.close()
+  }
+  await context.close()
+}
+
+await Promise.all([checkScreens(), checkControl(), checkSaving()])
 await browser.close()
 await server.close()
 console.log(problems.length ? problems.join('\n') : 'Browser check: no problems')

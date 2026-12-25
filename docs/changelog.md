@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-25 — feat(save): saving, help and "Start again"
+
+- The game saves by itself in the browser. Energy grows while the player is away.
+- A help card with the rules and "Start again"; a card of the atom under the cursor.
+
 ## 2026-12-25 — feat(atoms): joining atoms and real molecules
 
 - The player pays energy for a try; a failed try returns half. A drifting player sometimes gets an atom for a while.

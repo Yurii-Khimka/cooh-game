@@ -3,4 +3,4 @@ _Updated: 2026-12-25_
 
 No active tasks.
 
-**Next:** 1.8 Saving and "Start again" (`docs/roadmap.md`): the way to the amino acid takes hours, and now a reload loses it.
+**Next:** 1.11 Amino acids (`docs/roadmap.md`): now the way stops after the first one. Molecules in the water (1.10) come after it.

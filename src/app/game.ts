@@ -1,4 +1,6 @@
 import { Application } from 'pixi.js'
+import { AtomCard } from '../hud/atomCard'
+import { HelpCard } from '../hud/helpCard'
 import { Hud } from '../hud/hud'
 import { Notices } from '../hud/notices'
 import type { Atom } from '../rules/atoms'
@@ -8,6 +10,7 @@ import { stageOf } from '../rules/molecules'
 import type { Body } from '../rules/motion'
 import { SHELL_EXTRA, type Joined, type News } from '../rules/player'
 import { createRandom } from '../rules/random'
+import { growWhileAway, restore, saveOf, type Save } from '../rules/save'
 import { STEP, StepClock, toSeconds } from '../rules/time'
 import { createWorld, resizeWorld, stepWorld, type World } from '../rules/world'
 import { texts } from '../texts/en'
@@ -20,9 +23,16 @@ import { theme } from '../view/theme'
 import { Water } from '../view/water/water'
 import { Whispers } from '../view/whispers'
 import { Pointer } from './pointer'
+import { storage } from './storage'
 
 /** How many times faster the game runs in a test build after the F key. */
 const FAST_PLAY = 10
+
+/** Milliseconds of play between two saves. */
+const SAVE_EVERY = 5000
+
+/** The cursor is over an atom when it is this close to its edge. */
+const POINT_MARGIN = 12
 
 type FrameListener = (elapsedMs: number) => void
 
@@ -40,6 +50,11 @@ export class Game {
   private readonly whispers = new Whispers()
   private readonly hud: Hud
   private readonly notices: Notices
+  private readonly help: HelpCard
+  private readonly atomCard: AtomCard
+  private savedAt = Date.now()
+  private sinceSave = 0
+  private canSave = true
   /** More than 1 only in a test build. */
   private speed = 1
   private paused = false
@@ -47,14 +62,16 @@ export class Game {
   private constructor(
     parent: HTMLElement,
     private readonly pixi: Application,
-    private readonly world: World,
+    private world: World,
     private readonly random: () => number,
     private readonly water: Water,
     private readonly pointer: Pointer,
   ) {
     this.shown = { ...world.player }
-    this.hud = new Hud(parent, () => this.togglePause())
+    this.hud = new Hud(parent, { onPause: () => this.togglePause(), onHelp: () => this.help.open() })
     this.notices = new Notices(parent)
+    this.atomCard = new AtomCard(parent)
+    this.help = new HelpCard(parent, () => this.startAgain())
     pixi.stage.addChild(
       water,
       this.sparksView,
@@ -69,6 +86,12 @@ export class Game {
     window.addEventListener('keydown', (event) => this.onKey(event))
     // The browser stops the ticker by itself while the tab is hidden.
     pixi.ticker.add((ticker) => this.frame(ticker.elapsedMS))
+    document.addEventListener('visibilitychange', () => (document.hidden ? this.save() : this.comeBack()))
+    window.addEventListener('pagehide', () => {
+      // A hidden page is already saved; a second save would lose the time it was hidden.
+      if (!document.hidden) this.save()
+    })
+    this.comeBack()
   }
 
   static async start(parent: HTMLElement, seed: number): Promise<Game> {
@@ -110,6 +133,45 @@ export class Game {
     this.speed = this.speed === 1 ? FAST_PLAY : 1
   }
 
+  /** Continues from the save, and adds the energy for the time away. */
+  private comeBack(): void {
+    const save = storage.read()
+    // At the start, or when the game went on in another tab.
+    if (save && save.savedAt !== this.savedAt) this.load(save)
+    const grown = Math.floor(growWhileAway(this.world, Date.now() - this.savedAt))
+    if (grown >= 1) {
+      const colour = theme.whispers.spark
+      this.notices.bubble({ sign: '+', colour, title: texts.welcomeBack, note: texts.grownAway(grown) })
+    }
+    this.save()
+  }
+
+  private load(save: Save): void {
+    this.world = createWorld(this.world.size, this.random)
+    restore(this.world, save)
+    this.savedAt = save.savedAt
+  }
+
+  private save(): void {
+    this.savedAt = Date.now()
+    this.sinceSave = 0
+    const isKept = storage.write(saveOf(this.world, this.savedAt))
+    if (!isKept && this.canSave) {
+      const colour = theme.whispers.quiet
+      this.notices.bubble({ sign: '…', colour, title: texts.notSaved, note: texts.notSavedWhy })
+    }
+    this.canSave = isKept
+  }
+
+  /** A new creature. Nothing of the old one stays, on the screen or in the save. */
+  private startAgain(): void {
+    this.world = createWorld(this.world.size, this.random)
+    this.notices.clear()
+    this.whispers.clear()
+    if (this.paused) this.togglePause()
+    this.save()
+  }
+
   private togglePause(): void {
     this.paused = !this.paused
     this.hud.showPause(this.paused)
@@ -117,14 +179,20 @@ export class Game {
 
   private onKey(event: KeyboardEvent): void {
     // A button with the focus gets the space bar itself.
-    if (event.code !== 'Space' || event.repeat || event.target instanceof HTMLButtonElement) return
+    if (
+      event.code !== 'Space' ||
+      event.repeat ||
+      event.target instanceof HTMLButtonElement ||
+      this.help.isOpen
+    )
+      return
     event.preventDefault()
     this.togglePause()
   }
 
   private frame(elapsedMs: number): void {
     // On pause no time passes, but the picture still follows the size of the window.
-    const seconds = this.paused ? 0 : toSeconds(elapsedMs)
+    const seconds = this.paused || this.help.isOpen ? 0 : toSeconds(elapsedMs)
     const between = this.clock.advance(seconds * this.speed, () =>
       stepWorld(this.world, this.pointer.lead, this.random),
     )
@@ -148,6 +216,9 @@ export class Game {
     this.joyView.update(seconds, size)
     this.whispers.update(seconds)
     this.hud.update(player, time)
+    this.showAtomCard()
+    this.sinceSave += elapsedMs
+    if (this.sinceSave > SAVE_EVERY) this.save()
     for (const listener of this.listeners) listener(elapsedMs)
   }
 
@@ -232,6 +303,19 @@ export class Game {
       y: this.shown.y + (to.y - this.shown.y) * part,
     }
     this.aimView.show({ from, to, chance, title: texts.chance(chance), note }, size.width)
+  }
+
+  /** The card of the atom under the free cursor. */
+  private showAtomCard(): void {
+    const { hover } = this.pointer
+    const { atoms, player, size } = this.world
+    const near = ({ x, y, radius }: Atom): boolean =>
+      hover !== null && Math.hypot(x - hover.x, y - hover.y) < radius + POINT_MARGIN
+    const atom = this.help.isOpen
+      ? undefined
+      : atoms.list.find((candidate) => !candidate.tied && near(candidate))
+    if (hover && atom) this.atomCard.show(atom, player, hover, size)
+    else this.atomCard.hide()
   }
 
   private nearestAtom(list: readonly Atom[]): Atom | null {
