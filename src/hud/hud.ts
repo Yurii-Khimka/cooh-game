@@ -29,7 +29,7 @@ export class Hud {
   private shownFormula = ''
   private shownLevel = -1
 
-  constructor(parent: HTMLElement, onPause: () => void) {
+  constructor(parent: HTMLElement, { onPause, onHelp }: { onPause: () => void; onHelp: () => void }) {
     const drop = element('div', 'drop', this.level)
     drop.setAttribute('aria-hidden', 'true')
     const energy = element(
@@ -53,6 +53,9 @@ export class Hud {
     const buttons = element('div', 'buttons', this.pause.node)
     const fullScreen = createFullScreenButton()
     if (fullScreen) buttons.append(fullScreen.node)
+    const help = new RoundButton('help', onHelp)
+    help.show(icons.help, texts.help.name)
+    buttons.append(help.node)
 
     const goal = element('div', 'goal glass', this.goalName, this.goalNote, this.slots)
     parent.append(element('div', 'hud', energy, ladder, element('div', 'right', goal, buttons)), this.hint)
@@ -73,7 +76,7 @@ export class Hud {
       this.shownLevel = level
       this.level.style.transform = `translateY(${100 - level}%)`
     }
-    if (time > HINT_TIME) this.hint.classList.add('gone')
+    this.hint.classList.toggle('gone', time > HINT_TIME)
 
     const { formula, atoms } = player.molecule
     if (formula === this.shownFormula) return

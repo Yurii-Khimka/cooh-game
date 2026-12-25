@@ -16,9 +16,10 @@ export class RoundButton {
     svg.append(this.path)
     this.node.append(svg)
     this.node.addEventListener('click', (event) => {
-      onPress()
-      // After a mouse click the button gives the focus back, so the space bar still means "pause".
+      // A mouse click does not leave the focus here, so the space bar still means "pause".
+      // It goes first: a card that opens now would bring the focus back when it closes.
       if (event.detail > 0) this.node.blur()
+      onPress()
     })
   }
 

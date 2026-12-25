@@ -3,6 +3,7 @@ import type { Lead } from '../rules/motion'
 /** Turns the mouse into a lead: hold to lead the entity, let go to let it drift. */
 export class Pointer {
   private held: number | null = null
+  private isInside = false
   private readonly place = { x: 0, y: 0 }
 
   constructor(surface: HTMLElement) {
@@ -14,7 +15,12 @@ export class Pointer {
       surface.setPointerCapture(event.pointerId)
     })
     surface.addEventListener('pointermove', (event) => {
-      if (event.pointerId === this.held) this.move(event)
+      if (this.held !== null && event.pointerId !== this.held) return
+      this.isInside = true
+      this.move(event)
+    })
+    surface.addEventListener('pointerleave', () => {
+      this.isInside = false
     })
     const letGo = (): void => {
       this.held = null
@@ -32,6 +38,11 @@ export class Pointer {
 
   get lead(): Lead {
     return this.held === null ? null : this.place
+  }
+
+  /** Where the free cursor is, or null when it leads the entity or is not over the water. */
+  get hover(): Readonly<{ x: number; y: number }> | null {
+    return this.held === null && this.isInside ? this.place : null
   }
 
   private move(event: PointerEvent): void {

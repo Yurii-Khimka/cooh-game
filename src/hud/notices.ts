@@ -18,6 +18,7 @@ export class Notices {
   private readonly moments = element('div', 'moments')
   private readonly waiting: Bubble[] = []
   private busy = false
+  private timer = 0
 
   constructor(parent: HTMLElement) {
     this.bubbles.setAttribute('role', 'status')
@@ -36,6 +37,15 @@ export class Notices {
     setTimeout(() => node.remove(), MOMENT_TIME)
   }
 
+  /** Forgets all news, for a new start. */
+  clear(): void {
+    clearTimeout(this.timer)
+    this.waiting.length = 0
+    this.busy = false
+    this.bubbles.replaceChildren()
+    this.moments.replaceChildren()
+  }
+
   private next(): void {
     const news = this.waiting.shift()
     this.busy = news !== undefined
@@ -50,7 +60,7 @@ export class Notices {
     )
     node.style.setProperty('--colour', news.colour)
     this.bubbles.replaceChildren(node)
-    setTimeout(() => {
+    this.timer = window.setTimeout(() => {
       node.remove()
       this.next()
     }, BUBBLE_TIME)

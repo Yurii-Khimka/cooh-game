@@ -16,6 +16,12 @@ export class Whispers extends Container {
     this.live.push({ text, life: theme.whispers.life })
   }
 
+  /** Removes all words, for a new start. */
+  clear(): void {
+    for (const whisper of this.live) whisper.life = 0
+    this.update(0)
+  }
+
   update(seconds: number): void {
     for (let i = this.live.length - 1; i >= 0; i--) {
       const whisper = this.live[i]

@@ -39,7 +39,45 @@ export const texts = {
   fullScreen: 'Full screen',
   leaveFullScreen: 'Leave full screen',
   steeringHint: 'Hold the mouse to lead the atom · space to pause',
-  paused: 'Paused · press space to continue',
+  paused: 'Paused · point at an atom to see its chance · space to continue',
+
+  /** The card of the atom under the cursor. */
+  card: {
+    gives: {
+      H: 'Gives +1% to every chance',
+      O: 'Gives +0.15 energy per second',
+      C: 'Gives 200 more room for energy',
+      N: 'Every amino acid needs one',
+    },
+    inPair: 'It is in a pair now: wait until they part',
+    hopeless: 'Less than 60% of the price: almost no chance',
+    first: 'The first try always holds',
+    halfBack: 'If it lets go, half of the energy comes back',
+  },
+
+  help: {
+    name: 'Help',
+    title: 'How life grows here',
+    rules: [
+      'Hold the mouse to swim. Let go to drift.',
+      'Golden sparks from the left give energy.',
+      'Swim into an atom to join it. More energy means a better chance.',
+      'If it lets go, half of the energy comes back.',
+      'A new atom can take the place of an old one. You can never get stuck.',
+      'Energy grows a little even while you are away.',
+    ],
+    back: 'Back to the water',
+  },
+  startAgain: {
+    name: 'Start again',
+    question: 'Start again from one atom?',
+    warning: 'Your molecule, energy and discoveries will be gone for good.',
+    keep: 'Keep playing',
+  },
+  welcomeBack: 'While you were away',
+  grownAway: (energy: number) => `+${energy} energy`,
+  notSaved: 'Progress is not saved here',
+  notSavedWhy: 'This browser window does not keep data',
 
   cannotStart: 'COOH could not start here. Please try a recent version of Chrome, Edge, Firefox or Safari.',
 } as const

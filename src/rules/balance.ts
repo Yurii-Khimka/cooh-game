@@ -5,6 +5,8 @@ export const BALANCE = {
   energyAtStart: 120,
   income: { always: 0.25, perOxygen: 0.15 },
   spark: { energy: 40, first: 8, every: { from: 14, to: 26 } },
+  /** Income while the player is away: a share of the normal one, in seconds of absence. */
+  away: { share: 0.5, least: 30, most: 8 * 3600 },
   atomPrice: { H: 180, O: 240, N: 420, C: 500 } satisfies Record<AtomKind, number>,
   /** Each atom the player already has makes the next one more expensive. */
   growthPerAtom: 0.22,
