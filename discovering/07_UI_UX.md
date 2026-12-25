@@ -30,8 +30,10 @@ Progress text example: «до гліцину: C 1/2 · H 3/5 · N 0/1 · O 2/2»
 - **Hint at the bottom:** first 40 seconds and on pause.
 - **Help card:** rules, "Start", "Start again". "Start again" asks to confirm.
 
-## Interface v1 — PROPOSED
-The owner likes the water, atoms and molecules as they are, and asked for a more beautiful interface in the same style. Example: `docs/research/concepts-v1/index.html`. After the owner's yes it replaces the prototype's interface; everything else stays.
+## Interface v1
+_Approved by the owner 2026-12-25._
+
+The owner likes the water, atoms and molecules as they are, and asked for a more beautiful interface in the same style. Example: `docs/research/concepts-v1/index.html`. It replaces the prototype's interface; everything else stays.
 
 **One idea: the interface is made of the same glass as the atoms.** Round shapes, light at the top left, a thin bright edge. No square boxes. Gold means only three things: energy, the current stage, something new.
 
@@ -39,8 +41,10 @@ The owner likes the water, atoms and molecules as they are, and asked for a more
 |---|---|---|
 | Energy | an arc | a glass drop that fills with golden liquid |
 | Stage | a line of text | six small bubbles; the current one is gold, its name is below |
-| Goal | "C 1/2 · H 3/5" | small atoms: full ones are collected, empty ones are missing |
-| Pause, sound, diary, help | square buttons, words | four round glass buttons with icons |
+| Goal | "C 1/2 · H 3/5" | small atoms: full ones are collected, empty ones are missing. It shows the nearest amino acid |
+| Pause, sound, full screen, diary, help | square buttons, words | five round glass buttons with icons |
+
+**Full screen.** One button hides the browser: only the water stays. The same button or Esc brings the browser back. Pressing Esc only leaves full screen; it must not close or restart anything. Where the browser does not allow full screen (for example, Safari on an iPhone), the button is hidden.
 
 On a phone the goal moves under the stages.
 
