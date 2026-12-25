@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-25 — feat(app): project skeleton
+
+- The first code: an empty water scene, the main loop, a frame meter (`?meter`), checks on every pull request, publishing to GitHub Pages.
+- Decided: English, computers only, GitHub Pages, Vite (D-32 to D-35).
+
 ## 2026-12-25 — docs(design): more forms and more amino acids
 
 - Organelles and cells get a random look of ten (D-30). A full-screen button (D-31).

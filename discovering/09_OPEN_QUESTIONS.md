@@ -20,7 +20,3 @@ The only place where open questions live. When the owner answers one:
 ## Scope and technology
 | ID | Question | Who | Needed for |
 |---|---|---|---|
-| Q-09 | **Do we support phones in v0.1?** Holding a finger works like holding the mouse, but there is no pointing and no space bar. | Planner | aquarium scene |
-| Q-10 | **Where do previews live?** Candidate: Vercel, because the game is static for now. | Planner | first task |
-| Q-11 | **Performance budget.** Build size and time of the first load. | Planner | first task |
-| Q-13 | **Language of the game.** The prototype is in Ukrainian. Is v0.1 Ukrainian only, or also English? | Planner | first screen with text |

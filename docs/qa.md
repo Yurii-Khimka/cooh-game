@@ -44,7 +44,7 @@ The plan says which one applies.
 
 **Laptop with a touchpad** — 1280×800 and 1440×900: press and hold, drag while holding, tap, two-finger scroll and pinch must not move or zoom the page.
 
-**Tablet and phone** — is v0.1 for phones? Open question: `discovering/09_OPEN_QUESTIONS.md` → Q-09. Until it is decided: open the game at 390×844 and 820×1180, note what breaks, mark it *Minor*.
+**Tablet and phone** — not in v0.1 (`docs/decisions.md` → D-33). Skip.
 
 **Also:** a screen with double pixel density, a window that changes size during play, browser zoom 125%.
 
@@ -78,7 +78,7 @@ Performance matters here as much as SEO does on a website.
 |---|---|
 | Frame rate | stable 60 FPS on an average laptop |
 | Memory | does not keep growing in 30 minutes of play |
-| Build size, first load | the budget — `discovering/09_OPEN_QUESTIONS.md` → Q-11 |
+| Build size, first load | the budget — `discovering/08_TECH.md` → *Performance* |
 
 - Measure frame time (average and the worst 1%), not only average FPS. Always write on what machine.
 - In a cloud session FPS is lower than on a real laptop. **Compare with the same scene in the previous build**, do not judge the number alone.
