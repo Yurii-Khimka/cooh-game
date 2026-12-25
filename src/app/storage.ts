@@ -2,6 +2,7 @@ import { readSave, type Save } from '../rules/save'
 
 const KEY = 'cooh-save'
 const SOUND_KEY = 'cooh-sound'
+const INTRO_KEY = 'cooh-intro'
 
 /** The save in this browser. Some pages and private windows do not allow it; the game still works there. */
 export const storage = {
@@ -20,6 +21,23 @@ export const storage = {
       return true
     } catch {
       return false
+    }
+  },
+
+  /** True when this player has already seen the first minute. */
+  hasSeenIntro(): boolean {
+    try {
+      return localStorage.getItem(INTRO_KEY) !== null
+    } catch {
+      return false
+    }
+  },
+
+  rememberIntro(): void {
+    try {
+      localStorage.setItem(INTRO_KEY, 'seen')
+    } catch {
+      // Then the player sees it again.
     }
   },
 

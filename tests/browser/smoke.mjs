@@ -10,8 +10,12 @@ const url = server.resolvedUrls.local[0]
 const browser = await chromium.launch()
 const problems = []
 
-async function open(name, viewport, path = '?meter') {
+const skipIntro = () => localStorage.setItem('cooh-intro', 'seen')
+
+/** `isNew`: a player who has never been here and sees the first minute. */
+async function open(name, viewport, path = '?meter', isNew = false) {
   const page = await browser.newPage({ viewport })
+  if (!isNew) await page.addInitScript(skipIntro)
   page.on('pageerror', (e) => problems.push(`${name}: ${e.message}`))
   page.on('console', (m) => m.type() === 'error' && problems.push(`${name}: ${m.text()}`))
   await page.goto(url + path)
@@ -41,6 +45,19 @@ async function checkScreens() {
   const plain = await open('no meter', { width: 1280, height: 800 }, '')
   if (await plain.locator('.frame-meter').count()) problems.push('The meter is visible to players')
   await plain.close()
+}
+
+async function checkIntro() {
+  const page = await open('intro', { width: 1280, height: 800 }, '', true)
+  const title = (text) => page.waitForSelector(`.intro h2:text-is("${text}")`, { timeout: 15_000 })
+  await title('The universe is empty')
+  if (await page.locator('.hud').isVisible()) problems.push('The interface is visible in the first minute')
+  await title('Build the most enduring life in the universe')
+  if ((await page.locator('.way li').count()) !== 6) problems.push('The way does not have six stages')
+  await page.waitForTimeout(1000)
+  await page.mouse.click(300, 200)
+  await title('Hold the mouse')
+  await page.close()
 }
 
 async function checkSound() {
@@ -98,6 +115,7 @@ async function checkSaving() {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
   const visit = async (name, stored) => {
     const page = await context.newPage()
+    await page.addInitScript(skipIntro)
     page.on('pageerror', (e) => problems.push(`${name}: ${e.message}`))
     if (stored !== undefined)
       await page.addInitScript((data) => localStorage.setItem('cooh-save', data), stored)
@@ -159,6 +177,7 @@ async function checkSaving() {
 
 await Promise.all([checkScreens(), checkControl(), checkSaving()])
 await checkSound()
+await checkIntro()
 await browser.close()
 await server.close()
 console.log(problems.length ? problems.join('\n') : 'Browser check: no problems')

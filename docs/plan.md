@@ -1,6 +1,6 @@
 # COOH — Current Plan
 _Updated: 2026-12-25_
 
-No active tasks.
+- [→] 1.13 The first minute: `docs/plans/onboarding.md`. Built; the owner plays it.
 
-**Next:** 1.13 Onboarding (`docs/roadmap.md`).
+**Next:** 1.14 First performance audit (`docs/roadmap.md`).

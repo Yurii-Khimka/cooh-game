@@ -62,6 +62,19 @@ export const texts = {
   nearest: (name: string, goal: string) => `${name} · nearest: ${goal}`,
   collected: (atom: string, have: number, need: number) => `${atom} ${have} of ${need}`,
 
+  /** The first minute of a new player. */
+  intro: {
+    alone: ['The universe is empty', 'You are one atom'],
+    way: ['Build the most enduring life in the universe', 'The way is long and calm'],
+    swim: ['Hold the mouse', 'Swim to the other atom'],
+  },
+  /** Said one after another, after the first join. */
+  firstTips: [
+    ['Space stops the world', 'Point at an atom to see its price and chance'],
+    ['Energy decides', 'More energy means a better chance. Catch golden sparks'],
+    ['Not every atom stays', 'If it lets go, half of the energy comes back'],
+  ],
+
   pause: 'Pause',
   resume: 'Continue',
   soundOn: 'Turn the sound on',

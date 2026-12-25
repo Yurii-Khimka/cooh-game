@@ -1,6 +1,10 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-25 — feat(intro): the first minute of a new player
+
+- A new player begins alone in the dark, sees the long way ahead and makes the first join. Then life and the interface appear.
+
 ## 2026-12-25 — feat(sound): soft tones and quiet water
 
 - Joining, sparks, meetings and failures have soft sounds. A button turns the sound off, and the game remembers it.

@@ -98,11 +98,13 @@ A successful join gives rings, a warm flash over the screen and a rising chord. 
 - `prefers-reduced-motion` is respected. The prototype does this only for toasts and the progress bar, not for the water. How calm the water should become is a task for the Game Designer.
 
 ## Onboarding — the point of the game in 60 seconds
-Not in the prototype.
-1. Darkness, the sound of water. Text: «Всесвіт порожній. Ти — один атом».
-2. At the bottom, a "ladder" of six shapes, atom to organism. Only the first one glows. Text: «Збудуй найвитриваліше життя у Всесвіті».
-3. Hint: «Затисни мишку». **The first join is guaranteed**, so joy comes at once.
-4. Only then: pause, chances and risk.
+Not in the prototype. A new player sees it once in each browser; "Start again" does not repeat it.
+1. **Darkness.** Only the player's atom is seen, in its own light, in the middle. "The universe is empty. You are one atom." The sound of water starts with the first click (a browser rule).
+2. **The way.** Six forms at the bottom, from atom to organism; only the first one glows. "Build the most enduring life in the universe."
+3. **The first join.** The dark goes away. One other atom waits near the player and does not swim away. "Hold the mouse. Swim to the other atom." **The first join is guaranteed** and makes a real, stable molecule, so joy comes at once.
+4. **Only then** the interface appears, life swims in, and three bubbles say one after another: pause, chance, risk.
+
+Steps 1 and 2 go on by themselves after 6 and 8 seconds, or at once with a click or a key.
 
 ## Only in the prototype
 Test keys — do not ship them to players: **F** speeds time up 10×, **G** builds glycine at once.
