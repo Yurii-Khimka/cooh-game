@@ -18,13 +18,13 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 ## Phase 1 — v0.1: one player, from atom to organism
 
 ### A. The base
-- [ ] **1.1 Project skeleton** (Developer) — TypeScript, PixiJS, build tool, lint, tests, an empty water scene, a frame-time meter for development, a preview for every pull request. *Before the plan: the Planner confirms Vite and the architecture (`discovering/08_TECH.md`), and settles Q-10 and Q-11.*
+- [→] **1.1 Project skeleton** (Developer) — TypeScript, PixiJS, build tool, lint, tests, an empty water scene, a frame-time meter for development, publishing to GitHub Pages. Built; waits for the merge.
 
 ### B. The aquarium (stages 1–3, the same as the prototype)
-- [ ] **1.2 The water** (Developer) — background, currents, energy source, pale molecules. *Q-09.*
+- [ ] **1.2 The water** (Developer) — background, currents, energy source, pale molecules.
 - [ ] **1.3 The player's atom** (Developer) — look, steering, drift, screen edges. **The owner plays it: does it feel like the prototype?**
 - [ ] **1.4 Living water** (Developer) — atoms that swim off and come back, run away, make pairs.
-- [ ] **1.5 Energy and the interface** (Developer) — income, sparks, store, energy arc, stage name, progress. *Q-13.*
+- [ ] **1.5 Energy and the interface** (Developer) — income, sparks, store, energy arc, stage name, progress.
 - [ ] **1.6 Joining atoms** (Developer) — try, chance, return of energy, temporary bonds, the joy effects.
 - [ ] **1.7 Pause, cards, help** (Developer)
 - [ ] **1.8 Saving and "Start again"** (Developer) — in the browser for now, offline growth, full reset.

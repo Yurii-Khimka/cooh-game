@@ -108,7 +108,7 @@ git push -u origin task/short-name
 Open a pull request into `main`. **Never merge it.**
 
 ### Step 5a — Verify on the preview
-_Works once preview hosting is chosen (`discovering/09_OPEN_QUESTIONS.md` → Q-10). Until then: "local build"._
+_GitHub Pages shows only `main` (`discovering/08_TECH.md` → *Hosting*). Before the merge, check the local build: `npm run build`, then `npm run test:browser`._
 
 1. Take the preview URL from the deployment status on the pull request. Never guess it.
 2. Wait until it is ready. A task is not done while the preview build is red.

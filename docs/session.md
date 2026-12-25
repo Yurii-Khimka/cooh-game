@@ -2,15 +2,15 @@
 _Last updated: 2026-12-25_
 
 ## Current phase
-**Phase 0 — set-up.** Structure and documents are ready. There is no game code yet. Next: v0.1, task 1.1 (`docs/roadmap.md`).
+**Phase 0 — set-up.** Structure and documents are ready. The skeleton of the code is built (task 1.1). Next: the water and the atom (1.2, 1.3).
 
 ## Environment
-- Repository: `Yurii-Khimka/cooh-game` (private)
+- Repository: `Yurii-Khimka/cooh-game` (private; becomes public for GitHub Pages)
 - `main`: the default branch
-- Preview hosting: not chosen (Q-10)
-- Production: none
+- Hosting: GitHub Pages, not switched on yet
 
 ## Completed
+- [2026-12-25] Project skeleton — TypeScript, PixiJS, Vite, checks, an empty water scene, publishing to GitHub Pages
 - [2026-12-25] Concept v1 — molecule matrix, forms of organelle, cell and organism, interface and notifications, fight formula, planet size (approved)
 - [2026-12-25] More forms: 10 organelles, 10 cells, 10 families of organisms; three goal amino acids and a random start
 - [2026-12-25] Balance and v0.1 scope — numbers for the first cell in about 20 hours, sign-up and donate button in v0.1, no map

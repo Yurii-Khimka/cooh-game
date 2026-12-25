@@ -2,19 +2,15 @@
 _Written by the set-up session, for the first Planner. Read this first, then `docs/planner.md`, `docs/roadmap.md`, `docs/decisions.md`, `discovering/README.md`._
 
 ## Where we are
-- The repository has documents and the approved prototype. **There is no game code.**
+- The repository has documents and the approved prototype. The code is only the skeleton: an empty water scene (task 1.1).
 - `main` exists and is the default branch.
 - No decisions were made for you. Everything marked `PROPOSED` waits for you or the owner.
 
 ## Your first steps
 1. Check that `main` holds the latest documents.
-2. Settle what task 1.1 needs. Bring the owner short recommendations:
-   - **Vite** (D-16) and the architecture in `discovering/08_TECH.md`
-   - **Preview hosting** (Q-10) — candidate Vercel
-   - **Performance budget** (Q-11) — you propose the numbers
-3. Write `docs/plans/project-skeleton.md` (task 1.1) and start the Developer.
+2. Bring task 1.1 to the end: the merge, GitHub Pages, the live address.
+3. Plan 1.2 (water) and 1.3 (the atom). Let the owner play them early.
 
-Ask later, when the task comes: phones (Q-09) before 1.2, language of the game (Q-13) before 1.5.
 
 ## About the owner
 - Yurii, a product designer who also builds. Does not write the code; runs a team of agents and approves.
@@ -36,6 +32,6 @@ Ask later, when the task comes: phones (Q-09) before 1.2, language of the game (
 - One plan file and one result file per task. Parallel pull requests conflict only in `docs/changelog.md` and `docs/session.md`: keep both sides.
 - The owner gets one short summary, never raw Developer or QA output.
 - Long QA is only for changes the player can see. The owner has pushed back on long checks.
-- If previews are on Vercel, they are behind a login. In farnel, agents open them with a bypass secret kept in the cloud environment (`VERCEL_AUTOMATION_BYPASS_SECRET`). Never print or commit it. COOH will need its own.
+- **The repository is public** (or becomes public soon): write nothing private in documents, commits or pull requests.
 - Pushes that change only documents should not start a preview build. Set this up in task 1.1.
 - Sessions can stop without a word. Set a check-in when you start one.

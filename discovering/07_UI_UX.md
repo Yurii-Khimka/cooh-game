@@ -30,6 +30,9 @@ Progress text example: «до гліцину: C 1/2 · H 3/5 · N 0/1 · O 2/2»
 - **Hint at the bottom:** first 40 seconds and on pause.
 - **Help card:** rules, "Start", "Start again". "Start again" asks to confirm.
 
+## Language
+**The game speaks English.** The prototype and the concept page are in Ukrainian; they are only examples of the look.
+
 ## Interface v1
 _Approved by the owner 2026-12-25._
 

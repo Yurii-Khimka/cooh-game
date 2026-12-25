@@ -1,0 +1,44 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #051320;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+}
+
+#game canvas {
+  display: block;
+}
+
+.message {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: #e6eef2;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  text-align: center;
+}
+
+.frame-meter {
+  position: fixed;
+  left: 8px;
+  bottom: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgb(5 19 32 / 80%);
+  color: #e6eef2;
+  font:
+    12px/1.4 ui-monospace,
+    monospace;
+  white-space: pre;
+  pointer-events: none;
+}

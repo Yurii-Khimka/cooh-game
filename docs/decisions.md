@@ -141,6 +141,21 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Owner:** «додай можливість зробити в повноекранному режимі. Тобто, щоб не було видно браузера.»
 **Details:** `discovering/07_UI_UX.md` → *Interface v1*
 
+### D-32 · The game is in English — `CONFIRMED` 2026-12-25
+**Owner:** «Мова має бути англійська.»
+
+### D-33 · No phones in v0.1 — `CONFIRMED` 2026-12-25
+**Owner:** «для телефону поки не робимо.»
+
+### D-34 · The first version lives on GitHub Pages; the repository becomes public — `CONFIRMED` 2026-12-25
+**Owner:** «Давай першу версію запускати на GitHub Pages.» «зробимо публічним»
+**Why public:** on a free account GitHub Pages works only with a public repository.
+**Details:** `discovering/08_TECH.md` → *Hosting*
+
+### D-35 · Vite, the architecture and the size budget — `CONFIRMED` 2026-12-25
+**Owner:** «Все інше погоджуюсь з тобою.» The size limit (350 KB gzip) is set by the Planner.
+**Changes:** D-16 is confirmed.
+
 ---
 
 ## Dropped
