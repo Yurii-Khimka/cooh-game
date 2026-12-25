@@ -7,9 +7,9 @@ Living example: `docs/research/concepts-v1/index.html` (the owner's copy: https:
 - Every organism is **random**. Ideally no two players have the same one.
 - **It does not look like a person or an animal.** No eyes, no face. An abstract, liquid, beautiful form.
 - Each finished organism goes into the player's **collection** in the database. Over a few months a player makes several.
-- **In v0.1 the organelle looks the same for everyone, and so does the cell.**
+- **Unique from the first one**, already in v0.1.
 
-## The loop — PROPOSED
+## The loop
 1. One atom → … → cell. **Three cells** make an organism.
 2. The organism is born: a big quiet moment, a name, its parameters.
 3. It goes into the collection.
@@ -17,19 +17,24 @@ Living example: `docs/research/concepts-v1/index.html` (the owner's copy: https:
 
 "Start again" clears only the creature in work. **It never deletes the collection.**
 
-## The look — PROPOSED
+## The look
 - **One number, the seed, makes the whole organism.** The same seed always gives the same look, so the database keeps only the seed and the version of the generator. A new generator never changes old organisms.
-- Five families of form: **drop, flower, cloud, veil, star**. Inside a family the seed changes: number of lobes, stretch, twist, inner layers, threads, light dots, colours, slow turning.
+- Ten families of form: **drop, flower, cloud, veil, star, ring, spiral, chain, coral, shell**. Inside a family the seed changes: number of lobes, stretch, twist, inner layers, threads, light dots, colours, slow turning.
 - Colours come only from the prototype's palette, in ten pairs.
 - Always inside: **three glowing cores** — the three cells it is made of. Never two: two look like eyes.
 - It is made of the same liquid glass as the atoms: light at the top left, bright edge, soft glow.
 
-**Organelle:** a soft golden capsule. Inside is the protein: the ten amino acids folded into a ribbon, in their own colours.
-**Cell:** a big soft drop with a double membrane and three organelles floating inside.
+### Organelle
+A soft glass capsule. Inside are always the ten amino acids of its chain, in their own colours. Ten variants: **ribbon** (approved first), folds, shell, discs, clusters, beads, double thread, sun, net, petals.
 
-The first organism: the owner said two things — "the same for everyone in v0.1" and "ideally all different". The concept shows both. Open: `09_OPEN_QUESTIONS.md` → Q-14.
+### Cell
+A big soft body with a membrane and the player's three organelles floating inside. Ten variants: **drop** (approved first), cilia, amoeba, capsule, honeycomb, pearl, rays, lace, diatom, lantern.
 
-## Parameters — PROPOSED
+The nine new variants of each wait for the owner. One look for everyone or a random one of ten: `09_OPEN_QUESTIONS.md` → Q-16.
+
+**Rule for every form:** no shape that looks like an eye — no pointed oval with one round thing in the middle.
+
+## Parameters
 Made from the same seed, on the server.
 - Energy, Strength, Defence, Regeneration, Evasion: each from 10 to 40, **always 100 together**. So every organism is good at something and none is simply better.
 - Mutability: from 1 to 10. Separate.

@@ -9,7 +9,7 @@
 - **Energy moves, it is not created.** The winner takes part of the loser's energy (`06_ENERGY_MATH.md`).
 - **Adaptation.** After a fight the organism improves a little in the parameter where the rival was strongest: about **0.01 per fight**. The exact value and a possible limit: `09_OPEN_QUESTIONS.md` → Q-04.
 
-## How the result is calculated — PROPOSED
+## How the result is calculated
 For the first version of the code. Balanced with a simulation on 2026-12-25.
 
 ```

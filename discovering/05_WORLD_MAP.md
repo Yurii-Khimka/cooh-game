@@ -4,7 +4,7 @@ The planet is divided into **hexagonal sectors**.
 
 **The map is not shown in v0.1, but it already exists in the data:** every new player gets a home sector, and every organism belongs to a sector.
 
-## Size of the planet — PROPOSED
+## Size of the planet
 **2,562 sectors: 2,550 hexagons and 12 pentagons.** A ball cannot be covered with hexagons alone; it always needs exactly 12 pentagons. We make them special places, for example hot springs.
 
 | Sectors | Places (20 in a sector) | |

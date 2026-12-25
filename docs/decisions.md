@@ -119,6 +119,22 @@ Planner, Game Designer, Developer and QA, as in the owner's farnel and my-portfo
 ### D-26 · Concept v1 — `CONFIRMED` 2026-12-25
 The look of the organelle, cell and organism; the interface and notifications; the fight formula; three cells in an organism; a planet of 2,562 sectors. `docs/research/concepts-v1/index.html`
 
+### D-27 · Any amino acid that can be built is the goal — `CONFIRMED` 2026-12-25
+**Owner:** «не обов'язково до гліцину, там же ж цих амінокислот багато, до будь-якого з них. В ідеалі, якщо це реально.»
+**Result:** glycine, alanine and serine are real goals. The other 17 are too big or need sulphur; they join the chain ready-made.
+**Changes:** D-25. The matrix now has 105 entries, still without dead ends.
+**Details:** `discovering/10_MOLECULES.md`
+
+### D-28 · A random start: oxygen, carbon or hydrogen — `CONFIRMED` 2026-12-25
+**Owner:** «Давай рандомно. Кисень, вуглець або водень.»
+
+### D-29 · The first organism is unique — `CONFIRMED` 2026-12-25
+**Owner:** «Ну, давай унікальний.»
+
+### D-30 · Ten variants of each form — `PROPOSED` 2026-12-25
+**Owner asked:** «Можеш нагенерувати ще для кілька варіантів, хоча б 10 для органели, для клітин і для організмів.»
+**Details:** `discovering/11_ORGANISMS.md`, `docs/research/concepts-v1/index.html` → *Каталог*
+
 ---
 
 ## Dropped
