@@ -79,10 +79,11 @@ export class Hud {
     }
     this.hint.classList.toggle('gone', time > HINT_TIME)
 
-    const now = `${player.molecule.formula} ${player.chain.join()}`
+    const now = `${player.molecule.formula} ${player.chain.join()} ${player.defence}`
     if (now === this.shownPlayer) return
     this.shownPlayer = now
-    setText(this.income, texts.income(incomeFor(player)))
+    const income = texts.income(incomeFor(player))
+    setText(this.income, player.defence > 0 ? `${income} · ${texts.defence(player.defence)}` : income)
     this.showStage(STAGES.indexOf(stageOf(player.molecule)))
     if (player.chain.length > 0) this.showChain(player.chain)
     else this.showGoal(player)

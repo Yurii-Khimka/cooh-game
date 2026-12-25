@@ -6,6 +6,7 @@ import { incomeOf, storeOf } from './energy'
 import { moleculeOf, type Molecule } from './molecules'
 import type { Body } from './motion'
 import type { Acid } from './waterAcids'
+import type { Hook } from './waterMolecules'
 
 /** The shell of glass is this much bigger than the body that touches things. */
 export const SHELL_EXTRA = 16
@@ -42,7 +43,11 @@ export interface Player extends Body {
   /** Empty until the player becomes an amino acid; then the first one is the player's own. */
   chain: AcidName[]
   bonding: Bonding | null
+  /** A molecule from the water that holds the player for a while. */
+  hook: Hook | null
   energy: number
+  /** Experience of meetings with molecules. */
+  defence: number
   attempt: Attempt | null
   /** Atoms that came by themselves while the player was drifting. */
   latched: Tie[]
@@ -66,6 +71,9 @@ export type News =
   | { type: 'acidTooDear'; x: number; y: number; energy: number }
   | { type: 'pushed'; x: number; y: number; name: AcidName; out: AtomKind | null }
   | { type: 'acidJoined'; name: AcidName; length: number }
+  | { type: 'hooked'; x: number; y: number; molecule: Molecule }
+  | { type: 'absorbed'; molecule: Molecule; atoms: number; energy: number }
+  | { type: 'parted'; molecule: Molecule; how: 'gave' | 'fellApart' | 'swamOn'; kind: AtomKind | null }
 
 export interface Joined {
   type: 'joined'

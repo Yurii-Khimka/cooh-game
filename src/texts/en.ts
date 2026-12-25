@@ -1,3 +1,5 @@
+const capital = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1)
+
 /** Every text the player can read. The game speaks English. */
 export const texts = {
   energy: 'Energy',
@@ -23,6 +25,18 @@ export const texts = {
   acidJoined: (name: string, length: number, all: number) =>
     `${name} joined your chain · ${length} of ${all}`,
   proteinReady: ['Protein', 'Ten amino acids hold together'],
+
+  hooked: (name: string) => `you hold on to ${name}`,
+  parted: {
+    gave: (name: string, kind: string) => `${capital(name)} gave you ${kind}`,
+    fellApart: (name: string) => `${capital(name)} fell apart into atoms`,
+    swamOn: (name: string) => `${capital(name)} swam on`,
+  },
+  moreDefence: (defence: number) => `Defence +1 · now ${defence}`,
+  absorbed: (name: string) => `You absorbed ${name}`,
+  absorbedNote: (atoms: number, energy: number) =>
+    `+${atoms} ${atoms === 1 ? 'atom' : 'atoms'} · +${energy} energy`,
+  defence: (defence: number) => `defence ${defence}`,
 
   discovered: (name: string) => `Discovered: ${name}`,
   joinedYou: (kind: string) => `${kind} joined you`,
@@ -72,6 +86,12 @@ export const texts = {
       notYet: 'It pushes you away until you are an amino acid too',
       full: 'Your chain is complete',
     },
+    molecule: {
+      power: (its: number, yours: number) => `Its energy ${its} · yours ${yours}`,
+      meeting: 'You hold on to each other: energy comes, defence +1',
+      absorb: 'If the bonds match, its atoms become yours',
+      full: 'An amino acid takes only other amino acids',
+    },
     halfBack: 'If it lets go, half of the energy comes back',
   },
 
@@ -84,6 +104,7 @@ export const texts = {
       'Swim into an atom to join it. More energy means a better chance.',
       'If it lets go, half of the energy comes back.',
       'A new atom can take the place of an old one. You can never get stuck.',
+      'A molecule can hold you for a while. It gives energy and defence.',
       'Become an amino acid, then join ten of them into a chain.',
       'Energy grows a little even while you are away.',
     ],

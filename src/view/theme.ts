@@ -65,6 +65,8 @@ export const theme = {
     lineSize: 0.5,
     sway: { angle: 0.06, speed: 0.5 },
   },
+  /** Molecules in the water and everything about meeting them. */
+  meeting: { colour: '#B9A0F0' },
   aim: {
     /** The nearest atom shows its chance from this distance between the edges. */
     reach: 170,

@@ -64,10 +64,12 @@ To absorb a molecule is very hard: its atoms must match by their bonds.
 - **Absorb** *(prototype)*: only when the player has more energy, and then a 10% chance. The player takes the atoms they need and part of its energy; the rest scatter.
 - **Usually** the two hook together for 3–7 s *(prototype)*, share energy and part. The player gets **+1 defence**.
 - **A molecule never just disappears.** It swims on, gives the player one atom (30%), or falls apart into atoms (20%) *(prototype)*.
-- Molecules appear in the water after 3 minutes of play in the prototype. In the real game this takes hours.
+- Molecules in the water are real too: stable ones of 3 to 5 atoms from `10_MOLECULES.md`. A molecule gives an atom only if the rest is still in the table.
+- The first one can come after 3 minutes of play; then about one every 8 minutes: `06_ENERGY_MATH.md`.
+- The player who is an amino acid already does not hook to molecules; they bounce off softly.
 
 ## Meeting an amino acid
-- **The player is not an amino acid yet:** it pushes the player away and may knock out one atom (25%, *prototype*).
+- **The player is not an amino acid yet:** it pushes the player away. If the player **steered** into it, it may also knock out one atom (10%). A drifting player only gets the push. *(Prototype: 25%, always. It closed the way to the amino acid: D-36.)*
 - **The player is an amino acid:** they can join by a peptide bond. It is a try with a chance, like joining an atom (2–3.5 s, *prototype*).
 
 Amino acids in the prototype: glycine, alanine, serine, valine.

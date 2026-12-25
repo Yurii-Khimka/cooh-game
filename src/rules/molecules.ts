@@ -43,19 +43,30 @@ export function reactionOf(molecule: Molecule, kind: AtomKind): Reaction | null 
 const countsKey = (atoms: readonly AtomKind[]): string => [...atoms].sort().join('')
 const byCounts = new Map<string, string>()
 
-/** What is left when an atom is knocked out. Only real molecules may stay; null when there is no such way. */
-export function knockOutPlan(molecule: Molecule, luck: number): { result: string; out: AtomKind } | null {
+/** The molecule or fragment that is left without one atom, or null when there is no such one. */
+export function withoutAtom(atoms: readonly AtomKind[], index: number): string | null {
   if (byCounts.size === 0) {
     for (const formula of Object.keys(MOLECULE_TABLE)) {
       byCounts.set(countsKey(moleculeOf(formula).atoms), formula)
     }
   }
+  return byCounts.get(countsKey(atoms.filter((_, i) => i !== index))) ?? null
+}
+
+/** What is left when an atom is knocked out. Only real molecules may stay; null when there is no such way. */
+export function knockOutPlan(molecule: Molecule, luck: number): { result: string; out: AtomKind } | null {
   const plans = molecule.atoms.flatMap((out, i) => {
-    const result = byCounts.get(countsKey(molecule.atoms.filter((_, other) => other !== i)))
+    const result = withoutAtom(molecule.atoms, i)
     return result ? [{ result, out }] : []
   })
   return plans[Math.floor(luck * plans.length)] ?? null
 }
+
+/** Stable molecules of 3 to 5 atoms: these swim in the water, as in the prototype. */
+export const SMALL_MOLECULES: readonly string[] = Object.keys(MOLECULE_TABLE).filter((formula) => {
+  const { stable, atoms } = moleculeOf(formula)
+  return stable && atoms.length >= 3 && atoms.length <= 5
+})
 
 export type Stage = 'atom' | 'molecule' | 'aminoAcid'
 

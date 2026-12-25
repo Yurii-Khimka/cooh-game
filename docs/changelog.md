@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-25 — feat(water): meeting molecules
+
+- Real molecules swim in the water. They hold the player for a while, give energy and defence, and sometimes an atom.
+- Fixed: amino acids knocked out atoms so often that the way to the first amino acid was almost closed.
+
 ## 2026-12-25 — feat(chain): amino acids and the chain
 
 - Amino acids are born in the water. They push the player away until the player is one too.

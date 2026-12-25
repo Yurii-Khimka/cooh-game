@@ -13,11 +13,12 @@ async function main(parent: HTMLElement): Promise<void> {
   const game = await Game.start(parent, seed)
   parent.dataset.ready = 'true'
 
-  // A test build for the owner: F plays ten times faster, G jumps ahead.
+  // A test build for the owner: F plays ten times faster, G jumps ahead, M calls molecules.
   if (import.meta.env.DEV || import.meta.env.VITE_PLAY_TEST) {
     window.addEventListener('keydown', ({ code, repeat }) => {
       if (code === 'KeyF' && !repeat) game.toggleFastPlay()
       if (code === 'KeyG' && !repeat) game.skipAhead()
+      if (code === 'KeyM' && !repeat) game.callMolecules()
     })
     Object.assign(window, { cooh: game })
   }
