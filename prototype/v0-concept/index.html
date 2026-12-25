@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COOH — прототип</title>
+<meta name="claude:search" content="Ігровий прототип: спокійний акваріум первісного супу, де твій атом дрейфує серед інших атомів і поступово стає молекулою. Енергія накопичується сама, а ти ведеш атом мишкою до інших атомів і ризикуєш приєднати їх зі шансом, що залежить від енергії. Темний підводний стиль зі світними частинками. Схоже на Osmos та idle-ігри про еволюцію.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#E6EEF2;--muted:#9DBBC8;--panel:rgba(8,26,38,.82);--line:#1C4456;--gold:#FFC56B}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#061019;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.hud{position:fixed;pointer-events:none;z-index:2}
+#top{top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#who{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 12px;display:flex;flex-direction:column;justify-content:center;min-height:44px}
+#who b{font-family:Unbounded,sans-serif;font-weight:500;font-size:14px}
+#who span{color:var(--muted);font-size:12px}
+#pill{top:18px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;color:#C6DAE2;white-space:nowrap}
+#hint{bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-size:13px;color:#C6DAE2;white-space:nowrap;transition:opacity 1s}
+@media(max-width:760px){#pill{display:none}}
+#btns{display:flex;gap:8px;pointer-events:auto}
+button{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:44px;min-height:44px;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover{border-color:#3A7F95}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#bar{bottom:20px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 32px));background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+#bar .row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}
+#bar .row b{color:var(--ink)}
+#track{height:10px;border-radius:5px;background:#0B2533;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#E8A94E,#FFC56B);border-radius:5px;transition:width .2s linear}
+#tip{position:fixed;z-index:3;pointer-events:none;background:rgba(6,20,30,.95);border:1px solid #2C6578;border-radius:14px;padding:12px 14px;width:250px;font-size:13px;display:none}
+#tip h3{margin:0 0 4px;font:500 15px Unbounded,sans-serif}
+#tip p{margin:2px 0;color:#C6DAE2}
+#tip .ch{font:700 20px Unbounded,sans-serif;margin-top:6px}
+#toasts{top:70px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:min(460px,calc(100% - 32px))}
+.toast{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:14px;text-align:center;animation:tin .35s ease-out}
+.toast.good{border-color:#3FA99D}.toast.gold{border-color:#B9853A}.toast.violet{border-color:#7A5BC0}
+@keyframes tin{from{opacity:0;transform:translateY(-6px)}}
+#pause{top:50%;left:50%;transform:translate(-50%,-50%);font:500 15px Unbounded,sans-serif;color:var(--muted);display:none;text-align:center}
+#help{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(3,10,16,.72);padding:16px}
+#help .card{background:#0A1F2C;border:1px solid var(--line);border-radius:20px;padding:26px;max-width:460px}
+#help h1{font:700 26px/1.1 Unbounded,sans-serif;margin:0 0 6px}
+#help .sub{color:var(--muted);margin:0 0 16px}
+#help ul{margin:0 0 18px;padding-left:18px;display:grid;gap:8px}
+#help small{display:block;color:var(--muted);margin-top:12px;font-size:13px}
+#go{background:var(--gold);color:#1A1206;border:0;padding:0 22px}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}#fill{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Акваріум первісного супу"></canvas>
+
+<div class="hud" id="top">
+<div id="sp"></div>
+<div id="btns"><div id="who"><b id="formula">O</b><span id="count">1 атом</span></div>
+<button id="bPause" aria-label="Пауза (пробіл)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path id="pIcon" d="M8 5v14M16 5v14"/></svg></button>
+<button id="bSound" aria-label="Звук">Звук: увімк.</button>
+<button id="bHelp" aria-label="Як грати">?</button>
+</div>
+</div>
+
+<div class="hud" id="toasts"></div>
+<div class="hud" id="pause">Пауза<br><span style="font:400 14px Inter,sans-serif">наведи на атом чи молекулу, щоб побачити шанс</span></div>
+
+<div class="hud" id="pill">Первісний суп · від атома до молекули</div>
+<div class="hud" id="hint">Затисни мишку, щоб вести атом · пробіл — пауза</div>
+
+<div id="tip"></div>
+
+<div id="help">
+<div class="card">
+<h1>COOH</h1>
+<p class="sub">Прототип першого етапу: від атома до молекули.</p>
+<ul>
+<li>Енергія тече від джерела ліворуч і накопичується сама.</li>
+<li><b>Затисни мишку</b> — атом пливе за курсором. Відпусти — дрейфує сам.</li>
+<li>Підведи атом до іншого атома: це спроба приєднати його. Чим більше енергії, тим вищий шанс. Не вийшло — повертається половина енергії.</li>
+<li>Атоми можуть ненадовго зачепитися за тебе, покрутитися і відлетіти. Іноді вони залишаються.</li>
+<li><b>Пробіл</b> — пауза. Наведи на атом і подивись ціну та шанс.</li>
+<li>Мета першого етапу — зібрати першу амінокислоту, <b>гліцин</b>: 2 C, 5 H, 1 N, 2 O. Прогрес видно вгорі праворуч. Зайві атоми не чіпляються.</li>
+<li>Далі амінокислоти з’єднуються між собою в ланцюжок. 10 амінокислот — шлях до органели.</li>
+</ul>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="go">Почати</button><button id="reset">Почати заново</button></div>
+<small>Баланс: перша клітина приблизно за 20 годин гри. Клавіша F прискорює час у 10 разів, G одразу збирає гліцин (для тесту). Молекули тут з’являються через 3 хвилини, а не через кілька годин. Прогрес зберігається в цьому браузері.</small>
+</div>
+</div>
+
+<script>
+{
+const EL={
+H:{name:'Водень',cost:180,col:'#E9E4DA',r:16,w:40,gives:'Шанс закріплення +1%'},
+O:{name:'Кисень',cost:240,col:'#62D2F0',r:18,w:30,gives:'Пасивна енергія +0.15 за с'},
+C:{name:'Вуглець',cost:500,col:'#F0A35A',r:19,w:18,gives:'Запас енергії +200 і нові місця'},
+N:{name:'Азот',cost:420,col:'#A57BF0',r:18,w:12,gives:'Мінливість: частіші сюрпризи'}
+};
+const RECIPES=[['O₂',{O:2}],['H₂O',{H:2,O:1}],['H₂O₂',{H:2,O:2}],['CO₂',{C:1,O:2}],['NH₃',{N:1,H:3}],['CH₄',{C:1,H:4}],['Гліцин',{C:2,H:5,N:1,O:2}]];
+const MOL_T=180, KEY='primordial-proto-v4';
+const cv=document.getElementById('c'),cx=cv.getContext('2d');
+let W=0,H=0,dpr=1;
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+
+let S={stage:'atom',chain:[],E:120,atoms:['O'],rec:[],t:0,def:0,saved:Date.now(),seen:false};
+let paused=false,sound=true,actx=null;
+const P={x:0,y:0,vx:30,vy:-20,rot:0};
+let aas=[],aaT=6,pendAA=null,wild=[],mols=[],motes=[],fx=[],floats=[],bgm=[],gainT=1.2,pending=null,carried=null;
+let steer=false,ptr={x:0,y:0,in:false},spawnT=0,moteT=0,sparkT=8,saveT=0;
+
+const cnt=el=>S.atoms.filter(a=>a===el).length;
+const mult=()=>1+0.22*(S.atoms.length-1);
+const cost=el=>Math.round(EL[el].cost*mult());
+const cap=()=>isAA()?Math.round(1.4*aaCost()):Math.round(1.4*500*mult()+200*cnt('C'));
+let speed=1;
+const rate=()=>0.25+0.15*cnt('O');
+const bonus=()=>Math.min(0.15,0.01*cnt('H'));
+const GN={C:2,H:5,N:1,O:2};
+const needed=el=>cnt(el)<GN[el];
+const isAA=()=>S.stage==='aa';
+const gly=isAA;
+const AAS=[['Гліцин','#8FE3F0'],['Аланін','#F2B880'],['Серин','#B8A6F5'],['Валін','#9BE0B0']];
+const aaCost=()=>Math.round(1200*(1+0.5*(S.chain.length-1)));
+const AR=58,AS=118;
+function chainPos(i,n){const sway=Math.sin(S.t*0.5)*0.08,x=(i-(n-1)/2)*AS,y=(i%2?1:-1)*28;return [P.x+x*Math.cos(sway)-y*Math.sin(sway),P.y+x*Math.sin(sway)+y*Math.cos(sway)]}
+function bodyDist(x,y){if(isAA()&&S.chain.length>1){let m=1e9;S.chain.forEach((_,i)=>{const q=chainPos(i,S.chain.length);m=Math.min(m,Math.hypot(x-q[0],y-q[1])-AR)});return m}return Math.hypot(x-P.x,y-P.y)-pr()}
+const pr=()=>isAA()?(S.chain.length===1?140:(S.chain.length-1)/2*AS+AR+30):S.atoms.length===1?28:30+14*Math.sqrt(S.atoms.length-1);
+function chance(cost){
+  const r=S.E/cost;let c;
+  if(r<0.6)c=0.02*r/0.6;
+  else if(r<1)c=0.1+(r-0.6)/0.4*0.3;
+  else c=0.4+Math.min(0.15,(r-1)*0.3);
+  return Math.max(0.005,Math.min(0.7,c+(r>=0.6?bonus():0)));
+}
+function formula(list){
+  const sub='₀₁₂₃₄₅₆₇₈₉',c={};list.forEach(a=>c[a]=(c[a]||0)+1);
+  return ['C','H','N','O'].filter(k=>c[k]).map(k=>k+(c[k]>1?String(c[k]).split('').map(d=>sub[d]).join(''):'')).join('');
+}
+
+function resize(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+  if(!P.x){P.x=W*0.45;P.y=H*0.5}
+  bgm=Array.from({length:12},()=>({x:Math.random()*W,y:Math.random()*H,s:5+Math.random()*9,a:0.06+Math.random()*0.08,rot:Math.random()*6,v:3+Math.random()*7,arms:(n=>Array.from({length:n},(_,i)=>i/n*6.28+Math.random()*0.6))(2+Math.floor(Math.random()*3))}));}
+addEventListener('resize',resize);
+
+function pickEl(){const t=Object.values(EL).reduce((s,e)=>s+e.w,0);let r=Math.random()*t;for(const k in EL){r-=EL[k].w;if(r<=0)return k}return 'H'}
+function edgeSpawn(speed){
+  const side=Math.floor(Math.random()*4);let x,y;
+  if(side===0){x=-30;y=Math.random()*H}else if(side===1){x=W+30;y=Math.random()*H}else if(side===2){x=Math.random()*W;y=-30}else{x=Math.random()*W;y=H+30}
+  const a=Math.atan2(H/2-y+(Math.random()-.5)*H*.6,W/2-x+(Math.random()-.5)*W*.6);
+  return {x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed};
+}
+function spawnWild(){const el=pickEl();const s=edgeSpawn(25+Math.random()*35);wild.push({...s,el,r:EL[el].r,cool:0,pair:null,life:60})}
+function spawnMol(){
+  const n=3+Math.floor(Math.random()*3),list=Array.from({length:n},pickEl);
+  const s=edgeSpawn(18+Math.random()*12);
+  mols.push({...s,list,E:Math.round(150+Math.random()*350+S.t*0.4),r:14+6*Math.sqrt(n),rot:0,life:90});
+}
+
+function beep(freqs,dur,type='sine',vol=0.08){
+  if(!sound)return;try{
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  freqs.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;
+    const t=actx.currentTime+i*0.09;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+0.05)});}catch(e){}
+}
+function toast(msg,kind=''){const d=document.createElement('div');d.className='toast '+kind;d.textContent=msg;$('toasts').prepend(d);
+  setTimeout(()=>d.remove(),3800);while($('toasts').children.length>3)$('toasts').lastChild.remove()}
+function floatText(x,y,text,col){floats.push({x,y,text,col,life:1.6})}
+function burst(x,y,col,n=1){for(let i=0;i<n;i++)fx.push({x,y,r:6,col,life:1,delay:i*0.12})}
+
+function formGly(){
+  const keep={...GN},extra=[];S.atoms.forEach(el=>{if(keep[el]>0)keep[el]--;else extra.push(el)});
+  S.atoms=['N','H','H','C','H','H','C','O','O','H'];S.stage='aa';S.chain=['Гліцин'];S.E=Math.min(S.E,cap());
+  extra.forEach((el,i)=>{const g=i/Math.max(1,extra.length)*6.28;wild.push({x:P.x+Math.cos(g)*150,y:P.y+Math.sin(g)*150,vx:Math.cos(g)*90,vy:Math.sin(g)*90,el,r:EL[el].r,cool:4,pair:null,life:40})});
+  wild.forEach(w=>{if(w.temp){w.temp=null;w.cool=3}});
+}
+function checkRecipes(){
+  const c={};S.atoms.forEach(a=>c[a]=(c[a]||0)+1);
+  for(const [name,need] of RECIPES){if(S.rec.includes(name))continue;
+    if(Object.entries(need).every(([k,v])=>(c[k]||0)>=v)){S.rec.push(name);if(name==='Гліцин'){formGly();joyT=2.5;burst(P.x,P.y,'#FFE2A8',6);toast('Перша амінокислота — гліцин! Цеглинка життя','gold');beep([523,659,784,1047,1319],1.2,'sine',0.1)}else{toast('Відкриття! '+name+' — нова сторінка в Книзі рецептів','gold');beep([660,880,1100],0.5)}}}
+  const n=S.atoms.length;
+}
+
+function attempt(w){
+  const c0=cost(w.el),ch=chance(c0),spend=Math.min(S.E,c0);
+  S.E-=spend;w.held=true;
+  pending={w,ch,spend,t:0,ang:Math.atan2(w.y-P.y,w.x-P.x)};
+  beep([220],0.25,'triangle',0.05);
+}
+function join(w,msg){
+  S.atoms.push(w.el);wild=wild.filter(o=>o!==w);
+  burst(P.x,P.y,EL[w.el].col,6);burst(P.x,P.y,'#FFE2A8',3);joyT=1.2;
+  floatText(P.x,P.y-pr()-24,msg+' '+formula(S.atoms),'#9FF0E4');
+  toast(EL[w.el].name+' закріпився · '+EL[w.el].gives,'good');beep([523,659,784,1047],0.8,'sine',0.09);checkRecipes();
+}
+let joyT=0;
+function resolve(){
+  const {w,ch,spend}=pending;
+  if(Math.random()<ch){
+    join(w,'Закріпився!');
+  }else{
+    S.E=Math.min(cap(),S.E+spend*0.5);w.held=false;w.cool=2.5;
+    const a=pending.ang;w.vx=Math.cos(a)*120;w.vy=Math.sin(a)*120;
+    floatText(w.x,w.y-18,'пуф… повернуто '+Math.round(spend*0.5),'#9DBBC8');beep([180,140],0.3,'sine',0.05);
+  }
+  pending=null;
+}
+
+function meetMol(m){
+  const mine=S.E+S.def*40;
+  if(mine>m.E&&Math.random()<0.1){
+    const take=[];m.list.forEach(el=>{if(needed(el)){S.atoms.push(el);take.push(el)}else wild.push({x:m.x,y:m.y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,el,r:EL[el].r,cool:3,pair:null,life:40})});S.E=Math.min(cap(),S.E+m.E*0.3);joyT=1.5;
+    mols=mols.filter(o=>o!==m);burst(m.x,m.y,'#B794F6',5);
+    toast('Ти поглинув молекулу '+formula(m.list)+': +'+take.length+' атоми','violet');beep([392,523,659,784],0.7);checkRecipes();
+  }else{
+    carried={m,t:3+Math.random()*4,dx:P.x-m.x,dy:P.y-m.y};
+    toast(mine>m.E?'Зчепилися з '+formula(m.list)+', але зв’язки не збіглися. Поки разом — ділитесь енергією':'Молекула '+formula(m.list)+' підхопила тебе. Вона ділиться енергією','violet');beep([330,262],0.5,'sine',0.05);
+  }
+}
+
+function update(dt){
+  S.t+=dt;
+  S.E=Math.min(cap(),S.E+rate()*dt);
+  // spawn
+  spawnT-=dt;if(spawnT<=0&&wild.length<6){spawnWild();spawnT=2+Math.random()*3}
+  if(S.t>MOL_T&&mols.length<2&&Math.random()<dt*Math.min(0.05,(S.t-MOL_T)/6000+0.008))spawnMol();
+  moteT-=dt;if(moteT<=0){moteT=0.5/Math.sqrt(rate());motes.push({x:-10,y:H*0.5+(Math.random()-.5)*H*0.35,vx:60+Math.random()*40,vy:(Math.random()-.5)*40,life:12,big:false})}
+  sparkT-=dt;if(sparkT<=0){sparkT=14+Math.random()*12;motes.push({x:-10,y:H*(0.25+Math.random()*0.5),vx:50,vy:(Math.random()-.5)*30,life:20,big:true})}
+  // player
+  const r=pr();
+  if(carried){const m=carried.m;carried.t-=dt;S.E=Math.min(cap(),S.E+3*dt);P.x=m.x+carried.dx;P.y=m.y+carried.dy;if(P.x<r||P.x>W-r||P.y<r||P.y>H-r){carried.t=0;P.x=Math.max(r,Math.min(W-r,P.x));P.y=Math.max(r,Math.min(H-r,P.y))}
+    if(carried.t<=0||!mols.includes(m)){S.def+=1;const roll=Math.random(),a=Math.atan2(P.y-m.y,P.x-m.x);
+      P.vx=Math.cos(a)*90;P.vy=Math.sin(a)*90;m.vx=-Math.cos(a)*40;m.vy=-Math.sin(a)*40;m.life=Math.max(m.life,30);
+      const gi=m.list.findIndex(needed);if(roll<0.3&&m.list.length>1&&gi>=0){const el=m.list.splice(gi,1)[0];S.atoms.push(el);m.r=14+6*Math.sqrt(m.list.length);toast('Молекула віддала тобі '+EL[el].name+' і попливла далі · захист +1','good');checkRecipes()}
+      else if(roll<0.5){mols=mols.filter(o=>o!==m);m.list.forEach((el,i)=>{const g=i/m.list.length*6.28;wild.push({x:m.x+Math.cos(g)*20,y:m.y+Math.sin(g)*20,vx:Math.cos(g)*60,vy:Math.sin(g)*60,el,r:EL[el].r,cool:2,pair:null,life:40})});burst(m.x,m.y,'#B794F6',2);toast('Молекула розпалася на атоми · захист +1','violet')}
+      else toast('Молекула відпустила тебе і попливла далі · захист +1','good');
+      carried=null}}
+  else{
+    if(steer){const dx=ptr.x-P.x,dy=ptr.y-P.y,d=Math.hypot(dx,dy)||1,acc=Math.min(260,d*3);P.vx+=dx/d*acc*dt;P.vy+=dy/d*acc*dt;P.vx*=0.96;P.vy*=0.96}
+    else{P.vx+=(Math.random()-.5)*20*dt;P.vy+=(Math.random()-.5)*20*dt;const sp=Math.hypot(P.vx,P.vy);if(sp<22){P.vx*=1.02;P.vy*=1.02}if(sp>60){P.vx*=0.99;P.vy*=0.99}}
+    P.x+=P.vx*dt;P.y+=P.vy*dt;
+    if(P.x<r){P.x=r;P.vx=Math.abs(P.vx)}if(P.x>W-r){P.x=W-r;P.vx=-Math.abs(P.vx)}
+    if(P.y<r){P.y=r;P.vy=Math.abs(P.vy)}if(P.y>H-r){P.y=H-r;P.vy=-Math.abs(P.vy)}
+  }
+  P.rot+=dt*0.4;
+  // wild
+  for(const w of wild){
+    if(w.held)continue;
+    if(!w.temp&&!w.pair){const dx=w.x-P.x,dy=w.y-P.y,d=Math.hypot(dx,dy)||1;if(d<260){const k=(steer?14:26)*dt;w.vx+=dx/d*k;w.vy+=dy/d*k}
+      const sp=Math.hypot(w.vx,w.vy);if(sp>70){w.vx*=0.98;w.vy*=0.98}}
+    w.cool=Math.max(0,w.cool-dt);w.life-=dt;
+    if(w.pair){w.pair.t-=dt;const o=w.pair.o;if(w.pair.t<=0||!wild.includes(o)){w.pair=null;if(o.pair)o.pair=null;w.vx=-w.vx+(Math.random()-.5)*40;w.vy=-w.vy}
+      else{const a=w.pair.a+=dt*2.5;if(w.pair.lead){o.x=w.x+Math.cos(a)*(w.r+o.r+2);o.y=w.y+Math.sin(a)*(w.r+o.r+2)}}}
+    w.x+=w.vx*dt;w.y+=w.vy*dt;
+    if(w.life<52&&(w.x<-50||w.x>W+50||w.y<-50||w.y>H+50))w.dead=true;
+  }
+  for(let i=0;i<wild.length;i++)for(let j=i+1;j<wild.length;j++){const a=wild[i],b=wild[j];if(a.held||b.held||a.temp||b.temp)continue;const busy=a.pair||b.pair;
+    const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(!busy&&d<110&&d>0){const k=5*dt;a.vx+=dx/d*k;a.vy+=dy/d*k;b.vx-=dx/d*k;b.vy-=dy/d*k}if(d<a.r+b.r&&d>0){
+      if(!busy&&Math.random()<0.6){a.pair={o:b,t:4+Math.random()*8,a:Math.atan2(dy,dx),lead:true};b.pair={o:a,t:99,lead:false};floatText((a.x+b.x)/2,(a.y+b.y)/2-18,a.el+b.el,'rgba(200,230,240,.7)')}
+      else{const nx=dx/d,ny=dy/d;const p=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(p>0){a.vx-=p*nx;a.vy-=p*ny;b.vx+=p*nx;b.vy+=p*ny}}}}
+  wild=wild.filter(w=>!w.dead);
+  // temporary bonds: atom latches on, spins with us, then usually leaves
+  for(const w of wild){if(!w.temp)continue;if(isAA()||!needed(w.el)){w.temp=null;w.cool=2;continue}const T=w.temp;T.t-=dt;T.a+=dt*(1.2+0.4*Math.sin(S.t));const dd=r+w.r+6+Math.sin(S.t*8)*1.5;w.x=P.x+Math.cos(T.a)*dd;w.y=P.y+Math.sin(T.a)*dd;
+    if(T.t<=0){w.temp=null;const c=cost(w.el);
+      if(S.E>=c*0.6&&Math.random()<chance(c)*0.35){S.E-=Math.min(S.E,c);join(w,'Він залишився з тобою!')}
+      else{w.vx=Math.cos(T.a)*110;w.vy=Math.sin(T.a)*110;w.cool=4;floatText(w.x,w.y-w.r-10,'відлетів…','#9DBBC8');beep([392,330],0.35,'sine',0.04)}}}
+  // contacts with player
+  if(!pending&&!carried)for(const w of wild){if(w.held||w.cool>0||w.pair||w.temp)continue;
+    const d=Math.hypot(w.x-P.x,w.y-P.y)||1;if(bodyDist(w.x,w.y)<w.r){
+      const ok=!isAA()&&needed(w.el);
+      if(!ok){floatText(w.x,w.y-w.r-10,isAA()?'амінокислота не приймає атоми':'не потрібен для гліцину','#9DBBC8')}
+      else{
+      if(steer){attempt(w);break}
+      if(Math.random()<0.45){w.temp={t:2+Math.random()*4,a:Math.atan2(w.y-P.y,w.x-P.x)};floatText(P.x,P.y-r-24,'+'+w.el+' ?','#FFE2A8');beep([523,659],0.3,'sine',0.05);break}}
+      const nx=(w.x-P.x)/d,ny=(w.y-P.y)/d;w.vx=nx*Math.max(40,Math.hypot(w.vx,w.vy));w.vy=ny*Math.max(40,Math.hypot(w.vx,w.vy));w.cool=ok?0.6:2;}}
+  if(pending){pending.t+=dt;const w=pending.w;pending.ang+=dt*3;const dd=r+w.r+4+Math.sin(pending.t*30)*2;w.x=P.x+Math.cos(pending.ang)*dd;w.y=P.y+Math.sin(pending.ang)*dd;if(pending.t>(pending.long||(pending.long=1.4+Math.random()*1.8)))resolve()}
+  // amino acids
+  // rare natural formation: a bonded pair in the water matures into an amino acid
+  if(aas.length<3)for(const w of wild){if(w.pair&&w.pair.lead&&!w.held&&Math.random()<dt/400&&w.x>80&&w.x<W-80&&w.y>80&&w.y<H-80){const o=w.pair.o,nm=AAS[1+Math.floor(Math.random()*(AAS.length-1))];
+      wild=wild.filter(q=>q!==w&&q!==o);aas.push({x:(w.x+o.x)/2,y:(w.y+o.y)/2,vx:(Math.random()-.5)*30,vy:(Math.random()-.5)*30,nm:nm[0],c:nm[1],r:AR,cool:3,life:120,rot:0});
+      burst((w.x+o.x)/2,(w.y+o.y)/2,nm[1],4);floatText((w.x+o.x)/2,(w.y+o.y)/2-AR-20,'У воді утворилася амінокислота: '+nm[0],'#FFE2A8');beep([392,523,659],0.6,'sine',0.05);break}}
+  for(const a of aas){if(pendAA&&pendAA.w===a)continue;if(a.off){a.offT-=dt;if(a.offT<=0){Object.assign(a,edgeSpawn(12+Math.random()*10));a.off=false;a.cool=2}continue}a.cool=Math.max(0,a.cool-dt);a.life-=dt;a.x+=a.vx*dt;a.y+=a.vy*dt;a.rot+=dt*0.2;
+    if(a.off){a.offT-=dt;if(a.offT<=0){Object.assign(a,edgeSpawn(12+Math.random()*10));a.off=false;a.cool=2}continue}
+    if(a.x<-130||a.x>W+130||a.y<-130||a.y>H+130){a.off=true;a.offT=15+Math.random()*40;continue}
+    const d=Math.hypot(a.x-P.x,a.y-P.y);
+    if(!isAA()&&a.cool<=0&&bodyDist(a.x,a.y)<a.r){const nx=(P.x-a.x)/(d||1),ny=(P.y-a.y)/(d||1);P.vx=nx*170;P.vy=ny*170;a.vx=-nx*25;a.vy=-ny*25;a.cool=2.5;
+      if(S.atoms.length>1&&Math.random()<0.25){const i=1+Math.floor(Math.random()*(S.atoms.length-1)),el=S.atoms.splice(i,1)[0];wild.push({x:P.x-nx*40,y:P.y-ny*40,vx:-nx*90+(Math.random()-.5)*40,vy:-ny*90+(Math.random()-.5)*40,el,r:EL[el].r,cool:3,pair:null,life:40});floatText(P.x,P.y-r-24,a.nm+' вибила '+el,'#F59AA3');beep([200,150],0.4,'sine',0.06)}
+      else floatText(a.x,a.y-a.r-12,a.nm+' відштовхнула тебе','#C9DEE6');continue}
+    if(!pendAA&&a.cool<=0&&bodyDist(a.x,a.y)<a.r){const c=aaCost();
+      if(steer&&S.E>=c*0.6){const sp=Math.min(S.E,c);S.E-=sp;pendAA={w:a,ch:chance(c),spend:sp,t:0,ang:Math.atan2(a.y-P.y,a.x-P.x),long:2+Math.random()*1.5};beep([220],0.3,'triangle',0.05)}
+      else{if(S.E<c*0.6)floatText(a.x,a.y-a.r-12,'потрібно '+Math.ceil(c*0.6)+' енергії','#F59AA3');const nx=(a.x-P.x)/(d||1),ny=(a.y-P.y)/(d||1);a.vx=nx*40;a.vy=ny*40;a.cool=2}}}
+  aas=aas.filter(a=>!a.dead);
+  if(pendAA){const q=pendAA,a=q.w;q.t+=dt;q.ang+=dt*1.5;const dd=r+a.r+6+Math.sin(q.t*20)*2;a.x=P.x+Math.cos(q.ang)*dd;a.y=P.y+Math.sin(q.ang)*dd;
+    if(q.t>q.long){if(Math.random()<q.ch){S.chain.push(a.nm);aas=aas.filter(o=>o!==a);joyT=2;burst(P.x,P.y,'#FFE2A8',6);toast('Пептидний зв’язок! '+a.nm+' приєдналася до ланцюжка','gold');beep([523,659,784,1047,1319],1,'sine',0.1);
+        if(S.chain.length===10)toast('10 амінокислот — білок. Наступний етап: органела (скоро)','gold')}
+      else{S.E=Math.min(cap(),S.E+q.spend*0.5);a.vx=Math.cos(q.ang)*60;a.vy=Math.sin(q.ang)*60;a.cool=4;floatText(a.x,a.y-a.r-12,'не зчепилися… повернуто '+Math.round(q.spend*0.5),'#9DBBC8');beep([180,140],0.3,'sine',0.05)}
+      pendAA=null}}
+  // molecules
+  for(const m of mols){m.x+=m.vx*dt;m.y+=m.vy*dt;m.rot+=dt*0.3;m.life-=dt;
+    if(m.life<80&&(m.x<-90||m.x>W+90||m.y<-90||m.y>H+90)&&!(carried&&carried.m===m))m.dead=true;
+    if(!isAA()&&!carried&&!pending&&Math.hypot(m.x-P.x,m.y-P.y)<m.r+r)meetMol(m)}
+  mols=mols.filter(m=>!m.dead);
+  // motes
+  for(const m of motes){const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||1;
+    if(!m.big){const pull=d<260?140:30;m.vx+=dx/d*pull*dt;m.vy+=dy/d*pull*dt;m.vx*=0.99;m.vy*=0.99}
+    m.x+=m.vx*dt;m.y+=m.vy*dt;m.life-=dt;
+    if(d<r+6){m.dead=true;if(m.big){S.E=Math.min(cap(),S.E+40);floatText(P.x,P.y-r-14,'+40 іскра','#FFC56B');beep([880,1320],0.3,'sine',0.05)}}
+    if(m.life<0||m.x>W+20)m.dead=true}
+  motes=motes.filter(m=>!m.dead);
+  for(const f of fx){if(f.delay>0){f.delay-=dt;continue}f.life-=dt*1.2;f.r+=dt*140}fx=fx.filter(f=>f.life>0);
+  for(const f of floats){f.life-=dt;f.y-=dt*22}floats=floats.filter(f=>f.life>0);
+  for(const b of bgm){b.x-=b.v*dt;b.rot+=dt*0.05;if(b.x<-60)b.x=W+60}
+  gainT-=dt;if(gainT<=0){gainT=1.6;const a=Math.random()*6.28;floatText(P.x+Math.cos(a)*(pr()+40),P.y+Math.sin(a)*(pr()+30),'+'+Math.round(rate()*1.6),'#FFD58F')}
+  joyT=Math.max(0,joyT-dt);
+  saveT-=dt;if(saveT<=0){saveT=5;save()}
+}
+
+const GLY=[['N',-78,12],['H',-112,-8],['H',-94,48],['C',-26,-14],['H',-44,-60],['H',-2,-60],['C',26,12],['O',26,62],['O',78,-14],['H',112,6]];
+const GLYB=[[0,1],[0,2],[0,3],[3,4],[3,5],[3,6],[6,7,2],[6,8],[8,9]];
+function drawGlyAt(X,Y,k,rot,full,col){
+  const cs=Math.cos(rot),sn=Math.sin(rot);
+  const pt=GLY.map(([el,x,y])=>[el,X+(x*cs-y*sn)*k,Y+(x*sn+y*cs)*k]);
+  bubble(X,Y,136*k,col||'#8FE3F0',{glow:full?0.18:0.3});
+  if(full){cx.strokeStyle='rgba(200,245,255,.25)';cx.lineWidth=1;cx.setLineDash([2,7]);cx.beginPath();cx.arc(X,Y,124,0,7);cx.stroke();cx.setLineDash([])}
+  for(const [a,b,d] of GLYB){const A=pt[a],B=pt[b];if(d){const nx=-(B[2]-A[2]),ny=B[1]-A[1],l=Math.hypot(nx,ny);for(const q of[-3.5,3.5])bond(A[1]+nx/l*q*k,A[2]+ny/l*q*k,B[1]+nx/l*q*k,B[2]+ny/l*q*k,'#A9F0F5',2.5*Math.max(k,0.5))}else bond(A[1],A[2],B[1],B[2],'#A9F0F5',3.5*Math.max(k,0.5))}
+  pt.forEach(([el,x,y])=>drawAtom(x,y,el,EL[el].r*(el==='H'?0.8:0.95)*k,full&&el!=='H',k>0.6));
+  if(full){cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillStyle='#BFEFF5';cx.font='500 12px Inter, sans-serif';cx.fillText('H₂N',X-86,Y+92);cx.fillText('COOH',X+56,Y+92)}
+}
+function drawGly(){
+  const n=S.chain.length;
+  if(n===1){drawGlyAt(P.x,P.y,1,Math.sin(S.t*0.6)*0.06,true);cx.fillStyle='#F4FAFC';cx.font='600 14px Unbounded, sans-serif';cx.textAlign='center';cx.fillText('Гліцин',P.x,P.y-150);return}
+  const ps=S.chain.map((_,i)=>chainPos(i,n));
+  for(let i=1;i<n;i++){cx.strokeStyle='rgba(255,214,140,.85)';cx.lineWidth=5;cx.shadowColor='rgba(255,200,120,.6)';cx.shadowBlur=10;cx.beginPath();cx.moveTo(ps[i-1][0],ps[i-1][1]);cx.lineTo(ps[i][0],ps[i][1]);cx.stroke();cx.shadowBlur=0}
+  S.chain.forEach((nm,i)=>{const c=(AAS.find(a=>a[0]===nm)||AAS[0])[1];drawGlyAt(ps[i][0],ps[i][1],AR/136,Math.sin(S.t*0.7+i)*0.15,false,c);
+    cx.fillStyle='#DDEFF4';cx.font='500 11px Inter, sans-serif';cx.textAlign='center';cx.fillText(nm,ps[i][0],ps[i][1]+AR+16)});
+  cx.fillStyle='#F4FAFC';cx.font='600 14px Unbounded, sans-serif';cx.textAlign='center';cx.fillText('Пептид · '+n+' амінокислот'+(n<5?'и':''),P.x,P.y-AR-48);
+}
+function atomPos(i,n,rot){if(i===0)return [0,0];const ring=i<=6?1:2,k=ring===1?i-1:i-7,m=ring===1?Math.min(6,n-1):Math.max(1,n-7);
+  const rad=ring===1?34:62,a=rot*(ring===1?1:-0.6)+k/m*Math.PI*2;return [Math.cos(a)*rad,Math.sin(a)*rad]}
+function rgba(hex,a){const n=parseInt(hex.slice(1),16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')'}
+function bubble(x,y,r,col,opts={}){
+  const glow=opts.glow??0.35;
+  let g=cx.createRadialGradient(x,y,r*0.5,x,y,r*2.1);g.addColorStop(0,rgba(col,glow));g.addColorStop(1,rgba(col,0));
+  cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*2.1,0,7);cx.fill();
+  g=cx.createRadialGradient(x-r*0.35,y-r*0.4,r*0.1,x,y,r);
+  g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(0.35,rgba(col,0.45));g.addColorStop(1,rgba(col,0.14));
+  cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+  cx.strokeStyle=rgba(col,0.85);cx.lineWidth=1.5;cx.stroke();
+  cx.strokeStyle='rgba(255,255,255,.45)';cx.lineWidth=2;cx.beginPath();cx.arc(x,y,r*0.78,Math.PI*1.1,Math.PI*1.45);cx.stroke();
+}
+function drawAtom(x,y,el,r,glow,label=true){
+  bubble(x,y,r,EL[el].col,{glow:glow?0.5:0.28});
+  if(label){cx.fillStyle='#F4FAFC';cx.font='600 '+Math.round(r*0.85)+'px Unbounded, sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(el,x,y+1)}
+}
+function bond(x1,y1,x2,y2,col,w=3){const g=cx.createLinearGradient(x1,y1,x2,y2);g.addColorStop(0,rgba(col,0.9));g.addColorStop(1,rgba(col,0.35));cx.strokeStyle=g;cx.lineWidth=w;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke()}
+function nearestTarget(){let best=null,bd=170;for(const w of wild){if(w.held||w.pair)continue;const d=Math.hypot(w.x-P.x,w.y-P.y)-pr()-w.r;if(d<bd){bd=d;best=w}}return best}
+function draw(){
+  const g=cx.createRadialGradient(W*0.5,H*0.45,0,W*0.5,H*0.45,Math.max(W,H)*0.8);g.addColorStop(0,'#14465A');g.addColorStop(0.55,'#0B2A3B');g.addColorStop(1,'#051320');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  // light currents
+  cx.lineCap='round';
+  for(let k=0;k<3;k++){cx.strokeStyle='rgba(130,220,235,'+(0.05+k*0.015)+')';cx.lineWidth=18-k*5;cx.beginPath();
+    for(let x=-20;x<=W+20;x+=30){const y=H*(0.35+k*0.18)+Math.sin(x*0.004+S.t*0.25+k)*40+Math.sin(x*0.011+k*2)*14;x<0?cx.moveTo(x,y):cx.lineTo(x,y)}cx.stroke()}
+  // background molecules (parallax, faint)
+  for(const b of bgm){cx.globalAlpha=b.a;const pts=b.arms.map(a=>[b.x+Math.cos(a+b.rot)*b.s*2.2,b.y+Math.sin(a+b.rot)*b.s*2.2]);
+    cx.strokeStyle='#9FD8E6';cx.lineWidth=b.s*0.35;pts.forEach(p=>{cx.beginPath();cx.moveTo(b.x,b.y);cx.lineTo(p[0],p[1]);cx.stroke()});
+    cx.fillStyle='#9FD8E6';cx.beginPath();cx.arc(b.x,b.y,b.s,0,7);cx.fill();pts.forEach(p=>{cx.beginPath();cx.arc(p[0],p[1],b.s*0.7,0,7);cx.fill()})}
+  cx.globalAlpha=1;
+  // energy source + stream ribbon toward player
+  const sg=cx.createRadialGradient(0,H*0.5,0,0,H*0.5,H*0.5);sg.addColorStop(0,'rgba(255,205,120,.5)');sg.addColorStop(1,'rgba(255,205,120,0)');cx.fillStyle=sg;cx.fillRect(0,0,W*0.45,H);
+  for(let k=0;k<3;k++){const off=(k-1)*26;cx.strokeStyle='rgba(150,230,240,'+(0.10-k*0.025)+')';cx.lineWidth=10-k*3;cx.beginPath();cx.moveTo(0,H*0.5+off*2);
+    cx.bezierCurveTo(W*0.15,H*0.5+off*3+Math.sin(S.t*0.8+k)*30,P.x-180,P.y+off+Math.cos(S.t*0.6+k)*30,P.x-pr()*0.6,P.y+off*0.3);cx.stroke()}
+  for(const m of motes){const sp=Math.hypot(m.vx,m.vy)||1,len=m.big?0:Math.min(22,sp*0.12);
+    if(!m.big){cx.strokeStyle='rgba(255,210,130,.75)';cx.lineWidth=2;cx.beginPath();cx.moveTo(m.x,m.y);cx.lineTo(m.x-m.vx/sp*len,m.y-m.vy/sp*len);cx.stroke()}
+    else{bubble(m.x,m.y,7,'#FFD38A',{glow:0.6})}}
+  // wild
+  for(const w of wild){if(w.pair&&w.pair.lead)bond(w.x,w.y,w.pair.o.x,w.pair.o.y,'#BFE3EE',2)}
+  for(const w of wild){if(!w.held)drawAtom(w.x,w.y,w.el,w.r,false)}
+  for(const m of mols){const n=m.list.length,pts=m.list.map((el,i)=>atomPos(i,n,m.rot).map(v=>v*0.8));
+    pts.forEach((p,i)=>{if(i)bond(m.x,m.y,m.x+p[0],m.y+p[1],'#B9A0F0',3)});m.list.forEach((el,i)=>drawAtom(m.x+pts[i][0],m.y+pts[i][1],el,EL[el].r*0.85,false))}
+  for(const a of aas){if(a.off)continue;drawGlyAt(a.x,a.y,AR/136,a.rot,false,a.c);cx.fillStyle='#DDEFF4';cx.font='500 11px Inter, sans-serif';cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillText(a.nm,a.x,a.y+AR+16)}
+  // callout to nearest atom while steering
+  const tgt=steer&&!pending&&!carried&&!isAA()?nearestTarget():null;
+  if(tgt){const ch=chance(cost(tgt.el));cx.strokeStyle='rgba(255,230,170,.7)';cx.lineWidth=1.5;cx.setLineDash([5,6]);cx.beginPath();cx.moveTo(P.x,P.y);cx.lineTo(tgt.x,tgt.y);cx.stroke();cx.setLineDash([]);
+    const mx=(P.x+tgt.x)/2,my=(P.y+tgt.y)/2;cx.strokeStyle='rgba(255,230,170,.8)';cx.beginPath();cx.arc(mx,my,9,0,7);cx.stroke();
+    cx.textAlign='left';cx.textBaseline='alphabetic';cx.fillStyle=ch>0.6?'#9FF0E4':ch>0.2?'#FFD58F':'#F59AA3';cx.font='600 14px Inter, sans-serif';cx.fillText('Шанс '+Math.round(ch*100)+'%',mx+16,my-2);
+    cx.fillStyle='#C9DEE6';cx.font='400 12px Inter, sans-serif';cx.fillText(formula(S.atoms)+' — '+tgt.el+' · '+cost(tgt.el)+' енергії',mx+16,my+14)}
+  // player
+  const n=S.atoms.length,r=pr(),ready=isAA()?S.E>=aaCost()*0.6:S.E>=cost('H');
+  if(ready&&!isAA()){const hg=cx.createRadialGradient(P.x,P.y,r*0.6,P.x,P.y,r*2.4);hg.addColorStop(0,'rgba(255,214,140,'+(0.28+0.08*Math.sin(S.t*2.5))+')');hg.addColorStop(1,'rgba(255,214,140,0)');cx.fillStyle=hg;cx.beginPath();cx.arc(P.x,P.y,r*2.4,0,7);cx.fill()}
+  if(gly())drawGly();else{
+  bubble(P.x,P.y,r+16,ready?'#FFD99A':'#8FE3F0',{glow:0.25});
+  const pts=S.atoms.map((el,i)=>atomPos(i,n,P.rot));
+  pts.forEach((p,i)=>{if(i)bond(P.x,P.y,P.x+p[0],P.y+p[1],'#A9F0F5',3.5)});
+  S.atoms.forEach((el,i)=>{if(i)drawAtom(P.x+pts[i][0],P.y+pts[i][1],el,EL[el].r,false)});
+  const cr=EL[S.atoms[0]].r+6;
+  cx.save();cx.translate(P.x,P.y);
+  for(let k=0;k<2;k++){cx.save();cx.rotate(P.rot*1.6+k*1.1);cx.strokeStyle='rgba(200,245,255,.45)';cx.lineWidth=1.2;cx.beginPath();cx.ellipse(0,0,cr*1.9,cr*0.75,0,0,7);cx.stroke();
+    const a=S.t*(2.2+k*0.7);cx.fillStyle='#BFF3FF';cx.beginPath();cx.arc(Math.cos(a)*cr*1.9,Math.sin(a)*cr*0.75,3,0,7);cx.fill();cx.restore()}
+  cx.restore();
+  drawAtom(P.x,P.y,S.atoms[0],cr,true);}
+  cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillStyle=ready?'#FFD58F':'#9DBBC8';cx.font='600 13px Inter, sans-serif';
+  cx.fillText('Енергія '+Math.floor(S.E)+(ready?' · готовий':''),P.x,P.y+(isAA()&&S.chain.length>1?AR+70:r+38));
+  if(pending){const w=pending.w;const sh=Math.sin(pending.t*40)*2;bond(P.x,P.y,w.x,w.y,EL[w.el].col,2);drawAtom(w.x+sh,w.y,w.el,w.r,true);
+    cx.fillStyle='#E6EEF2';cx.font='600 13px Inter, sans-serif';cx.textAlign='center';cx.fillText('шанс '+Math.round(pending.ch*100)+'%',w.x,w.y-w.r-12)}
+  for(const f of fx){if(f.delay>0)continue;cx.globalAlpha=Math.max(0,f.life);cx.strokeStyle=f.col;cx.lineWidth=3;cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.stroke()}cx.globalAlpha=1;
+  cx.textAlign='center';for(const f of floats){cx.globalAlpha=Math.min(1,f.life);cx.fillStyle=f.col;cx.font='600 14px Inter, sans-serif';cx.fillText(f.text,f.x,f.y)}cx.globalAlpha=1;
+  if(joyT>0){const jg=cx.createRadialGradient(P.x,P.y,0,P.x,P.y,Math.max(W,H)*0.6);jg.addColorStop(0,'rgba(255,226,168,'+(0.22*joyT)+')');jg.addColorStop(1,'rgba(255,226,168,0)');cx.fillStyle=jg;cx.fillRect(0,0,W,H)}
+  // energy gauge (top-left arc)
+  const gx=58,gy=62,gr=38,a0=Math.PI*0.75,a1=Math.PI*2.25,fr=S.E/cap();
+  cx.lineCap='round';cx.lineWidth=7;cx.strokeStyle='rgba(120,190,210,.18)';cx.beginPath();cx.arc(gx,gy,gr,a0,a1);cx.stroke();
+  cx.strokeStyle='#FFD08A';cx.shadowColor='rgba(255,200,120,.7)';cx.shadowBlur=12;cx.beginPath();cx.arc(gx,gy,gr,a0,a0+(a1-a0)*fr);cx.stroke();cx.shadowBlur=0;
+  cx.textAlign='left';cx.fillStyle='#9DBBC8';cx.font='500 12px Inter, sans-serif';cx.fillText('Енергія',gx+gr+16,gy-10);
+  cx.fillStyle='#F4FAFC';cx.font='600 18px Unbounded, sans-serif';cx.fillText(Math.floor(S.E)+' / '+cap(),gx+gr+16,gy+12);
+  cx.fillStyle='#FFD58F';cx.font='500 12px Inter, sans-serif';cx.fillText('+'+rate().toFixed(1)+' за с',gx+gr+16,gy+30);
+  cx.lineCap='butt';
+}
+
+function hud(){
+  $('formula').textContent=formula(S.atoms)+(S.def?' · захист +'+S.def:'');
+  if(isAA()){$('formula').textContent=S.chain.length===1?'Гліцин':'Пептид ×'+S.chain.length;$('count').textContent='амінокислоти '+S.chain.length+'/10 · далі органела';$('pill').textContent='Етап 2 · амінокислоти → органела'}
+  else{$('count').textContent='до гліцину: '+['C','H','N','O'].map(k=>k+' '+Math.min(cnt(k),GN[k])+'/'+GN[k]).join(' · ');$('pill').textContent='Етап 1 · атом → молекула → амінокислота'}
+  $('hint').style.opacity=(S.t<40||paused)?1:0;$('hint').textContent=paused?'Пауза · наведи на атом, щоб побачити шанс':'Затисни мишку, щоб вести атом · пробіл — пауза';
+}
+function tip(){
+  const t=$('tip');if(!ptr.in||steer){t.style.display='none';return}
+  let best=null,bd=1e9;
+  for(const w of wild){const d=Math.hypot(w.x-ptr.x,w.y-ptr.y);if(d<w.r+12&&d<bd){bd=d;best={w}}}
+  for(const m of mols){const d=Math.hypot(m.x-ptr.x,m.y-ptr.y);if(d<m.r+16&&d<bd){bd=d;best={m}}}
+  for(const a of aas){if(a.off)continue;const d=Math.hypot(a.x-ptr.x,a.y-ptr.y);if(d<a.r+10&&d<bd){bd=d;best={a}}}
+  if(!best){t.style.display='none';return}
+  if(best.a){const c=aaCost(),ch=chance(c);t.innerHTML='<h3>Амінокислота · '+best.a.nm+'</h3><p>Потрібно енергії: <b>'+c+'</b> · у тебе '+Math.floor(S.E)+'</p><p>'+(isAA()?'Можна приєднати до свого ланцюжка пептидним зв’язком':'Поки ти не амінокислота, вона відштовхує тебе і може вибити атом')+'</p><div class="ch" style="color:'+(ch>0.3?'#7FE3D8':'#FFC56B')+'">Шанс '+Math.round(ch*100)+'%</div>'}
+  else if(best.w&&(isAA()||!needed(best.w.el))){t.innerHTML='<h3>'+EL[best.w.el].name+'</h3><p>'+(isAA()?'Твоя амінокислота вже не приймає окремі атоми.':'Для гліцину цей атом уже не потрібен.')+'</p>'}
+  else if(best.w){const e=EL[best.w.el],ec=cost(best.w.el),ch=chance(ec);
+    t.innerHTML='<h3>'+e.name+' ('+best.w.el+')</h3><p>Потрібно енергії: <b>'+ec+'</b> · у тебе '+Math.floor(S.E)+'</p><p>Дає: '+e.gives+'</p><div class="ch" style="color:'+(ch>0.6?'#7FE3D8':ch>0.2?'#FFC56B':'#F2737E')+'">Шанс '+Math.round(ch*100)+'%</div><p>'+(S.E/ec<0.6?'Менше 60% енергії: шанс майже нульовий':'Не вийде — повернеться половина енергії')+'</p>';}
+  else{const m=best.m,mine=S.E+S.def*40;
+    t.innerHTML='<h3>Молекула '+formula(m.list)+'</h3><p>Її енергія: <b>'+m.E+'</b> · твоя: '+Math.floor(mine)+'</p><div class="ch" style="color:'+(mine>m.E?'#7FE3D8':'#B794F6')+'">'+(mine>m.E?'Шанс поглинути 10%':'Вона тебе підхопить')+'</div><p>'+(mine>m.E?'Якщо зв’язки збіжуться, усі її атоми стануть твоїми. Інакше побудете разом і розійдетесь':'Не страшно: поділиться енергією і дасть захист +1')+'</p>';}
+  t.style.display='block';const x=Math.min(ptr.x+18,W-262),y=Math.min(ptr.y+18,H-170);t.style.left=x+'px';t.style.top=y+'px';
+}
+
+function save(){S.saved=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function setPause(v){paused=v;$('pause').style.display=v?'block':'none';$('pIcon').setAttribute('d',v?'M7 5l12 7-12 7z':'M8 5v14M16 5v14');$('bPause').setAttribute('aria-label',v?'Продовжити (пробіл)':'Пауза (пробіл)')}
+
+let last=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!paused&&$('help').style.display==='none')for(let i=0;i<speed;i++)update(dt);draw();hud();tip();requestAnimationFrame(loop)}
+
+function start(data){
+  let d=data&&data.atoms&&data.key===KEY?data:null;
+  if(!d){try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
+  if(d&&Array.isArray(d.atoms)&&d.atoms.length){S={...S,...d};
+    const away=Math.min(8*3600,(Date.now()-(d.saved||Date.now()))/1000);
+    if(away>30){const gain=Math.min(cap()-S.E,rate()*away*0.5);S.E+=Math.max(0,gain);setTimeout(()=>toast('Поки тебе не було: +'+Math.round(Math.max(0,gain))+' енергії','gold'),400)}}
+  resize();
+  for(let i=0;i<5;i++){spawnWild();const w=wild[wild.length-1];w.x=Math.random()*W;w.y=Math.random()*H;if(Math.hypot(w.x-P.x,w.y-P.y)<120)w.x=(w.x+W/2)%W}
+  if(S.seen)$('help').style.display='none';
+  requestAnimationFrame(loop);
+}
+
+cv.addEventListener('pointerdown',e=>{if(paused)return;steer=true;ptr.x=e.clientX;ptr.y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){} });
+cv.addEventListener('pointermove',e=>{ptr.x=e.clientX;ptr.y=e.clientY;ptr.in=true});
+cv.addEventListener('pointerleave',()=>{ptr.in=false});
+addEventListener('pointerup',()=>{steer=false});
+addEventListener('keydown',e=>{if(e.code==='KeyG'&&!gly()){S.atoms=['O','O','C','C','N','H','H','H','H','H'];checkRecipes()}if(e.code==='KeyF'){speed=speed===1?10:1;toast('Швидкість ×'+speed+' (тільки для тесту)','gold')}if(e.code==='Space'&&$('help').style.display==='none'){e.preventDefault();setPause(!paused)}});
+$('bPause').onclick=()=>setPause(!paused);
+$('bSound').onclick=()=>{sound=!sound;$('bSound').textContent='Звук: '+(sound?'увімк.':'вимк.')};
+$('bHelp').onclick=()=>{$('help').style.display='flex'};
+$('reset').onclick=()=>{const b=$('reset');if(b.dataset.c){S={stage:'atom',chain:[],E:120,atoms:['O'],rec:[],t:0,def:0,saved:Date.now(),seen:true};aas=[];mols=[];pending=null;pendAA=null;carried=null;wild.forEach(w=>{w.temp=null;w.held=false});P.x=W*0.45;P.y=H*0.5;save();b.textContent='Почати заново';delete b.dataset.c;$('help').style.display='none';toast('Гру почато з нуля','gold')}else{b.dataset.c=1;b.textContent='Точно? Натисни ще раз'}};
+$('go').onclick=()=>{$('help').style.display='none';S.seen=true;beep([392,523],0.4);save()};
+addEventListener('beforeunload',save);
+
+window.claude?.hot?.snapshot?.(()=>({...S,key:KEY}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

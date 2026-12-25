@@ -1,0 +1,21 @@
+# Dependencies and builds
+node_modules/
+dist/
+.vite/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Hosting
+.vercel/
+
+# Test output
+test-results/
+playwright-report/
+coverage/
+
+# System and logs
+.DS_Store
+*.log
