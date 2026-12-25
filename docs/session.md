@@ -5,9 +5,9 @@ _Last updated: 2026-12-25_
 **Phase 0 — set-up.** Structure and documents are ready. The skeleton of the code is built (task 1.1). Next: the water and the atom (1.2, 1.3).
 
 ## Environment
-- Repository: `Yurii-Khimka/cooh-game` (private; becomes public for GitHub Pages)
+- Repository: `Yurii-Khimka/cooh-game` (public)
 - `main`: the default branch
-- Hosting: GitHub Pages, not switched on yet
+- Live: https://yurii-khimka.github.io/cooh-game/ (GitHub Pages, updates after every merge that changes the game)
 
 ## Completed
 - [2026-12-25] Project skeleton — TypeScript, PixiJS, Vite, checks, an empty water scene, publishing to GitHub Pages

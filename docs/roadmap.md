@@ -18,7 +18,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 ## Phase 1 — v0.1: one player, from atom to organism
 
 ### A. The base
-- [→] **1.1 Project skeleton** (Developer) — TypeScript, PixiJS, build tool, lint, tests, an empty water scene, a frame-time meter for development, publishing to GitHub Pages. Built; waits for the merge.
+- [x] **1.1 Project skeleton** (Developer) — TypeScript, PixiJS, build tool, lint, tests, an empty water scene, a frame-time meter for development, publishing to GitHub Pages. Merged 2026-12-25.
 
 ### B. The aquarium (stages 1–3, the same as the prototype)
 - [ ] **1.2 The water** (Developer) — background, currents, energy source, pale molecules.

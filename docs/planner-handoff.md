@@ -8,8 +8,7 @@ _Written by the set-up session, for the first Planner. Read this first, then `do
 
 ## Your first steps
 1. Check that `main` holds the latest documents.
-2. Bring task 1.1 to the end: the merge, GitHub Pages, the live address.
-3. Plan 1.2 (water) and 1.3 (the atom). Let the owner play them early.
+2. Plan 1.2 (water) and 1.3 (the atom). Let the owner play them early.
 
 
 ## About the owner
@@ -32,6 +31,6 @@ _Written by the set-up session, for the first Planner. Read this first, then `do
 - One plan file and one result file per task. Parallel pull requests conflict only in `docs/changelog.md` and `docs/session.md`: keep both sides.
 - The owner gets one short summary, never raw Developer or QA output.
 - Long QA is only for changes the player can see. The owner has pushed back on long checks.
-- **The repository is public** (or becomes public soon): write nothing private in documents, commits or pull requests.
+- **The repository is public**: write nothing private in documents, commits or pull requests.
 - Pushes that change only documents should not start a preview build. Set this up in task 1.1.
 - Sessions can stop without a word. Set a check-in when you start one.

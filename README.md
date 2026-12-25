@@ -3,6 +3,8 @@
 A calm online browser game. You start as one atom and grow a living creature: atom → molecule → amino acid → organelle → cell → organism.
 
 ## Status
+**Live:** https://yurii-khimka.github.io/cooh-game/
+
 The skeleton is ready: an empty water scene. What comes next: `docs/roadmap.md`.
 
 ## Run it
