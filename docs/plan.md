@@ -1,6 +1,6 @@
 # COOH — Current Plan
 _Updated: 2026-12-25_
 
-No active tasks.
+- [→] 1.12 Sound: `docs/plans/sound.md`. Built; the owner listens to it.
 
-**Next:** 1.12 Sound (`docs/roadmap.md`).
+**Next:** 1.13 Onboarding (`docs/roadmap.md`).
