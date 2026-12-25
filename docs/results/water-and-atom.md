@@ -30,3 +30,4 @@ All six steps of the plan.
 
 ## Owner's play test
 - 2026-12-25: in a narrow window the warm light was cut by a straight line (the prototype has it too). Fixed: the light moves to the left and fades out softly.
+- 2026-12-25: the owner approved the movement and asked to merge («Так, зливай»).

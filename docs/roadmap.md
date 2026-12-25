@@ -21,8 +21,8 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [x] **1.1 Project skeleton** (Developer) — TypeScript, PixiJS, build tool, lint, tests, an empty water scene, a frame-time meter for development, publishing to GitHub Pages. Merged 2026-12-25.
 
 ### B. The aquarium (stages 1–3, the same as the prototype)
-- [→] **1.2 The water** (Developer) — background, currents, energy source, pale molecules.
-- [→] **1.3 The player's atom** (Developer) — look, steering, drift, screen edges. **The owner plays it: does it feel like the prototype?**
+- [x] **1.2 The water** (Developer) — background, currents, energy source, pale molecules.
+- [x] **1.3 The player's atom** (Developer) — look, steering, drift, screen edges. **The owner plays it: does it feel like the prototype?**
 - [ ] **1.4 Living water** (Developer) — atoms that swim off and come back, run away, make pairs.
 - [ ] **1.5 Energy and the interface** (Developer) — income, sparks, store, energy arc, stage name, progress.
 - [ ] **1.6 Joining atoms** (Developer) — try, chance, return of energy, temporary bonds, the joy effects.
