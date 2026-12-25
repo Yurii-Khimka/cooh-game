@@ -28,20 +28,20 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [ ] **1.6 Joining atoms** (Developer) — try, chance, return of energy, temporary bonds, the joy effects.
 - [ ] **1.7 Pause, cards, help** (Developer)
 - [ ] **1.8 Saving and "Start again"** (Developer) — in the browser for now, offline growth, full reset.
-- [ ] **1.9 Real molecules and dead-end protection** (Developer) — `discovering/10_MOLECULES.md`, after the owner's yes to D-25.
+- [ ] **1.9 Real molecules and dead-end protection** (Developer) — `discovering/10_MOLECULES.md`. Random start (D-28).
 - [ ] **1.10 Meeting molecules** (Developer)
-- [ ] **1.11 Amino acids** (Developer) — glycine, amino acids in the water, the chain.
+- [ ] **1.11 Amino acids** (Developer) — glycine, alanine and serine as goals; amino acids in the water, the chain.
 - [ ] **1.12 Sound** (Developer)
 - [ ] **1.13 Onboarding** (Game Designer → Developer)
 - [ ] **1.14 First performance audit** (QA)
 
 ### C. New stages
-- [→] **1.22 Concept: forms, interface, notifications** (Game Designer) — `docs/research/concepts-v1/`. Waits for the owner.
-- [ ] **1.23 New interface and notifications** (Developer) — after 1.22. Build 1.5 and 1.7 in this style at once.
-- [ ] **1.15 Organelle** (Developer) — after 1.22.
-- [ ] **1.16 Cell** (Developer) — after 1.22.
+- [x] **1.22 Concept: forms, interface, notifications** (Game Designer) — `docs/research/concepts-v1/`. Approved 2026-12-25.
+- [ ] **1.23 New interface and notifications** (Developer) — build 1.5 and 1.7 in this style at once.
+- [ ] **1.15 Organelle** (Developer) — *Q-16.*
+- [ ] **1.16 Cell** (Developer) — *Q-16.*
 - [~] **1.17 Cell fights with NPCs** — cancelled 2026-12-25 (D-20)
-- [ ] **1.24 Organism generator** (Developer) — seed, five families, parameters. *Q-14.*
+- [ ] **1.24 Organism generator** (Developer) — seed, ten families, parameters.
 - [ ] **1.25 Collection** (Developer)
 
 ### D. Release
@@ -66,7 +66,7 @@ The fight for "the most resilient in the Universe".
 ## Backlog — not now
 The Planner takes these when a task needs them.
 
-- **B-1 Bond matrix / database of real molecules** (Game Designer) — done as a proposal 2026-12-25: `discovering/10_MOLECULES.md`.
-- **B-2 Design of the organelle stage, then the cell, then the organism** (Game Designer) — the look is proposed in 1.22. Left: types of organelle, *Q-02*.
+- **B-1 Bond matrix / database of real molecules** (Game Designer) — done 2026-12-25: `discovering/10_MOLECULES.md`.
+- **B-2 Design of the organelle stage, then the cell, then the organism** (Game Designer) — the look is in 1.22. Left: types of organelle, *Q-02*.
 - **B-3 Energy balance table** (Game Designer) — *Q-03.* The way to the first cell is calculated (`discovering/06_ENERGY_MATH.md`, D-18). Left: fights and sectors.
 - **B-4 Softer outline of the amino acid** (Game Designer) — a blurred shape in place of the clear frame. An experiment, the owner has not decided. *Q-12.*

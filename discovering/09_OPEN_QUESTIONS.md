@@ -13,8 +13,7 @@ The only place where open questions live. When the owner answers one:
 | Q-02 | **Organelle types.** Which organelles exist, in what order do amino acids make each one, and what does each give the cell? | Game Designer | organelle stage |
 | Q-03 | **The rest of the balance.** The share the winner of a fight takes, sector inflows. | Game Designer | fights, v0.3 |
 | Q-04 | **Adaptation.** The exact gain per fight (guide: 0.01). Is there a limit? | Game Designer | fights, v0.3 |
-| Q-14 | **The first organism in v0.1: unique or the same for everyone?** Recommendation: unique from the start. The generator already works, and a creature of your own is the main reward. | Owner | organism stage |
-| Q-15 | **The starting atom.** Always oxygen, as in the prototype? Then the player never builds NH₃ or CH₄; they only swim by. | Owner | molecule stage |
+| Q-16 | **Organelle and cell in v0.1: one look for everyone, or a random one of ten?** First the owner said "the same", then asked for ten variants. Recommendation: random of ten. The variants already exist, and every creature becomes more personal. | Owner | organelle stage |
 | Q-06 | **A sector with thousands of players.** How do we choose the 5–10 neighbours, and how do we show the rest? | Game Designer | v0.2 |
 | Q-07 | **What does carbon give?** The GDD says both "bigger energy store" and "defence". The prototype gives only the store. Recommendation: only the store. | Game Designer | molecule stage |
 | Q-12 | **The outline around the amino acid.** A softer, blurred outline instead of a clear frame? An experiment; the owner has not decided. | Game Designer | — |

@@ -11,6 +11,7 @@ _Last updated: 2026-12-25_
 - Production: none
 
 ## Completed
-- [2026-12-25] Concept v1 — molecule matrix, forms of organelle, cell and organism, interface and notifications, fight formula, planet size (proposed, waits for the owner)
+- [2026-12-25] Concept v1 — molecule matrix, forms of organelle, cell and organism, interface and notifications, fight formula, planet size (approved)
+- [2026-12-25] More forms: 10 organelles, 10 cells, 10 families of organisms; three goal amino acids and a random start
 - [2026-12-25] Balance and v0.1 scope — numbers for the first cell in about 20 hours, sign-up and donate button in v0.1, no map
 - [2026-12-25] Project set-up — structure, role instructions, source of truth from the GDD, approved prototype saved

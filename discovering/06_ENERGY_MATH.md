@@ -97,18 +97,18 @@ The atom stage does not change: it is in the approved prototype. The changes sta
 After an organelle is ready, the player builds the next chain from zero, so the second and third chains need 10 joins each. The first of these costs the base price.
 
 ### Hours of play until the first cell
-| Player | Glycine | 1st organelle | 2nd | 3rd = cell |
+| Player | First amino acid | 1st organelle | 2nd | 3rd = cell |
 |---|---|---|---|---|
-| Catches half of the sparks (**typical**) | 1.3 | 7.9 | 14.0 | **19.2** |
-| Catches every spark | 0.8 | 6.0 | 10.6 | 14.7 |
-| Catches no sparks | 3.1 | 14.2 | 22.8 | 29.7 |
+| Catches half of the sparks (**typical**) | 2.4 | 9.0 | 15.1 | **20.3** |
+| Catches every spark | 1.5 | 6.7 | 11.3 | 15.4 |
+| Catches no sparks | 7.0 | 18.1 | 26.7 | 33.6 |
 
-With luck, 8 of 10 typical players finish between 17.5 and 21.3 hours. At 2–4 hours a day the typical result stays between 18.6 and 19.7 hours. At 3 hours a day it is about a week.
+At 3 hours a day it is about a week. Luck moves the result by about 2 hours each way.
 
-With real molecules (`10_MOLECULES.md`) the first stage takes about 0.3 hours longer, so the typical result is about 19.5 hours.
+The first amino acid was calculated again with three goals and a random start (3,000 runs for each case). The later stages are the approved simulation, moved by the longer first stage. The start does not matter much: from O 2.5 hours, from C 2.3, from H 2.4. A player who catches no sparks waits long for the first amino acid (7 hours); watch this in the real playthrough.
 
-### From cell to organism — PROPOSED
-Three cells make an organism. Each new cell starts from one atom and costs the same, so an organism takes about **58 hours, or 20 days at 3 hours a day**: about four organisms in three months.
+### From cell to organism
+Three cells make an organism. Each new cell starts from one atom and costs the same, so an organism takes about **60 hours, or 20 days at 3 hours a day**: about four organisms in three months.
 
 ### Why not keep the prototype's numbers
 With 3 organelles they also give a typical player about 24 hours. But a player who catches no sparks needs 57 hours, almost four times more than one who catches them all (15.7). Income that grows with the creature makes the gap smaller (two times) and suits a calm game: you get stronger, not only quicker.
