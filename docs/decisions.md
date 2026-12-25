@@ -162,6 +162,16 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Means:** an amino acid knocks out an atom only when the player steers into it, with a chance of 10% (was 25%, always). A new molecule comes about every 8 minutes (was about every 20 seconds later in the game).
 **Details:** `discovering/03_MECHANICS.md`, `discovering/06_ENERGY_MATH.md` → *Molecules in the water*
 
+### D-37 · Quiet ambient music — `CONFIRMED` 2026-12-25
+**Owner:** «можеш додати якусь ambient музику, типу як Solar Fields. Таку легеньку, приємну. На фоні, щоб грала»
+**Means:** our own music, written by the game while it plays. Solar Fields is only an example of the mood; nothing is taken from it. The sound of water stays.
+**Details:** `discovering/07_UI_UX.md` → *Sound*
+
+### D-38 · Four organelles — `CONFIRMED` 2026-12-25
+**Owner:** «роби 4 типи органел за цією пропозицією.»
+**Means:** the most common amino acid of the chain decides the organelle. Q-02 is closed. The size of each extra came from a simulation; the owner approved the numbers («Так, зливай»).
+**Details:** `discovering/02_STAGES.md` → *Organelles*, `discovering/06_ENERGY_MATH.md` → *Organelles*
+
 ---
 
 ## Dropped

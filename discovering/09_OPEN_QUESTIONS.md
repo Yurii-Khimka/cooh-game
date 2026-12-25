@@ -10,7 +10,6 @@ The only place where open questions live. When the owner answers one:
 ## Game design
 | ID | Question | Who | Needed for |
 |---|---|---|---|
-| Q-02 | **Organelle types.** Which organelles exist, in what order do amino acids make each one, and what does each give the cell? | Game Designer | organelle stage |
 | Q-03 | **The rest of the balance.** The share the winner of a fight takes, sector inflows. | Game Designer | fights, v0.3 |
 | Q-04 | **Adaptation.** The exact gain per fight (guide: 0.01). Is there a limit? | Game Designer | fights, v0.3 |
 | Q-06 | **A sector with thousands of players.** How do we choose the 5–10 neighbours, and how do we show the rest? | Game Designer | v0.2 |

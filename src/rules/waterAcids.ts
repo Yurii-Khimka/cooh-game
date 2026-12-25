@@ -1,10 +1,20 @@
 import { ACIDS, type AcidName } from './acids'
 import type { Atom, Atoms } from './atoms'
-import { CHAIN, JOINING } from './balance'
+import { CHAIN, JOINING, ORGANELLE } from './balance'
 import { chanceOf } from './energy'
 import { knockOutPlan, stageOf } from './molecules'
 import type { Body, Lead, Size } from './motion'
-import { acidPrice, addEnergy, distanceTo, extendChain, looseAtom, type News, type Player } from './player'
+import { countOf } from './organelles'
+import {
+  acidPrice,
+  addEnergy,
+  distanceTo,
+  extendChain,
+  isAminoAcid,
+  looseAtom,
+  type News,
+  type Player,
+} from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 
@@ -58,12 +68,16 @@ export const enoughFor = (price: number): number => Math.ceil(price * JOINING.en
 
 /** What a try to add one more amino acid costs, and its chance. Null when the chain takes no more. */
 export function forecastAcid(player: Player): { chance: number; price: number; isEnough: boolean } | null {
-  if (player.chain.length === 0 || player.chain.length >= CHAIN.length) return null
+  const { chain, organelles } = player
+  if (!isAminoAcid(player) || chain.length >= CHAIN.length || organelles.length >= ORGANELLE.most) return null
   const price = acidPrice(player)
+  const isEnough = player.energy >= price * JOINING.enoughEnergy
+  const chance = chanceOf(player.energy, price, player.molecule.atoms)
+  const bonus = ORGANELLE.ribosome.chance * countOf(organelles, 'ribosome')
   return {
     price,
-    chance: chanceOf(player.energy, price, player.molecule.atoms),
-    isEnough: player.energy >= price * JOINING.enoughEnergy,
+    chance: Math.min(JOINING.chance.most, chance + (isEnough ? bonus : 0)),
+    isEnough,
   }
 }
 

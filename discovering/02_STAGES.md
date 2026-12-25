@@ -11,6 +11,18 @@ Six stages. Each one opens something new.
 | 5 | Cell | three organelles in one membrane | Strength |
 | 6 | Organism | a unique form, the collection; later fights | Evasion |
 
+## Organelles
+The amino acid that the chain has most of decides the organelle. If several have the same number, luck decides. The names are from real biology; the link with the amino acid is invented for the game.
+
+| Most in the chain | Organelle | What it gives |
+|---|---|---|
+| glycine | Mitochondrion | more energy per second |
+| alanine | Vacuole | a bigger energy store |
+| serine | Ribosome | a higher chance to join |
+| valine | Chloroplast | more energy from big sparks |
+
+The numbers: `06_ENERGY_MATH.md` → *Organelles*. The look is random and does not depend on the kind: `11_ORGANISMS.md`.
+
 What each parameter does: `03_MECHANICS.md` → *Entity parameters*.
 
 ## How the player moves on
@@ -23,7 +35,7 @@ What each parameter does: `03_MECHANICS.md` → *Entity parameters*.
 - From this moment the player is **only** the amino acid. Extra atoms fly away.
 - The amino acid does not accept single atoms any more. It joins only with other amino acids.
 
-**Amino acid → organelle.** Amino acids join by a peptide bond into a chain. The chain becomes a protein, and an organelle is built from it. How long the chain is: `06_ENERGY_MATH.md` → *Balance for v0.1*.
+**Amino acid → organelle.** Amino acids join by a peptide bond into a chain. The chain becomes a protein, and an organelle is built from it. How long the chain is: `06_ENERGY_MATH.md` → *Balance for v0.1*. The tenth amino acid starts a soft change: the chain folds by itself and a glass capsule grows around it. The organelle swims next to the player, and the player starts a new chain.
 
 **Organelle → cell.** Several organelles make the first cell. How many: `06_ENERGY_MATH.md` → *Balance for v0.1*.
 

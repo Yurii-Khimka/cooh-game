@@ -26,6 +26,8 @@ export const texts = {
     `${name} joined your chain · ${length} of ${all}`,
   proteinReady: ['Protein', 'Ten amino acids hold together'],
 
+  organelleBorn: (gives: string, acid: string) => `most ${acid} · ${gives}`,
+
   hooked: (name: string) => `you hold on to ${name}`,
   parted: {
     gave: (name: string, kind: string) => `${capital(name)} gave you ${kind}`,
@@ -47,6 +49,7 @@ export const texts = {
     atom: ['Atom', ''],
     molecule: ['Molecule', 'You are not alone any more'],
     aminoAcid: ['Amino acid', 'The first brick of life'],
+    organelle: ['Organelle', 'Ten amino acids work as one'],
   },
 
   spark: (energy: number) => `+${energy} spark`,
@@ -55,6 +58,16 @@ export const texts = {
   stages: ['Atom', 'Molecule', 'Amino acid', 'Organelle', 'Cell', 'Organism'],
   atoms: { H: 'Hydrogen', O: 'Oxygen', C: 'Carbon', N: 'Nitrogen' },
   aminoAcids: { glycine: 'glycine', alanine: 'alanine', serine: 'serine', valine: 'valine' },
+  organelles: {
+    mitochondrion: { name: 'Mitochondrion', gives: '+0.2 energy per second' },
+    vacuole: { name: 'Vacuole', gives: '10% more room for energy' },
+    ribosome: { name: 'Ribosome', gives: '+4% to every chance' },
+    chloroplast: { name: 'Chloroplast', gives: '20% more from golden sparks' },
+  },
+  organelleNote: (count: number, all: number, length: number, most: number) =>
+    count === all
+      ? `organelles ${count} of ${all} · next: cell`
+      : `organelles ${count} of ${all} · amino acids ${length} of ${most}`,
   peptide: (length: number) => `Peptide × ${length}`,
   protein: 'Protein',
   chainNote: (length: number, all: number) => `amino acids ${length} of ${all} · next: organelle`,
@@ -97,15 +110,20 @@ export const texts = {
     first: 'The first try always holds',
     acid: {
       title: 'Amino acid',
-      gives: 'Gives +0.2 energy per second and more room for energy',
+      gives: (organelle: string) => `If your chain has the most of it, it becomes a ${organelle}`,
       notYet: 'It pushes you away until you are an amino acid too',
       full: 'Your chain is complete',
+      done: 'Your three organelles are ready for a cell',
     },
     molecule: {
       power: (its: number, yours: number) => `Its energy ${its} · yours ${yours}`,
       meeting: 'You hold on to each other: energy comes, defence +1',
       absorb: 'If the bonds match, its atoms become yours',
       full: 'An amino acid takes only other amino acids',
+    },
+    organelle: {
+      always: 'Gives +0.5 energy per second',
+      from: (acid: string) => `Most of its chain is ${acid}`,
     },
     halfBack: 'If it lets go, half of the energy comes back',
   },
@@ -121,6 +139,7 @@ export const texts = {
       'A new atom can take the place of an old one. You can never get stuck.',
       'A molecule can hold you for a while. It gives energy and defence.',
       'Become an amino acid, then join ten of them into a chain.',
+      'A full chain folds into an organelle. Its most common amino acid decides what it gives.',
       'Energy grows a little even while you are away.',
     ],
     back: 'Back to the water',

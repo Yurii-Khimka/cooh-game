@@ -1,8 +1,7 @@
-import type { AcidName } from '../rules/acids'
-import { CHAIN } from '../rules/balance'
+import { CHAIN, ORGANELLE } from '../rules/balance'
 import { nearestGoal } from '../rules/goals'
-import { stageOf, type Stage } from '../rules/molecules'
-import { incomeFor, storeFor, type Player } from '../rules/player'
+import type { Stage } from '../rules/molecules'
+import { incomeFor, isAminoAcid, playerStage, storeFor, type Player } from '../rules/player'
 import { texts } from '../texts/en'
 import { theme } from '../view/theme'
 import { element, setText } from './dom'
@@ -13,7 +12,7 @@ import { RoundButton } from './roundButton'
 const HINT_TIME = 40
 
 /** The stages that exist so far, in the order of the ladder. */
-const STAGES: readonly Stage[] = ['atom', 'molecule', 'aminoAcid']
+const STAGES: readonly Stage[] = ['atom', 'molecule', 'aminoAcid', 'organelle']
 
 interface Actions {
   onPause: () => void
@@ -109,13 +108,13 @@ export class Hud {
     }
     this.hint.classList.toggle('gone', time > HINT_TIME)
 
-    const now = `${player.molecule.formula} ${player.chain.join()} ${player.defence}`
+    const now = `${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence}`
     if (now === this.shownPlayer) return
     this.shownPlayer = now
     const income = texts.income(incomeFor(player))
     setText(this.income, player.defence > 0 ? `${income} · ${texts.defence(player.defence)}` : income)
-    this.showStage(STAGES.indexOf(stageOf(player.molecule)))
-    if (player.chain.length > 0) this.showChain(player.chain)
+    this.showStage(STAGES.indexOf(playerStage(player)))
+    if (isAminoAcid(player)) this.showChain(player)
     else this.showGoal(player)
   }
 
@@ -128,15 +127,19 @@ export class Hud {
     })
   }
 
-  private showChain(chain: readonly AcidName[]): void {
+  private showChain({ chain, organelles }: Player): void {
     const { length } = chain
     const [first = 'glycine'] = chain
+    const last = organelles.at(-1)
     const name =
       length === CHAIN.length ? texts.protein : length > 1 ? texts.peptide(length) : texts.aminoAcids[first]
-    setText(this.goalName, name)
-    setText(this.goalNote, texts.chainNote(length, CHAIN.length))
+    setText(this.goalName, last && length === 0 ? texts.organelles[last.kind].name : name)
+    const note = last
+      ? texts.organelleNote(organelles.length, ORGANELLE.most, length, CHAIN.length)
+      : texts.chainNote(length, CHAIN.length)
+    setText(this.goalNote, note)
     this.slots.setAttribute('role', 'img')
-    this.slots.setAttribute('aria-label', texts.chainSlots(length, CHAIN.length))
+    this.slots.setAttribute('aria-label', last ? note : texts.chainSlots(length, CHAIN.length))
     const group = element('span')
     for (let i = 0; i < CHAIN.length; i++) {
       const acid = chain[i]
@@ -144,7 +147,17 @@ export class Hud {
       slot.style.setProperty('--colour', theme.acids[acid ?? 'glycine'])
       group.append(slot)
     }
-    this.slots.replaceChildren(group)
+    if (!last) return this.slots.replaceChildren(group)
+    const finished = element('span', 'big')
+    for (let i = 0; i < ORGANELLE.most; i++) {
+      const organelle = organelles[i]
+      const slot = element('i', organelle ? 'full' : '')
+      slot.style.setProperty('--colour', theme.organelle.kinds[organelle?.kind ?? 'mitochondrion'])
+      finished.append(slot)
+    }
+    // After the last organelle there is no new chain.
+    if (organelles.length === ORGANELLE.most) this.slots.replaceChildren(finished)
+    else this.slots.replaceChildren(finished, group)
   }
 
   private showGoal({ molecule }: Player): void {

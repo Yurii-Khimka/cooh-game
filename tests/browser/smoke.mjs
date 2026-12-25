@@ -60,6 +60,33 @@ async function checkIntro() {
   await page.close()
 }
 
+async function checkOrganelles() {
+  const page = await open('organelles', { width: 1280, height: 800 }, '')
+  await page.evaluate(() => {
+    const acids = ['glycine', 'alanine', 'serine', 'valine']
+    const full = Array.from({ length: 10 }, (_, i) => acids[i % 4])
+    const save = { version: 1, savedAt: Date.now(), time: 900, formula: 'NH₂CH₂COOH', energy: 900 }
+    const organelles = [
+      { kind: 'vacuole', look: 6, chain: full },
+      { kind: 'chloroplast', look: 9, chain: full },
+    ]
+    const all = { ...save, hasTried: true, discovered: [], chain: full, organelles, acids: [] }
+    sessionStorage.setItem('test-save', JSON.stringify(all))
+  })
+  await page.addInitScript(() => {
+    const save = sessionStorage.getItem('test-save')
+    if (save) localStorage.setItem('cooh-save', save)
+    sessionStorage.clear()
+  })
+  await page.reload()
+  await page.waitForSelector('#game[data-ready] canvas')
+  // The third chain is full, so it folds by itself.
+  const done = page.locator('.goal', { hasText: 'organelles 3 of 3' })
+  await done.waitFor({ timeout: 40_000 }).catch(() => problems.push('Organelles: the chain did not fold'))
+  await shoot(page, 'organelles')
+  await page.close()
+}
+
 async function checkDiary() {
   const page = await open('diary', { width: 1280, height: 800 }, '')
   await page.evaluate(() => {
@@ -221,6 +248,7 @@ await Promise.all([checkScreens(), checkControl(), checkSaving()])
 await checkSound()
 await checkIntro()
 await checkDiary()
+await checkOrganelles()
 await browser.close()
 await server.close()
 console.log(problems.length ? problems.join('\n') : 'Browser check: no problems')

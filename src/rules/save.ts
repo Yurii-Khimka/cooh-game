@@ -1,7 +1,8 @@
 import { isAcidName, type AcidName } from './acids'
-import { BALANCE, CHAIN } from './balance'
+import { BALANCE, CHAIN, ORGANELLE } from './balance'
 import { MOLECULE_TABLE } from './moleculeTable'
-import { addEnergy, become, extendChain, incomeFor } from './player'
+import { readOrganelles, type Organelle } from './organelles'
+import { addEnergy, become, extendChain, fit, incomeFor } from './player'
 import type { Random } from './random'
 import { ACID_LIFE, distantAcid } from './waterAcids'
 import type { World } from './world'
@@ -19,14 +20,15 @@ export interface Save {
   hasTried: boolean
   defence: number
   discovered: string[]
-  /** The amino acids after the player's own one. */
+  /** The amino acids of the chain. The player's own first one is not here: the molecule brings it. */
   chain: AcidName[]
+  organelles: Organelle[]
   /** Amino acids in the water: they are rare, so they wait for the player. */
   acids: AcidName[]
 }
 
 export function saveOf({ time, player, acids }: World, now: number): Save {
-  const { attempt, bonding, chain, energy, molecule, hasTried, defence, discovered } = player
+  const { attempt, bonding, chain, organelles, energy, molecule, hasTried, defence, discovered } = player
   return {
     version: VERSION,
     savedAt: now,
@@ -37,7 +39,8 @@ export function saveOf({ time, player, acids }: World, now: number): Save {
     hasTried: hasTried && attempt?.chance !== 1,
     defence,
     discovered: [...discovered],
-    chain: chain.slice(1),
+    chain: organelles.length > 0 ? [...chain] : chain.slice(1),
+    organelles: [...organelles],
     acids: acids.map(({ name }) => name),
   }
 }
@@ -45,7 +48,7 @@ export function saveOf({ time, player, acids }: World, now: number): Save {
 /** Checks data that comes from outside. Returns null if it is not a good save. */
 export function readSave(data: unknown): Save | null {
   if (typeof data !== 'object' || data === null) return null
-  const { version, savedAt, time, formula, energy, hasTried, defence, discovered, chain, acids } =
+  const { version, savedAt, time, formula, energy, hasTried, defence, discovered, chain, acids, organelles } =
     data as Record<string, unknown>
   const isAmount = (value: unknown): value is number =>
     typeof value === 'number' && Number.isFinite(value) && value >= 0
@@ -56,6 +59,7 @@ export function readSave(data: unknown): Save | null {
   // The first saves had no chain and no amino acids in the water.
   const names = (value: unknown, most: number): AcidName[] =>
     Array.isArray(value) ? value.filter(isAcidName).slice(0, most) : []
+  const finished = readOrganelles(organelles, ORGANELLE.most)
   return {
     version,
     savedAt,
@@ -66,7 +70,8 @@ export function readSave(data: unknown): Save | null {
     // The first saves had no meetings with molecules.
     defence: isAmount(defence) ? defence : 0,
     discovered: discovered.filter(isFormula),
-    chain: names(chain, CHAIN.length - 1),
+    chain: names(chain, finished.length > 0 ? CHAIN.length : CHAIN.length - 1),
+    organelles: finished,
     acids: names(acids, ACID_LIFE.most),
   }
 }
@@ -75,7 +80,12 @@ export function readSave(data: unknown): Save | null {
 export function restore(world: World, save: Save, random: Random): void {
   const { player } = world
   become(player, save.formula)
-  if (player.chain.length > 0) for (const name of save.chain) extendChain(player, name)
+  if (player.chain.length > 0) {
+    if (save.organelles.length > 0) player.chain = []
+    player.organelles = [...save.organelles]
+    for (const name of save.chain) extendChain(player, name)
+    fit(player)
+  }
   world.acids = save.acids.map((name) => distantAcid(name, random))
   player.energy = save.energy
   player.hasTried = save.hasTried

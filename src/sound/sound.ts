@@ -1,5 +1,7 @@
-import { createRandom } from '../rules/random'
+import type { Random } from '../rules/random'
 import { MELODIES, type Melody, type MelodyName } from './melodies'
+import { Music } from './music'
+import { createWaterNoise } from './noise'
 
 /** Seconds between the starts of two notes. */
 const NOTE_STEP = 0.09
@@ -7,6 +9,8 @@ const ATTACK = 0.02
 const SILENCE = 0.0001
 /** The quiet sound of water: soft noise that slowly rises and falls. */
 const WATER = { volume: 0.05, seconds: 8, join: 1, tone: 320, wave: { every: 9, depth: 0.35 } }
+/** On pause the music goes on, but softer. */
+const CALM_MUSIC = 0.4
 /** How fast the sound comes and goes, in seconds. */
 const FADE = 0.4
 
@@ -15,9 +19,13 @@ export class Sound {
   private context: AudioContext | null = null
   private master: GainNode | null = null
   private water: GainNode | null = null
+  private music: GainNode | null = null
   private isCalm = false
 
-  constructor(private isOn: boolean) {
+  constructor(
+    private isOn: boolean,
+    private readonly random: Random,
+  ) {
     const wake = (): void => {
       window.removeEventListener('pointerdown', wake)
       window.removeEventListener('keydown', wake)
@@ -42,11 +50,13 @@ export class Sound {
     if (this.isOn) this.play('soundOn')
   }
 
-  /** On pause the water is silent. */
+  /** On pause the water is silent and the music is softer. */
   calm(isCalm: boolean): void {
     if (isCalm === this.isCalm) return
     this.isCalm = isCalm
-    if (this.water && this.context) fade(this.water.gain, isCalm ? 0 : 1, this.context)
+    if (!this.context) return
+    if (this.water) fade(this.water.gain, isCalm ? 0 : 1, this.context)
+    if (this.music) fade(this.music.gain, isCalm ? CALM_MUSIC : 1, this.context)
   }
 
   play(name: MelodyName): void {
@@ -66,6 +76,10 @@ export class Sound {
       this.water.connect(this.master)
       startWater(context, this.water)
       fade(this.water.gain, this.isCalm ? 0 : 1, context)
+      this.music = context.createGain()
+      this.music.gain.value = this.isCalm ? CALM_MUSIC : 1
+      this.music.connect(this.master)
+      new Music(context, this.music, this.random).start()
       context.resume().catch(warn)
     } catch (error) {
       // The game is fine without sound.
@@ -101,7 +115,7 @@ export function playMelody(context: BaseAudioContext, output: AudioNode, melody:
 export function startWater(context: BaseAudioContext, output: AudioNode): void {
   const { volume, tone, wave } = WATER
   const noise = context.createBufferSource()
-  noise.buffer = createNoise(context)
+  noise.buffer = createWaterNoise(context, WATER.seconds, WATER.join)
   noise.loop = true
   const filter = context.createBiquadFilter()
   filter.type = 'lowpass'
@@ -116,25 +130,4 @@ export function startWater(context: BaseAudioContext, output: AudioNode): void {
   noise.connect(filter).connect(level).connect(output)
   noise.start()
   swell.start()
-}
-
-/** Noise with more low tones than high ones. Its end flows into its start, so the loop is not heard. */
-function createNoise(context: BaseAudioContext): AudioBuffer {
-  const { sampleRate } = context
-  const length = WATER.seconds * sampleRate
-  const join = WATER.join * sampleRate
-  const random = createRandom(1)
-  const raw = new Float32Array(length + join)
-  let last = 0
-  for (let i = 0; i < raw.length; i++) {
-    last = (last + 0.02 * (random() * 2 - 1)) / 1.02
-    raw[i] = last * 3.5
-  }
-  const buffer = context.createBuffer(1, length, sampleRate)
-  const data = buffer.getChannelData(0)
-  for (let i = 0; i < length; i++) {
-    const part = Math.min(1, i / join)
-    data[i] = (raw[i] ?? 0) * Math.sqrt(part) + (raw[length + i] ?? 0) * Math.sqrt(1 - part)
-  }
-  return buffer
 }

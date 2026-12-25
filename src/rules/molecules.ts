@@ -68,9 +68,9 @@ export const SMALL_MOLECULES: readonly string[] = Object.keys(MOLECULE_TABLE).fi
   return stable && atoms.length >= 3 && atoms.length <= 5
 })
 
-export type Stage = 'atom' | 'molecule' | 'aminoAcid'
+export type Stage = 'atom' | 'molecule' | 'aminoAcid' | 'organelle'
 
-export function stageOf({ name, atoms }: Molecule): Stage {
+export function stageOf({ name, atoms }: Molecule): Exclude<Stage, 'organelle'> {
   if (name in AMINO_ACIDS) return 'aminoAcid'
   return atoms.length > 1 ? 'molecule' : 'atom'
 }

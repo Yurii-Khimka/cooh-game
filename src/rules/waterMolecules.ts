@@ -3,7 +3,7 @@ import { MEETING } from './balance'
 import { forecast, takeAtom } from './joining'
 import { moleculeOf, SMALL_MOLECULES, withoutAtom, type Molecule } from './molecules'
 import type { Body, Size } from './motion'
-import { addEnergy, distanceTo, type News, type Player } from './player'
+import { addEnergy, isAminoAcid, distanceTo, type News, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 
@@ -117,7 +117,7 @@ function meet(
 ): void {
   // One thing at a time: the answer of a try comes first.
   if (player.attempt || player.bonding || player.hook) return
-  if (player.chain.length > 0) {
+  if (isAminoAcid(player)) {
     // An amino acid takes only other amino acids.
     const angle = Math.atan2(one.y - player.y, one.x - player.x)
     one.vx = Math.cos(angle) * MOLECULE_LIFE.bounce.speed

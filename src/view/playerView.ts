@@ -55,8 +55,8 @@ export class PlayerView extends Container {
     partner: Point | null,
   ): void {
     this.position.set(x, y)
-    // A chain has its own picture.
-    this.visible = player.chain.length < 2
+    // A chain and organelles have their own pictures.
+    this.visible = player.chain.length < 2 && player.organelles.length === 0
     if (!this.visible) return
     if (player.molecule !== this.molecule) {
       this.rebuild(player.molecule, partner ? { x: partner.x - x, y: partner.y - y } : null)

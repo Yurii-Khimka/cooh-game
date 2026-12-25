@@ -1,6 +1,15 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-25 — feat(organelle): a full chain becomes an organelle
+
+- Ten amino acids fold into one of four organelles, in one of ten looks. Each kind helps in its own way.
+- The player starts a new chain; the organelles swim beside it. Three are ready for a cell.
+
+## 2026-12-25 — feat(sound): quiet ambient music
+
+- Endless slow music plays under the sound of water. It is made by the game itself, without sound files.
+
 ## 2026-12-25 — feat(diary): discoveries and news to read again
 
 - A fifth round button opens the diary: a page for every discovered molecule and the last 30 news. A gold dot means something new.
