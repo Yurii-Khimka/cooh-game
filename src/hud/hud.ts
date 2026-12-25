@@ -15,6 +15,12 @@ const HINT_TIME = 40
 /** The stages that exist so far, in the order of the ladder. */
 const STAGES: readonly Stage[] = ['atom', 'molecule', 'aminoAcid']
 
+interface Actions {
+  onPause: () => void
+  onSound: () => void
+  onHelp: () => void
+}
+
 /** Everything around the water: energy, stages, the goal and the buttons. */
 export class Hud {
   private readonly level = element('div', 'drop-level', element('i'), element('i'))
@@ -25,12 +31,13 @@ export class Hud {
   private readonly slots = element('div', 'slots')
   private readonly hint = element('p', 'hint glass')
   private readonly pause: RoundButton
+  private readonly sound: RoundButton
   private readonly steps: HTMLElement[]
   private readonly stageName = element('b')
   private shownPlayer = ''
   private shownLevel = -1
 
-  constructor(parent: HTMLElement, { onPause, onHelp }: { onPause: () => void; onHelp: () => void }) {
+  constructor(parent: HTMLElement, { onPause, onSound, onHelp }: Actions) {
     const drop = element('div', 'drop', this.level)
     drop.setAttribute('aria-hidden', 'true')
     const energy = element(
@@ -51,7 +58,8 @@ export class Hud {
     const ladder = element('div', 'ladder', steps, this.stageName)
 
     this.pause = new RoundButton('pause', onPause)
-    const buttons = element('div', 'buttons', this.pause.node)
+    this.sound = new RoundButton('sound', onSound)
+    const buttons = element('div', 'buttons', this.pause.node, this.sound.node)
     const fullScreen = createFullScreenButton()
     if (fullScreen) buttons.append(fullScreen.node)
     const help = new RoundButton('help', onHelp)
@@ -67,6 +75,10 @@ export class Hud {
     this.pause.show(paused ? icons.play : icons.pause, paused ? texts.resume : texts.pause)
     this.hint.textContent = paused ? texts.paused : texts.steeringHint
     this.hint.classList.toggle('stays', paused)
+  }
+
+  showSound(on: boolean): void {
+    this.sound.show(on ? icons.soundOn : icons.soundOff, on ? texts.soundOff : texts.soundOn)
   }
 
   update(player: Player, time: number): void {

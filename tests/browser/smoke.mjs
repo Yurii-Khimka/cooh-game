@@ -43,6 +43,17 @@ async function checkScreens() {
   await plain.close()
 }
 
+async function checkSound() {
+  const page = await open('sound', { width: 1280, height: 800 })
+  const label = () => page.getAttribute('[data-button=sound]', 'aria-label')
+  if ((await label()) !== 'Turn the sound off') problems.push(`sound at the start: ${await label()}`)
+  await page.click('[data-button=sound]')
+  await page.reload()
+  await page.waitForSelector('#game[data-ready] canvas')
+  if ((await label()) !== 'Turn the sound on') problems.push(`sound after reload: ${await label()}`)
+  await page.close()
+}
+
 async function checkControl() {
   const page = await open('control', { width: 1280, height: 800 })
   await page.waitForSelector('#game[data-player]')
@@ -98,6 +109,8 @@ async function checkSaving() {
     formula: await page.locator('.goal b').textContent(),
     energy: Number.parseInt(await page.locator('.energy b').textContent()),
   })
+  // Energy grows a little while a slow machine loads the page.
+  const isNew = ({ formula, energy }) => 'OCH'.includes(formula) && energy >= 120 && energy < 130
   const expect = (what, isTrue, found) => isTrue || problems.push(`${what}: ${JSON.stringify(found)}`)
 
   const hour = 3600_000
@@ -129,7 +142,7 @@ async function checkSaving() {
   await second.click('.help .quiet >> visible=true')
   await second.waitForTimeout(300)
   found = await read(second)
-  expect('start again', 'OCH'.includes(found.formula) && found.energy === 120, found)
+  expect('start again', isNew(found), found)
   await second.reload()
   await second.waitForSelector('#game[data-ready] canvas')
   const after = await read(second)
@@ -137,13 +150,15 @@ async function checkSaving() {
 
   for (const broken of ['{', '{"version":1}', JSON.stringify({ ...save, savedAt: 1, formula: 'XX' })]) {
     const page = await visit('broken save', broken)
-    expect('broken save', (await read(page)).energy === 120, broken)
+    found = await read(page)
+    expect(`broken save ${broken}`, isNew(found), found)
     await page.close()
   }
   await context.close()
 }
 
 await Promise.all([checkScreens(), checkControl(), checkSaving()])
+await checkSound()
 await browser.close()
 await server.close()
 console.log(problems.length ? problems.join('\n') : 'Browser check: no problems')

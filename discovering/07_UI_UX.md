@@ -88,7 +88,10 @@ All other values (sizes, glows, line widths, timings): read them from the protot
 A successful join gives rings, a warm flash over the screen and a rising chord. A failed try gives a small quiet sound and the returned energy. Never a punishment.
 
 ## Sound
-Soft sine tones in the prototype, with an on/off button. Sound starts only after the player's first action (a browser rule).
+- Soft sine tones, with an on/off button. The game remembers the choice. Sound starts only after the player's first action (a browser rule).
+- The tones are the prototype's: rising notes for joy, two low falling notes for "no".
+- When several things happen at once, only the most important one sounds. A discovery may ring together with a join.
+- A very quiet sound of water lies under the tones. It is silent on pause, and everything is silent when the tab is hidden. *(New: the prototype has no sound of water.)*
 
 ## Comfort
 - Buttons are at least 44 × 44 px, have a visible focus and a text label for screen readers.

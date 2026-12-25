@@ -64,6 +64,8 @@ export const texts = {
 
   pause: 'Pause',
   resume: 'Continue',
+  soundOn: 'Turn the sound on',
+  soundOff: 'Turn the sound off',
   fullScreen: 'Full screen',
   leaveFullScreen: 'Leave full screen',
   steeringHint: 'Hold the mouse to swim · space to pause',

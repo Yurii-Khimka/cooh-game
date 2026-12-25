@@ -1,6 +1,10 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-25 — feat(sound): soft tones and quiet water
+
+- Joining, sparks, meetings and failures have soft sounds. A button turns the sound off, and the game remembers it.
+
 ## 2026-12-25 — feat(water): meeting molecules
 
 - Real molecules swim in the water. They hold the player for a while, give energy and defence, and sometimes an atom.
