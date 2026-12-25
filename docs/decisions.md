@@ -82,9 +82,9 @@ Planner, Game Designer, Developer and QA, as in the owner's farnel and my-portfo
 **Means:** the player signs up, so progress is saved in the account and v0.1 needs a server. No sectors, no sector bonus. The owner said "version 1.0"; it was the answer to a question about v0.1.
 **Details:** `discovering/08_TECH.md` → *Version plan*
 
-### D-18 · Balance numbers for the first cell — `PROPOSED` 2026-12-25
+### D-18 · Balance numbers for the first cell — `CONFIRMED` 2026-12-25
 **Owner:** «потрібно зробити так, щоб баланс сходився з ціллю.»
-**Means:** 3 organelles of 10 amino acids; higher join price; amino acids and organelles give income. A typical player gets the first cell in about 19 hours. The numbers wait for the owner's yes.
+**Means:** 3 organelles of 10 amino acids; higher join price; amino acids and organelles give income. A typical player gets the first cell in about 19 hours. **Owner:** «Так, затверди.»
 **Details:** `discovering/06_ENERGY_MATH.md` → *Balance for v0.1*
 
 ### D-19 · Motion feels the same on every screen — `CONFIRMED` 2026-12-25

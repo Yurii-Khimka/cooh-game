@@ -81,8 +81,8 @@ Energy of a molecule: 150–500 at random, + 0.4 for every second of play. For a
 ## Fights
 The winner takes part of the loser's energy. Guide value: 10–20% (estimate).
 
-## Balance for v0.1 — PROPOSED
-_Calculated 2026-12-25 with a simulation (1,500 runs for each case). Waits for the owner (`docs/decisions.md` → D-18). The final check is a real playthrough (`docs/roadmap.md` → 1.19)._
+## Balance for v0.1
+_Calculated 2026-12-25 with a simulation (1,500 runs for each case). Approved by the owner (`docs/decisions.md` → D-18). The final check is a real playthrough (`docs/roadmap.md` → 1.19)._
 
 The atom stage does not change: it is in the approved prototype. The changes start at the amino acid stage.
 
