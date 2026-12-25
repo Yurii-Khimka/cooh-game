@@ -2,7 +2,7 @@
 _Last updated: 2026-12-25_
 
 ## Current phase
-**Phase 0 — set-up.** Structure and documents are ready. The water, the atom and the living water are built (1.2–1.4). Next: energy and the interface (1.5).
+**Phase 0 — set-up.** Structure and documents are ready. The water, the atom and the living water are built (1.2–1.4), and so are energy and the interface (1.5). Next: joining atoms (1.6).
 
 ## Environment
 - Repository: `Yurii-Khimka/cooh-game` (public)
@@ -10,6 +10,7 @@ _Last updated: 2026-12-25_
 - Live: https://yurii-khimka.github.io/cooh-game/ (GitHub Pages, updates after every merge that changes the game)
 
 ## Completed
+- [2026-12-25] Energy and the interface — income, sparks, glass drop, stages, goal, pause, full screen
 - [2026-12-25] Living water — atoms swim in and out, hide from the player, make pairs
 - [2026-12-25] Water and atom — currents, energy stream, pale molecules, an atom led with the mouse; moves exactly like the prototype
 - [2026-12-25] Project skeleton — TypeScript, PixiJS, Vite, checks, an empty water scene, publishing to GitHub Pages

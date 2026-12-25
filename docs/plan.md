@@ -1,6 +1,6 @@
 # COOH — Current Plan
 _Updated: 2026-12-25_
 
-No active tasks.
+- [→] 1.5 Energy and the interface: `docs/plans/energy-and-interface.md`. Built; the owner looks at it.
 
-**Next:** 1.5 Energy and the interface (`docs/roadmap.md`), in the new style (1.23).
+**Next:** 1.6 Joining atoms (`docs/roadmap.md`).

@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-25 — feat(energy): energy, sparks and the glass interface
+
+- Passive income, big sparks (+40), the energy store.
+- A glass drop with energy, six stages, the nearest amino acid, pause and full screen.
+
 ## 2026-12-25 — feat(water): atoms that live in the water
 
 - Up to six atoms swim in and out, hide from the player, hold each other in pairs and part.

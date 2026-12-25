@@ -74,8 +74,23 @@ export function createAtoms(size: Size, player: Body, random: Random): Atoms {
   return { list, nextArrival: between(WATER_LIFE.arrival, random) }
 }
 
-/** Moves all atoms of the water by one step. */
-export function stepAtoms(atoms: Atoms, player: Body, lead: Lead, size: Size, random: Random): void {
+/** A new pair: where it was made and of which atoms. */
+export interface NewPair {
+  x: number
+  y: number
+  kinds: string
+}
+
+const NO_PAIRS: readonly NewPair[] = []
+
+/** Moves all atoms of the water by one step. Returns the pairs that were just made. */
+export function stepAtoms(
+  atoms: Atoms,
+  player: Body,
+  lead: Lead,
+  size: Size,
+  random: Random,
+): readonly NewPair[] {
   atoms.nextArrival -= STEP
   if (atoms.nextArrival <= 0 && atoms.list.length < WATER_LIFE.most) {
     atoms.list.push(arrive(size, random))
@@ -90,15 +105,19 @@ export function stepAtoms(atoms: Atoms, player: Body, lead: Lead, size: Size, ra
     atom.y += atom.vy * STEP
     if (atom.pair) placePartner(atom, atom.pair)
   }
+  let made: NewPair[] | null = null
   for (let i = 0; i < atoms.list.length; i++) {
     for (let j = i + 1; j < atoms.list.length; j++) {
       const a = atoms.list[i]
       const b = atoms.list[j]
-      if (a && b) meet(a, b, random)
+      if (!a || !b || !meet(a, b, random)) continue
+      made ??= []
+      made.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, kinds: a.kind + b.kind })
     }
   }
   for (const atom of atoms.list) bounceOff(atom, player)
   removeGone(atoms, size)
+  return made ?? NO_PAIRS
 }
 
 /** The water is bigger than the screen: one of the atoms outside swims in. */
@@ -171,14 +190,14 @@ function placePartner(atom: Atom, { partner, angle }: Pair): void {
 
 const isPaired = (atom: Atom): boolean => atom.held || atom.pair !== null
 
-/** Two atoms near each other: a light pull, then a pair or a soft bounce. */
-function meet(a: Atom, b: Atom, random: Random): void {
+/** Two atoms near each other: a light pull, then a pair or a soft bounce. Returns true for a new pair. */
+function meet(a: Atom, b: Atom, random: Random): boolean {
   const { pullDistance, pull, chance, lasts } = WATER_LIFE.pairs
-  if (a.pair?.partner === b || b.pair?.partner === a) return
+  if (a.pair?.partner === b || b.pair?.partner === a) return false
   const dx = b.x - a.x
   const dy = b.y - a.y
   const distance = Math.hypot(dx, dy)
-  if (distance === 0 || distance >= pullDistance) return
+  if (distance === 0 || distance >= pullDistance) return false
   const nx = dx / distance
   const ny = dy / distance
   const free = !isPaired(a) && !isPaired(b)
@@ -188,19 +207,20 @@ function meet(a: Atom, b: Atom, random: Random): void {
     b.vx -= nx * pull * STEP
     b.vy -= ny * pull * STEP
   }
-  if (distance >= a.radius + b.radius) return
+  if (distance >= a.radius + b.radius) return false
 
   if (free && random() < chance) {
     a.pair = { partner: b, angle: Math.atan2(dy, dx), timeLeft: between(lasts, random) }
     b.held = true
-    return
+    return true
   }
   const closing = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny
-  if (closing <= 0) return
+  if (closing <= 0) return false
   a.vx -= closing * nx
   a.vy -= closing * ny
   b.vx += closing * nx
   b.vy += closing * ny
+  return false
 }
 
 /** Until joining exists (task 1.6), an atom that touches the player bounces off. */
