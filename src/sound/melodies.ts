@@ -46,6 +46,8 @@ function nameOf(news: News): MelodyName | null {
   switch (news.type) {
     case 'joined':
       return stageOf(news.to) === stageOf(news.from) ? 'joined' : 'newStage'
+    case 'organelleBorn':
+      return 'newStage'
     case 'acidJoined':
       return 'peptideBond'
     case 'pushed':

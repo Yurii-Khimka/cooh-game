@@ -23,6 +23,21 @@ export const CHAIN = {
   incomePerAcid: 0.2,
 } as const
 
+/** Organelles. Source: 06_ENERGY_MATH.md → Balance for v0.1 and Organelles. */
+export const ORGANELLE = {
+  /** So many organelles make a cell. */
+  most: 3,
+  /** The change from a full chain to an organelle, in seconds. */
+  foldSeconds: 5,
+  /** Energy per second from each one. */
+  income: 0.5,
+  /** What each kind gives on top of that; several of one kind add up. */
+  mitochondrion: { income: 0.2 },
+  vacuole: { store: 0.1 },
+  ribosome: { chance: 0.04 },
+  chloroplast: { spark: 0.2 },
+} as const
+
 /** Meetings with molecules. Source: 06_ENERGY_MATH.md → Molecules in the water. */
 export const MEETING = {
   /** Seconds of play before the first one; then a new one comes about every 8 minutes. */

@@ -6,9 +6,9 @@ import { Intro } from '../hud/intro'
 import { Notices, type Bubble } from '../hud/notices'
 import { PointCard } from '../hud/pointCard'
 import { emptyDiary, writeDown } from '../rules/diary'
-import type { AcidName } from '../rules/acids'
+import { ACIDS, type AcidName } from '../rules/acids'
 import type { Atom } from '../rules/atoms'
-import { CHAIN } from '../rules/balance'
+import { CHAIN, ORGANELLE } from '../rules/balance'
 import { priceOf } from '../rules/energy'
 import { forecast } from '../rules/joining'
 import { stageOf } from '../rules/molecules'
@@ -16,6 +16,8 @@ import type { Body, Lead } from '../rules/motion'
 import {
   become,
   distanceTo,
+  extendChain,
+  isAminoAcid,
   SHELL_EXTRA,
   storeFor,
   type Attempt,
@@ -23,6 +25,7 @@ import {
   type Joined,
   type News,
 } from '../rules/player'
+import { ORGANELLE_OF, type Organelle } from '../rules/organelles'
 import { createRandom } from '../rules/random'
 import { growWhileAway, restore, saveOf, type Save } from '../rules/save'
 import { STEP, StepClock, toSeconds } from '../rules/time'
@@ -47,6 +50,7 @@ import { ChainView } from '../view/chainView'
 import { Darkness } from '../view/darkness'
 import { JoyView } from '../view/joyView'
 import { MoleculesView } from '../view/moleculesView'
+import { OrganellesView } from '../view/organellesView'
 import { PlayerView } from '../view/playerView'
 import { SparksView } from '../view/sparksView'
 import { theme } from '../view/theme'
@@ -84,6 +88,7 @@ export class Game {
   private readonly acidsView = new AcidsView()
   private readonly moleculesView = new MoleculesView()
   private readonly playerView = new PlayerView()
+  private readonly organellesView = new OrganellesView()
   private readonly chainView = new ChainView()
   private readonly aimView = new AimView()
   private readonly joyView = new JoyView()
@@ -135,6 +140,7 @@ export class Game {
       this.moleculesView,
       this.acidsView,
       this.playerView,
+      this.organellesView,
       this.chainView,
       this.aimView,
       this.joyView,
@@ -198,10 +204,20 @@ export class Game {
   skipAhead(): void {
     this.endIntro()
     const { player, acids, size } = this.world
-    if (player.chain.length === 0) become(player, 'NH₂CH₂COOH')
+    if (!isAminoAcid(player)) become(player, 'NH₂CH₂COOH')
     player.energy = storeFor(player)
     for (const [i, name] of (['alanine', 'serine', 'valine'] as const).entries()) {
       if (acids.length < 3) acids.push(createAcid(name, size.width * (0.2 + 0.3 * i), size.height * 0.75))
+    }
+  }
+
+  /** Fills the chain, so it folds into an organelle. Not for players. */
+  fillChain(): void {
+    this.skipAhead()
+    const { player } = this.world
+    if (player.organelles.length >= ORGANELLE.most) return
+    while (player.chain.length < CHAIN.length) {
+      extendChain(player, ACIDS[Math.floor(this.random() * ACIDS.length)] ?? 'glycine')
     }
   }
 
@@ -362,13 +378,18 @@ export class Game {
     this.intro?.update(seconds)
     this.darkness.update(this.intro?.isDark ?? false, seconds, this.shown.x, this.shown.y)
     // A new part is dear: it is saved at once, not only when the page closes.
-    if (news.some(({ type }) => type === 'joined' || type === 'acidJoined' || type === 'parted')) this.save()
+    if (
+      news.some(
+        ({ type }) =>
+          type === 'joined' || type === 'acidJoined' || type === 'organelleBorn' || type === 'parted',
+      )
+    )
+      this.save()
     news.length = 0
 
-    const isReady =
-      player.chain.length > 0
-        ? (forecastAcid(player)?.isEnough ?? false)
-        : player.energy >= priceOf('H', player.molecule.atoms)
+    const isReady = isAminoAcid(player)
+      ? (forecastAcid(player)?.isEnough ?? false)
+      : player.energy >= priceOf('H', player.molecule.atoms)
     const trial = player.attempt ?? player.bonding
     const tried = player.attempt?.atom ?? player.bonding?.acid ?? null
     const triedPlace = tried && placeBetween(tried, between)
@@ -379,7 +400,8 @@ export class Game {
     const partner = triedPlace ?? (player.hook && placeBetween(player.hook.partner, between))
     this.playerView.update(player, time, seconds, this.shown, isReady, partner)
     this.acidsView.update(acids, between, time)
-    this.chainView.update(player.chain, time, seconds, this.shown, triedPlace)
+    this.organellesView.update(player, time, seconds, this.shown, size)
+    this.chainView.update(player, time, seconds, this.shown, triedPlace)
     this.showAim(between)
     this.aimView.showWaiting(texts.chance(trial?.chance ?? 0), triedPlace, tried?.radius ?? 0)
     this.joyView.update(seconds, size)
@@ -439,6 +461,8 @@ export class Game {
       }
       case 'acidJoined':
         return this.tellAcidJoined(news.name, news.length)
+      case 'organelleBorn':
+        return this.tellOrganelle(news.organelle)
       case 'hooked': {
         const { name, shape } = news.molecule
         const up = shape.reach + 14
@@ -521,6 +545,22 @@ export class Game {
     this.announce(title, note)
   }
 
+  private tellOrganelle({ kind }: Organelle): void {
+    const { x, y } = this.shown
+    const colour = theme.organelle.kinds[kind]
+    this.joyView.celebrate(x, y, colour, true)
+    const [title, note] = texts.newStage.organelle
+    this.announce(title, note)
+    const { name, gives } = texts.organelles[kind]
+    const acid = ACIDS.find((candidate) => ORGANELLE_OF[candidate] === kind) ?? 'glycine'
+    this.report({
+      sign: name.charAt(0),
+      colour,
+      title: name,
+      note: texts.organelleBorn(gives, texts.aminoAcids[acid]),
+    })
+  }
+
   private sayAbove(words: string, colour: string): void {
     const { x, y } = this.shown
     this.whispers.say(words, x, y - this.world.player.radius - 30, colour)
@@ -531,13 +571,14 @@ export class Game {
     const { player, atoms, acids, size } = this.world
     if (!this.pointer.lead || player.attempt || player.bonding || player.hook)
       return this.aimView.show(null, size.width)
-    const aim = player.chain.length > 0 ? this.aimAtAcid(acids) : this.aimAtAtom(atoms.list)
+    const aim = isAminoAcid(player) ? this.aimAtAcid(acids) : this.aimAtAtom(atoms.list)
     if (!aim) return this.aimView.show(null, size.width)
     const { target, chance, note } = aim
     const to = placeBetween(target, between)
     // The line starts at the edge, so it does not cross the player.
     const distance = Math.hypot(to.x - this.shown.x, to.y - this.shown.y) || 1
-    const edge = player.chain.length > 1 ? player.radius : player.radius + SHELL_EXTRA
+    const edge =
+      player.chain.length > 1 || player.organelles.length > 0 ? player.radius : player.radius + SHELL_EXTRA
     const part = Math.min(1, edge / distance)
     const from = {
       x: this.shown.x + (to.x - this.shown.x) * part,
@@ -593,7 +634,9 @@ export class Game {
     )
     if (acid) return this.card.showAcid(acid, player, hover, size)
     const molecule = molecules.find((one) => one !== player.hook?.partner && isNear(one))
-    if (molecule) this.card.showMolecule(molecule, player, hover, size)
+    if (molecule) return this.card.showMolecule(molecule, player, hover, size)
+    const organelle = this.organellesView.at(hover)
+    if (organelle) this.card.showOrganelle(organelle, hover, size)
     else this.card.hide()
   }
 

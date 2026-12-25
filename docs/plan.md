@@ -1,6 +1,6 @@
 # COOH — Current Plan
 _Updated: 2026-12-25_
 
-No active tasks.
+- Music and the organelle (1.15) — `docs/plans/organelle-and-music.md`. Built, waits for the owner.
 
-**Next:** 1.15 Organelle (`docs/roadmap.md`). It needs the answer to Q-02.
+**Next:** 1.16 Cell (`docs/roadmap.md`).

@@ -243,7 +243,13 @@ em {
   gap: 4px;
 }
 
+.slots .big i {
+  width: 15px;
+  height: 15px;
+}
+
 .slots {
+  align-items: center;
   gap: 9px;
   margin-top: 5px;
 }

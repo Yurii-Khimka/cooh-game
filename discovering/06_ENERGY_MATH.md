@@ -115,6 +115,20 @@ At 3 hours a day it is about a week. Luck moves the result by about 2 hours each
 
 The first amino acid was calculated again with three goals and a random start (3,000 runs for each case). The later stages are the approved simulation, moved by the longer first stage. The start does not matter much: from O 2.5 hours, from C 2.3, from H 2.4. A player who catches no sparks waits long for the first amino acid (7 hours); watch this in the real playthrough.
 
+### Organelles
+Every organelle gives +0.5 energy per second (the table above). Each kind adds its own help; two of one kind give it twice.
+
+| Organelle | Extra | How much shorter the way to the cell becomes |
+|---|---|---|
+| Mitochondrion | +0.2 energy per second | 5–10% |
+| Vacuole | +10% to the energy store | 6–8% |
+| Ribosome | +4% to the chance (never over 70%) | about 6% |
+| Chloroplast | +20% from a big spark (48, not 40) | 7–11%; nothing for a player who catches no sparks |
+
+_Calculated 2026-12-25: 9,000 runs for each number, for a player who has two organelles of one kind. The names and the rule: `02_STAGES.md` → *Organelles*._
+
+**Check with the real rules of the game** (bots that swim, 3 hours of play a day, 5 to 10 games for each kind of player): from the first amino acid to three organelles a typical player needs about 21 hours, so the first cell comes after about **23 hours**, not 20. Looking for an amino acid in the water takes longer than the simulation assumed. A player who catches every spark needs about 19 hours; one who catches none, about 27.
+
 ### From cell to organism
 Three cells make an organism. Each new cell starts from one atom and costs the same, so an organism takes about **60 hours, or 20 days at 3 hours a day**: about four organisms in three months.
 
@@ -125,7 +139,7 @@ With 3 organelles they also give a typical player about 24 hours. But a player w
 - 3 hours of play a day; offline income as in the table above.
 - The player waits for a full store before each try. Trying at 100% of the price changes the result by less than an hour.
 - Finding an amino acid takes 45 seconds. With 2 minutes the result is about 1 hour longer.
-- Not counted: energy from molecules, atoms knocked out, the special effects of organelles.
+- Not counted: energy from molecules, atoms knocked out, the special effects of organelles (they are in *Organelles* above).
 - The price of a cell is only its organelles; there is no extra price for the change itself.
 
 ## Not calculated yet

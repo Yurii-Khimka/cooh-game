@@ -1,6 +1,8 @@
 import { Container, type Sprite } from 'pixi.js'
 import type { AcidName } from '../rules/acids'
+import { ORGANELLE } from '../rules/balance'
 import { BEAD_RADIUS, chainShape } from '../rules/chain'
+import type { Player } from '../rules/player'
 import { AcidPicture } from './acidPicture'
 import { createBond, stretch } from './bond'
 import { theme } from './theme'
@@ -16,6 +18,8 @@ export class ChainView extends Container {
   private readonly balls = new Container<AcidPicture>()
   private readonly tie = createBond(theme.player.bonds[1])
   private shown = ''
+  /** Where the last amino acid of a try was, from the middle of the player: it slides in from there. */
+  private lastPartner: Point | null = null
 
   constructor() {
     super()
@@ -25,20 +29,26 @@ export class ChainView extends Container {
 
   /** `partner` is the place of the amino acid of a try, on the screen. */
   update(
-    chain: readonly AcidName[],
+    { chain, organelles, folding }: Player,
     time: number,
     seconds: number,
     { x, y }: Point,
     partner: Point | null,
   ): void {
-    this.visible = chain.length > 1
+    this.visible = chain.length > 1 || (chain.length === 1 && organelles.length > 0)
     if (!this.visible) {
       this.shown = ''
+      this.lastPartner = partner ? { x: partner.x - x, y: partner.y - y } : this.lastPartner
       return
     }
     const last = partner ? { x: partner.x - x, y: partner.y - y } : null
-    if (chain.join() !== this.shown) this.rebuild(chain)
+    if (chain.join() !== this.shown) this.rebuild(chain, this.lastPartner)
+    this.lastPartner = last ?? this.lastPartner
     this.position.set(x, y)
+    // A full chain pulls itself together and melts into the organelle.
+    const folded = folding ? Math.min(1, folding.time / ORGANELLE.foldSeconds) : 0
+    const tight = 1 - 0.85 * folded * folded
+    this.balls.alpha = this.bonds.alpha = Math.min(1, (1 - folded) * 2.5)
 
     const { angle, speed } = theme.chain.sway
     const sway = Math.sin(time * speed) * angle
@@ -46,8 +56,10 @@ export class ChainView extends Container {
     chainShape(chain.length).places.forEach((place, i) => {
       const ball = this.balls.children[i]
       if (!ball) return
-      const goalX = place.x * Math.cos(sway) - place.y * Math.sin(sway)
-      const goalY = place.x * Math.sin(sway) + place.y * Math.cos(sway)
+      const turn = sway + folded * folded * 1.5
+      const goalX = (place.x * Math.cos(turn) - place.y * Math.sin(turn)) * tight
+      const goalY = (place.x * Math.sin(turn) + place.y * Math.cos(turn)) * tight
+      ball.scale.set(1 - 0.6 * folded * folded)
       ball.x += (goalX - ball.x) * settle
       ball.y += (goalY - ball.y) * settle
       ball.turn(Math.sin(time * 0.7 + i) * 0.15)
@@ -61,7 +73,7 @@ export class ChainView extends Container {
   }
 
   /** The balls that were here keep their places and slide to the new ones. */
-  private rebuild(chain: readonly AcidName[]): void {
+  private rebuild(chain: readonly AcidName[], from: Point | null): void {
     const isLonger = this.shown !== '' && chain.join().startsWith(this.shown)
     if (!isLonger) {
       for (const child of [...this.balls.removeChildren(), ...this.bonds.removeChildren()]) {
@@ -72,8 +84,9 @@ export class ChainView extends Container {
     for (const name of chain.slice(this.balls.children.length)) {
       const ball = new AcidPicture(name, BEAD_RADIUS)
       const end = this.balls.children.at(-1)
+      const start = this.balls.children.length > 0 || chain.length === 1 ? (from ?? end) : null
+      if (start) ball.position.copyFrom(start)
       if (end) {
-        ball.position.copyFrom(end.position)
         this.bonds.addChild(createBond(theme.chain.bond))
       }
       this.balls.addChild(ball)

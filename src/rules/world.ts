@@ -1,9 +1,10 @@
 import { createAtom, createAtoms, stepAtoms, type AtomKind, type Atoms } from './atoms'
 import { BALANCE } from './balance'
+import { stepFolding } from './folding'
 import { stepJoining } from './joining'
 import { moleculeOf, reactionOf } from './molecules'
 import { keepInside, stepPlayer, type Body, type Lead, type Size } from './motion'
-import { addEnergy, incomeFor, SINGLE_ATOM_RADIUS, type News, type Player } from './player'
+import { addEnergy, incomeFor, SINGLE_ATOM_RADIUS, sparkFor, type News, type Player } from './player'
 import type { Random } from './random'
 import { createSparks, stepSparks, type Sparks } from './sparks'
 import { STEP } from './time'
@@ -41,6 +42,8 @@ export function createWorld(size: Size, random: Random): World {
   const player: Player = {
     molecule: moleculeOf(FIRST_ATOMS[Math.floor(random() * FIRST_ATOMS.length)] ?? 'O'),
     chain: [],
+    organelles: [],
+    folding: null,
     bonding: null,
     hook: null,
     defence: 0,
@@ -86,14 +89,16 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   }
   stepJoining(player, atoms, lead, random, news)
   stepAcids(acids, player, atoms, lead, size, random, news)
+  stepFolding(player, random, news)
   stepMolecules(molecules, player, atoms, world.time, size, random, news)
   // The player may have grown right at the edge.
   keepInside(player, size)
   earn(world)
   const caught = stepSparks(sparks, player, incomeFor(player), size, random)
   for (let i = 0; i < caught; i++) {
-    news.push({ type: 'spark', energy: BALANCE.spark.energy })
-    addEnergy(player, BALANCE.spark.energy)
+    const energy = sparkFor(player)
+    news.push({ type: 'spark', energy })
+    addEnergy(player, energy)
   }
 }
 

@@ -94,6 +94,7 @@ A successful join gives rings, a warm flash over the screen and a rising chord. 
 - The tones are the prototype's: rising notes for joy, two low falling notes for "no".
 - When several things happen at once, only the most important one sounds. A discovery may ring together with a join.
 - A very quiet sound of water lies under the tones. It is silent on pause, and everything is silent when the tab is hidden. *(New: the prototype has no sound of water.)*
+- **Quiet ambient music** plays all the time: slow wide chords, a deep bass, rare small bells and, in every third part, a soft pulse. It is written by the game while it plays, so it never repeats exactly. It uses only A minor and C major, so the tones of the game always fit. It is quieter than those tones. On pause it goes on, but softer. The same button turns off everything.
 
 ## Comfort
 - Buttons are at least 44 × 44 px, have a visible focus and a text label for screen readers.

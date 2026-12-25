@@ -1,9 +1,11 @@
+import { ACIDS } from '../rules/acids'
 import type { Atom } from '../rules/atoms'
-import { JOINING, MEETING } from '../rules/balance'
+import { JOINING, MEETING, ORGANELLE } from '../rules/balance'
 import { forecast } from '../rules/joining'
 import { stageOf } from '../rules/molecules'
 import type { Size } from '../rules/motion'
-import type { Player } from '../rules/player'
+import { ORGANELLE_OF, type Organelle } from '../rules/organelles'
+import { isAminoAcid, type Player } from '../rules/player'
 import { enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
 import { canAbsorb, powerOf, type WaterMolecule } from '../rules/waterMolecules'
 import { texts } from '../texts/en'
@@ -52,12 +54,26 @@ export class PointCard {
     const plan = forecastAcid(player)
     setText(this.name, `${words.title} · ${texts.aminoAcids[name]}`)
     this.name.style.color = theme.acids[name]
-    setText(this.gives, words.gives)
-    const reason = player.chain.length === 0 ? words.notYet : words.full
+    setText(this.gives, words.gives(texts.organelles[ORGANELLE_OF[name]].name.toLowerCase()))
+    const isDone = player.organelles.length >= ORGANELLE.most
+    const reason = isDone ? words.done : isAminoAcid(player) ? words.full : words.notYet
     setText(this.result, plan ? texts.acidPlan(plan.price) : reason)
     setText(this.chance, plan ? texts.chance(plan.chance) : '')
     const poor = plan && !plan.isEnough
     setText(this.note, !plan ? '' : poor ? texts.acidPoor(enoughFor(plan.price)) : texts.card.halfBack)
+    this.place(cursor, screen)
+  }
+
+  showOrganelle({ kind }: Organelle, cursor: Point, screen: Size): void {
+    const words = texts.card.organelle
+    const { name, gives } = texts.organelles[kind]
+    setText(this.name, name)
+    this.name.style.color = theme.organelle.kinds[kind]
+    setText(this.gives, words.always)
+    setText(this.result, gives)
+    setText(this.chance, '')
+    const acid = ACIDS.find((candidate) => ORGANELLE_OF[candidate] === kind)
+    setText(this.note, acid ? words.from(texts.aminoAcids[acid]) : '')
     this.place(cursor, screen)
   }
 
@@ -67,7 +83,7 @@ export class PointCard {
     setText(this.name, `${name} · ${formula}`)
     this.name.style.color = theme.meeting.colour
     setText(this.gives, words.power(one.energy, Math.floor(powerOf(player))))
-    const isFull = player.chain.length > 0
+    const isFull = isAminoAcid(player)
     const absorbs = !isFull && canAbsorb(player, one)
     setText(this.result, isFull ? words.full : words.meeting)
     setText(this.chance, absorbs ? texts.chance(MEETING.absorb.chance) : '')

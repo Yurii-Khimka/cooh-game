@@ -2,7 +2,7 @@
 _Last updated: 2026-12-25_
 
 ## Current phase
-**Phase 0 — set-up.** Structure and documents are ready. The water, the atom and the living water are built (1.2–1.4), and so are energy and the interface (1.5). Joining atoms and real molecules are built too (1.6, 1.9). So are saving, help and "Start again" (1.7, 1.8). So are amino acids and the chain (1.11). So are molecules in the water (1.10). So is sound (1.12). So is the first minute of a new player (1.13). The first performance audit is done (1.14). The diary finishes the new interface (1.23). Next: the organelle (1.15).
+**Phase 0 — set-up.** Structure and documents are ready. The water, the atom and the living water are built (1.2–1.4), and so are energy and the interface (1.5). Joining atoms and real molecules are built too (1.6, 1.9). So are saving, help and "Start again" (1.7, 1.8). So are amino acids and the chain (1.11). So are molecules in the water (1.10). So is sound (1.12). So is the first minute of a new player (1.13). The first performance audit is done (1.14). The diary finishes the new interface (1.23). Music plays under the water. The organelle is built (1.15). Next: the cell (1.16).
 
 ## Environment
 - Repository: `Yurii-Khimka/cooh-game` (public)
@@ -10,6 +10,8 @@ _Last updated: 2026-12-25_
 - Live: https://yurii-khimka.github.io/cooh-game/ (GitHub Pages, updates after every merge that changes the game)
 
 ## Completed
+- [2026-12-25] Organelle — a full chain folds, four kinds, ten looks, the next chain
+- [2026-12-25] Music — quiet endless ambient, written while it plays
 - [2026-12-25] The diary — pages of discovered molecules, latest news, a gold dot
 - [2026-12-25] First performance audit — 120 FPS on the owner's Mac, no leak in normal play
 - [2026-12-25] The first minute — the dark, the way of six forms, the first join, three tips

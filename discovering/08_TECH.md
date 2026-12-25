@@ -40,7 +40,7 @@ Tables, first idea: `players` (home sector) · `creatures` (the one in work) · 
 | `src/rules/` | rules of the game; no drawing, no browser |
 | `src/view/` | drawing with PixiJS; colours and sizes in `theme.ts` |
 | `src/hud/` | the interface around the water: plain HTML and CSS |
-| `src/sound/` | melodies and the sound of water, made by the browser itself: no sound files |
+| `src/sound/` | melodies, music and the sound of water, made by the browser itself: no sound files |
 | `src/app/` | puts the game together, the main loop |
 | `src/texts/` | every text the player reads |
 | `src/dev/` | tools for development; players do not load them |

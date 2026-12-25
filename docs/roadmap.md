@@ -38,7 +38,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 ### C. New stages
 - [x] **1.22 Concept: forms, interface, notifications** (Game Designer) — `docs/research/concepts-v1/`. Approved 2026-12-25.
 - [x] **1.23 New interface, notifications and full screen** (Developer) — build 1.5 and 1.7 in this style at once. Built with 1.5: the drop, stages, goal, whispers, pause, full screen. Built with 1.6: bubbles and moments. The help button came with 1.7. The sound button came with 1.12. The diary came last.
-- [ ] **1.15 Organelle** (Developer) — ten looks, random.
+- [→] **1.15 Organelle** (Developer) — ten looks, random.
 - [ ] **1.16 Cell** (Developer) — ten looks, random.
 - [~] **1.17 Cell fights with NPCs** — cancelled 2026-12-25 (D-20)
 - [ ] **1.24 Organism generator** (Developer) — seed, ten families, parameters.
@@ -67,6 +67,6 @@ The fight for "the most resilient in the Universe".
 The Planner takes these when a task needs them.
 
 - **B-1 Bond matrix / database of real molecules** (Game Designer) — done 2026-12-25: `discovering/10_MOLECULES.md`.
-- **B-2 Design of the organelle stage, then the cell, then the organism** (Game Designer) — the look is in 1.22. Left: types of organelle, *Q-02*.
+- **B-2 Design of the organelle stage, then the cell, then the organism** (Game Designer) — the look is in 1.22, the types of organelle are in D-38. Left: the cell and the organism.
 - **B-3 Energy balance table** (Game Designer) — *Q-03.* The way to the first cell is calculated (`discovering/06_ENERGY_MATH.md`, D-18). Left: fights and sectors.
 - **B-4 Softer outline of the amino acid** (Game Designer) — a blurred shape in place of the clear frame. An experiment, the owner has not decided. *Q-12.*

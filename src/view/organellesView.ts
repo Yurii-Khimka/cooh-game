@@ -1,0 +1,102 @@
+import { Container, Sprite } from 'pixi.js'
+import { ORGANELLE } from '../rules/balance'
+import type { Size } from '../rules/motion'
+import { clusterShape, ORGANELLE_RADIUS, type Organelle } from '../rules/organelles'
+import type { Player } from '../rules/player'
+import { drawOrganelle } from './organellePicture'
+import { theme } from './theme'
+
+interface Point {
+  x: number
+  y: number
+}
+
+interface Shown extends Point {
+  sprite: Sprite
+}
+
+/** The organelles of the player: they are the player itself, or swim next to the new chain. */
+export class OrganellesView extends Container {
+  private readonly shown = new Map<Organelle, Shown>()
+  /** The side of the chain where the organelles swim: they go away from the edge of the screen. */
+  private side = -1
+
+  /** `x` and `y`: the middle of the player on the screen. */
+  update(player: Player, time: number, seconds: number, { x, y }: Point, screen: Size): void {
+    const { organelles, folding, chain } = player
+    const all = folding ? [...organelles, folding.organelle] : organelles
+    this.removeGone(all)
+    if (x < screen.width * 0.35) this.side = 1
+    else if (x > screen.width * 0.65) this.side = -1
+
+    const settle = 1 - Math.exp(-seconds / theme.organelle.settleTime)
+    const isBeside = chain.length > 0
+    const places = isBeside
+      ? this.placesBeside(organelles.length, player.radius)
+      : clusterShape(organelles.length).places
+    all.forEach((organelle, i) => {
+      const isNew = organelle === folding?.organelle
+      const goal = (isNew ? null : places[i]) ?? { x: 0, y: 0 }
+      const one = this.shown.get(organelle) ?? this.add(organelle, goal)
+      one.x += (goal.x - one.x) * settle
+      one.y += (goal.y - one.y) * settle
+      const { sprite } = one
+      sprite.position.set(
+        inside(x + one.x, ORGANELLE_RADIUS, screen.width),
+        inside(y + one.y, ORGANELLE_RADIUS, screen.height),
+      )
+      // It breathes and sways a little.
+      const { sway, breath } = theme.organelle
+      sprite.rotation = Math.sin(time * sway.speed + i * 2) * sway.angle
+      const swell = Math.sin(time * breath.speed + i) * breath.size
+      const grown = isNew ? growth(folding?.time ?? 0) : 1
+      sprite.scale.set((0.35 + 0.65 * grown) * (1 + swell), (0.35 + 0.65 * grown) * (1 - swell))
+      sprite.alpha = grown
+    })
+  }
+
+  /** The finished organelle under a point of the screen. */
+  at({ x, y }: Point): Organelle | null {
+    for (const [organelle, { sprite }] of this.shown) {
+      const isHere = Math.hypot(sprite.x - x, sprite.y - y) < ORGANELLE_RADIUS
+      if (isHere && sprite.alpha === 1) return organelle
+    }
+    return null
+  }
+
+  private placesBeside(count: number, chainRadius: number): Point[] {
+    const distance = chainRadius + ORGANELLE_RADIUS + theme.organelle.gap
+    // Two neighbours never lie on each other.
+    const step = 2 * Math.asin(Math.min(1, (ORGANELLE_RADIUS + 6) / distance))
+    return Array.from({ length: count }, (_, i) => {
+      const angle = (i - (count - 1) / 2) * step
+      return { x: this.side * Math.cos(angle) * distance, y: Math.sin(angle) * distance }
+    })
+  }
+
+  private add(organelle: Organelle, { x, y }: Point): Shown {
+    const sprite = new Sprite(drawOrganelle(organelle))
+    sprite.anchor.set(0.5)
+    const one = { sprite: this.addChild(sprite), x, y }
+    this.shown.set(organelle, one)
+    return one
+  }
+
+  private removeGone(all: readonly Organelle[]): void {
+    for (const [organelle, { sprite }] of this.shown) {
+      if (all.includes(organelle)) continue
+      this.shown.delete(organelle)
+      sprite.destroy({ texture: true, textureSource: true })
+    }
+  }
+}
+
+/** The new organelle comes in the second half of the folding, softly. */
+function growth(time: number): number {
+  const part = Math.min(1, Math.max(0, (time / ORGANELLE.foldSeconds - 0.4) / 0.6))
+  return part * part * (3 - 2 * part)
+}
+
+function inside(value: number, margin: number, size: number): number {
+  return Math.max(margin, Math.min(size - margin, value))
+}

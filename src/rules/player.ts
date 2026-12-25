@@ -1,10 +1,11 @@
 import { isAcidName, type AcidName } from './acids'
 import { createAtom, type Atom, type AtomKind, type Atoms } from './atoms'
-import { CHAIN } from './balance'
+import { BALANCE, CHAIN, ORGANELLE } from './balance'
 import { BEAD_RADIUS, chainShape } from './chain'
 import { incomeOf, storeOf } from './energy'
-import { moleculeOf, type Molecule } from './molecules'
+import { moleculeOf, stageOf, type Molecule, type Stage } from './molecules'
 import type { Body } from './motion'
+import { clusterShape, countOf, type Organelle } from './organelles'
 import type { Acid } from './waterAcids'
 import type { Hook } from './waterMolecules'
 
@@ -40,8 +41,12 @@ export interface Bonding {
 
 export interface Player extends Body {
   molecule: Molecule
-  /** Empty until the player becomes an amino acid; then the first one is the player's own. */
+  /** Empty until the player becomes an amino acid; then the first one is the player's own. Later chains start empty. */
   chain: AcidName[]
+  /** Finished organelles. */
+  organelles: Organelle[]
+  /** A full chain that becomes an organelle now; `time` in seconds from the start. */
+  folding: { organelle: Organelle; time: number } | null
   bonding: Bonding | null
   /** A molecule from the water that holds the player for a while. */
   hook: Hook | null
@@ -71,6 +76,7 @@ export type News =
   | { type: 'acidTooDear'; x: number; y: number; energy: number }
   | { type: 'pushed'; x: number; y: number; name: AcidName; out: AtomKind | null }
   | { type: 'acidJoined'; name: AcidName; length: number }
+  | { type: 'organelleBorn'; organelle: Organelle; count: number }
   | { type: 'hooked'; x: number; y: number; molecule: Molecule }
   | { type: 'absorbed'; molecule: Molecule; atoms: number; energy: number }
   | { type: 'parted'; molecule: Molecule; how: 'gave' | 'fellApart' | 'swamOn'; kind: AtomKind | null }
@@ -94,38 +100,68 @@ export function addEnergy(player: Player, energy: number): number {
 
 export function become(player: Player, formula: string): void {
   player.molecule = moleculeOf(formula)
-  player.radius = radiusOf(player.molecule)
   const { name } = player.molecule
   player.chain = isAcidName(name) ? [name] : []
+  fit(player)
 }
 
 /** Adds an amino acid to the chain. */
 export function extendChain(player: Player, name: AcidName): void {
   player.chain.push(name)
-  player.radius = chainShape(player.chain.length).reach
+  fit(player)
+}
+
+/** The size of the player follows from what it is now. */
+export function fit(player: Player): void {
+  const { chain, organelles, molecule } = player
+  if (organelles.length > 0) {
+    player.radius = chain.length > 0 ? chainShape(chain.length).reach : clusterShape(organelles.length).reach
+  } else player.radius = chain.length > 1 ? chainShape(chain.length).reach : radiusOf(molecule)
+}
+
+/** From the first amino acid on, the player joins only with amino acids. */
+export function isAminoAcid({ chain, organelles }: Player): boolean {
+  return chain.length > 0 || organelles.length > 0
+}
+
+export function playerStage(player: Player): Stage {
+  return player.organelles.length > 0 ? 'organelle' : stageOf(player.molecule)
 }
 
 /** What one more amino acid costs. */
 export function acidPrice({ chain }: Player): number {
-  return Math.round(CHAIN.joinPrice * (1 + CHAIN.growthPerAcid * (chain.length - 1)))
+  return Math.round(CHAIN.joinPrice * (1 + CHAIN.growthPerAcid * Math.max(0, chain.length - 1)))
 }
 
 /** The most energy the player can hold now. */
 export function storeFor(player: Player): number {
-  if (player.chain.length === 0) return storeOf(player.molecule.atoms)
-  return Math.round(CHAIN.storeTimesPrice * acidPrice(player))
+  if (!isAminoAcid(player)) return storeOf(player.molecule.atoms)
+  const more = 1 + ORGANELLE.vacuole.store * countOf(player.organelles, 'vacuole')
+  return Math.round(CHAIN.storeTimesPrice * acidPrice(player) * more)
 }
 
 /** Energy the player gets by itself, per second. */
-export function incomeFor({ molecule, chain }: Player): number {
-  return incomeOf(molecule.atoms) + CHAIN.incomePerAcid * chain.length
+export function incomeFor({ molecule, chain, organelles }: Player): number {
+  const { income, mitochondrion } = ORGANELLE
+  return (
+    incomeOf(molecule.atoms) +
+    CHAIN.incomePerAcid * chain.length +
+    income * organelles.length +
+    mitochondrion.income * countOf(organelles, 'mitochondrion')
+  )
+}
+
+/** Energy of one big spark. */
+export function sparkFor({ organelles }: Player): number {
+  const more = 1 + ORGANELLE.chloroplast.spark * countOf(organelles, 'chloroplast')
+  return Math.round(BALANCE.spark.energy * more)
 }
 
 /** From the edge of the player to a point. A chain has the edges of its balls. */
 export function distanceTo(player: Player, { x, y }: { x: number; y: number }): number {
   const dx = x - player.x
   const dy = y - player.y
-  if (player.chain.length < 2) return Math.hypot(dx, dy) - player.radius
+  if (player.chain.length < 2 || player.folding) return Math.hypot(dx, dy) - player.radius
   let least = Number.POSITIVE_INFINITY
   for (const place of chainShape(player.chain.length).places) {
     least = Math.min(least, Math.hypot(dx - place.x, dy - place.y))
