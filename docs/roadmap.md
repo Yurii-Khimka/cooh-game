@@ -15,7 +15,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 
 ---
 
-## Phase 1 — v0.1: one player, from atom to cell
+## Phase 1 — v0.1: one player, from atom to organism
 
 ### A. The base
 - [ ] **1.1 Project skeleton** (Developer) — TypeScript, PixiJS, build tool, lint, tests, an empty water scene, a frame-time meter for development, a preview for every pull request. *Before the plan: the Planner confirms Vite and the architecture (`discovering/08_TECH.md`), and settles Q-10 and Q-11.*
@@ -28,20 +28,24 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [ ] **1.6 Joining atoms** (Developer) — try, chance, return of energy, temporary bonds, the joy effects.
 - [ ] **1.7 Pause, cards, help** (Developer)
 - [ ] **1.8 Saving and "Start again"** (Developer) — in the browser for now, offline growth, full reset.
-- [ ] **1.9 Real molecules and dead-end protection** (Developer) — *needs B-1.*
-- [ ] **1.10 Meeting molecules** (Developer) — *needs B-1.*
+- [ ] **1.9 Real molecules and dead-end protection** (Developer) — `discovering/10_MOLECULES.md`, after the owner's yes to D-25.
+- [ ] **1.10 Meeting molecules** (Developer)
 - [ ] **1.11 Amino acids** (Developer) — glycine, amino acids in the water, the chain.
 - [ ] **1.12 Sound** (Developer)
 - [ ] **1.13 Onboarding** (Game Designer → Developer)
 - [ ] **1.14 First performance audit** (QA)
 
 ### C. New stages
-- [ ] **1.15 Organelle** (Developer) — *needs B-2.*
-- [ ] **1.16 Cell** (Developer) — *needs B-2.*
-- [ ] **1.17 Cell fights with NPCs** (Game Designer → Developer) — *Q-04.*
+- [→] **1.22 Concept: forms, interface, notifications** (Game Designer) — `docs/research/concepts-v1/`. Waits for the owner.
+- [ ] **1.23 New interface and notifications** (Developer) — after 1.22. Build 1.5 and 1.7 in this style at once.
+- [ ] **1.15 Organelle** (Developer) — after 1.22.
+- [ ] **1.16 Cell** (Developer) — after 1.22.
+- [~] **1.17 Cell fights with NPCs** — cancelled 2026-12-25 (D-20)
+- [ ] **1.24 Organism generator** (Developer) — seed, five families, parameters. *Q-14.*
+- [ ] **1.25 Collection** (Developer)
 
 ### D. Release
-- [ ] **1.18 Sign-up and saving in the account** (Developer) — needs a server; the Planner chooses it (candidate: Supabase).
+- [ ] **1.18 Sign-up and saving in the account** (Developer) — needs a server; the Planner chooses it (candidate: Supabase). Holds the collection and the hidden home sectors.
 - [ ] **1.21 Donate button** (Developer) — support or cosmetics only.
 - [ ] **1.19 Balance check of the whole way** (Game Designer) — first cell in about 20 hours.
 - [ ] **1.20 Release check** (QA) — full matrix, 30-minute memory test, performance audit.
@@ -52,17 +56,17 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 Hexagonal sectors, moving between them, sharing energy, eviction. `discovering/05_WORLD_MAP.md`. Needs a server.
 
 ## Phase 3 — v0.3: fights between players
-Players' cells fight each other; adaptation. `discovering/04_COMBAT.md`.
+Automatic fights between organisms; adaptation. `discovering/04_COMBAT.md`.
 
-## Phase 4 — v1.0: organisms
-Organisms and their fights for the title.
+## Phase 4 — v1.0: the title
+The fight for "the most resilient in the Universe".
 
 ---
 
 ## Backlog — not now
 The Planner takes these when a task needs them.
 
-- **B-1 Bond matrix / database of real molecules** (Game Designer) — *Q-01, Q-07.* Needed for 1.9.
-- **B-2 Design of the organelle stage, then the cell, then the organism** (Game Designer) — *Q-02, Q-05.* Needed for 1.15.
-- **B-3 Energy balance table** (Game Designer) — *Q-03.* The way to the first cell is calculated (`discovering/06_ENERGY_MATH.md`, D-18). Left: fights, sectors, organisms.
+- **B-1 Bond matrix / database of real molecules** (Game Designer) — done as a proposal 2026-12-25: `discovering/10_MOLECULES.md`.
+- **B-2 Design of the organelle stage, then the cell, then the organism** (Game Designer) — the look is proposed in 1.22. Left: types of organelle, *Q-02*.
+- **B-3 Energy balance table** (Game Designer) — *Q-03.* The way to the first cell is calculated (`discovering/06_ENERGY_MATH.md`, D-18). Left: fights and sectors.
 - **B-4 Softer outline of the amino acid** (Game Designer) — a blurred shape in place of the clear frame. An experiment, the owner has not decided. *Q-12.*

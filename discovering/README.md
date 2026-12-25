@@ -22,6 +22,8 @@ The Game Designer edits this folder by a plan. The Planner may edit it after the
 | 07 | `07_UI_UX.md` | screen layout, visual style, onboarding, sound |
 | 08 | `08_TECH.md` | stack, architecture, accounts and saving, money, version plan |
 | 09 | `09_OPEN_QUESTIONS.md` | everything not decided yet |
+| 10 | `10_MOLECULES.md` | the bond matrix: real molecules, joining, taking places |
+| 11 | `11_ORGANISMS.md` | how organisms are generated, their parameters, the collection |
 
 ## Reading the numbers
 Each number has one of three sources. Do not mix them up.

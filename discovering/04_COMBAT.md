@@ -1,19 +1,38 @@
 # 04 — Combat and Adaptation
 
-Fights start at the **cell**. An organelle is an "organ" inside a cell. It does not live alone, so it does not fight.
+**There are no fights in v0.1.** They come later, between **organisms**. But the rules are laid down now, so that every organism already has the right parameters.
 
-## The fight
-- **Automatic.** The result is calculated from the parameters plus a little luck. Strength against Defence; Evasion gives a chance to miss. The player presses nothing during a fight.
-- **Asynchronous.** You attack a saved snapshot of another creature, even when its owner is offline.
-- **Both ways.** Others can attack the player. The player picks a target among the neighbours in the sector.
+## Decided
+- **Automatic.** The result comes from the **parameters plus luck**. The player does not attack, defend or press anything.
+- **Asynchronous.** You fight a saved copy of another organism, even when its owner is offline.
+- **Losing is not death.** The loser is left with almost no energy and recovers. An organism is never lost from the collection.
+- **Energy moves, it is not created.** The winner takes part of the loser's energy (`06_ENERGY_MATH.md`).
+- **Adaptation.** After a fight the organism improves a little in the parameter where the rival was strongest: about **0.01 per fight**. The exact value and a possible limit: `09_OPEN_QUESTIONS.md` → Q-04.
 
-## After the fight
-- **Losing is not death.** The loser keeps almost no energy, is pushed into the next sector and recovers there.
-- **Energy moves, it is not created.** The winner takes part of the loser's energy. How much: `06_ENERGY_MATH.md`.
-- **Adaptation.** The creature improves a little in the parameter where the rival was strongest. The gain is very small, about **0.01 per fight**, so that it builds up over years of play, not in one evening. The exact value and a possible limit are open (`09_OPEN_QUESTIONS.md` → Q-04).
+## How the result is calculated — PROPOSED
+For the first version of the code. Balanced with a simulation on 2026-12-25.
 
-## NPC rivals
-In v0.1 cells fight NPCs. The game controls them, and their strength adjusts to the player.
+```
+life         = 100 + 4 × Energy
+hit misses   with the chance  Evasion / (Evasion + 40)
+damage       = 25 × (Strength + 60) / (rival's Defence + 40) × luck
+luck         = random from 0.7 to 1.3
+each round   both hit, then both get back 0.4 × Regeneration of life
+end          when a life reaches 0, or after 20 rounds; the bigger share of life wins
+```
+
+| Organism against random rivals | Wins |
+|---|---|
+| Energy at the maximum | 49% |
+| Strength at the maximum | 42% |
+| Defence at the maximum | 48% |
+| Regeneration at the maximum | 50% |
+| Evasion at the maximum | 45% |
+| All equal | 52% |
+
+Random organisms win between 38% and 60%. So nobody is lucky or unlucky from birth, and there is no "best" build.
+
+The fight is one plain function: two genomes and a seed for luck in, the result out. The server runs it. Mutability is not used yet.
 
 ## Not in the game
 **Viruses and immunity are removed.** Do not bring them back.

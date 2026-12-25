@@ -61,7 +61,7 @@ The plan says which one applies.
 6. **No dead ends.** Play from one atom to the last stage that exists. The player can always go on.
 7. **Pause.** Everything stops. Cards show the right price and chance (`discovering/06_ENERGY_MATH.md`).
 8. **Saving.** Reload the page: everything is as before. Close and come back later: the offline energy is right. A damaged save must not break the game.
-9. **Start again.** It clears **everything**: energy, atoms, chain, stage, defence, discoveries, things in the water, open messages. Do it in the middle of a try, on pause and at the amino acid stage, then reload the page. *(This was a real bug in the prototype.)*
+9. **Start again.** It clears **everything**: energy, atoms, chain, stage, defence, discoveries, things in the water, open messages. The collection of finished organisms must **stay**. Do it in the middle of a try, on pause and at the amino acid stage, then reload the page. *(This was a real bug in the prototype.)*
 10. **Sound** (when there is one). On, off, no sound before the first click, no clicks or crackle, silence when the tab is hidden.
 11. **Console.** No errors, no failed requests.
 12. **Comfort.** Keyboard and focus on buttons, text can be read on the water, `prefers-reduced-motion` works.
