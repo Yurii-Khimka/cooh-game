@@ -34,7 +34,7 @@ describe('a try', () => {
   it('takes the price and ends with a join or with half of the energy back', () => {
     let joined = 0
     for (let seed = 0; seed < 400; seed++) {
-      const { world, player, atom, random } = meet('OH', 'H', 300, seed)
+      const { world, player, atom, random } = meet('OH', 'H', 600, seed)
       const plan = forecast(player, 'H')
       stepWorld(world, { x: 700, y: 400 }, random)
       expect(player.attempt?.atom).toBe(atom)
