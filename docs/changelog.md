@@ -3,6 +3,7 @@
 
 ## 2026-12-25 — docs(design): more forms and more amino acids
 
+- Organelles and cells get a random look of ten (D-30). A full-screen button (D-31).
 - Concept v1 approved and merged. The concept page now has a catalogue: 10 organelles, 10 cells, 10 families of organisms.
 - Three goal amino acids and a random start: the matrix grew from 43 to 105 entries (D-27, D-28).
 - The first cell: about 20.3 hours for a typical player.

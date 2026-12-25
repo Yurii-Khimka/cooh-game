@@ -131,9 +131,15 @@ The look of the organelle, cell and organism; the interface and notifications; t
 ### D-29 · The first organism is unique — `CONFIRMED` 2026-12-25
 **Owner:** «Ну, давай унікальний.»
 
-### D-30 · Ten variants of each form — `PROPOSED` 2026-12-25
+### D-30 · Ten variants of each form, chosen at random — `CONFIRMED` 2026-12-25
 **Owner asked:** «Можеш нагенерувати ще для кілька варіантів, хоча б 10 для органели, для клітин і для організмів.»
 **Details:** `discovering/11_ORGANISMS.md`, `docs/research/concepts-v1/index.html` → *Каталог*
+**Then:** «Так, зроби випадковими.»
+**Changes:** D-22. The organelle and the cell are no longer the same for everyone.
+
+### D-31 · Full screen — `CONFIRMED` 2026-12-25
+**Owner:** «додай можливість зробити в повноекранному режимі. Тобто, щоб не було видно браузера.»
+**Details:** `discovering/07_UI_UX.md` → *Interface v1*
 
 ---
 

@@ -13,7 +13,6 @@ _Written by the set-up session, for the first Planner. Read this first, then `do
    - **Preview hosting** (Q-10) — candidate Vercel
    - **Performance budget** (Q-11) — you propose the numbers
 3. Write `docs/plans/project-skeleton.md` (task 1.1) and start the Developer.
-4. Get the owner's answer on the ten variants of organelle and cell (Q-16) before 1.15.
 
 Ask later, when the task comes: phones (Q-09) before 1.2, language of the game (Q-13) before 1.5.
 
