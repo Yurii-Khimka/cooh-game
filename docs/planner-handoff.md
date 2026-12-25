@@ -13,7 +13,7 @@ _Written by the set-up session, for the first Planner. Read this first, then `do
    - **Preview hosting** (Q-10) — candidate Vercel
    - **Performance budget** (Q-11) — you propose the numbers
 3. Write `docs/plans/project-skeleton.md` (task 1.1) and start the Developer.
-4. At the same time the Game Designer can start **B-1** (real molecules): it touches only documents, and it takes the longest to think through.
+4. Bring the owner's answers on concept v1 into the documents (D-25, D-26, Q-14, Q-15).
 
 Ask later, when the task comes: phones (Q-09) before 1.2, language of the game (Q-13) before 1.5.
 
@@ -28,7 +28,9 @@ Ask later, when the task comes: phones (Q-09) before 1.2, language of the game (
 - **The prototype's motion depends on 60 FPS** (`discovering/03_MECHANICS.md` → *Control*). It must be rebuilt to depend on time.
 - **The balance is calculated, not played.** The numbers for the first cell come from a simulation (D-18). Check them with real play as soon as the amino acid stage works.
 - **Where the prototype and the decisions differ, the decisions win** for rules, and the prototype wins for the look. Known differences: atoms that leave do not come back, molecules are random sets, no knock-out by foreign atoms, nitrogen does nothing.
-- **v0.1 has no map, but it has sign-up and a donate button** (D-17). The old GDD page says otherwise. Sign-up needs a server, so do not leave that choice to the end.
+- **v0.1 now goes to the organism, without fights and without a visible map** (D-20 to D-24). Fight parameters and home sectors are in the data from the start.
+- **The owner likes the water, atoms and molecules of the prototype, but wants a better interface** (D-24).
+- **v0.1 has sign-up and a donate button** (D-17). The old GDD page says otherwise. Sign-up needs a server, so do not leave that choice to the end.
 - **Cloud sessions cannot prove everything:** only Chromium, usually no graphics card. Safari, Firefox, a touchpad and real FPS need a real computer. Plan one short check by the owner before the release.
 
 ## Lessons from the owner's other projects

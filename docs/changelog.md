@@ -1,6 +1,13 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-25 — docs(design): new v0.1 and concept v1
+
+- v0.1 now goes to the organism: random creatures and a collection, no fights, a hidden planet (D-20 to D-24).
+- New: `10_MOLECULES.md` (43 entries, no dead ends, checked by a program) and `11_ORGANISMS.md`.
+- Fight formula and planet size proposed.
+- `docs/research/concepts-v1/index.html`: a living concept of the forms, the interface and the notifications.
+
 ## 2026-12-25 — docs(design): balance the first cell to 20 hours, set the v0.1 scope
 
 - Numbers from the first amino acid to the first cell, checked with a simulation (D-18).

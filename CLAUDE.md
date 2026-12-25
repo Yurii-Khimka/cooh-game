@@ -77,10 +77,11 @@ TypeScript + PixiJS. Everything else, with its status: `discovering/08_TECH.md`.
 - **No invented mechanics, numbers or styles.** If something is missing in `discovering/` → stop and report, do not guess.
 - **Balance changes only through the Game Designer** and `discovering/06_ENERGY_MATH.md`.
 - **60 FPS** on an average laptop, and no memory leaks in 30 minutes of play.
-- **"Start again" clears the whole state.** Nothing old may stay.
+- **"Start again" clears the whole creature in work.** Nothing old may stay. The collection of finished organisms is never deleted.
 - **The player can never get stuck.** The way to the amino acid is always open.
 - **Losing is never death.**
 - **Donations never give an advantage in the game.**
+- **The game is for relaxing.** No pressure, no alarms, no countdowns.
 - **No viruses and no immunity.** They were removed.
 - A build task is not done until the Developer checked it on the preview, QA reported, and (for UI or balance) the Game Designer reviewed it.
 

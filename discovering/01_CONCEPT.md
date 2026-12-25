@@ -7,11 +7,15 @@
 
 The stages are described in `02_STAGES.md`.
 
+## What it is for
+**A game to relax, focus and take your mind off things.** The player calmly grows creatures of their own. Every finished organism is unique and goes into the player's collection.
+
 ## The name
 COOH is the carboxyl group — the "acid" half of every amino acid.
 
 ## The goal
-Create **the most resilient organism in the Universe** («найвитриваліший організм у Всесвіті»).
+**Now (v0.1):** grow your own organisms and collect them.
+**Later:** create **the most resilient organism in the Universe** («найвитриваліший організм у Всесвіті»). This goal starts to matter when organisms can fight.
 
 ## The feeling
 - An aquarium, or meditation. Few things on the screen. Everything floats slowly.

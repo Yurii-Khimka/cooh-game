@@ -105,6 +105,11 @@ After an organelle is ready, the player builds the next chain from zero, so the 
 
 With luck, 8 of 10 typical players finish between 17.5 and 21.3 hours. At 2–4 hours a day the typical result stays between 18.6 and 19.7 hours. At 3 hours a day it is about a week.
 
+With real molecules (`10_MOLECULES.md`) the first stage takes about 0.3 hours longer, so the typical result is about 19.5 hours.
+
+### From cell to organism — PROPOSED
+Three cells make an organism. Each new cell starts from one atom and costs the same, so an organism takes about **58 hours, or 20 days at 3 hours a day**: about four organisms in three months.
+
 ### Why not keep the prototype's numbers
 With 3 organelles they also give a typical player about 24 hours. But a player who catches no sparks needs 57 hours, almost four times more than one who catches them all (15.7). Income that grows with the creature makes the gap smaller (two times) and suits a calm game: you get stronger, not only quicker.
 
@@ -116,6 +121,5 @@ With 3 organelles they also give a typical player about 24 hours. But a player w
 - The price of a cell is only its organelles; there is no extra price for the change itself.
 
 ## Not calculated yet
-- the price of moving from cell to organism
 - the exact share the winner takes
 - the inflow of different sectors
