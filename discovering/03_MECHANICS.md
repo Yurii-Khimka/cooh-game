@@ -20,7 +20,7 @@ Feel values *(prototype, at 60 FPS)*:
 | Top steering speed (follows from the two above) | about 104 px/s |
 | Free drift | speed is kept roughly between 22 and 60 px/s |
 
-> The prototype applies drag **per frame**, so it feels different on a 120 Hz screen. The new game must feel like the prototype at 60 FPS on **every** screen.
+> The prototype applies drag **per frame**, so it feels different on a 120 Hz screen. The new game must feel like the prototype at 60 FPS on **every** screen (`docs/decisions.md` → D-19).
 
 ## The living water
 An open aquarium. Things live in the water; they are not made for the player.
