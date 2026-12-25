@@ -227,7 +227,8 @@ em {
 }
 
 /* Names start with a capital letter. */
-.goal > b::first-letter {
+.goal > b::first-letter,
+.point-card > b::first-letter {
   text-transform: uppercase;
 }
 

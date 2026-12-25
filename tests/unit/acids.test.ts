@@ -62,7 +62,7 @@ describe('a meeting before the player is an amino acid', () => {
     let knocked = 0
     for (let seed = 0; seed < 400; seed++) {
       const { world, player, random } = meet('CH₃OH', 400, seed)
-      stepWorld(world, null, random)
+      stepWorld(world, { x: 640, y: 400 }, random)
       expect(player.vx).toBeLessThan(-150)
       expect(player.energy).toBeGreaterThan(399)
       const [out] = world.atoms.list
@@ -72,8 +72,17 @@ describe('a meeting before the player is an amino acid', () => {
       expect(player.molecule.atoms).toHaveLength(5)
       expect(out.x).toBeLessThan(player.x)
     }
-    expect(knocked / 400).toBeGreaterThan(0.18)
-    expect(knocked / 400).toBeLessThan(0.32)
+    expect(knocked / 400).toBeGreaterThan(0.06)
+    expect(knocked / 400).toBeLessThan(0.15)
+  })
+
+  it('only pushes a player who drifts', () => {
+    for (let seed = 0; seed < 100; seed++) {
+      const { world, player, random } = meet('CH₃OH', 400, seed)
+      stepWorld(world, null, random)
+      expect(player.vx).toBeLessThan(-150)
+      expect(player.molecule.formula).toBe('CH₃OH')
+    }
   })
 
   it('leaves only real molecules', () => {

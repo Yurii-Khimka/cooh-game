@@ -55,7 +55,7 @@ describe('a save', () => {
     ]
     for (const data of bad) expect(readSave(data)).toBeNull()
     // A save of the first version, without a chain.
-    expect(readSave({ ...good, chain: undefined, acids: undefined })).toEqual(good)
+    expect(readSave({ ...good, chain: undefined, acids: undefined, defence: undefined })).toEqual(good)
     expect(readSave({ ...good, discovered: ['CO', 'XX', 3] })?.discovered).toEqual(['CO'])
   })
 })

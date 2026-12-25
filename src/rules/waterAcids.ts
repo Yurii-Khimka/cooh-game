@@ -23,7 +23,7 @@ export const ACID_LIFE = {
   away: { from: 15, to: 55 },
   speed: { from: 12, to: 22 },
   /** A meeting with a player who is not an amino acid yet. */
-  push: { player: 170, acid: 25, rest: 2.5, knockOut: 0.25 },
+  push: { player: 170, acid: 25, rest: 2.5, knockOut: 0.1 },
   /** A try to join the chain. */
   attempt: {
     lasts: { from: 2, to: 3.5 },
@@ -140,9 +140,9 @@ function isOutside({ x, y }: Acid, size: Size): boolean {
 
 function meet(acid: Acid, player: Player, water: Atoms, led: boolean, random: Random, news: News[]): void {
   // One thing at a time: the answer of a try comes first.
-  if (player.attempt || player.bonding) return
+  if (player.attempt || player.bonding || player.hook) return
   const angle = Math.atan2(acid.y - player.y, acid.x - player.x)
-  if (stageOf(player.molecule) !== 'aminoAcid') return pushAway(acid, player, water, angle, random, news)
+  if (stageOf(player.molecule) !== 'aminoAcid') return pushAway(acid, player, water, angle, led, random, news)
 
   const plan = forecastAcid(player)
   if (plan?.isEnough && led) {
@@ -163,6 +163,7 @@ function pushAway(
   player: Player,
   water: Atoms,
   angle: number,
+  led: boolean,
   random: Random,
   news: News[],
 ): void {
@@ -170,7 +171,7 @@ function pushAway(
   player.vx = -Math.cos(angle) * push.player
   player.vy = -Math.sin(angle) * push.player
   letGo(acid, angle, push.acid, push.rest)
-  const plan = random() < push.knockOut ? knockOutPlan(player.molecule, random()) : null
+  const plan = led && random() < push.knockOut ? knockOutPlan(player.molecule, random()) : null
   if (plan) looseAtom(player, water, plan.result, plan.out, angle)
   news.push({ type: 'pushed', x: acid.x, y: acid.y, name: acid.name, out: plan?.out ?? null })
 }

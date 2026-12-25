@@ -78,6 +78,14 @@ From r = 0.6 the hydrogen bonus is added. The final chance is always between 0.5
 ### Molecules in the water
 Energy of a molecule: 150–500 at random, + 0.4 for every second of play. For a meeting, the player's power is `energy + 40 × defence`.
 
+After 3 minutes of play a new one comes with a chance of 0.2% a second: about one every 8 minutes. A molecule can give atoms for free, so more of them would make the way to the amino acid too short. Measured with the real game rules, a bot that catches half of the sparks, 31–38 games each:
+
+| Molecules | Hours to the first amino acid |
+|---|---|
+| none | 2.1 |
+| **one every 8 minutes** | **1.7** (1.8 if the player hunts them) |
+| as in the prototype | 0.3 |
+
 ## Fights
 The winner takes part of the loser's energy. Guide value: 10–20% (estimate).
 

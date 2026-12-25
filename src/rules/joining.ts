@@ -32,7 +32,7 @@ export function forecast(
 export function stepJoining(player: Player, water: Atoms, lead: Lead, random: Random, news: News[]): void {
   if (player.latched.length > 0) stepLatched(player, water, random, news)
   if (player.attempt) stepAttempt(player, water, random, news)
-  else if (!player.bonding) touch(player, water, lead !== null, random, news)
+  else if (!player.bonding && !player.hook) touch(player, water, lead !== null, random, news)
 }
 
 function stepAttempt(player: Player, water: Atoms, random: Random, news: News[]): void {
@@ -117,18 +117,24 @@ function startTry(
 
 /** The atom becomes a part of the player. Returns false if it has no place. */
 function join(player: Player, water: Atoms, atom: Atom, news: News[]): boolean {
-  const from = player.molecule
-  const reaction = reactionOf(from, atom.kind)
-  if (!reaction) return false
-  water.list = water.list.filter((other) => other !== atom)
   const angle = Math.atan2(atom.y - player.y, atom.x - player.x)
+  if (!takeAtom(player, water, atom.kind, angle, news)) return false
+  water.list = water.list.filter((other) => other !== atom)
+  return true
+}
+
+/** Adds an atom that comes from the side of `angle`. Returns false if it has no place. */
+export function takeAtom(player: Player, water: Atoms, kind: AtomKind, angle: number, news: News[]): boolean {
+  const from = player.molecule
+  const reaction = reactionOf(from, kind)
+  if (!reaction) return false
   if (reaction.out) looseAtom(player, water, reaction.result, reaction.out, angle)
   else become(player, reaction.result)
 
   const to = player.molecule
   const isDiscovery = to.stable && !player.discovered.has(to.formula)
   if (isDiscovery) player.discovered.add(to.formula)
-  news.push({ type: 'joined', kind: atom.kind, out: reaction.out, from, to, isDiscovery })
+  news.push({ type: 'joined', kind, out: reaction.out, from, to, isDiscovery })
   return true
 }
 

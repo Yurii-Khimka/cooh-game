@@ -3,4 +3,4 @@ _Updated: 2026-12-25_
 
 No active tasks.
 
-**Next:** 1.10 Meeting molecules (`docs/roadmap.md`).
+**Next:** 1.12 Sound (`docs/roadmap.md`).

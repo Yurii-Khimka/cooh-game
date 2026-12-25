@@ -156,6 +156,12 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Owner:** «Все інше погоджуюсь з тобою.» The size limit (350 KB gzip) is set by the Planner.
 **Changes:** D-16 is confirmed.
 
+### D-36 · Life in the water must not break the balance — `CONFIRMED` 2026-12-25
+**Owner:** «Так, зливай» (after both numbers were named in the question).
+**Why:** with the prototype's numbers an amino acid pushed the player about once a minute and knocked out atoms faster than the player could join them. A bot that never steps aside often had no amino acid after 15 hours. Molecules did the opposite: with the prototype's numbers a player reached the amino acid in half an hour.
+**Means:** an amino acid knocks out an atom only when the player steers into it, with a chance of 10% (was 25%, always). A new molecule comes about every 8 minutes (was about every 20 seconds later in the game).
+**Details:** `discovering/03_MECHANICS.md`, `discovering/06_ENERGY_MATH.md` → *Molecules in the water*
+
 ---
 
 ## Dropped

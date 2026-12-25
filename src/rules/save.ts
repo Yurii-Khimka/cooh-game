@@ -17,6 +17,7 @@ export interface Save {
   formula: string
   energy: number
   hasTried: boolean
+  defence: number
   discovered: string[]
   /** The amino acids after the player's own one. */
   chain: AcidName[]
@@ -25,7 +26,7 @@ export interface Save {
 }
 
 export function saveOf({ time, player, acids }: World, now: number): Save {
-  const { attempt, bonding, chain, energy, molecule, hasTried, discovered } = player
+  const { attempt, bonding, chain, energy, molecule, hasTried, defence, discovered } = player
   return {
     version: VERSION,
     savedAt: now,
@@ -34,6 +35,7 @@ export function saveOf({ time, player, acids }: World, now: number): Save {
     // A try that has no answer yet did not happen: the player gets the whole price back.
     energy: energy + (attempt?.spent ?? 0) + (bonding?.spent ?? 0),
     hasTried: hasTried && attempt?.chance !== 1,
+    defence,
     discovered: [...discovered],
     chain: chain.slice(1),
     acids: acids.map(({ name }) => name),
@@ -43,10 +45,8 @@ export function saveOf({ time, player, acids }: World, now: number): Save {
 /** Checks data that comes from outside. Returns null if it is not a good save. */
 export function readSave(data: unknown): Save | null {
   if (typeof data !== 'object' || data === null) return null
-  const { version, savedAt, time, formula, energy, hasTried, discovered, chain, acids } = data as Record<
-    string,
-    unknown
-  >
+  const { version, savedAt, time, formula, energy, hasTried, defence, discovered, chain, acids } =
+    data as Record<string, unknown>
   const isAmount = (value: unknown): value is number =>
     typeof value === 'number' && Number.isFinite(value) && value >= 0
   const isFormula = (value: unknown): value is string =>
@@ -63,6 +63,8 @@ export function readSave(data: unknown): Save | null {
     formula,
     energy,
     hasTried,
+    // The first saves had no meetings with molecules.
+    defence: isAmount(defence) ? defence : 0,
     discovered: discovered.filter(isFormula),
     chain: names(chain, CHAIN.length - 1),
     acids: names(acids, ACID_LIFE.most),
@@ -77,6 +79,7 @@ export function restore(world: World, save: Save, random: Random): void {
   world.acids = save.acids.map((name) => distantAcid(name, random))
   player.energy = save.energy
   player.hasTried = save.hasTried
+  player.defence = save.defence
   player.discovered = new Set(save.discovered)
   world.time = save.time
 }

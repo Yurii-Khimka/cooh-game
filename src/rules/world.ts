@@ -8,6 +8,7 @@ import type { Random } from './random'
 import { createSparks, stepSparks, type Sparks } from './sparks'
 import { STEP } from './time'
 import { stepAcids, type Acid } from './waterAcids'
+import { stepMolecules, type WaterMolecule } from './waterMolecules'
 
 /** The first atom is one of these, with equal chances. Source: discovering/10_MOLECULES.md. */
 export const FIRST_ATOMS = ['O', 'C', 'H'] as const satisfies readonly AtomKind[]
@@ -23,6 +24,7 @@ export interface World {
   player: Player
   atoms: Atoms
   acids: Acid[]
+  molecules: WaterMolecule[]
   sparks: Sparks
   /** Income that is not shown to the player yet. */
   quietIncome: number
@@ -37,6 +39,8 @@ export function createWorld(size: Size, random: Random): World {
     molecule: moleculeOf(FIRST_ATOMS[Math.floor(random() * FIRST_ATOMS.length)] ?? 'O'),
     chain: [],
     bonding: null,
+    hook: null,
+    defence: 0,
     energy: BALANCE.energyAtStart,
     attempt: null,
     latched: [],
@@ -56,6 +60,7 @@ export function createWorld(size: Size, random: Random): World {
     player,
     atoms: createAtoms(size, player, random),
     acids: [],
+    molecules: [],
     sparks: createSparks(),
     quietIncome: 0,
     sinceIncomeNews: 0,
@@ -65,10 +70,11 @@ export function createWorld(size: Size, random: Random): World {
 
 export function stepWorld(world: World, lead: Lead, random: Random): void {
   world.time += STEP
-  const { player, atoms, acids, sparks, size, news } = world
+  const { player, atoms, acids, molecules, sparks, size, news } = world
   remember(player)
   for (const atom of atoms.list) remember(atom)
   for (const acid of acids) remember(acid)
+  for (const molecule of molecules) remember(molecule)
   for (const spark of sparks.list) remember(spark)
 
   stepPlayer(player, lead, size, random)
@@ -77,6 +83,7 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   }
   stepJoining(player, atoms, lead, random, news)
   stepAcids(acids, player, atoms, lead, size, random, news)
+  stepMolecules(molecules, player, atoms, world.time, size, random, news)
   // The player may have grown right at the edge.
   keepInside(player, size)
   earn(world)

@@ -23,6 +23,21 @@ export const CHAIN = {
   incomePerAcid: 0.2,
 } as const
 
+/** Meetings with molecules. Source: 06_ENERGY_MATH.md → Molecules in the water. */
+export const MEETING = {
+  /** Seconds of play before the first one; then a new one comes about every 8 minutes. */
+  arrival: { first: 180, perSecond: 0.002 },
+  /** Energy of a molecule; it grows with every second of play. */
+  energy: { least: 150, spread: 350, growth: 0.4 },
+  powerPerDefence: 40,
+  absorb: { chance: 0.1, energy: 0.3 },
+  /** Energy per second while the two hold each other. */
+  hookIncome: 3,
+  /** Chances at the parting; otherwise the molecule swims on. */
+  gift: 0.3,
+  fallApart: 0.2,
+} as const
+
 /** Chance and price of a try. `r` is the energy of the player divided by the price. */
 export const JOINING = {
   /** Below this r a try is almost hopeless. */

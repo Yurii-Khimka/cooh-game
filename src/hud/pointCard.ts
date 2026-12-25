@@ -1,10 +1,11 @@
 import type { Atom } from '../rules/atoms'
-import { JOINING } from '../rules/balance'
+import { JOINING, MEETING } from '../rules/balance'
 import { forecast } from '../rules/joining'
 import { stageOf } from '../rules/molecules'
 import type { Size } from '../rules/motion'
 import type { Player } from '../rules/player'
 import { enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
+import { canAbsorb, powerOf, type WaterMolecule } from '../rules/waterMolecules'
 import { texts } from '../texts/en'
 import { theme } from '../view/theme'
 import { element, setText } from './dom'
@@ -20,7 +21,7 @@ const HINT_ROOM = 72
 /** The card is never wider or higher than this; the same as in style.css. */
 const CARD: Size = { width: 260, height: 150 }
 
-/** A small card about the atom or the amino acid under the cursor. */
+/** A small card about the thing under the cursor. */
 export class PointCard {
   private readonly name = element('b')
   private readonly gives = element('span')
@@ -57,6 +58,20 @@ export class PointCard {
     setText(this.chance, plan ? texts.chance(plan.chance) : '')
     const poor = plan && !plan.isEnough
     setText(this.note, !plan ? '' : poor ? texts.acidPoor(enoughFor(plan.price)) : texts.card.halfBack)
+    this.place(cursor, screen)
+  }
+
+  showMolecule(one: WaterMolecule, player: Player, cursor: Point, screen: Size): void {
+    const words = texts.card.molecule
+    const { name, formula } = one.molecule
+    setText(this.name, `${name} · ${formula}`)
+    this.name.style.color = theme.meeting.colour
+    setText(this.gives, words.power(one.energy, Math.floor(powerOf(player))))
+    const isFull = player.chain.length > 0
+    const absorbs = !isFull && canAbsorb(player, one)
+    setText(this.result, isFull ? words.full : words.meeting)
+    setText(this.chance, absorbs ? texts.chance(MEETING.absorb.chance) : '')
+    setText(this.note, absorbs ? words.absorb : '')
     this.place(cursor, screen)
   }
 
