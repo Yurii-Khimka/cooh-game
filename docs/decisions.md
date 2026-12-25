@@ -172,6 +172,12 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Means:** the most common amino acid of the chain decides the organelle. Q-02 is closed. The size of each extra came from a simulation; the owner approved the numbers («Так, зливай»).
 **Details:** `discovering/02_STAGES.md` → *Organelles*, `discovering/06_ENERGY_MATH.md` → *Organelles*
 
+### D-39 · The creature also grows when the player does nothing — `CONFIRMED` 2026-12-25
+**Owner:** «якщо користувач не чіпає гру, то там так само відбувається процес, просто набагато повільніше.» «Там сповільнення має бути, мабуть, в 2-3 рази щонайменше.»
+**Why:** atoms swam away from a resting player even more strongly than from a hunting one. About one untouched game in seven never reached the amino acid.
+**Means:** a calm way: 2–3 times slower than play. The exact numbers wait for the owner's yes. Growth while the game is closed is still only energy; the owner decides about it separately (Q-13).
+**Details:** `discovering/03_MECHANICS.md` → *The calm way*, `discovering/06_ENERGY_MATH.md` → *The calm way*
+
 ---
 
 ## Dropped

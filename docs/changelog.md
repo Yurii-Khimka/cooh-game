@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-25 — feat(calm): the creature grows by itself
+
+- When the player does nothing, atoms and amino acids slowly come closer and sometimes stay. It is 2–3 times slower than play.
+- Atoms no longer swim away from a resting player.
+
 ## 2026-12-25 — feat(organelle): a full chain becomes an organelle
 
 - Ten amino acids fold into one of four organelles, in one of ten looks. Each kind helps in its own way.

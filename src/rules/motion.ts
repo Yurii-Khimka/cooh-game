@@ -1,3 +1,4 @@
+import { CALM } from './balance'
 import type { Random } from './random'
 import { STEP } from './time'
 
@@ -75,4 +76,18 @@ function drift(body: Body, random: Random): void {
   const change = speed < slowest ? speedUp : speed > fastest ? slowDown : 1
   body.vx *= change
   body.vy *= change
+}
+
+/** Something slowly comes closer to a drifting player. */
+export function drawCloser(body: Body, player: Body): void {
+  const dx = player.x - body.x
+  const dy = player.y - body.y
+  const distance = Math.hypot(dx, dy) || 1
+  if (distance > CALM.reach) return
+  body.vx += (dx / distance) * CALM.pull * STEP
+  body.vy += (dy / distance) * CALM.pull * STEP
+  const speed = Math.hypot(body.vx, body.vy)
+  if (speed <= CALM.topSpeed) return
+  body.vx *= CALM.topSpeed / speed
+  body.vy *= CALM.topSpeed / speed
 }

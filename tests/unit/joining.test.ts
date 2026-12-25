@@ -34,7 +34,7 @@ describe('a try', () => {
   it('takes the price and ends with a join or with half of the energy back', () => {
     let joined = 0
     for (let seed = 0; seed < 400; seed++) {
-      const { world, player, atom, random } = meet('OH', 'H', 600, seed)
+      const { world, player, atom, random } = meet('OH', 'H', 300, seed)
       const plan = forecast(player, 'H')
       stepWorld(world, { x: 700, y: 400 }, random)
       expect(player.attempt?.atom).toBe(atom)
@@ -89,23 +89,19 @@ describe('a try', () => {
 describe('a drifting player', () => {
   it('sometimes gets an atom for a while, and it never takes a place', () => {
     let latched = 0
-    let stayed = 0
     for (let seed = 0; seed < 400; seed++) {
-      const { world, player, atom, random } = meet('OH', 'H', 600, seed)
+      const { world, player, atom, random } = meet('OH', 'H', 300, seed)
       stepWorld(world, null, random)
       expect(player.attempt).toBeNull()
       if (player.latched.length === 0) continue
       latched += 1
       for (let i = 0; i < 6.1 * 60; i++) stepWorld(world, null, random)
-      if (player.molecule.formula === 'H₂O') stayed += 1
-      else expect(atom.tied).toBe(false)
+      // There is too little energy, so the atom only visits.
+      expect(player.molecule.formula).toBe('OH')
+      expect(atom.tied).toBe(false)
     }
     expect(latched / 400).toBeGreaterThan(0.37)
     expect(latched / 400).toBeLessThan(0.53)
-    // 35% of the normal chance.
-    expect(stayed / latched).toBeGreaterThan(0.1)
-    expect(stayed / latched).toBeLessThan(0.3)
-
     const { world, player, random } = meet('CH₃OH', 'N', 9999)
     for (let i = 0; i < 60; i++) stepWorld(world, null, random)
     expect(player.latched).toHaveLength(0)

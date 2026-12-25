@@ -28,14 +28,17 @@ export interface Save {
 }
 
 export function saveOf({ time, player, acids }: World, now: number): Save {
-  const { attempt, bonding, chain, organelles, energy, molecule, hasTried, defence, discovered } = player
+  const { attempt, bonding, latched, chain, organelles, energy, molecule, hasTried, defence, discovered } =
+    player
+  const visits = latched.reduce((sum, { calmTry }) => sum + (calmTry?.spent ?? 0), 0)
+  const paid = (attempt?.spent ?? 0) + (bonding?.spent ?? 0) + visits
   return {
     version: VERSION,
     savedAt: now,
     time,
     formula: molecule.formula,
     // A try that has no answer yet did not happen: the player gets the whole price back.
-    energy: energy + (attempt?.spent ?? 0) + (bonding?.spent ?? 0),
+    energy: energy + paid,
     hasTried: hasTried && attempt?.chance !== 1,
     defence,
     discovered: [...discovered],

@@ -71,6 +71,20 @@ export const JOINING = {
   },
   /** Share of the energy that comes back after a failed try. */
   returned: 0.5,
-  /** An atom that came by itself stays with this share of the normal chance. */
-  latchedShare: 0.35,
+} as const
+
+/** Growth while the player does not steer. Source: 06_ENERGY_MATH.md → The calm way. */
+export const CALM = {
+  /** What came by itself stays with this share of the normal chance. */
+  share: 0.25,
+  /** It begins with this much of the price, or with a full store. */
+  enoughEnergy: 1.4,
+  /** Seconds between two tries. */
+  rest: { from: 60, to: 120 },
+  /** Seconds without steering before it begins: nobody takes the energy a player saves for a try. */
+  afterSteering: 20,
+  /** How things come closer: distance in pixels, pixels per second², pixels per second. */
+  reach: 320,
+  pull: 15,
+  topSpeed: 50,
 } as const

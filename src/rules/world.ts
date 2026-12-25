@@ -1,5 +1,6 @@
 import { createAtom, createAtoms, stepAtoms, type AtomKind, type Atoms } from './atoms'
-import { BALANCE } from './balance'
+import { BALANCE, CALM } from './balance'
+import { moodOf } from './calm'
 import { stepFolding } from './folding'
 import { stepJoining } from './joining'
 import { moleculeOf, reactionOf } from './molecules'
@@ -44,6 +45,7 @@ export function createWorld(size: Size, random: Random): World {
     chain: [],
     organelles: [],
     folding: null,
+    calmRest: 0,
     bonding: null,
     hook: null,
     defence: 0,
@@ -77,6 +79,8 @@ export function createWorld(size: Size, random: Random): World {
 export function stepWorld(world: World, lead: Lead, random: Random): void {
   world.time += STEP
   const { player, atoms, acids, molecules, sparks, size, news } = world
+  // While the player steers, the calm way is closed.
+  player.calmRest = Math.max(lead ? CALM.afterSteering : 0, player.calmRest - STEP)
   remember(player)
   for (const atom of atoms.list) remember(atom)
   for (const acid of acids) remember(acid)
@@ -84,7 +88,7 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   for (const spark of sparks.list) remember(spark)
 
   stepPlayer(player, lead, size, random)
-  for (const { x, y, kinds } of stepAtoms(atoms, player, lead, size, random)) {
+  for (const { x, y, kinds } of stepAtoms(atoms, player, moodOf(player, lead), size, random)) {
     news.push({ type: 'pair', x, y, kinds })
   }
   stepJoining(player, atoms, lead, random, news)

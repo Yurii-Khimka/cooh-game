@@ -28,7 +28,7 @@ An open aquarium. Things live in the water; they are not made for the player.
 - Atoms, molecules and amino acids **swim off the screen and come back. They never bounce off the edges.**
 - Few at a time: up to 6 atoms, 2 molecules, 3 amino acids *(prototype)*.
 - How often each atom appears *(prototype weights)*: H 40, O 30, C 18, N 12.
-- Near the player, atoms usually swim away, so the player has to hunt them.
+- Atoms swim away from a player who hunts them. A player who only drifts scares just the atoms that have no place.
 - Atoms join each other in pairs, spin together for 4–12 s and break apart *(prototype)*.
 - **Amino acids sometimes form in the water by themselves.** It is rare. *(Prototype: a bonded pair has a chance of 1 in 400 every second.)* An amino acid that leaves the screen comes back after 15–55 s *(prototype)*.
 
@@ -47,9 +47,20 @@ The player builds **only real compounds** — H₂O, CO₂, NH₃, CH₄, glycin
 An atom that is not needed bounces off and says why.
 
 ### Temporary bonds
-When the player drifts (does not steer) and touches a needed atom, the atom may latch on (45%, *prototype*). It spins with the player for 2–6 s and flies away. Sometimes it stays.
+When the player drifts (does not steer) and touches a needed atom, the atom may latch on (45%, *prototype*). It spins with the player for 2–6 s and flies away. It stays only on the calm way.
 
 The feeling: first "nice!", then "not so easy", and when a bond really holds — true joy (a flash and a chord).
+
+## The calm way
+The creature also grows when the player does nothing, only slower. Active play makes it faster.
+
+- It begins when the player has 1.4 of the price (or a full store) and has not steered for 20 seconds. So nobody takes the energy a player saves for a try.
+- Atoms that are needed, or amino acids for the chain, slowly come closer by themselves.
+- What touches the player starts the same try with the same price, but with a quarter of the normal chance. If it fails, half of the energy comes back.
+- Then the player rests for 1–2 minutes.
+- An atom takes a free place. It pushes another atom out only when the molecule has no free place, so the calm way never ends.
+
+It works while the game is open on the screen. How much slower it is: `06_ENERGY_MATH.md` → *The calm way*.
 
 ## Protection from dead ends
 With real molecules, a player could build one that cannot become an amino acid. The rule that prevents it:

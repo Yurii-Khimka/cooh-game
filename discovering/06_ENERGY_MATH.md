@@ -129,6 +129,17 @@ _Calculated 2026-12-25: 9,000 runs for each number, for a player who has two org
 
 **Check with the real rules of the game** (bots that swim, 3 hours of play a day, 5 to 10 games for each kind of player): from the first amino acid to three organelles a typical player needs about 21 hours, so the first cell comes after about **23 hours**, not 20. Looking for an amino acid in the water takes longer than the simulation assumed. A player who catches every spark needs about 19 hours; one who catches none, about 27.
 
+### The calm way
+A player who does not touch the game at all also reaches the cell. The rules: `03_MECHANICS.md` → *The calm way*. The chance is 25% of the normal one.
+
+| Hours with the game open | Plays | Does nothing |
+|---|---|---|
+| First amino acid | 1.9 | 4.3 |
+| First organelle | 8.6 | 24–44 |
+| Three organelles | 22 | 48–70 |
+
+_Measured 2026-12-25 with bots and the real rules, without offline energy: 30 and 28 runs for the first row, 4 and 2–3 for the others, so these are rough numbers._
+
 ### From cell to organism
 Three cells make an organism. Each new cell starts from one atom and costs the same, so an organism takes about **60 hours, or 20 days at 3 hours a day**: about four organisms in three months.
 

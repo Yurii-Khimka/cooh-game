@@ -24,6 +24,12 @@ export interface Tie {
   timeLeft: number
 }
 
+/** An atom that came by itself while the player was drifting. */
+export interface Latched extends Tie {
+  /** Set when the atom may stay: its price is already paid. Otherwise it only visits. */
+  calmTry: { chance: number; spent: number } | null
+}
+
 /** A try: the player has paid and waits for the answer. */
 export interface Attempt extends Tie {
   chance: number
@@ -37,6 +43,8 @@ export interface Bonding {
   timeLeft: number
   chance: number
   spent: number
+  /** True when the amino acid came by itself while the player was drifting. */
+  isCalm: boolean
 }
 
 export interface Player extends Body {
@@ -48,6 +56,8 @@ export interface Player extends Body {
   /** A full chain that becomes an organelle now; `time` in seconds from the start. */
   folding: { organelle: Organelle; time: number } | null
   bonding: Bonding | null
+  /** Seconds until the drifting player draws atoms and amino acids again. */
+  calmRest: number
   /** A molecule from the water that holds the player for a while. */
   hook: Hook | null
   energy: number
@@ -55,7 +65,7 @@ export interface Player extends Body {
   defence: number
   attempt: Attempt | null
   /** Atoms that came by themselves while the player was drifting. */
-  latched: Tie[]
+  latched: Latched[]
   /** The first try always holds. Source: discovering/07_UI_UX.md → Onboarding. */
   hasTried: boolean
   /** Formulas of the stable molecules the player has already been. */
