@@ -1,6 +1,6 @@
 # COOH — Current Plan
 _Updated: 2026-12-25_
 
-No active tasks.
+- [→] 1.2 and 1.3 The water and the atom: `docs/plans/water-and-atom.md`. Built; the owner plays it.
 
-**Next:** 1.2 The water and 1.3 The player's atom (`docs/roadmap.md`).
+**Next:** 1.4 Living water (`docs/roadmap.md`).

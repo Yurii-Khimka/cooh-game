@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-25 — feat(water): living water and the player's atom
+
+- Water with currents, pale molecules and the energy stream; the player's atom (O, C or H at random).
+- Hold the mouse to lead, let go to drift. The movement equals the prototype on every screen; a test guards it.
+
 ## 2026-12-25 — feat(app): project skeleton
 
 - The first code: an empty water scene, the main loop, a frame meter (`?meter`), checks on every pull request, publishing to GitHub Pages.

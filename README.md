@@ -5,7 +5,7 @@ A calm online browser game. You start as one atom and grow a living creature: at
 ## Status
 **Live:** https://yurii-khimka.github.io/cooh-game/
 
-The skeleton is ready: an empty water scene. What comes next: `docs/roadmap.md`.
+Ready: the water and an atom that you lead with the mouse. What comes next: `docs/roadmap.md`.
 
 ## Run it
 Needs Node 22 or newer.

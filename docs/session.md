@@ -2,7 +2,7 @@
 _Last updated: 2026-12-25_
 
 ## Current phase
-**Phase 0 — set-up.** Structure and documents are ready. The skeleton of the code is built (task 1.1). Next: the water and the atom (1.2, 1.3).
+**Phase 0 — set-up.** Structure and documents are ready. The water and the atom are built (1.2, 1.3). Next: living water (1.4).
 
 ## Environment
 - Repository: `Yurii-Khimka/cooh-game` (public)
@@ -10,6 +10,7 @@ _Last updated: 2026-12-25_
 - Live: https://yurii-khimka.github.io/cooh-game/ (GitHub Pages, updates after every merge that changes the game)
 
 ## Completed
+- [2026-12-25] Water and atom — currents, energy stream, pale molecules, an atom led with the mouse; moves exactly like the prototype
 - [2026-12-25] Project skeleton — TypeScript, PixiJS, Vite, checks, an empty water scene, publishing to GitHub Pages
 - [2026-12-25] Concept v1 — molecule matrix, forms of organelle, cell and organism, interface and notifications, fight formula, planet size (approved)
 - [2026-12-25] More forms: 10 organelles, 10 cells, 10 families of organisms; three goal amino acids and a random start
