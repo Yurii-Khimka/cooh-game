@@ -35,7 +35,7 @@ An open aquarium. Things live in the water; they are not made for the player.
 > Different from the prototype: there, atoms and molecules that leave the screen are deleted. Only amino acids come back.
 
 ## Real molecules only
-The player builds **only real compounds** — H₂O, CO₂, NH₃, CH₄, glycine and so on — not random sets of atoms. The game holds a database of real molecules. It is not written yet (`09_OPEN_QUESTIONS.md` → Q-01).
+The player builds **only real compounds** — H₂O, CO₂, NH₃, CH₄, glycine and so on — not random sets of atoms. The list and the exact rules are in `10_MOLECULES.md`.
 
 > Different from the prototype: there, any atom from the glycine recipe sticks, and molecules in the water are random sets.
 
@@ -56,7 +56,7 @@ With real molecules, a player could build one that cannot become an amino acid. 
 - A foreign atom can **knock out** one of the player's atoms, or **take its place** (carbon knocks out hydrogen).
 - So **the player can always reach the amino acid.**
 
-This rule is not in the prototype.
+The exact rule, checked by a program for every molecule: `10_MOLECULES.md`. It is not in the prototype.
 
 ## Meeting a molecule
 To absorb a molecule is very hard: its atoms must match by their bonds.
@@ -98,7 +98,7 @@ The whole game stands on one set of parameters. A stage never brings a new syste
 | C | bigger energy store |
 | N | mutability |
 
-The exact effect of each atom and amino acid comes from the bond matrix (Q-01). In the prototype, N has a text but no effect.
+In the prototype, N has a text but no effect.
 
 ## Genome
 The creature is saved as a **genome** — data about its build and its parameters. A future fight between two organisms compares two genomes. Storage: `08_TECH.md`.

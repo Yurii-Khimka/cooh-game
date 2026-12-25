@@ -30,6 +30,34 @@ Progress text example: «до гліцину: C 1/2 · H 3/5 · N 0/1 · O 2/2»
 - **Hint at the bottom:** first 40 seconds and on pause.
 - **Help card:** rules, "Start", "Start again". "Start again" asks to confirm.
 
+## Interface v1 — PROPOSED
+The owner likes the water, atoms and molecules as they are, and asked for a more beautiful interface in the same style. Example: `docs/research/concepts-v1/index.html`. After the owner's yes it replaces the prototype's interface; everything else stays.
+
+**One idea: the interface is made of the same glass as the atoms.** Round shapes, light at the top left, a thin bright edge. No square boxes. Gold means only three things: energy, the current stage, something new.
+
+| Part | Before | Now |
+|---|---|---|
+| Energy | an arc | a glass drop that fills with golden liquid |
+| Stage | a line of text | six small bubbles; the current one is gold, its name is below |
+| Goal | "C 1/2 · H 3/5" | small atoms: full ones are collected, empty ones are missing |
+| Pause, sound, diary, help | square buttons, words | four round glass buttons with icons |
+
+On a phone the goal moves under the stages.
+
+### Notifications
+Three levels. The calmer the news, the smaller the sign.
+
+| Level | For | How |
+|---|---|---|
+| **Whisper** | small things: +40, "flew away" | text next to the creature, 2 seconds |
+| **Bubble** | discoveries, a place taken, a meeting, no connection | a glass bubble rises from the bottom left (on a phone: under the goal), 5 seconds |
+| **Moment** | a new stage, a new organism | big quiet words under the creature, the water lights up, 5 seconds |
+
+- One bubble at a time; the others wait. Never over the creature.
+- No red, no alarm, no button to close.
+- Bubbles and moments are kept in the **diary**. A gold dot on its button means something new.
+- "Start again" is the only question that stops the game.
+
 ## Visual style
 Dark water, glass bubble atoms, light currents, pale molecule shapes in the background, a warm light on the left as the energy source.
 

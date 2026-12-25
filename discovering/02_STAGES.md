@@ -1,6 +1,6 @@
 # 02 — Stages
 
-Six stages. Each one opens something new. Fights start at the cell.
+Six stages. Each one opens something new.
 
 | # | Stage | What it is about | New parameters |
 |---|---|---|---|
@@ -8,8 +8,8 @@ Six stages. Each one opens something new. Fights start at the cell.
 | 2 | Molecule | atoms hold together | Defence, Mutability |
 | 3 | Amino acid | the goal is glycine, then a chain of amino acids | — |
 | 4 | Organelle | a protein made from the chain | Regeneration |
-| 5 | Cell | fights and sectors | Strength |
-| 6 | Organism | body shape, fights between players | Evasion |
+| 5 | Cell | three organelles in one membrane | Strength |
+| 6 | Organism | a unique form, the collection; later fights | Evasion |
 
 What each parameter does: `03_MECHANICS.md` → *Entity parameters*.
 
@@ -23,12 +23,12 @@ What each parameter does: `03_MECHANICS.md` → *Entity parameters*.
 
 **Amino acid → organelle.** Amino acids join by a peptide bond into a chain. The chain becomes a protein, and an organelle is built from it. How long the chain is: `06_ENERGY_MATH.md` → *Balance for v0.1*.
 
-**Organelle → cell.** Several organelles make the first cell. How many: `06_ENERGY_MATH.md` → *Balance for v0.1*. Fights start here.
+**Organelle → cell.** Several organelles make the first cell. How many: `06_ENERGY_MATH.md` → *Balance for v0.1*.
 
-**Cell → organism.** After collecting a certain number of cells, the player builds a primitive organism with its own look (Q-05).
+**Cell → organism.** Three cells make an organism (proposed). It is random and goes into the collection. Details: `11_ORGANISMS.md`.
 
 ## How stages look
 The game shows only three looks for the early stages: **atom, molecule, amino acid**. Different molecules do not get their own design. **Organelle, cell and organism each get their own design.**
 
 ## What the prototype covers
-Stages 1–3: from one atom to a chain of 10 amino acids. Stages 4–6 are not designed yet.
+Stages 1–3: from one atom to a chain of 10 amino acids. Stages 4–6 are in the concept `docs/research/concepts-v1/index.html`.

@@ -91,12 +91,43 @@ Planner, Game Designer, Developer and QA, as in the owner's farnel and my-portfo
 **Owner:** «треба зробити, щоб був однаковий» (understood as the answer about motion on 60 and 120 Hz screens).
 **Details:** `discovering/03_MECHANICS.md` → *Control*
 
+### D-20 · v0.1 ends with an organism; no fights yet — `CONFIRMED` 2026-12-25
+**Owner:** «Версія 0.1 – це ми просто можемо нагенерувати за кілька місяців собі кілька організмів, і вони будуть додаватися в нашу таблицю… з різними характеристиками.» «пізніше додамо можливість між організмами битися.»
+**Changes:** D-05. Cell fights with NPCs are gone (X-03).
+**Details:** `discovering/08_TECH.md` → *Version plan*
+
+### D-21 · A game to relax — `CONFIRMED` 2026-12-25
+**Owner:** «Будемо позиціонувати цю гру як гру для розслаблення, яка допоможе сфокусуватися і відволіктися.»
+**Details:** `discovering/01_CONCEPT.md`
+
+### D-22 · Random, abstract organisms and a collection — `CONFIRMED` 2026-12-25
+**Owner:** «Організм ми будемо генерувати рандомно. І це має бути не щось схоже там на людину з очима… кожен користувач буде собі в базу додавати всі свої організми.» In v0.1 the organelle and the cell look the same for everyone.
+**Details:** `discovering/11_ORGANISMS.md`
+
+### D-23 · Fight rules and the planet are laid down now, hidden — `CONFIRMED` 2026-12-25
+**Owner:** «Тому відразу треба буде закласти механіку битв… рандом плюс характеристики.» «архітектурно треба закласти, що у нас буде деяка планета з деякими територіями у вигляді шестигранників… Ми просто можемо цього не показувати, але закріплювати.»
+**Details:** `discovering/04_COMBAT.md`, `discovering/05_WORLD_MAP.md`
+
+### D-24 · The interface gets a new, unified look — `CONFIRMED` 2026-12-25
+**Owner:** «фон, самі атоми, молекули, поки що все добре виглядає… Це все потрібно якось зробити більш гарніше, і щоб сповіщення ще у нас мають бути в інтерфейсі… Все має бути в одному стилі.»
+**Changes:** D-02, only for the interface. The water, atoms, molecules and motion stay as in the prototype.
+**Details:** `discovering/07_UI_UX.md` → *Interface v1*
+
+### D-25 · The molecule matrix — `PROPOSED` 2026-12-25
+43 real entries; a new atom can take the place of another; from every entry there is a way to glycine. `discovering/10_MOLECULES.md`
+
+### D-26 · Concept v1 — `PROPOSED` 2026-12-25
+The look of the organelle, cell and organism; the interface and notifications; the fight formula; three cells in an organism; a planet of 2,562 sectors. `docs/research/concepts-v1/index.html`
+
 ---
 
 ## Dropped
 
 ### X-01 · Viruses and immunity — dropped 2026-12-25 (start brief)
 **Owner:** «Віруси й імунітет прибрано.»
+
+### X-03 · Cell fights with NPCs in v0.1 — dropped 2026-12-25
+The owner moved fights to a later version, between organisms (D-20).
 
 ### X-02 · The name "Primordial"
 The old name of the game. Now it is COOH. The old name still appears in the early mock-ups and in the prototype's storage key.
