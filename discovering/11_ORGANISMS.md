@@ -30,7 +30,7 @@ A soft glass capsule. Inside are always the ten amino acids of its chain, in the
 ### Cell
 A big soft body with a membrane and the player's three organelles floating inside. Ten variants: **drop** (approved first), cilia, amoeba, capsule, honeycomb, pearl, rays, lace, diatom, lantern.
 
-The nine new variants of each wait for the owner. One look for everyone or a random one of ten: `09_OPEN_QUESTIONS.md` → Q-16.
+**Each new organelle and each new cell gets a random variant of the ten.** The variant is only a look: it changes no numbers. It is saved with the creature.
 
 **Rule for every form:** no shape that looks like an eye — no pointed oval with one round thing in the middle.
 

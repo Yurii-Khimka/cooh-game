@@ -42,7 +42,9 @@ The owner likes the water, atoms and molecules as they are, and asked for a more
 | Energy | an arc | a glass drop that fills with golden liquid |
 | Stage | a line of text | six small bubbles; the current one is gold, its name is below |
 | Goal | "C 1/2 · H 3/5" | small atoms: full ones are collected, empty ones are missing. It shows the nearest amino acid |
-| Pause, sound, diary, help | square buttons, words | four round glass buttons with icons |
+| Pause, sound, full screen, diary, help | square buttons, words | five round glass buttons with icons |
+
+**Full screen.** One button hides the browser: only the water stays. The same button or Esc brings the browser back. Pressing Esc only leaves full screen; it must not close or restart anything. Where the browser does not allow full screen (for example, Safari on an iPhone), the button is hidden.
 
 On a phone the goal moves under the stages.
 

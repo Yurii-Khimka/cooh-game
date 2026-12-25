@@ -62,7 +62,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 #demo>span{font-size:13px;font-weight:600;flex:none}#demo button{flex:none;color:#0B2A3B;background:#fff;border:1px solid #9DBBC8;border-radius:10px;padding:0 13px;min-height:44px}
 #demo button[aria-pressed=true]{background:#0B2A3B;color:#fff;border-color:#0B2A3B}#demo hr{width:1px;height:28px;border:0;background:#9DBBC8;margin:0 6px;flex:none}
 [hidden]{display:none!important}
-@media(max-width:900px){#ladder li+li::before{width:12px}#stats{top:auto;bottom:84px;left:16px;right:16px;width:auto;transform:none;padding:14px 18px}#stats p{margin-bottom:4px}.st{margin-top:3px}
+@media(max-width:900px){#bFull{display:none}#ladder li+li::before{width:12px}#stats{top:auto;bottom:84px;left:16px;right:16px;width:auto;transform:none;padding:14px 18px}#stats p{margin-bottom:4px}.st{margin-top:3px}
 #hud{grid-template-columns:1fr;inset:12px 12px auto;gap:8px}#right{display:contents}#right .round{position:absolute;top:0;width:44px;height:44px}#bHelp{right:0}#bLog{right:50px}#bSound{right:100px}#bPause{right:150px}#energy{padding-top:0;max-width:calc(100vw - 226px);gap:8px}#energy span{display:none}#ladder{grid-row:auto}#goal{grid-row:auto;justify-self:center;text-align:center;min-height:0}#slots{justify-content:center}#stats p{display:none}#moment{bottom:96px}#notes{top:206px;bottom:auto!important}#shelf{inset:200px 0 76px;padding:0 16px 16px}#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#energy canvas{width:44px;height:44px}#energy b{font-size:12px}.sheet{top:180px;bottom:80px}#notes{bottom:84px;left:16px}}
 @media(prefers-reduced-motion:reduce){.note{animation:pop .1s linear 4.6s forwards}#moment.on{animation:moment 5.5s step-end both}}
 </style>
@@ -75,6 +75,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
  <div id="right"><div id="goal" class="glass"><div class="name" id="gname"></div><small id="gsub"></small><div id="slots"></div></div>
  <button class="round glass" id="bPause" aria-label="Пауза"><svg viewBox="0 0 24 24"><path id="pp" d="M9 6v12M15 6v12"/></svg></button>
  <button class="round glass" id="bSound" aria-label="Звук увімкнено"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path id="ps" d="M16 9.5a4 4 0 0 1 0 5M18.5 7a8 8 0 0 1 0 10"/></svg></button>
+ <button class="round glass" id="bFull" aria-label="На весь екран"><svg viewBox="0 0 24 24"><path id="pf" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
  <button class="round glass" id="bLog" aria-label="Щоденник"><svg viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.500 3H19v15H7.500A2.500 2.500 0 0 0 5 20.500zM5 20.500A2.500 2.500 0 0 0 7.500 21H19M9 8h6M9 12h4"/></svg><span class="dot" id="dot" hidden></span></button>
  <button class="round glass" id="bHelp" aria-label="Довідка"><svg viewBox="0 0 24 24"><path d="M9 9.200a3 3 0 1 1 4.300 2.700c-.9.500-1.300 1-1.300 2.100M12 17.600v.1"/></svg></button></div>
 </div>
@@ -92,7 +93,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('c'),TAU=Math.PI*2,calm=matchMedia('(prefers-reduced-motion:reduce)');
-let orV=0,ceV=0,W,H,t=0,paused=false,view='org',seed=7,fam=0,uniq=true,flash=0,wh=[];
+let orV=Math.random()*10|0,ceV=Math.random()*10|0,W,H,t=0,paused=false,view='org',seed=7,fam=0,uniq=true,flash=0,wh=[];
 const EL={H:['#E9E4DA',16],O:['#62D2F0',18],C:['#F0A35A',19],N:['#A57BF0',18]};
 const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};
@@ -212,6 +213,8 @@ add('n2','Бульбашка',()=>note(NOTES[ni++%NOTES.length]));
 add('n3','Подія',()=>view==='org'?moment('Народився '+make(uniq?seed:1,uniq?fam:0).name,'Організм додано в колекцію'):moment(V[view][0],'Новий етап життя'));
 $('bPause').onclick=()=>{paused=!paused;$('pp').setAttribute('d',paused?'M8 5l11 7-11 7z':'M9 6v12M15 6v12');$('bPause').setAttribute('aria-label',paused?'Продовжити':'Пауза')};
 let snd=true;$('bSound').onclick=()=>{snd=!snd;$('ps').setAttribute('d',snd?'M16 9.5a4 4 0 0 1 0 5M18.5 7a8 8 0 0 1 0 10':'M16.500 9.500l5 5M21.500 9.500l-5 5');$('bSound').setAttribute('aria-label',snd?'Звук увімкнено':'Звук вимкнено')};
+$('bFull').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){note(['⤢','#8FE3F0','Тут повний екран закритий','У самій грі кнопка працюватиме'])}};
+document.addEventListener('fullscreenchange',()=>{const f=!!document.fullscreenElement;$('demo').hidden=f;$('pf').setAttribute('d',f?'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');$('bFull').setAttribute('aria-label',f?'Вийти з повного екрана':'На весь екран')});
 $('bLog').onclick=()=>{$('log').hidden=!$('log').hidden;$('help').hidden=true;$('dot').hidden=true};$('bHelp').onclick=()=>{$('help').hidden=!$('help').hidden;$('log').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape')$('help').hidden=$('log').hidden=true});
 const cx=cv.getContext('2d'),dc=$('drop').getContext('2d');
