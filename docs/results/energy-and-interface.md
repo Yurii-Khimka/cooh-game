@@ -30,4 +30,4 @@ All four steps of the plan. Every energy number is in `src/rules/balance.ts`.
 - Screenshots: `docs/previews/energy-and-interface/`
 
 ## Owner's play test
-Waits.
+- 2026-12-25: approved («Так, зливай»).
