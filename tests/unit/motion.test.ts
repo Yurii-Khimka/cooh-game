@@ -9,7 +9,7 @@ const water = { width: 1280, height: 800 }
 describe('the player', () => {
   it('moves exactly like the prototype for 30 seconds', () => {
     // The same journey as in scripts/record-prototype.mjs.
-    const body: Body = { x: 576, y: 400, vx: 30, vy: -20, radius: 28 }
+    const body: Body = { x: 576, y: 400, fromX: 576, fromY: 400, vx: 30, vy: -20, radius: 28 }
     const seconds: number[][] = []
     for (let i = 0; i < 1800; i++) {
       const lead = i < 300 ? { x: 1000, y: 250 } : i >= 600 && i < 900 ? { x: 20, y: 790 } : null

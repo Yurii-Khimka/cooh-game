@@ -3,11 +3,14 @@ export const theme = {
   font: { name: 'Unbounded', weight: 600 },
   text: '#F4FAFC',
   atoms: {
-    H: { colour: '#E9E4DA', radius: 16 },
-    O: { colour: '#62D2F0', radius: 18 },
-    C: { colour: '#F0A35A', radius: 19 },
-    N: { colour: '#A57BF0', radius: 18 },
+    H: '#E9E4DA',
+    O: '#62D2F0',
+    C: '#F0A35A',
+    N: '#A57BF0',
   },
+  /** Atoms in the water shine less than the player. */
+  atomGlow: 0.28,
+  pairBond: { colour: '#BFE3EE', width: 2 },
   water: {
     centre: { x: 0.5, y: 0.45 },
     /** Radius as a share of the longer side of the screen. */

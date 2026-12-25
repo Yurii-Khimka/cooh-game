@@ -17,6 +17,9 @@ export interface Size {
 export interface Body {
   x: number
   y: number
+  /** The place one step ago, to draw smoothly between two steps. */
+  fromX: number
+  fromY: number
   vx: number
   vy: number
   radius: number

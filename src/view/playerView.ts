@@ -1,4 +1,5 @@
 import { Container, Graphics } from 'pixi.js'
+import { ATOM_RADIUS } from '../rules/atoms'
 import type { Player } from '../rules/world'
 import { createBubble } from './bubble'
 import { theme } from './theme'
@@ -17,8 +18,7 @@ export class PlayerView extends Container {
   constructor(player: Player) {
     super()
     const { shell, core, orbit } = theme.player
-    const look = theme.atoms[player.atom]
-    const radius = look.radius + core.extraRadius
+    const radius = ATOM_RADIUS[player.atom] + core.extraRadius
     this.orbitWidth = radius * 1.9
     this.orbitHeight = radius * 0.75
 
@@ -35,7 +35,9 @@ export class PlayerView extends Container {
       this.addChild(ring)
       return { ring, electron }
     })
-    this.addChild(createBubble({ radius, colour: look.colour, glow: core.glow, letter: player.atom }))
+    this.addChild(
+      createBubble({ radius, colour: theme.atoms[player.atom], glow: core.glow, letter: player.atom }),
+    )
   }
 
   update(time: number, x: number, y: number): void {

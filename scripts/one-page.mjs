@@ -27,8 +27,8 @@ writeFileSync(
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>COOH — water and atom</title>
-<meta name="claude:search" content="A private build of the browser game COOH before the merge: living dark water with light currents and one glass atom. Hold the mouse to lead the atom, let go to let it drift.">
+<title>COOH — play test</title>
+<meta name="claude:search" content="A private build of the browser game COOH before the merge: living dark water, a glass atom of the player and other atoms that swim by. Hold the mouse to lead the atom, let go to let it drift.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>${styles}</style>
 </head>
