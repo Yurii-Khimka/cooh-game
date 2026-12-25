@@ -18,6 +18,7 @@ const STAGES: readonly Stage[] = ['atom', 'molecule', 'aminoAcid']
 interface Actions {
   onPause: () => void
   onSound: () => void
+  onDiary: () => void
   onHelp: () => void
 }
 
@@ -33,12 +34,13 @@ export class Hud {
   private readonly panel: HTMLElement
   private readonly pause: RoundButton
   private readonly sound: RoundButton
+  private readonly diary: RoundButton
   private readonly steps: HTMLElement[]
   private readonly stageName = element('b')
   private shownPlayer = ''
   private shownLevel = -1
 
-  constructor(parent: HTMLElement, { onPause, onSound, onHelp }: Actions) {
+  constructor(parent: HTMLElement, { onPause, onSound, onDiary, onHelp }: Actions) {
     const drop = element('div', 'drop', this.level)
     drop.setAttribute('aria-hidden', 'true')
     const energy = element(
@@ -63,14 +65,16 @@ export class Hud {
     const buttons = element('div', 'buttons', this.pause.node, this.sound.node)
     const fullScreen = createFullScreenButton()
     if (fullScreen) buttons.append(fullScreen.node)
+    this.diary = new RoundButton('diary', onDiary)
     const help = new RoundButton('help', onHelp)
     help.show(icons.help, texts.help.name)
-    buttons.append(help.node)
+    buttons.append(this.diary.node, help.node)
 
     const goal = element('div', 'goal glass', this.goalName, this.goalNote, this.slots)
     this.panel = element('div', 'hud', energy, ladder, element('div', 'right', goal, buttons))
     parent.append(this.panel, this.hint)
     this.showPause(false)
+    this.showDiary(false)
   }
 
   showPause(paused: boolean): void {
@@ -82,6 +86,13 @@ export class Hud {
   /** A new player first sees only the water. */
   hide(isHidden: boolean): void {
     for (const part of [this.panel, this.hint]) part.classList.toggle('away', isHidden)
+  }
+
+  /** A gold dot says that there is something new. */
+  showDiary(isNew: boolean): void {
+    const { name, hasNews } = texts.diary
+    this.diary.show(icons.diary, isNew ? hasNews : name)
+    this.diary.node.classList.toggle('has-news', isNew)
   }
 
   showSound(on: boolean): void {

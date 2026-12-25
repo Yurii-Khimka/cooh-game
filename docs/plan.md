@@ -3,4 +3,4 @@ _Updated: 2026-12-25_
 
 No active tasks.
 
-**Next:** the diary, the last part of 1.23 (`docs/roadmap.md`).
+**Next:** 1.15 Organelle (`docs/roadmap.md`). It needs the answer to Q-02.

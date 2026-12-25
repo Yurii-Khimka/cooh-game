@@ -1,6 +1,10 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-25 — feat(diary): discoveries and news to read again
+
+- A fifth round button opens the diary: a page for every discovered molecule and the last 30 news. A gold dot means something new.
+
 ## 2026-12-25 — perf(view): first performance audit
 
 - 0.5 ms of code in a frame, 120 FPS on the owner's Mac, no memory leak in 30 minutes of normal play.

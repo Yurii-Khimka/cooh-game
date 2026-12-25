@@ -1,9 +1,11 @@
 import { Application } from 'pixi.js'
+import { DiaryCard } from '../hud/diaryCard'
 import { HelpCard } from '../hud/helpCard'
 import { Hud } from '../hud/hud'
 import { Intro } from '../hud/intro'
-import { Notices } from '../hud/notices'
+import { Notices, type Bubble } from '../hud/notices'
 import { PointCard } from '../hud/pointCard'
+import { emptyDiary, writeDown } from '../rules/diary'
 import type { AcidName } from '../rules/acids'
 import type { Atom } from '../rules/atoms'
 import { CHAIN } from '../rules/balance'
@@ -91,6 +93,8 @@ export class Game {
   private readonly hud: Hud
   private readonly notices: Notices
   private readonly help: HelpCard
+  private readonly diaryCard: DiaryCard
+  private diary = storage.readDiary()
   private readonly card: PointCard
   /** Only for a new player, until the first join. */
   private intro: Intro | null = null
@@ -115,11 +119,14 @@ export class Game {
     this.hud = new Hud(parent, {
       onPause: () => this.togglePause(),
       onSound: () => this.toggleSound(),
+      onDiary: () => this.openDiary(),
       onHelp: () => this.help.open(),
     })
     this.hud.showSound(this.sound.on)
+    this.hud.showDiary(this.diary.isNew)
     this.notices = new Notices(parent)
     this.card = new PointCard(parent)
+    this.diaryCard = new DiaryCard(parent)
     this.help = new HelpCard(parent, () => this.startAgain())
     pixi.stage.addChild(
       water,
@@ -253,6 +260,8 @@ export class Game {
     this.world = createWorld(this.world.size, this.random)
     restore(this.world, save, this.random)
     this.savedAt = save.savedAt
+    this.diary = storage.readDiary()
+    this.hud.showDiary(this.diary.isNew)
   }
 
   private save(): void {
@@ -269,10 +278,41 @@ export class Game {
   /** A new creature. Nothing of the old one stays, on the screen or in the save. */
   private startAgain(): void {
     this.world = createWorld(this.world.size, this.random)
+    this.diary = emptyDiary()
+    this.keepDiary()
     this.notices.clear()
     this.whispers.clear()
     if (this.paused) this.togglePause()
     this.save()
+  }
+
+  /** The player reads; the world waits. */
+  private get isReading(): boolean {
+    return this.help.isOpen || this.diaryCard.isOpen
+  }
+
+  private openDiary(): void {
+    this.diary.isNew = false
+    this.keepDiary()
+    this.diaryCard.open(this.world.player.discovered, this.diary)
+  }
+
+  private keepDiary(): void {
+    storage.writeDiary(this.diary)
+    this.hud.showDiary(this.diary.isNew)
+  }
+
+  /** News that the player can read again in the diary. */
+  private report(news: Bubble, isNew = false): void {
+    this.notices.bubble(news)
+    writeDown(this.diary, news, isNew)
+    this.keepDiary()
+  }
+
+  private announce(title: string, note: string): void {
+    this.notices.moment(title, note)
+    writeDown(this.diary, { title, note }, true)
+    this.keepDiary()
   }
 
   private toggleSound(): void {
@@ -293,7 +333,7 @@ export class Game {
       event.repeat ||
       event.target instanceof HTMLButtonElement ||
       this.intro ||
-      this.help.isOpen
+      this.isReading
     )
       return
     event.preventDefault()
@@ -308,7 +348,7 @@ export class Game {
 
   private frame(elapsedMs: number): void {
     // On pause no time passes, but the picture still follows the size of the window.
-    const seconds = this.paused || this.help.isOpen ? 0 : toSeconds(elapsedMs)
+    const seconds = this.paused || this.isReading ? 0 : toSeconds(elapsedMs)
     const between = this.clock.advance(seconds * this.speed, () =>
       stepWorld(this.world, this.lead, this.random),
     )
@@ -359,7 +399,7 @@ export class Game {
     else if (trial && trial !== this.heardTrial) this.sound.play('attempt')
     if (news.some((item) => item.type === 'joined' && item.isDiscovery)) this.sound.play('discovery')
     this.heardTrial = trial
-    this.sound.calm(this.paused || this.help.isOpen)
+    this.sound.calm(this.paused || this.isReading)
   }
 
   private tell(news: News): void {
@@ -407,7 +447,7 @@ export class Game {
       case 'absorbed': {
         const { name, formula } = news.molecule
         const note = texts.absorbedNote(news.atoms, news.energy)
-        return this.notices.bubble({
+        return this.report({
           sign: formula,
           colour: theme.meeting.colour,
           title: texts.absorbed(name),
@@ -434,22 +474,25 @@ export class Game {
     this.sayAbove(texts.held(to.formula), theme.whispers.good)
     if (isNewStage) {
       const [title, note] = texts.newStage[stage]
-      this.notices.moment(title, note)
+      this.announce(title, note)
     }
 
     const placeTaken = out && texts.placeTaken(texts.atoms[kind], texts.atoms[out])
     const colour = theme.atoms[kind]
     if (isDiscovery) {
       const title = texts.discovered(to.name)
-      this.notices.bubble({
-        sign: to.formula,
-        colour,
-        title,
-        note: placeTaken ?? texts.joinedYou(texts.atoms[kind]),
-      })
+      this.report(
+        {
+          sign: to.formula,
+          colour,
+          title,
+          note: placeTaken ?? texts.joinedYou(texts.atoms[kind]),
+        },
+        true,
+      )
     } else if (placeTaken) {
       const note = texts.nowYouAre(to.name, to.formula)
-      this.notices.bubble({ sign: kind, colour, title: placeTaken, note })
+      this.report({ sign: kind, colour, title: placeTaken, note })
     }
   }
 
@@ -460,14 +503,14 @@ export class Game {
         ? texts.parted.gave(name, texts.atoms[kind].toLowerCase())
         : texts.parted[how === 'fellApart' ? how : 'swamOn'](name)
     const note = texts.moreDefence(this.world.player.defence)
-    this.notices.bubble({ sign: formula, colour: theme.meeting.colour, title, note })
+    this.report({ sign: formula, colour: theme.meeting.colour, title, note })
   }
 
   private tellAcidJoined(acid: AcidName, length: number): void {
     const { x, y } = this.shown
     const isWhole = length === CHAIN.length
     this.joyView.celebrate(x, y, theme.acids[acid], isWhole)
-    this.notices.bubble({
+    this.report({
       sign: `${length}`,
       colour: theme.acids[acid],
       title: texts.peptideBond,
@@ -475,7 +518,7 @@ export class Game {
     })
     if (!isWhole) return
     const [title, note] = texts.proteinReady
-    this.notices.moment(title, note)
+    this.announce(title, note)
   }
 
   private sayAbove(words: string, colour: string): void {
@@ -540,7 +583,7 @@ export class Game {
   private showCard(): void {
     const { hover } = this.pointer
     const { atoms, acids, molecules, player, size } = this.world
-    if (!hover || this.help.isOpen) return this.card.hide()
+    if (!hover || this.isReading) return this.card.hide()
     const isNear = ({ x, y, radius }: Body): boolean =>
       Math.hypot(x - hover.x, y - hover.y) < radius + POINT_MARGIN
     const atom = atoms.list.find((candidate) => !candidate.tied && isNear(candidate))
