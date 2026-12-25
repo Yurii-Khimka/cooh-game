@@ -10,13 +10,24 @@ import { priceOf } from '../rules/energy'
 import { forecast } from '../rules/joining'
 import { stageOf } from '../rules/molecules'
 import type { Body } from '../rules/motion'
-import { become, distanceTo, SHELL_EXTRA, storeFor, type Joined, type News } from '../rules/player'
+import {
+  become,
+  distanceTo,
+  SHELL_EXTRA,
+  storeFor,
+  type Attempt,
+  type Bonding,
+  type Joined,
+  type News,
+} from '../rules/player'
 import { createRandom } from '../rules/random'
 import { growWhileAway, restore, saveOf, type Save } from '../rules/save'
 import { STEP, StepClock, toSeconds } from '../rules/time'
 import { createAcid, enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
 import { createWaterMolecule } from '../rules/waterMolecules'
 import { createWorld, resizeWorld, stepWorld, type World } from '../rules/world'
+import { melodyFor } from '../sound/melodies'
+import { Sound } from '../sound/sound'
 import { texts } from '../texts/en'
 import { AcidsView } from '../view/acidsView'
 import { AimView, type Aim } from '../view/aimView'
@@ -65,10 +76,13 @@ export class Game {
   private readonly aimView = new AimView()
   private readonly joyView = new JoyView()
   private readonly whispers = new Whispers()
+  private readonly sound = new Sound(storage.readSound())
   private readonly hud: Hud
   private readonly notices: Notices
   private readonly help: HelpCard
   private readonly card: PointCard
+  /** The try whose first sound was played. */
+  private heardTrial: Attempt | Bonding | null = null
   private savedAt = Date.now()
   private sinceSave = 0
   private canSave = true
@@ -85,7 +99,12 @@ export class Game {
     private readonly pointer: Pointer,
   ) {
     this.shown = { ...world.player }
-    this.hud = new Hud(parent, { onPause: () => this.togglePause(), onHelp: () => this.help.open() })
+    this.hud = new Hud(parent, {
+      onPause: () => this.togglePause(),
+      onSound: () => this.toggleSound(),
+      onHelp: () => this.help.open(),
+    })
+    this.hud.showSound(this.sound.on)
     this.notices = new Notices(parent)
     this.card = new PointCard(parent)
     this.help = new HelpCard(parent, () => this.startAgain())
@@ -212,6 +231,12 @@ export class Game {
     this.save()
   }
 
+  private toggleSound(): void {
+    this.sound.toggle()
+    storage.writeSound(this.sound.on)
+    this.hud.showSound(this.sound.on)
+  }
+
   private togglePause(): void {
     this.paused = !this.paused
     this.hud.showPause(this.paused)
@@ -241,6 +266,7 @@ export class Game {
     Object.assign(this.shown, placeBetween(player, between))
 
     for (const item of news) this.tell(item)
+    this.playSounds(news)
     // A new part is dear: it is saved at once, not only when the page closes.
     if (news.some(({ type }) => type === 'joined' || type === 'acidJoined' || type === 'parted')) this.save()
     news.length = 0
@@ -269,6 +295,17 @@ export class Game {
     this.sinceSave += elapsedMs
     if (this.sinceSave > SAVE_EVERY) this.save()
     for (const listener of this.listeners) listener(elapsedMs)
+  }
+
+  private playSounds(news: readonly News[]): void {
+    const { attempt, bonding } = this.world.player
+    const trial = attempt ?? bonding
+    const melody = melodyFor(news)
+    if (melody) this.sound.play(melody)
+    else if (trial && trial !== this.heardTrial) this.sound.play('attempt')
+    if (news.some((item) => item.type === 'joined' && item.isDiscovery)) this.sound.play('discovery')
+    this.heardTrial = trial
+    this.sound.calm(this.paused || this.help.isOpen)
   }
 
   private tell(news: News): void {

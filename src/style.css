@@ -584,6 +584,13 @@ em {
   }
 }
 
+@media (width <= 560px) {
+  .buttons {
+    flex-wrap: wrap;
+    width: 116px;
+  }
+}
+
 /* The hint stands in the middle: without room at its side the news stay above it. */
 @media (width <= 1240px) {
   .bubbles {
