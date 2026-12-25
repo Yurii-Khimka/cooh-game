@@ -1,0 +1,104 @@
+# 03 — Mechanics
+
+The core of every stage before the cell: **the player saves energy and spends it on risky tries to join new particles.**
+
+Prices, chances and income are in `06_ENERGY_MATH.md`. Values marked *(prototype)* are the starting values for the new game.
+
+## Control
+Like Osmos.
+- **Hold the mouse** — the entity swims after the cursor, with inertia.
+- **Let go** — it drifts by itself.
+- **Space** — pause.
+- The edges of the screen hold **only the player**.
+
+Feel values *(prototype, at 60 FPS)*:
+
+| What | Value |
+|---|---|
+| Pull towards the cursor | 3 × distance, at most 260 px/s² |
+| Drag while steering | speed × 0.96 every frame |
+| Top steering speed (follows from the two above) | about 104 px/s |
+| Free drift | speed is kept roughly between 22 and 60 px/s |
+
+> The prototype applies drag **per frame**, so it feels different on a 120 Hz screen. The new game must feel like the prototype at 60 FPS on **every** screen.
+
+## The living water
+An open aquarium. Things live in the water; they are not made for the player.
+
+- Atoms, molecules and amino acids **swim off the screen and come back. They never bounce off the edges.**
+- Few at a time: up to 6 atoms, 2 molecules, 3 amino acids *(prototype)*.
+- How often each atom appears *(prototype weights)*: H 40, O 30, C 18, N 12.
+- Near the player, atoms usually swim away, so the player has to hunt them.
+- Atoms join each other in pairs, spin together for 4–12 s and break apart *(prototype)*.
+- **Amino acids sometimes form in the water by themselves.** It is rare. *(Prototype: a bonded pair has a chance of 1 in 400 every second.)* An amino acid that leaves the screen comes back after 15–55 s *(prototype)*.
+
+> Different from the prototype: there, atoms and molecules that leave the screen are deleted. Only amino acids come back.
+
+## Real molecules only
+The player builds **only real compounds** — H₂O, CO₂, NH₃, CH₄, glycine and so on — not random sets of atoms. The game holds a database of real molecules. It is not written yet (`09_OPEN_QUESTIONS.md` → Q-01).
+
+> Different from the prototype: there, any atom from the glycine recipe sticks, and molecules in the water are random sets.
+
+## Joining an atom — a risk you control
+1. The player steers into an atom. This is a **try**.
+2. The two shake together for a moment (1.4–3.2 s, *prototype*).
+3. Success: the atom stays. Failure: it flies away and part of the energy comes back.
+
+An atom that is not needed bounces off and says why.
+
+### Temporary bonds
+When the player drifts (does not steer) and touches a needed atom, the atom may latch on (45%, *prototype*). It spins with the player for 2–6 s and flies away. Sometimes it stays.
+
+The feeling: first "nice!", then "not so easy", and when a bond really holds — true joy (a flash and a chord).
+
+## Protection from dead ends
+With real molecules, a player could build one that cannot become an amino acid. The rule that prevents it:
+- A foreign atom can **knock out** one of the player's atoms, or **take its place** (carbon knocks out hydrogen).
+- So **the player can always reach the amino acid.**
+
+This rule is not in the prototype.
+
+## Meeting a molecule
+To absorb a molecule is very hard: its atoms must match by their bonds.
+
+- **Absorb** *(prototype)*: only when the player has more energy, and then a 10% chance. The player takes the atoms they need and part of its energy; the rest scatter.
+- **Usually** the two hook together for 3–7 s *(prototype)*, share energy and part. The player gets **+1 defence**.
+- **A molecule never just disappears.** It swims on, gives the player one atom (30%), or falls apart into atoms (20%) *(prototype)*.
+- Molecules appear in the water after 3 minutes of play in the prototype. In the real game this takes hours.
+
+## Meeting an amino acid
+- **The player is not an amino acid yet:** it pushes the player away and may knock out one atom (25%, *prototype*).
+- **The player is an amino acid:** they can join by a peptide bond. It is a try with a chance, like joining an atom (2–3.5 s, *prototype*).
+
+Amino acids in the prototype: glycine, alanine, serine, valine.
+
+## Pause
+The world stops. Pointing at anything shows its price, the chance and what it gives.
+
+## Offline growth
+While the player is away, energy grows in part.
+
+## Entity parameters
+The whole game stands on one set of parameters. A stage never brings a new system; it opens one or two new parameters. The player watches only 5–6 numbers.
+
+| Parameter | Opens at | What it does | Where it comes from |
+|---|---|---|---|
+| Energy | Atom | resource and "health" | sector inflow, O |
+| Defence | Molecule | smaller losses in a fight and when absorbed | C, experience of being absorbed |
+| Mutability | Molecule | how often mutations and surprises happen | N |
+| Regeneration | Organelle | how much energy you make yourself | special organelles |
+| Strength | Cell | attack in a fight | the build of the cell |
+| Evasion | Organism | chance to avoid a hit | body shape |
+
+### What atoms do at the first stage
+| Atom | Role |
+|---|---|
+| O | passive energy |
+| H | higher chance to hold |
+| C | bigger energy store |
+| N | mutability |
+
+The exact effect of each atom and amino acid comes from the bond matrix (Q-01). In the prototype, N has a text but no effect.
+
+## Genome
+The creature is saved as a **genome** — data about its build and its parameters. A future fight between two organisms compares two genomes. Storage: `08_TECH.md`.

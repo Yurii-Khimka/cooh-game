@@ -1,0 +1,67 @@
+# COOH — Roadmap
+_Updated: 2026-12-25_
+
+Phases run from top to bottom. Active tasks: `docs/plan.md`. Plans: `docs/plans/`. Open questions (Q-…): `discovering/09_OPEN_QUESTIONS.md`.
+
+_Marks: `[ ]` queued · `[→]` in work · `[x]` done · `[~]` cancelled · `[?]` waits for the owner_
+
+_The task list for v0.1 is a proposal of the first session. The Planner may change the order and the size of tasks._
+
+---
+
+## Phase 0 — Set-up
+- [x] **0.1 Structure, role instructions, source of truth, prototype** — 2026-12-25
+- [?] **0.2 Create `main`** — the repository was empty, so there is no `main` yet. Task branches and pull requests need it. Waits for the owner's yes.
+
+---
+
+## Phase 1 — v0.1: one player, from atom to cell
+
+### A. The base
+- [ ] **1.1 Project skeleton** (Developer) — TypeScript, PixiJS, build tool, lint, tests, an empty water scene, a frame-time meter for development, a preview for every pull request. *Before the plan: the Planner confirms Vite and the architecture (`discovering/08_TECH.md`), and settles Q-10 and Q-11.*
+
+### B. The aquarium (stages 1–3, the same as the prototype)
+- [ ] **1.2 The water** (Developer) — background, currents, energy source, pale molecules. *Q-09.*
+- [ ] **1.3 The player's atom** (Developer) — look, steering, drift, screen edges. **The owner plays it: does it feel like the prototype?**
+- [ ] **1.4 Living water** (Developer) — atoms that swim off and come back, run away, make pairs.
+- [ ] **1.5 Energy and the interface** (Developer) — income, sparks, store, energy arc, stage name, progress. *Q-13.*
+- [ ] **1.6 Joining atoms** (Developer) — try, chance, return of energy, temporary bonds, the joy effects.
+- [ ] **1.7 Pause, cards, help** (Developer)
+- [ ] **1.8 Saving and "Start again"** (Developer) — in the browser for now, offline growth, full reset.
+- [ ] **1.9 Real molecules and dead-end protection** (Developer) — *needs B-1.*
+- [ ] **1.10 Meeting molecules** (Developer) — *needs B-1.*
+- [ ] **1.11 Amino acids** (Developer) — glycine, amino acids in the water, the chain.
+- [ ] **1.12 Sound** (Developer)
+- [ ] **1.13 Onboarding** (Game Designer → Developer)
+- [ ] **1.14 First performance audit** (QA)
+
+### C. New stages
+- [ ] **1.15 Organelle** (Developer) — *needs B-2 and B-3.*
+- [ ] **1.16 Cell** (Developer) — *needs B-2 and B-3.*
+- [ ] **1.17 Cell fights with NPCs** (Game Designer → Developer) — *Q-04.*
+
+### D. Release
+- [?] **1.18 Sign-up, cloud saving, donate button** — are they in v0.1? *Q-08.*
+- [ ] **1.19 Balance check of the whole way** (Game Designer) — first cell in about 20 hours.
+- [ ] **1.20 Release check** (QA) — full matrix, 30-minute memory test, performance audit.
+
+---
+
+## Phase 2 — v0.2: the map and real players
+Hexagonal sectors, moving between them, sharing energy, eviction. `discovering/05_WORLD_MAP.md`. Needs a server.
+
+## Phase 3 — v0.3: fights between players
+Players' cells fight each other; adaptation. `discovering/04_COMBAT.md`.
+
+## Phase 4 — v1.0: organisms
+Organisms and their fights for the title.
+
+---
+
+## Backlog — not now
+The Planner takes these when a task needs them.
+
+- **B-1 Bond matrix / database of real molecules** (Game Designer) — *Q-01, Q-07.* Needed for 1.9.
+- **B-2 Design of the organelle stage, then the cell, then the organism** (Game Designer) — *Q-02, Q-05.* Needed for 1.15.
+- **B-3 Energy balance table** (Game Designer) — *Q-03.* Start with the warning in `discovering/06_ENERGY_MATH.md`: the prototype's numbers look too slow for the 20-hour target.
+- **B-4 Softer outline of the amino acid** (Game Designer) — a blurred shape in place of the clear frame. An experiment, the owner has not decided. *Q-12.*

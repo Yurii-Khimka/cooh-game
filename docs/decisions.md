@@ -1,0 +1,88 @@
+# COOH — Decisions
+_The memory of the project. Append only. Read it before you assume an answer._
+
+- **Decisions** — what is decided, when, and in the owner's words.
+- **Dropped** — changed or removed ideas, with the reason. A decision is never deleted; it moves there.
+- **Open questions** are not here. They live in `discovering/09_OPEN_QUESTIONS.md`.
+
+Status: `CONFIRMED` (the owner said it) · `PROPOSED` (waits for the owner or the Planner).
+
+This file records *that* something was decided. The details live in `discovering/`.
+
+"Start brief" = the owner's prompt for the first session, 2026-12-25. "GDD" = the game concept document (link in `discovering/README.md`).
+
+---
+
+## Decisions
+
+### D-01 · The game and its goal — `CONFIRMED` (GDD)
+A calm online browser game: atom → molecule → amino acid → organelle → cell → organism.
+**Owner:** «Глобальна мета — найвитриваліший організм у Всесвіті.»
+**Details:** `discovering/01_CONCEPT.md`
+
+### D-02 · The prototype is the standard for look and feel — `CONFIRMED` 2026-12-25 (start brief)
+**Owner:** «Власник повністю затвердив його UI і відчуття. Нова гра має виглядати й рухатися так само. Прототип — еталон для дизайну, але не основа для коду: справжню гру пишемо заново на TypeScript + PixiJS.»
+**Details:** `discovering/07_UI_UX.md`
+
+### D-03 · TypeScript + PixiJS — `CONFIRMED` 2026-12-25 (start brief)
+**Owner:** «Стек (вирішено): TypeScript + PixiJS.»
+**Details:** `discovering/08_TECH.md`
+
+### D-04 · Online only; donations give no advantage — `CONFIRMED` 2026-12-25 (start brief)
+**Owner:** «Тільки онлайн: реєстрація і гра в браузері. Є кнопка донату (лише підтримка або косметика, без переваг у грі).»
+
+### D-05 · Version plan v0.1 → v1.0 — `CONFIRMED` 2026-12-25 (start brief)
+**Owner:** «v0.1 — один гравець до клітини + бої клітин з NPC; v0.2 — карта з шестикутними секторами і справжні гравці; v0.3 — бої клітин між гравцями; v1.0 — організми. Геном організму зберігається в базі для майбутнього PvP.»
+**Details:** `discovering/08_TECH.md` → *Version plan*. What else is in v0.1 is open: Q-08.
+
+### D-06 · The team and the way of working — `CONFIRMED` 2026-12-25 (start brief)
+Planner, Game Designer, Developer and QA, as in the owner's farnel and my-portfolio projects.
+**Owner:** «зливає PR лише після «так» власника. Developer ніколи не зливає.»
+**Details:** `CLAUDE.md` and the role files.
+
+### D-07 · The water is alive — `CONFIRMED` 2026-12-25 (start brief)
+**Owner:** «Інші атоми й амінокислоти живуть у воді: вилітають за екран і повертаються, не відбиваються від країв.»
+**Details:** `discovering/03_MECHANICS.md` → *The living water*
+
+### D-08 · Amino acids form in the water and push the player away — `CONFIRMED` 2026-12-25 (start brief)
+**Owner:** «Амінокислоти рідко утворюються у воді самі. Поки гравець не амінокислота, вони його відштовхують і можуть вибити атом.»
+**Details:** `discovering/03_MECHANICS.md` → *Meeting an amino acid*
+
+### D-09 · An amino acid joins only amino acids — `CONFIRMED` 2026-12-25 (start brief)
+**Owner:** «Після утворення амінокислоти гравець — лише вона (зайві атоми відлітають); далі з'єднується тільки з іншими амінокислотами.»
+**Details:** `discovering/02_STAGES.md`
+
+### D-10 · Only real molecules — `CONFIRMED` 2026-12-25 (start brief)
+**Owner:** «гравець збирає тільки справжні сполуки (H₂O, CO₂, NH₃, CH₄, гліцин…), не випадкові набори атомів. Візуально гра розрізняє лише атом, молекулу й амінокислоту; окремий дизайн мають органела, клітина, організм.»
+**Details:** `discovering/03_MECHANICS.md` → *Real molecules only*; `discovering/02_STAGES.md` → *How stages look*
+
+### D-11 · Protection from dead ends — `CONFIRMED` 2026-12-25 (start brief)
+**Owner:** «чужий атом може вибити атом гравця або стати на його місце (вуглець вибиває водень), тож до амінокислоти можна дійти завжди.»
+**Details:** `discovering/03_MECHANICS.md` → *Protection from dead ends*
+
+### D-12 · Adaptation is very small — `CONFIRMED` 2026-12-25 (start brief)
+**Owner:** «Адаптація після бою — дуже мала (~0.01) до параметра, де суперник був найсильнішим.»
+**Details:** `discovering/04_COMBAT.md`. The exact value is open: Q-04.
+
+### D-13 · Balance target: first cell in about 20 hours — `CONFIRMED` 2026-12-25 (start brief)
+**Owner:** «перша клітина приблизно за 20 годин гри (≈ тиждень по 2–4 години). Будь-яка зміна балансу — через Game Designer і 06_ENERGY_MATH.md.»
+
+### D-14 · "Start again" clears everything — `CONFIRMED` 2026-12-25 (start brief)
+**Owner:** «кнопка «почати заново» має повністю скидати стан (у прототипі була помилка, коли старий стан не скидався).»
+**Details:** `discovering/08_TECH.md` → *Saving and starting again*
+
+### D-15 · Performance in place of SEO — `CONFIRMED` 2026-12-25 (start brief)
+**Owner:** «стабільні 60 FPS на середньому ноутбуці; бюджет розміру збірки й часу першого завантаження (цифри запропонує Planner); жодних витоків пам'яті за 30 хвилин гри.»
+
+### D-16 · Vite as the build tool — `PROPOSED` 2026-12-25 (start brief)
+**Owner:** «Збірка — Vite (пропозиція, підтвердь у Планера).» Waits for the Planner, before task 1.1.
+
+---
+
+## Dropped
+
+### X-01 · Viruses and immunity — dropped 2026-12-25 (start brief)
+**Owner:** «Віруси й імунітет прибрано.»
+
+### X-02 · The name "Primordial"
+The old name of the game. Now it is COOH. The old name still appears in the early mock-ups and in the prototype's storage key.
