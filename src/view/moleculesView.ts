@@ -1,8 +1,9 @@
-import { Container, Text, type Sprite } from 'pixi.js'
+import { Container, type Sprite } from 'pixi.js'
 import { MOLECULE_LIFE, type WaterMolecule } from '../rules/waterMolecules'
 import type { Molecule } from '../rules/molecules'
 import { createBond, stretch } from './bond'
 import { createBubble } from './bubble'
+import { createName } from './nameLabel'
 import { theme } from './theme'
 
 /** The molecules that swim in the water, with their names. */
@@ -63,18 +64,7 @@ class MoleculePicture extends Container {
         offset: offset * scale,
       }))
     })
-    const { nameSize, nameColour, nameGap } = theme.acid
-    const name = new Text({
-      text: molecule.name,
-      anchor: { x: 0.5, y: 0 },
-      style: {
-        fontFamily: [theme.textFont.name, 'sans-serif'],
-        fontWeight: '500',
-        fontSize: nameSize,
-        fill: nameColour,
-      },
-    })
-    name.y = shape.reach * scale + nameGap
+    const name = createName(molecule.name, shape.reach * scale + theme.acid.nameGap)
     this.addChild(...this.lines.map(({ sprite }) => sprite), ...this.bubbles, name)
   }
 

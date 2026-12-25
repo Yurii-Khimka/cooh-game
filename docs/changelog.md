@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-25 — perf(view): first performance audit
+
+- 0.5 ms of code in a frame, 120 FPS on the owner's Mac, no memory leak in 30 minutes of normal play.
+- All names in the water share one text style.
+
 ## 2026-12-25 — feat(intro): the first minute of a new player
 
 - A new player begins alone in the dark, sees the long way ahead and makes the first join. Then life and the interface appear.

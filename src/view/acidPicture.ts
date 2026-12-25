@@ -1,6 +1,7 @@
-import { Container, Sprite, Text, type Texture } from 'pixi.js'
+import { Container, Sprite, type Texture } from 'pixi.js'
 import { shapeOfAcid, type AcidName } from '../rules/acids'
 import { createBubble, drawTexture, paintBubble } from './bubble'
+import { createName } from './nameLabel'
 import { theme } from './theme'
 
 const pictures = new Map<string, Texture>()
@@ -15,21 +16,7 @@ export class AcidPicture extends Container {
     this.molecule = new Sprite(pictureOf(name, radius, label === undefined))
     this.molecule.anchor.set(0.5)
     this.addChild(createBubble({ radius, colour: theme.acids[name], glow: theme.acid.glow }), this.molecule)
-    if (label === undefined) return
-    const { nameSize, nameColour, nameGap } = theme.acid
-    const { name: fontFamily } = theme.textFont
-    const words = new Text({
-      text: label,
-      anchor: { x: 0.5, y: 0 },
-      style: {
-        fontFamily: [fontFamily, 'sans-serif'],
-        fontWeight: '500',
-        fontSize: nameSize,
-        fill: nameColour,
-      },
-    })
-    words.y = radius + nameGap
-    this.addChild(words)
+    if (label !== undefined) this.addChild(createName(label, radius + theme.acid.nameGap))
   }
 
   /** Only the molecule turns: the light on the glass and the name stay in place. */

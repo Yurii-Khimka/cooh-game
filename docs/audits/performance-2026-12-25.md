@@ -19,7 +19,16 @@ The owner's Mac with a 120 Hz screen, Chrome, a molecule of two atoms: **120 FPS
 "Busy water" is 6 atoms, 38 sparks, 3 amino acids and a molecule. The time of the code does not count the painting itself: here the processor paints, on a laptop the graphics card does.
 
 ## Memory
-The 30-minute test is still running. The numbers will come here.
+Two bots played for 30 minutes, each in its own browser. The memory was measured after a forced clean-up.
+
+| | Minute 1 | 7 | 15 | 23 | 30 |
+|---|---|---|---|---|---|
+| Normal speed | 7.4 MB | 7.5 | 7.6 | 7.7 | 7.7 |
+| Ten times faster, 20 new games, a changing window, pauses | 7.7 MB | 8.3 | 8.7 | 8.9 | 9.0 |
+
+- **Normal play: no leak.** After the third minute the memory stays the same. The bot gave up joining early (it had too little energy for fast growth), so this run shows quiet play.
+- **The hard run grew by 1.3 MB in five hours of game time.** Two snapshots of the memory show what stays: mostly compiled code of the browser itself, not things of the game. Atoms, molecules, pictures and listeners do not pile up. It was not proved where this growth ends; it is too small to matter.
+- **One thing was ours and is fixed.** Every name in the water ("water", "alanine") had its own style, and PixiJS remembers the last 1000 of them. Now all names share one style, and a new snapshot shows no more of them. The two 30-minute runs were made before this fix.
 
 ## First load
 | Connection | Ready to play | Downloaded |
