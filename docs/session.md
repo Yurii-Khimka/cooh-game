@@ -6,9 +6,10 @@ _Last updated: 2026-12-25_
 
 ## Environment
 - Repository: `Yurii-Khimka/cooh-game` (private)
-- `main`: does not exist yet (roadmap 0.2)
+- `main`: the default branch
 - Preview hosting: not chosen (Q-10)
 - Production: none
 
 ## Completed
+- [2026-12-25] Balance and v0.1 scope — numbers for the first cell in about 20 hours (proposed), sign-up and donate button in v0.1, no map
 - [2026-12-25] Project set-up — structure, role instructions, source of truth from the GDD, approved prototype saved
