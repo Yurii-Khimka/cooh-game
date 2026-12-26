@@ -28,3 +28,4 @@ _Date: 2026-12-26_
 
 ## Changed later (D-62)
 - A chosen creature begins with 20% of its store, not with full energy.
+- 2026-12-26: D-62 approved («Так, зливай»).
