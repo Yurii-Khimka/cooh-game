@@ -29,11 +29,11 @@ function meet(formula: string, energy: number, seed: number, chain = 1) {
 describe('the numbers of the chain from 06_ENERGY_MATH.md', () => {
   it('counts price, store and income', () => {
     const { player } = meet('NH₂CH₂COOH', 0, 1)
-    expect([acidPrice(player), storeFor(player)]).toEqual([1800, 2520])
+    expect([acidPrice(player), storeFor(player)]).toEqual([3600, 5040])
     // 0.25 always, 0.3 from two oxygens, 0.2 from the amino acid.
     expect(incomeFor(player)).toBeCloseTo(0.75)
     extendChain(player, 'valine')
-    expect([acidPrice(player), storeFor(player)]).toEqual([2700, 3780])
+    expect([acidPrice(player), storeFor(player)]).toEqual([5400, 7560])
     expect(incomeFor(player)).toBeCloseTo(0.95)
   })
 })
@@ -102,7 +102,7 @@ describe('a try to join the chain', () => {
   it('follows the chance and gives half of the energy back', () => {
     let joined = 0
     for (let seed = 0; seed < 300; seed++) {
-      const { world, player, acid, random } = meet('NH₂CH₂COOH', 2520, seed)
+      const { world, player, acid, random } = meet('NH₂CH₂COOH', 5040, seed)
       stepWorld(world, { x: 640, y: 400 }, random)
       // 40%, 12% for the energy over the price, 5% for five hydrogens.
       expect(player.bonding?.chance).toBeCloseTo(0.57)
@@ -112,10 +112,10 @@ describe('a try to join the chain', () => {
         joined += 1
         expect(player.chain).toEqual(['glycine', 'valine'])
         expect(world.acids).toHaveLength(0)
-        expect(player.energy).toBeLessThan(730)
+        expect(player.energy).toBeLessThan(1450)
       } else {
         expect(world.acids).toEqual([acid])
-        expect(player.energy).toBeGreaterThan(1615)
+        expect(player.energy).toBeGreaterThan(3235)
       }
     }
     expect(joined / 300).toBeGreaterThan(0.49)
@@ -126,7 +126,7 @@ describe('a try to join the chain', () => {
     const poor = meet('NH₂CH₂COOH', 1000, 1)
     stepWorld(poor.world, { x: 640, y: 400 }, poor.random)
     expect(poor.player.bonding).toBeNull()
-    expect(poor.world.news).toContainEqual(expect.objectContaining({ type: 'acidTooDear', energy: 1080 }))
+    expect(poor.world.news).toContainEqual(expect.objectContaining({ type: 'acidTooDear', energy: 2160 }))
   })
 
   it('stops at ten', () => {

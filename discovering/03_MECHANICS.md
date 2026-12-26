@@ -172,7 +172,7 @@ The world stops. Pointing at anything shows its price, the chance and what it gi
 3. **It stops at a full chain.** The birth of an organelle waits until the player can see it. So one absence gives at most one organelle, however long it is.
 4. When the player is back, one message says what happened, and the diary keeps it.
 
-The first join of a new player never happens without them. A hidden browser tab counts as a closed game.
+The first join of a new player never happens without them. After that the creature lives on, also when nobody ever steered it. A hidden browser tab counts as a closed game.
 
 ## Anabiosis
 The player can put a creature aside, begin a new one, and come back to the old one at any time (D-52). A creature that waits is in **anabiosis**: life almost stops, like in a spore or a dried water bear.

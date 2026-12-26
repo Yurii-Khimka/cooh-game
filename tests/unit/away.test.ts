@@ -71,4 +71,9 @@ describe('a long time away', () => {
     expect(liveAway(player, 30 * DAY, createRandom(1)).atoms).toEqual([])
     expect(player.molecule.formula).toBe('C')
   })
+
+  it('goes on for a creature that grew by itself', () => {
+    const player = creature('NH₂CH₂COOH', 0, false)
+    expect(liveAway(player, 30 * DAY, createRandom(1)).acids.length).toBeGreaterThan(3)
+  })
 })

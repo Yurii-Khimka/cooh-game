@@ -3,4 +3,4 @@ _Updated: 2026-12-26_
 
 No active tasks.
 
-**Next:** 1.28 Two paces, a week and a month (`docs/roadmap.md`, D-43).
+**Next:** 1.36 Play without the internet, then 1.37 Secret codes (`docs/roadmap.md`).

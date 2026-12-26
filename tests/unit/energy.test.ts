@@ -58,7 +58,7 @@ describe('energy in play', () => {
     expect(addEnergy(world.player, 40)).toBe(0)
   })
 
-  it('gives 40 for a big spark, once, and nothing for the small ones', () => {
+  it('gives the energy of a big spark once, and nothing for the small ones', () => {
     const random = createRandom(3)
     const world = createWorld(water, random)
     // No atoms: a try would take energy.
@@ -70,9 +70,10 @@ describe('energy in play', () => {
       const before = world.player.energy
       stepWorld(world, target ?? { x: 200, y: 400 }, random)
       const gained = world.player.energy - before
-      const news = world.news.filter((item) => item.type === 'spark').length
-      expect(gained).toBeCloseTo(income + news * 40, 6)
-      caught += news
+      const sparks = world.news.filter((item) => item.type === 'spark')
+      const found = sparks.reduce((sum, { energy }) => sum + energy, 0)
+      expect(gained).toBeCloseTo(income + found, 6)
+      caught += sparks.length
       world.news.length = 0
       world.player.energy = 100
     }

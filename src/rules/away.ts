@@ -33,7 +33,9 @@ export function liveAway(player: Player, awayMs: number, random: Random): AwaySt
   const seconds = awayMs / 1000
   if (!(seconds >= least)) return story
   story.energy = addEnergy(player, incomeFor(player) * share * Math.min(most, seconds))
-  if (player.hasTried) growAlone(player, (seconds - most) / pace, story, random)
+  // The first join waits for the player. A molecule that grew by itself lives on, even if nobody ever steered it.
+  if (player.hasTried || player.molecule.atoms.length > 1)
+    growAlone(player, (seconds - most) / pace, story, random)
   return story
 }
 

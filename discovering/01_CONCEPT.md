@@ -36,4 +36,4 @@ People who like calm economy games and idle games (games that move on even witho
 Browser only, online only. The player opens the site, signs up and plays. No Steam or mobile app versions are planned.
 
 ## Pace
-Slow. From the first atom to the first cell takes about a week of play, 2–4 hours a day. The exact balance target is in `06_ENERGY_MATH.md`.
+Slow. From the first atom to the first organism takes about a month, an hour a day (D-56). The exact balance target is in `06_ENERGY_MATH.md`.
