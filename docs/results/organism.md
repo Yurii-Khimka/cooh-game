@@ -26,3 +26,4 @@ All four steps of the plan.
 ## Owner's play test
 - 2026-12-26: not approved yet. The owner does not like the look of the organisms ("several silhouettes inside one another") and of the divided cells (round, with space between them). The owner wants cells that press together like bricks under a microscope, and organisms that are soft, kind and made of cells. New variants: `docs/research/concepts-v2`.
 - 2026-12-26: the owner likes all the new variants and wants them all in the game, joined by a logic (D-49). Built; waits for the owner's yes.
+- 2026-12-26: approved («Так, зливай»).
