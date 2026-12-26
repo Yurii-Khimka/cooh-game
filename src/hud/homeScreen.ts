@@ -13,6 +13,7 @@ import { element, setText } from './dom'
 import { icons } from './icons'
 import { lovesOf } from './loves'
 import { drawMolecule } from './moleculeDrawing'
+import { Pictures } from './pictures'
 import { svgElement } from './svg'
 
 interface Actions {
@@ -53,9 +54,7 @@ export class HomeScreen {
   private readonly sound: Setting
   private readonly music: Setting
   private all: Creatures | null = null
-  /** Pictures are drawn when they come near the screen: there can be many creatures. */
-  private readonly drawing: IntersectionObserver
-  private readonly toDraw = new Map<Element, () => Element>()
+  private readonly pictures = new Pictures(this.sea)
 
   constructor(
     parent: HTMLElement,
@@ -87,12 +86,6 @@ export class HomeScreen {
       this.goBack()
     })
     parent.append(this.dialog)
-    this.drawing = new IntersectionObserver(
-      (entries) => {
-        for (const { target, isIntersecting } of entries) if (isIntersecting) this.draw(target)
-      },
-      { root: this.sea, rootMargin: '200px' },
-    )
   }
 
   get isOpen(): boolean {
@@ -135,8 +128,7 @@ export class HomeScreen {
     this.journal.hidden = true
     this.closeNotice()
     this.list.hidden = false
-    this.drawing.disconnect()
-    this.toDraw.clear()
+    this.pictures.clear()
     const present = this.createTile(awake, PICTURE.now, texts.creatures.inWater)
     present.classList.add('now')
     present.classList.toggle('has-news', hasNews)
@@ -162,19 +154,11 @@ export class HomeScreen {
   private createTile(one: Sleeper, size: number, note: string): HTMLElement {
     const isAsleep = one !== this.all?.awake
     const place = element('span', 'place')
-    this.toDraw.set(place, () => pictureOf(one.save, isAsleep, size))
-    this.drawing.observe(place)
+    this.pictures.add(place, () => pictureOf(one.save, isAsleep, size))
     const button = element('button', '', place, element('b', '', nameOf(one.save)), element('span', '', note))
     button.type = 'button'
     button.addEventListener('click', () => this.showJournal(one))
     return element('li', '', button)
-  }
-
-  private draw(place: Element): void {
-    this.drawing.unobserve(place)
-    const picture = this.toDraw.get(place)
-    this.toDraw.delete(place)
-    if (picture) place.replaceChildren(picture())
   }
 
   private showJournal(one: Sleeper): void {

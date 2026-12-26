@@ -1,6 +1,6 @@
 import type { AtomKind } from './atoms'
 import { ORGANISM } from './balance'
-import type { Cell } from './cell'
+import { CELL_LOOKS, randomLook, type Cell } from './cell'
 import { MOST_CELLS } from './cellShape'
 import type { Organelle, OrganelleKind } from './organelles'
 import { fit, isBusy, type News, type Player } from './player'
@@ -29,6 +29,19 @@ export function familyOf({ look, layout, others }: Cell, random: Random): Family
   const group = isJelly ? 'jelly' : ({ brick: 'mosaic', embryo: 'ball', thread: 'long' } as const)[layout]
   const forms = FAMILIES[group]
   return forms[Math.floor(random() * forms.length)] ?? forms[0]
+}
+
+/** The cells that can become this form. */
+export function bodyFor(
+  family: Family,
+  random: Random,
+): Pick<Cell, 'look' | 'layout'> & { hasGuest: boolean } {
+  const isIn = (forms: readonly Family[]): boolean => forms.includes(family)
+  if (isIn(FAMILIES.jelly)) return { look: randomLook(random), layout: 'brick', hasGuest: true }
+  const layout = isIn(FAMILIES.ball) ? 'embryo' : isIn(FAMILIES.long) ? 'thread' : 'brick'
+  // A pearl makes only jelly.
+  const looks = Array.from({ length: CELL_LOOKS }, (_, i) => i).filter((look) => look !== PEARL)
+  return { look: looks[Math.floor(random() * looks.length)] ?? 0, layout, hasGuest: false }
 }
 
 /** Four cells that became one body. Source: discovering/11_ORGANISMS.md. */

@@ -2,6 +2,7 @@
 // A folder as an argument saves screenshots there.
 import { createRequire } from 'node:module'
 import { preview } from 'vite'
+import { printOf } from '../../src/app/secretCode.ts'
 
 const { chromium } = createRequire(import.meta.url)('playwright')
 const shots = process.argv[2]
@@ -24,6 +25,41 @@ async function open(name, viewport, path = '?meter', isNew = false) {
 }
 
 const shoot = (page, name) => shots && page.screenshot({ path: `${shots}/${name}.png` })
+
+/** The real code is a secret, so the test puts the print of its own code into the game. */
+async function checkSecretDoor() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await page.addInitScript(skipIntro)
+  page.on('pageerror', (e) => problems.push(`secret door: ${e.message}`))
+  const print = await printOf('onlyforthetest')
+  await page.route('**/assets/index-*.js', async (route) => {
+    const answer = await route.fetch()
+    await route.fulfill({
+      response: answer,
+      body: (await answer.text()).replace(/(["'`])[0-9a-f]{64}\1/, `"${print}"`),
+    })
+  })
+  await page.goto(url)
+  await page.waitForSelector('#game[data-ready] canvas')
+  const type = async (words) => {
+    await page.keyboard.down('Shift')
+    for (const letter of words) await page.keyboard.press(`Key${letter.toUpperCase()}`)
+    await page.keyboard.press('Enter')
+    await page.keyboard.up('Shift')
+  }
+  await type('notthecodeatall')
+  await page.waitForTimeout(1500)
+  if (await page.locator('.door[open]').count()) problems.push('secret door: a wrong code opens it')
+  await type('onlyforthetest')
+  await page.waitForSelector('.door[open]')
+  await page.locator('.door nav button').last().click()
+  await shoot(page, 'secret-door')
+  await page.click('.door li:nth-child(13) button')
+  await page.waitForFunction(() => localStorage.getItem('cooh-save')?.includes('"family":"jellyfish"'))
+  const asleep = await page.evaluate(() => JSON.parse(localStorage.getItem('cooh-collection')).length)
+  if (asleep !== 1) problems.push('secret door: the old creature is lost')
+  await page.close()
+}
 
 /** The first visit is with the internet, the second one without any server. */
 async function checkOffline() {
@@ -327,7 +363,7 @@ async function checkSaving() {
 await Promise.all([checkScreens(), checkControl(), checkSaving()])
 await Promise.all([checkSound(), checkOffline()])
 await checkIntro()
-await checkDiary()
+await Promise.all([checkDiary(), checkSecretDoor()])
 await checkOrganelles()
 await browser.close()
 await server.close()

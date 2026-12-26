@@ -13,7 +13,7 @@ import { createVisitor, readBrings, type Brings } from './visitors'
 import { createWaterMolecule, MOLECULE_LIFE } from './waterMolecules'
 import type { World } from './world'
 
-const VERSION = 1
+export const VERSION = 1
 
 /** Everything that is kept between two visits. The water is new each time. */
 export interface Save {

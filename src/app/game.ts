@@ -1,4 +1,7 @@
 import { Application } from 'pixi.js'
+import { isSecretCode, SecretCode } from './secretCode'
+import { SecretDoor } from '../hud/secretDoor'
+import { choicesOf } from '../rules/choices'
 import { AwayCard } from '../hud/awayCard'
 import { HomeScreen, nameOf as nameOfCreature, pictureOf, levelOf, toggleFullScreen } from '../hud/homeScreen'
 import { HelpCard } from '../hud/helpCard'
@@ -146,6 +149,9 @@ export class Game {
   private readonly hud: Hud
   private readonly notices: Notices
   private readonly help: HelpCard
+  private readonly secretCode = new SecretCode()
+  /** Made only for those who know the code. */
+  private door: SecretDoor | null = null
   private readonly home: HomeScreen
   private readonly awayCard: AwayCard
   private readonly replay = new Replay()
@@ -628,7 +634,13 @@ export class Game {
 
   /** The player reads, or a creature falls asleep; the world waits. */
   private get isReading(): boolean {
-    return this.help.isOpen || this.home.isOpen || this.sleepView.isPlaying || this.replay.isPlaying
+    return (
+      this.door?.isOpen ||
+      this.help.isOpen ||
+      this.home.isOpen ||
+      this.sleepView.isPlaying ||
+      this.replay.isPlaying
+    )
   }
 
   private keepDiary(): void {
@@ -675,11 +687,47 @@ export class Game {
     this.hud.showPause(this.paused)
   }
 
+  private tryCode(event: KeyboardEvent): void {
+    const typed = this.secretCode.press(event.code)
+    if (!typed) return
+    event.preventDefault()
+    isSecretCode(typed)
+      .then((isRight) => isRight && this.openDoor())
+      .catch((error: unknown) => console.warn('The code cannot be checked here', error))
+  }
+
+  /** The player may take any creature. */
+  openDoor(): void {
+    if (this.intro || this.isReading) return
+    this.door ??= new SecretDoor(this.parent, {
+      choices: (level) => choicesOf(level, this.random, Date.now()),
+      onChoose: (save) => this.fallAsleep(() => this.bringToLife(save)),
+    })
+    this.door.open(levelOf(saveOf(this.world, 0)))
+  }
+
+  private bringToLife(save: Save): void {
+    this.clearWater()
+    this.renew(save)
+    const { player } = this.world
+    player.energy = storeFor(player)
+    this.diary = emptyDiary()
+    this.keepDiary()
+    this.save()
+    this.sound.play('wokeUp')
+    this.sleepView.play('wake', this.colour, () => undefined)
+    const { born, bornNote } = texts.door
+    this.report({ sign: '○', colour: this.colour, title: born(nameOfCreature(save)), note: bornNote })
+  }
+
   /** Keys go by their place on the keyboard, so they work with every language. */
   private onKey(event: KeyboardEvent): void {
     const { code, target } = event
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
     if (target instanceof HTMLInputElement) return
+    // With Shift the keys are only for the secret code.
+    if (event.shiftKey) return this.tryCode(event)
+    if (code !== 'ShiftLeft' && code !== 'ShiftRight') this.secretCode.forget()
     if (code === 'KeyS') return this.toggleSound()
     if (code === 'KeyM') return this.changeMusic()
     if (code === 'KeyF') return toggleFullScreen()

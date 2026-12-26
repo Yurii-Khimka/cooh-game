@@ -56,7 +56,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [ ] **1.18 Sign-up and saving in the account** (Developer) — needs a server; the Planner chooses it (candidate: Supabase). Holds the collection and the hidden home sectors.
 - [x] **1.28 One pace: a month to the first organism** (Game Designer → Developer) — D-56. Sparks of different size: D-57. Merged 2026-12-26.
 - [x] **1.36 Play without the internet** (Developer) — after the first visit the game opens and saves with no network. Asked by the owner 2026-12-26; next after the balance. D-58. Merged 2026-12-26.
-- [ ] **1.37 Secret codes** (Developer) — a code or a key combination, impossible to press by chance, that makes an amino acid, a protein, an organelle, a cell or an organism at once (D-56).
+- [→] **1.37 The secret door** (Developer) — a secret code opens the choice of a stage and of a creature. D-59.
 - [ ] **1.21 Donate button** (Developer) — support or cosmetics only.
 - [ ] **1.20 Release check** (QA) — full matrix, 30-minute memory test, performance audit.
 

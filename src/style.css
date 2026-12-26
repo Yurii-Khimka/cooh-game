@@ -998,13 +998,34 @@ em {
   margin: 12px;
 }
 
+/* Behind the secret code: every creature of a stage. */
+.door header h2 {
+  flex: 1;
+}
+
+.door .sea {
+  --columns: 6;
+}
+
+.door .place {
+  min-height: 126px;
+}
+
+.door .note {
+  flex: none;
+  margin: 0;
+  padding: 6px 16px 22px;
+  color: var(--muted);
+  text-align: center;
+}
+
 /* The help: small moving pictures. */
 .help[open] {
   display: flex;
   flex-direction: column;
 }
 
-.help nav {
+:is(.help, .door) nav {
   display: flex;
   flex: none;
   justify-content: center;
@@ -1012,7 +1033,7 @@ em {
   padding: 6px 16px;
 }
 
-.help nav button {
+:is(.help, .door) nav button {
   width: 128px;
   padding: 8px 6px 10px;
   border: 0;
@@ -1023,20 +1044,20 @@ em {
   cursor: pointer;
 }
 
-.help nav button:hover {
+:is(.help, .door) nav button:hover {
   background: rgb(143 227 240 / 9%);
 }
 
-.help nav button:focus-visible {
+:is(.help, .door) nav button:focus-visible {
   outline: 2px solid var(--gold);
 }
 
-.help nav [aria-pressed='true'] {
+:is(.help, .door) nav [aria-pressed='true'] {
   background: rgb(143 227 240 / 15%);
   color: var(--ink);
 }
 
-.help nav i {
+:is(.help, .door) nav i {
   display: block;
   width: 16px;
   height: 16px;
@@ -1045,11 +1066,11 @@ em {
   border-radius: 50%;
 }
 
-.help nav .done i {
+:is(.help, .door) nav .done i {
   background: radial-gradient(circle at 32% 28%, #fff, #62d2f0 55%);
 }
 
-.help nav .now i {
+:is(.help, .door) nav .now i {
   background: radial-gradient(circle at 32% 28%, #fff, var(--gold) 50%);
   box-shadow: 0 0 14px rgb(255 197 107 / 60%);
 }

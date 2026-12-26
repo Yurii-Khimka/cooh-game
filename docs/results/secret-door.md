@@ -1,0 +1,17 @@
+# Result — the secret door
+_Date: 2026-12-26_
+
+## Done
+- A secret code opens a page with six stages and all forms of each stage. A click brings the creature to life with full energy.
+- The present creature falls asleep first, with its journal.
+- The project has only a print of the code (PBKDF2, 600,000 rounds). Only the owner knows the code.
+
+## Decisions Made
+- One code in place of five, after the owner's words.
+- A chosen creature is a new creature: the player can also go to an earlier stage and loses nothing.
+- An organism gets cells that can become its form in a real game.
+
+## Checks
+- Every form of every stage is saved, read back and lives in a test
+- The browser test opens the door with a code of its own and checks that a wrong one does nothing
+- Not checked: Safari, Firefox

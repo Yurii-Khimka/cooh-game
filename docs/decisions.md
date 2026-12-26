@@ -287,6 +287,11 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Owner:** «ой офлайн» · «так, це було б чудово» (after the proposal: after the first visit the game opens with no network).
 **Details:** `discovering/08_TECH.md` → *Without the internet*
 
+### D-59 · The secret door — `CONFIRMED` 2026-12-26
+**Owner:** «потрібен якийсь код, завдяки яким ти обираєш етап, як у довідці, наприклад, і обираєш саме вигляд сутності на цьому етапі.» «код має бути досить непередбачуваним»
+**Means:** one code opens a page with stages and forms, in place of a code for each stage (D-56). The Planner's proposal: the present creature falls asleep and is never lost; the public project keeps only a print of the code.
+**Details:** `discovering/03_MECHANICS.md` → *The secret door*
+
 ## Dropped
 
 ### X-01 · Viruses and immunity — dropped 2026-12-25 (start brief)
