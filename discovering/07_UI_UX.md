@@ -46,7 +46,7 @@ The owner likes the water, atoms and molecules as they are, and asked for a more
 | Energy | an arc | a glass drop that fills with golden liquid |
 | Stage | a line of text | six small bubbles; the current one is gold, its name is below |
 | Goal | "C 1/2 · H 3/5" | small atoms: full ones are collected, empty ones are missing. It shows the nearest amino acid |
-| Pause, sound, full screen, diary, help | square buttons, words | seven round glass buttons with icons (music and creatures came later). In a window up to 1500 px wide the goal stands under them |
+| Pause, sound, full screen, diary, help | square buttons, words | one round button with the picture of the creature (see *Your creatures*). Pause is the space bar. In a window up to 1500 px wide the goal stands under it |
 
 **Full screen.** One button hides the browser: only the water stays. The same button or Esc brings the browser back. Pressing Esc only leaves full screen; it must not close or restart anything. Where the browser does not allow full screen (for example, Safari on an iPhone), the button is hidden.
 
@@ -63,13 +63,23 @@ Three levels. The calmer the news, the smaller the sign.
 
 - One bubble at a time; the others wait. Never over the creature.
 - No red, no alarm, no button to close.
-- Bubbles and moments are kept in the **diary**: the last 30, the newest first. News that is only for now (tips, energy for the time away, no saving) is not kept. Growth while the game was closed is kept.
-- The diary also has a **page for every discovered molecule**: its real shape, name and formula. It says how many there are, but not how many are left: one creature cannot meet them all.
-- **A gold dot** on the button means a new discovery or a new stage. While the diary is open, the world waits. "Start again" clears it.
+- Bubbles and moments are kept in the **journal** of the creature: the last 30, the newest first. News that is only for now (tips, energy for the time away, no saving) is not kept. Growth while the game was closed is kept.
+- The journal also has **every discovered molecule**: its real shape, name and formula. It says how many there are, but not how many are left: one creature cannot meet them all.
+- **A gold dot** on the button means a new discovery or a new stage. "Start again" clears the journal.
 - "Start again" is the only question that stops the game.
 
 ### Your creatures
-A card with all creatures. On top is the one in the water, with the button "Let it sleep, begin a new one". Under it are the sleeping ones, the newest first: a picture in a shell, the name, how long it sleeps, its energy and "Wake up". A small molecule has no shell, because it does not live yet. While the card is open, the world waits.
+There is **one button in the water: a round picture of the player's own creature** (D-53). It opens the only other screen of the game. While it is open, the world waits.
+
+- **All creatures drift in the water.** The present one is big and stands in the middle, the sleeping ones are in their shells, the newest first. "New game" is always the first after the present one. The screen scrolls when there are many.
+- **At the bottom are the settings:** sound, music, full screen, help.
+- A click on a creature opens its **journal**: a big picture, what it is, its energy, what it loves, and a button to play it. Next to it is what happened to it, with dates, and the molecules it discovered. An organism in the water can get a new name here.
+- **Before another creature or a new game begins, a notice** shows who falls asleep and who comes instead. The player can stay with the present one.
+- A player who has sleeping creatures sees this screen first, when the game opens.
+- A gold dot on the button means something new in the journal.
+
+### While you were away
+When something joined the creature during a long absence, the player first sees it as they left it. Then each part flies in and joins, one after another, and the creature changes before their eyes. At the end the new stage is said in big words. It takes about 15 seconds and can be skipped. The result is saved before the story begins. Only energy, or material for a copy, is told in a small bubble.
 
 ## Visual style
 Dark water, glass bubble atoms, light currents, pale molecule shapes in the background, a warm light on the left as the energy source. In a narrow window the light moves further to the left; it must never end with a visible line.
@@ -110,7 +120,7 @@ A successful join gives rings, a warm flash over the screen and a rising chord. 
 | Space | pause |
 | M | next music track, or no music |
 | S | all sound on or off |
-| D | diary |
+| D | journal of the present creature |
 | Z | your creatures |
 | H | help |
 | Escape | closes a card |

@@ -110,25 +110,30 @@ async function checkDiary() {
   })
   await page.reload()
   await page.waitForSelector('#game[data-ready] canvas')
-  const button = page.locator('[data-button=diary]')
-  const dot = async () => (await button.getAttribute('aria-label')) === 'Diary: something new'
+  const button = page.locator('[data-button=creatures]')
+  const dot = async () => (await button.getAttribute('aria-label')) === 'Your creatures: something new'
   if (!(await dot())) problems.push('Diary: no sign of something new')
   await button.click()
+  await page.click('.sea .now button')
   const [pages, news] = [
     await page.locator('.pages li').count(),
     await page.locator('.story li').allTextContents(),
   ]
   if (pages !== 3) problems.push(`Diary: ${pages} pages, not 3`)
-  if (!news.at(-1)?.startsWith('<i>Discovered</i>')) problems.push(`Diary news: ${JSON.stringify(news)}`)
+  if (!news.at(-1)?.includes('<i>Discovered</i>')) problems.push(`Diary news: ${JSON.stringify(news)}`)
   await shoot(page, 'diary')
+  await page.keyboard.press('Escape')
+  if (!(await page.locator('.sea').isVisible())) problems.push('Escape does not lead back to the creatures')
   await page.keyboard.press('Escape')
   await page.reload()
   await page.waitForSelector('#game[data-ready] canvas')
   if (await dot()) problems.push('Diary: still new after it was read')
+  await button.click()
   await page.click('[data-button=help]')
   await page.click('.help .quiet >> visible=true')
   await page.click('.help .quiet >> visible=true')
-  await button.click()
+  if (await page.locator('.home').isVisible()) problems.push('The creatures stay open after a new start')
+  await page.keyboard.press('KeyD')
   if ((await page.locator('.pages li, .story li').count()) > 0)
     problems.push('Diary: not empty after a new start')
   await page.close()
@@ -137,11 +142,12 @@ async function checkDiary() {
 async function checkSound() {
   const page = await open('sound', { width: 1280, height: 800 })
   const label = () => page.getAttribute('[data-button=sound]', 'aria-label')
-  if ((await label()) !== 'Turn the sound off') problems.push(`sound at the start: ${await label()}`)
+  await page.click('[data-button=creatures]')
+  if ((await label()) !== 'Sound on') problems.push(`sound at the start: ${await label()}`)
   await page.click('[data-button=sound]')
   await page.reload()
   await page.waitForSelector('#game[data-ready] canvas')
-  if ((await label()) !== 'Turn the sound on') problems.push(`sound after reload: ${await label()}`)
+  if ((await label()) !== 'Sound off') problems.push(`sound after reload: ${await label()}`)
   await page.close()
 }
 
@@ -219,16 +225,20 @@ async function checkSaving() {
   const second = await visit('second visit')
   found = await read(second)
   expect('second visit', found.formula === 'CH₃OH' && Math.abs(found.energy - 1220) < 10, found)
-  await second.click('[data-button=help]')
+  await second.keyboard.press('KeyH')
   await shoot(second, 'help')
   const before = await read(second)
   await second.waitForTimeout(3000)
   expect('help stops the world', (await read(second)).energy === before.energy, before)
   await second.keyboard.press('Escape')
   await second.keyboard.press('Space')
-  const label = await second.getAttribute('[data-button=pause]', 'aria-label')
-  expect('space after help', label === 'Continue' && !(await second.locator('.help').isVisible()), label)
-  await second.click('[data-button=help]')
+  const label = await second.locator('.hint').textContent()
+  expect(
+    'space after help',
+    label.startsWith('Paused') && !(await second.locator('.help').isVisible()),
+    label,
+  )
+  await second.keyboard.press('KeyH')
   await second.click('.help .quiet >> visible=true')
   await shoot(second, 'start-again')
   await second.click('.help .quiet >> visible=true')
@@ -240,11 +250,24 @@ async function checkSaving() {
   const after = await read(second)
   expect('after start again', after.formula === found.formula && after.energy < 130, after)
 
+  // Two open games share one save, and this one would write over the next.
+  await second.close()
+
   const week = await visit('a week away', JSON.stringify({ ...save, savedAt: Date.now() - 168 * hour }))
-  const story = await week.locator('.bubble').first().textContent()
-  expect('a week away', /amino acids joined/.test(story), story)
-  await week.waitForTimeout(1500)
+  // First the creature as it was, then every part one after another.
+  const words = week.locator('.away-story .words b')
+  expect('a week away begins', (await words.textContent()) === 'methanol', await words.textContent())
+  expect(
+    'the week is safe at once',
+    /"organelles"/.test(await week.evaluate(() => localStorage.getItem('cooh-save'))),
+  )
+  await week.waitForTimeout(4000)
   await shoot(week, 'week-away')
+  await week.click('.away-story .wide')
+  await week.waitForTimeout(300)
+  const isBack = !(await week.locator('.away-story').isVisible()) && (await week.locator('.hud').isVisible())
+  const grown = await week.locator('.ladder b').textContent()
+  expect('after the story', isBack && grown === 'Amino acid', grown)
   await week.close()
 
   for (const broken of ['{', '{"version":1}', JSON.stringify({ ...save, savedAt: 1, formula: 'XX' })]) {

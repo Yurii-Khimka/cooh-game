@@ -1,9 +1,8 @@
 import { Application } from 'pixi.js'
-import { CreaturesCard, nameOf as nameOfCreature } from '../hud/creaturesCard'
-import { DiaryCard } from '../hud/diaryCard'
+import { AwayCard } from '../hud/awayCard'
+import { HomeScreen, nameOf as nameOfCreature, pictureOf } from '../hud/homeScreen'
 import { HelpCard } from '../hud/helpCard'
 import { lovesOf } from '../hud/loves'
-import { OrganismCard } from '../hud/organismCard'
 import { asAcids, Hud } from '../hud/hud'
 import { Intro } from '../hud/intro'
 import { Notices, type Bubble } from '../hud/notices'
@@ -15,7 +14,7 @@ import { CHAIN, ORGANELLE } from '../rules/balance'
 import { priceOf } from '../rules/energy'
 import { isLongAway, liveAway, type AwayStory } from '../rules/away'
 import { forecast } from '../rules/joining'
-import { stageOf } from '../rules/molecules'
+import { reactionOf, stageOf } from '../rules/molecules'
 import type { Body, Lead } from '../rules/motion'
 import {
   become,
@@ -37,11 +36,11 @@ import { createPrey, createStranger, isOfColour, joinPlayer, type Stranger } fro
 import { allOrganelles, copyNeeds, forecastFood, randomLook, strengthOf, type Food } from '../rules/cell'
 import { coloursOf } from '../view/creatureColours'
 import { OrganismView } from '../view/organismView'
-import { FAMILIES, mainKinds } from '../rules/organism'
+import { FAMILIES } from '../rules/organism'
 import { createOrganelle, ORGANELLE_OF, type Organelle } from '../rules/organelles'
 import { createRandom } from '../rules/random'
 import { restore, saveOf, type Save } from '../rules/save'
-import { wake, type Sleeper } from '../rules/sleep'
+import { chainOf, wake, type Sleeper } from '../rules/sleep'
 import { STEP, StepClock, toSeconds } from '../rules/time'
 import { createVisitor, forecastVisitor, type Visitor } from '../rules/visitors'
 import { createAcid, enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
@@ -75,6 +74,7 @@ import { VisitorsView } from '../view/visitorsView'
 import { Water } from '../view/water/water'
 import { Whispers } from '../view/whispers'
 import { Pointer } from './pointer'
+import { Replay, type Step } from './replay'
 import { storage } from './storage'
 
 /** How many times faster the game runs in a test build after the F key. */
@@ -146,9 +146,11 @@ export class Game {
   private readonly hud: Hud
   private readonly notices: Notices
   private readonly help: HelpCard
-  private readonly diaryCard: DiaryCard
-  private readonly organismCard: OrganismCard
-  private readonly creaturesCard: CreaturesCard
+  private readonly home: HomeScreen
+  private readonly awayCard: AwayCard
+  private readonly replay = new Replay()
+  /** What the small picture of the creature shows. */
+  private drawnMe = ''
   private readonly sleepView = new SleepView()
   private diary = storage.readDiary()
   private readonly card: PointCard
@@ -173,29 +175,29 @@ export class Game {
   ) {
     this.shown = { ...world.player }
     this.hud = new Hud(parent, {
-      onPause: () => this.togglePause(),
-      onSound: () => this.toggleSound(),
-      onMusic: () => this.changeMusic(),
-      onDiary: () => this.openDiary(),
-      onCreatures: () => this.openCreatures(),
-      onHelp: () => this.openHelp(),
-      onOrganism: () => this.openOrganism(),
+      onCreatures: () => this.openHome(),
+      onJournal: () => this.openHome(true),
     })
-    this.hud.showSound(this.sound.on)
-    this.hud.showMusic(this.sound.track)
-    this.hud.showDiary(this.diary.isNew)
+    this.hud.showNews(this.diary.isNew)
     this.notices = new Notices(parent)
     this.card = new PointCard(parent)
-    this.diaryCard = new DiaryCard(parent)
-    this.organismCard = new OrganismCard(parent, {
-      onName: (name) => this.nameOrganism(name),
-      onNewCreature: () => this.beginNew(),
-    })
-    this.creaturesCard = new CreaturesCard(parent, {
-      onSleep: () => this.beginNew(),
+    this.awayCard = new AwayCard(parent, () => this.replay.skip())
+    this.home = new HomeScreen(parent, {
+      onNew: () => this.beginNew(),
       onWake: (sleeper) => this.wakeUp(sleeper),
+      onName: (name) => this.nameOrganism(name),
+      onRead: () => this.readJournal(),
+      onSound: () => this.toggleSound(),
+      onMusic: () => this.changeMusic(),
+      onHelp: () => this.openHelp(),
     })
-    this.help = new HelpCard(parent, () => (this.world.player.organism ? this.beginNew() : this.startAgain()))
+    this.home.showSound(this.sound.on)
+    this.home.showMusic(this.sound.track)
+    this.help = new HelpCard(parent, () => {
+      this.home.close()
+      if (this.world.player.organism) this.beginNew()
+      else this.startAgain()
+    })
     pixi.stage.addChild(
       water,
       this.sparksView,
@@ -209,6 +211,7 @@ export class Game {
       this.chainView,
       this.organismView,
       this.sleepView,
+      this.replay,
       this.strangersView,
       this.aimView,
       this.joyView,
@@ -226,6 +229,8 @@ export class Game {
       if (!document.hidden) this.save()
     })
     this.comeBack()
+    // The player of many creatures first chooses one of them.
+    if (!this.replay.isPlaying && storage.readSleepers().length > 0) this.openHome()
     if (!this.world.player.hasTried && !storage.hasSeenIntro()) this.meetNewPlayer()
   }
 
@@ -404,45 +409,103 @@ export class Game {
 
   /** Continues from the save, and lives through the time away. */
   private comeBack(): void {
+    // The story of the last absence goes on; what happened since then comes after it.
+    if (this.replay.isPlaying) return
     const save = storage.read()
     const away = Date.now() - (save?.savedAt ?? this.savedAt)
     // At the start, or when the game went on in another tab.
     if (save && save.savedAt !== this.savedAt) this.load(save)
     // After a long time the water is new, and no try is in the middle.
     else if (isLongAway(away)) this.renew(saveOf(this.world, this.savedAt))
-    this.tellAway(liveAway(this.world.player, away, this.random))
-    this.save()
+    const before = saveOf(this.world, this.savedAt)
+    const story = liveAway(this.world.player, away, this.random)
+    if (story.atoms.length + story.acids.length > 0) this.playAway(before, story, away / 3600_000)
+    else {
+      this.tellAway(story)
+      this.save()
+    }
   }
 
-  private tellAway({ energy, atoms, acids, material, from }: AwayStory): void {
-    const { player } = this.world
+  /** First the creature as the player left it, then everything that joined it, one after another. */
+  private playAway(before: Save, { atoms, acids, from }: AwayStory, hours: number): void {
+    const grown = this.world.player
+    const wasChain = chainOf(before).length
+    const note = texts.joinedAway(atoms.length, acids.length, nameOfCreature(saveOf(this.world, 0)))
+    writeDown(this.diary, { title: texts.welcomeBack, note, at: Date.now() }, true)
+    this.keepDiary()
+    // It is safe before anybody sees it: the page may close in the middle of the story.
+    this.save()
+
+    const stage = createWorld(this.world.size, this.random)
+    restore(stage, before, this.random)
+    const { player } = stage
+    this.world.player = player
+    const { width, height } = this.world.size
+    for (const one of [player, grown]) {
+      Object.assign(one, {
+        x: width / 2,
+        fromX: width / 2,
+        y: height * 0.42,
+        fromY: height * 0.42,
+        vx: 0,
+        vy: 0,
+      })
+    }
+    this.hud.hide(true)
+    this.awayCard.open(hours, nameOfCreature(before), [
+      ...atoms.map((kind) => ({ sign: kind, colour: theme.atoms[kind] })),
+      ...acids.map((name) => ({ sign: '', colour: theme.acids[name] })),
+    ])
+    const steps: Step[] = [
+      ...atoms.map((kind) => ({ type: 'atom' as const, kind })),
+      ...acids.map((name) => ({ type: 'acid' as const, name })),
+    ]
+    let last = stageOf(from)
+    const onJoin = (step: Step, count: number): void => {
+      const isAtom = step.type === 'atom'
+      if (isAtom) {
+        const reaction = reactionOf(player.molecule, step.kind)
+        if (reaction) become(player, reaction.result)
+      } else extendChain(player, step.name)
+      const colour = isAtom ? theme.atoms[step.kind] : theme.acids[step.name]
+      const now = stageOf(player.molecule)
+      const isEnd = count === steps.length
+      this.joyView.celebrate(player.x, player.y, colour, now !== last || isEnd)
+      this.sound.play(isEnd ? 'newStage' : 'joined')
+      last = now
+      const name = isAtom
+        ? player.molecule.name
+        : texts.chainPart(wasChain + count - atoms.length, CHAIN.length)
+      const who = isAtom ? texts.atoms[step.kind] : texts.aminoAcids[step.name]
+      this.awayCard.join(count, name, texts.away.joined(who))
+      if (!isEnd) return
+      const isNew = now !== stageOf(from)
+      this.awayCard.end(isNew ? texts.newStage[now][0] : capital(nameOfCreature(saveOf(this.world, 0))), note)
+    }
+    this.replay.play(steps, onJoin, () => {
+      this.world.player = grown
+      this.awayCard.close()
+      this.hud.hide(false)
+      this.comeBack()
+    })
+  }
+
+  private tellAway({ energy, material }: AwayStory): void {
     const title = texts.welcomeBack
     if (material > 0) {
       const note = texts.ateAway(asAcids(material))
-      this.report({ sign: '+', colour: theme.whispers.good, title, note })
-      return
+      return this.report({ sign: '+', colour: theme.whispers.good, title, note })
     }
-    if (atoms.length + acids.length === 0) {
-      const grown = Math.floor(energy)
-      if (grown < 1) return
-      this.notices.bubble({ sign: '+', colour: theme.whispers.spark, title, note: texts.grownAway(grown) })
-      return
-    }
-    const now =
-      player.chain.length > 0 ? texts.chainPart(player.chain.length, CHAIN.length) : player.molecule.formula
-    const note = texts.joinedAway(atoms.length, acids.length, now)
-    this.report({ sign: '+', colour: theme.whispers.good, title, note })
-    const stage = stageOf(player.molecule)
-    if (stage === stageOf(from)) return
-    const [name, words] = texts.newStage[stage]
-    this.announce(name, words)
+    const grown = Math.floor(energy)
+    if (grown < 1) return
+    this.notices.bubble({ sign: '+', colour: theme.whispers.spark, title, note: texts.grownAway(grown) })
   }
 
   private load(save: Save): void {
     this.renew(save)
     this.savedAt = save.savedAt
     this.diary = storage.readDiary()
-    this.hud.showDiary(this.diary.isNew)
+    this.hud.showNews(this.diary.isNew)
   }
 
   private renew(save: Save): void {
@@ -451,6 +514,8 @@ export class Game {
   }
 
   private save(): void {
+    // The story shows the past; the present is saved already.
+    if (this.replay.isPlaying) return
     this.savedAt = Date.now()
     this.sinceSave = 0
     const isKept = storage.write(saveOf(this.world, this.savedAt))
@@ -524,21 +589,37 @@ export class Game {
     this.notices.bubble({ sign: '…', colour, title: texts.notSaved, note: texts.notSavedWhy })
   }
 
-  private openCreatures(): void {
+  /** `isJournal`: goes right to the journal of the present creature. */
+  private openHome(isJournal = false): void {
     if (this.intro || this.isReading) return
     const now = Date.now()
-    this.creaturesCard.open(saveOf(this.world, now), storage.readSleepers(), now)
+    const awake = { save: saveOf(this.world, now), diary: this.diary }
+    const all = { awake, sleepers: storage.readSleepers(), hasNews: this.diary.isNew, now }
+    if (isJournal) this.home.openJournal(all)
+    else this.home.open(all)
   }
 
-  private openOrganism(): void {
-    const { player } = this.world
-    if (!player.organism) return
-    const [kind = 'mitochondrion'] = mainKinds(allOrganelles(player))
-    const family = texts.families[player.organism.family]
-    this.organismCard.open(
-      player.organism.name,
-      texts.organismCard.note(family, texts.colourOf(texts.organelles[kind].name)),
-    )
+  private readJournal(): void {
+    this.diary.isNew = false
+    this.keepDiary()
+  }
+
+  /** The small picture on the button follows the creature. */
+  private showMe(): void {
+    const { molecule, chain, organelles, cell, organism } = this.world.player
+    const now = [
+      molecule.formula,
+      chain.length,
+      organelles.length,
+      organelles[0]?.look,
+      cell?.look,
+      cell?.others.length,
+      organism?.family,
+      organism?.seed,
+    ].join()
+    if (now === this.drawnMe) return
+    this.drawnMe = now
+    this.hud.showMe(pictureOf(saveOf(this.world, 0), false, 84))
   }
 
   private nameOrganism(name: string): void {
@@ -550,43 +631,32 @@ export class Game {
 
   /** The player reads, or a creature falls asleep; the world waits. */
   private get isReading(): boolean {
-    return (
-      this.help.isOpen ||
-      this.diaryCard.isOpen ||
-      this.organismCard.isOpen ||
-      this.creaturesCard.isOpen ||
-      this.sleepView.isPlaying
-    )
-  }
-
-  private openDiary(): void {
-    this.diary.isNew = false
-    this.keepDiary()
-    this.diaryCard.open(this.world.player.discovered, this.diary)
+    return this.help.isOpen || this.home.isOpen || this.sleepView.isPlaying || this.replay.isPlaying
   }
 
   private keepDiary(): void {
     storage.writeDiary(this.diary)
-    this.hud.showDiary(this.diary.isNew)
+    this.hud.showNews(this.diary.isNew)
   }
 
   /** News that the player can read again in the diary. */
   private report(news: Bubble, isNew = false): void {
     this.notices.bubble(news)
-    writeDown(this.diary, news, isNew)
+    writeDown(this.diary, { ...news, at: Date.now() }, isNew)
     this.keepDiary()
   }
 
   private announce(title: string, note: string): void {
     this.notices.moment(title, note)
-    writeDown(this.diary, { title, note }, true)
+    writeDown(this.diary, { title, note, at: Date.now() }, true)
     this.keepDiary()
   }
 
   private toggleSound(): void {
     this.sound.toggle()
     storage.writeSound(this.sound.on)
-    this.hud.showSound(this.sound.on)
+    this.home.showSound(this.sound.on)
+    this.hud.say(this.sound.on ? texts.soundIs.on : texts.soundIs.off)
   }
 
   private openHelp(): void {
@@ -596,11 +666,12 @@ export class Game {
   private changeMusic(): void {
     this.sound.changeMusic()
     storage.writeMusic(this.sound.track)
-    this.hud.showMusic(this.sound.track, true)
+    this.home.showMusic(this.sound.track)
+    this.hud.say(texts.music.names[this.sound.track ?? 'off'])
   }
 
   private togglePause(): void {
-    if (this.sleepView.isPlaying) return
+    if (this.sleepView.isPlaying || this.replay.isPlaying) return
     this.paused = !this.paused
     this.hud.showPause(this.paused)
   }
@@ -612,10 +683,14 @@ export class Game {
     if (target instanceof HTMLInputElement) return
     if (code === 'KeyS') return this.toggleSound()
     if (code === 'KeyM') return this.changeMusic()
+    if (this.replay.isPlaying && (code === 'Space' || code === 'Escape')) {
+      event.preventDefault()
+      return this.replay.skip()
+    }
     if (this.intro || this.isReading) return
-    if (code === 'KeyD') return this.openDiary()
+    if (code === 'KeyD') return this.openHome(true)
     if (code === 'KeyH') return this.openHelp()
-    if (code === 'KeyZ') return this.openCreatures()
+    if (code === 'KeyZ') return this.openHome()
     // A button with the focus gets the space bar itself.
     if (code !== 'Space' || target instanceof HTMLButtonElement) return
     event.preventDefault()
@@ -631,6 +706,11 @@ export class Game {
   private frame(elapsedMs: number): void {
     // On pause no time passes, but the picture still follows the size of the window.
     const seconds = this.paused || this.isReading ? 0 : toSeconds(elapsedMs)
+    // The story of the time away and a creature that wakes up move, but the world around them waits.
+    const isShow = this.replay.isPlaying || this.sleepView.isPlaying
+    const shownSeconds = isShow ? toSeconds(elapsedMs) : seconds
+    this.replay.update(shownSeconds, this.world.player)
+    if (this.replay.isPlaying) this.world.time += shownSeconds
     const between = this.clock.advance(seconds * this.speed, () =>
       stepWorld(this.world, this.lead, this.random),
     )
@@ -653,25 +733,28 @@ export class Game {
     const trial = player.attempt ?? player.bonding
     const tried = player.attempt?.atom ?? player.bonding?.partner ?? null
     const triedPlace = tried && placeBetween(tried, between)
-    this.water.update(time, seconds, this.shown, size)
+    this.water.update(time, shownSeconds, this.shown, size)
     this.sparksView.update(sparks.list, between)
     this.atomsView.update(atoms.list, between)
     this.moleculesView.update(molecules, between)
     const partner = triedPlace ?? (player.hook && placeBetween(player.hook.partner, between))
-    this.playerView.update(player, time, seconds, this.shown, isReady, partner)
+    this.playerView.update(player, time, shownSeconds, this.shown, isReady, partner)
     this.acidsView.update(acids, between, time)
     this.visitorsView.update(visitors, between, time)
-    this.cellView.update(player, time, seconds, this.shown)
-    this.organismView.update(player, time, seconds, this.shown)
-    this.strangersView.update(strangers, between, time, seconds, player)
-    this.organellesView.update(player, time, seconds, this.shown, size, triedPlace, this.cellView.first)
-    this.chainView.update(player, time, seconds, this.shown, triedPlace)
+    this.cellView.update(player, time, shownSeconds, this.shown)
+    this.organismView.update(player, time, shownSeconds, this.shown)
+    this.strangersView.update(strangers, between, time, shownSeconds, player)
+    this.organellesView.update(player, time, shownSeconds, this.shown, size, triedPlace, this.cellView.first)
+    this.chainView.update(player, time, shownSeconds, this.shown, triedPlace)
     this.sleepView.update(toSeconds(elapsedMs), this.shown, player.radius, this.creatureViews)
     this.showAim(between)
     this.aimView.showWaiting(texts.chance(trial?.chance ?? 0), triedPlace, tried?.radius ?? 0)
-    this.joyView.update(seconds, size)
-    this.whispers.update(seconds)
+    this.joyView.update(shownSeconds, size)
+    this.whispers.update(shownSeconds)
     this.hud.update(player, time, space.level)
+    this.showMe()
+    // The creature is on the screen of creatures now, not behind it.
+    for (const view of this.creatureViews) view.renderable = !this.home.isOpen
     this.showCard()
     this.sinceSave += elapsedMs
     if (this.sinceSave > SAVE_EVERY) this.save()
@@ -686,7 +769,7 @@ export class Game {
     else if (trial && trial !== this.heardTrial) this.sound.play('attempt')
     if (news.some((item) => item.type === 'joined' && item.isDiscovery)) this.sound.play('discovery')
     this.heardTrial = trial
-    this.sound.calm(this.paused || this.isReading)
+    this.sound.calm(this.paused || (this.isReading && !this.replay.isPlaying))
   }
 
   private tell(news: News): void {
@@ -1062,6 +1145,8 @@ export class Game {
     this.water.resize(this.world.size)
   }
 }
+
+const capital = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1)
 
 function placeBetween({ x, y, fromX, fromY }: Body, between: number): { x: number; y: number } {
   return { x: fromX + (x - fromX) * between, y: fromY + (y - fromY) * between }

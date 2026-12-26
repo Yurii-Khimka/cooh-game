@@ -1,6 +1,13 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — feat(hud): one button, one screen with all creatures, the story of the time away
+
+- The seven buttons in the water became one: a picture of the player's own creature. Pause is the space bar.
+- All creatures drift on one screen, which scrolls. It also has the new game, the settings and a journal of each creature. The diary is gone.
+- A notice shows who falls asleep before another creature or a new game begins.
+- After a long absence the player sees every part join, one after another.
+
 ## 2026-12-26 — feat(sleep): anabiosis and the page with all creatures
 
 - A creature can be put aside: it falls asleep in a shell, and the player begins a new one or wakes up another one.
