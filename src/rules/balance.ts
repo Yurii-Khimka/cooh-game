@@ -137,11 +137,12 @@ export const VISITORS = {
 
 /** The cell. Source: 06_ENERGY_MATH.md → The cell. */
 export const CELL = {
-  radius: 140,
   /** From three organelles to a cell, in seconds. */
   birthSeconds: 7,
-  /** Energy per second, on top of the organelles. */
+  /** Energy per second for each cell, on top of the organelles of the first one. */
   income: 1,
+  /** From one cell to two, in seconds. */
+  divisionSeconds: 8,
   strengthPerKind: 10,
   /** One amino acid is worth so many atoms of material. */
   atomsPerAcid: 10,
@@ -177,7 +178,9 @@ export const STRANGER = {
   topSpeed: 30,
   /** Seconds outside the screen; one time in some it leaves for good. */
   away: { from: 420, to: 1080 },
-  leaves: 0.15,
+  leaves: 0.5,
+  /** For a player with a cell: one comes from far away, on average after so many seconds. */
+  arrives: 6300,
   swallows: 0.5,
   holds: { from: 3.5, to: 6 },
   /** Seconds in which it does not touch the player again. */
@@ -187,4 +190,7 @@ export const STRANGER = {
   takes: { share: 0.2, mostSeconds: 300, halfDefence: 40, material: 5 },
   /** How often it also takes an amino acid of the chain or some material. */
   takesPart: 0.25,
+  /** Only when the player has two or three cells: it joins them after a touch, or keeps one of them. Defence makes the second smaller. */
+  joins: 0.08,
+  eats: 0.03,
 } as const

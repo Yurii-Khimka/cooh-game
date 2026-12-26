@@ -29,8 +29,9 @@ import {
   type Joined,
   type News,
 } from '../rules/player'
-import { createStranger } from '../rules/strangers'
-import { forecastFood, randomLook, strengthOf, type Food } from '../rules/cell'
+import { MOST_CELLS } from '../rules/cellShape'
+import { createStranger, joinPlayer } from '../rules/strangers'
+import { allOrganelles, copyNeeds, forecastFood, randomLook, strengthOf, type Food } from '../rules/cell'
 import { colourOfCell } from '../view/cellPicture'
 import { createOrganelle, ORGANELLE_OF, type Organelle } from '../rules/organelles'
 import { createRandom } from '../rules/random'
@@ -86,6 +87,8 @@ const DEAR: ReadonlySet<News['type']> = new Set([
   'organelleBorn',
   'organelleJoined',
   'cellBorn',
+  'divided',
+  'cellJoined',
   'copyReady',
   'released',
   'parted',
@@ -250,10 +253,11 @@ export class Game {
     }
   }
 
-  /** Three organelles at once, so the cell is born; then full energy. Not for players. */
+  /** Three organelles at once, so the cell is born; then everything for the next division. Not for players. */
   makeCell(): void {
     this.skipAhead()
     const { player } = this.world
+    if (player.cell) player.cell.copy = copyNeeds(player.cell)
     if (player.folding || player.cell) return
     while (player.organelles.length < ORGANELLE.most) {
       const acid = ACIDS[player.organelles.length] ?? 'glycine'
@@ -275,6 +279,17 @@ export class Game {
     }
     const [one] = strangers
     if (one && one.away > 0 && !player.caught) one.away = 0.01
+  }
+
+  /** Another cell joins at once. Not for players. */
+  joinStranger(): void {
+    const { strangers, player, news } = this.world
+    if (!player.cell || player.division || player.caught) return
+    this.callStranger()
+    const [one] = strangers
+    if (!one) return
+    if (one.x < 0) Object.assign(one, { x: player.x + 300, y: player.y })
+    joinPlayer(one, strangers, player, news)
   }
 
   /** As if the player comes back after a week. Not for players. */
@@ -504,9 +519,9 @@ export class Game {
     this.playerView.update(player, time, seconds, this.shown, isReady, partner)
     this.acidsView.update(acids, between, time)
     this.visitorsView.update(visitors, between, time)
-    this.cellView.update(player, time, this.shown)
+    this.cellView.update(player, time, seconds, this.shown)
     this.strangersView.update(strangers, between, time, seconds, player)
-    this.organellesView.update(player, time, seconds, this.shown, size, triedPlace)
+    this.organellesView.update(player, time, seconds, this.shown, size, triedPlace, this.cellView.first)
     this.chainView.update(player, time, seconds, this.shown, triedPlace)
     this.showAim(between)
     this.aimView.showWaiting(texts.chance(trial?.chance ?? 0), triedPlace, tried?.radius ?? 0)
@@ -579,10 +594,25 @@ export class Game {
       case 'organelleBorn':
         return this.tellOrganelle(news.organelle)
       case 'cellBorn': {
-        const { cell, organelles } = this.world.player
+        const { cell } = this.world.player
         this.joyView.celebrate(x, y, colourOfCell(cell?.look ?? 0), true)
         const [title, note] = texts.newStage.cell
-        return this.announce(title, `${note} · ${texts.strength(strengthOf(organelles))}`)
+        return this.announce(
+          title,
+          `${note} · ${texts.strength(strengthOf(allOrganelles(this.world.player)))}`,
+        )
+      }
+      case 'divided': {
+        const look = this.world.player.cell?.look ?? 0
+        this.joyView.celebrate(x, y, colourOfCell(look), true)
+        return this.announce(
+          texts.cellCount(news.count),
+          news.count < MOST_CELLS ? texts.divided : texts.allCells,
+        )
+      }
+      case 'cellJoined': {
+        this.joyView.celebrate(x, y, colourOfCell(news.look), true)
+        return this.announce(texts.cellJoined, texts.cellCount(news.count))
       }
       case 'ate':
         return this.sayAbove(texts.ate(asAcids(news.material)), theme.whispers.good)

@@ -1,5 +1,5 @@
 import { Container, Sprite } from 'pixi.js'
-import { CELL, ORGANELLE } from '../rules/balance'
+import { ORGANELLE } from '../rules/balance'
 import type { Size } from '../rules/motion'
 import { clusterShape, ORGANELLE_RADIUS, type Organelle } from '../rules/organelles'
 import type { Player } from '../rules/player'
@@ -26,7 +26,7 @@ export class OrganellesView extends Container {
   /** Where the last thing of a try was, from the middle of the player: an organelle that joined slides in from there. */
   private lastPartner: Point | null = null
 
-  /** `x` and `y`: the middle of the player on the screen. */
+  /** `x` and `y`: the middle of the player on the screen. `first`: its first cell, from there. */
   update(
     player: Player,
     time: number,
@@ -34,8 +34,9 @@ export class OrganellesView extends Container {
     { x, y }: Point,
     screen: Size,
     partner: Point | null,
+    first: Point & { radius: number },
   ): void {
-    const { organelles, folding, chain, cell, birth, radius } = player
+    const { organelles, folding, chain, cell, birth } = player
     const all = folding ? [...organelles, folding.organelle] : organelles
     this.removeGone(all)
     if (x < screen.width * 0.35) this.side = 1
@@ -43,13 +44,16 @@ export class OrganellesView extends Container {
 
     const settle = 1 - Math.exp(-seconds / theme.organelle.settleTime)
     const inCell = cell ?? birth
-    const cellRadius = cell ? radius : CELL.radius
+    const cellRadius = first.radius
     const inside = inCell && placesInCell(inCell.look, time)
     const size = inside ? (inside.size * cellRadius) / ORGANELLE_RADIUS : 1
     this.size += (size - this.size) * settle
     const isBeside = chain.length > 0
     const places = inside
-      ? inside.places.map((place) => ({ x: place.x * cellRadius, y: place.y * cellRadius }))
+      ? inside.places.map((place) => ({
+          x: first.x + place.x * cellRadius,
+          y: first.y + place.y * cellRadius,
+        }))
       : isBeside
         ? this.placesBeside(organelles.length, player.radius)
         : clusterShape(organelles.length).places

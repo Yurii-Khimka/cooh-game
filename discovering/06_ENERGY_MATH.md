@@ -176,7 +176,7 @@ In these games the space had its first amino acid after 1–1.5 hours, its first
 | What | Value |
 |---|---|
 | Material for a copy | 30 amino acids = 300 atoms |
-| Income | 1 per second, on top of the organelles |
+| Income | 1 per second for each cell, on top of the organelles of the first one |
 | Energy store | 45,600 (more with a vacuole) |
 | The cell knows the amino acid | chance × 1.5 |
 | Rest after a try without the player | 200–400 s |
@@ -194,14 +194,28 @@ In these games the space had its first amino acid after 1–1.5 hours, its first
 ### Other cells
 | What | Value |
 |---|---|
-| Outside the screen between two visits | 7–18 minutes; 15% leave for good |
+| Outside the screen between two visits | 7–18 minutes; half of them leave for good |
+| A new one from far away, when the player has a cell and there is none | about once in 105 minutes |
 | Speed when it follows the player | at most 30 px/s (a player who steers: about 104) |
 | Swallows after a touch | 50% |
 | Keeps | 20% of the energy, but at most 5 minutes of income, × 40 / (40 + defence) |
 | Also one amino acid of the chain, or half an amino acid of material | 25% |
+| Joins two or three cells after a touch | 8% |
+| Keeps one of two or three cells after it held the player | 3% × 40 / (40 + defence) |
 
 ### From cell to organism
-The first cell copies itself (D-42). *Proposed numbers, to be checked with a simulation when 1.16 is built:* one cell becomes two for the material of 3 organelles, two become four for the material of 6. Four cells make an organism. Together it is about **60 hours, or 20 days at 3 hours a day**.
+One cell becomes two for the material of 3 organelles (30 amino acids), two become four for the material of 6 (60). Three cells need 30. Four cells make an organism.
+
+**Check with the real rules** (bots, 2026-12-26, active play):
+| Way | Hours |
+|---|---|
+| Atom → cell | about 19 |
+| 1 → 2 cells | 12–16 |
+| 2 → 4 cells, nobody joins | about 20 |
+| 2 → 4 cells, another cell joins | 9–15 |
+| **All the way to four cells** | **about 45–55** |
+
+Untouched it is more than two times slower.
 
 ### Why not keep the prototype's numbers
 With 3 organelles they also give a typical player about 24 hours. But a player who catches no sparks needs 57 hours, almost four times more than one who catches them all (15.7). Income that grows with the creature makes the gap smaller (two times) and suits a calm game: you get stronger, not only quicker.

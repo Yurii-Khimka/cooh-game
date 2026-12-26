@@ -123,16 +123,26 @@ Three organelles pull together by themselves, and a membrane grows around them (
 
 Without the player the chances are the same, but there is a rest of 200–400 seconds after each try. While the game is closed the cell takes in at most 10 amino acids for each absence.
 
-When everything for a copy is there, the cell is ready to divide (1.27).
+## Division
+When there is enough material, **every cell becomes two**, by itself: 1 → 2 → 4. It takes 8 seconds: the cell gets longer, thin in the middle, and parts. The cells stay together and swim as one creature.
+
+- Each cell collects for its own copy: 30 amino acids for one cell, 60 for two. With three cells one more copy is enough, so 30.
+- A copy has the same look and the same organelles as its mother.
+- Each cell gives 1 energy per second. The special effects of organelles come only from the first cell.
+- Strength and the amino acids that the creature knows count the organelles of all its cells.
+- Four cells need no more material. Next: the organism.
 
 ## Other cells
-When the space has three organelles, they become a cell too. There is at most one, and it comes and goes.
+When the space has three organelles, they become a cell too. When the player has a cell, others also come from far away. There is at most one at a time, and it comes and goes, about once an hour.
 
 - It is big and slow. When it notices the player it turns slowly; a player who steers is always faster.
 - A touch ends inside in half of the cases. It holds the player for 3.5–6 seconds, then lets go.
 - It keeps a part of the energy. **Defence makes this part smaller.** One time in four it also keeps the last amino acid of the chain, or a little material.
-- **It never takes a finished organelle, and it never ends the game.**
-- A cell that joins the player's cells or eats one of them comes with division (1.27), when the player has at least two.
+- **It never takes a finished organelle from a single cell, and it never ends the game.**
+- **With two or three cells** two more things can happen, both rarely:
+  - after a touch it **joins** the player's cells. It keeps its look and brings its own organelles;
+  - after it held the player, it **keeps one cell**, the youngest. Then it takes no energy, and the material stays. Defence makes this chance smaller.
+- One cell alone is never eaten. Four cells hold together: nobody joins them or takes one.
 
 ## Pause
 The world stops. Pointing at anything shows its price, the chance and what it gives.

@@ -1,6 +1,6 @@
 import type { AcidName } from '../rules/acids'
 import { CELL, CHAIN, ORGANELLE } from '../rules/balance'
-import { COPY_NEEDS, strengthOf, type Cell } from '../rules/cell'
+import { allOrganelles, copyNeeds, strengthOf, type Cell } from '../rules/cell'
 import { nearestGoal } from '../rules/goals'
 import type { Stage } from '../rules/molecules'
 import { incomeFor, isAminoAcid, playerStage, storeFor, type Player } from '../rules/player'
@@ -113,7 +113,7 @@ export class Hud {
     }
     this.hint.classList.toggle('gone', time > HINT_TIME)
 
-    const now = `${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence} ${spaceLevel} ${player.cell?.copy ?? -1}`
+    const now = `${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence} ${spaceLevel} ${player.cell?.copy ?? -1} ${player.cell?.others.length ?? 0}`
     if (now === this.shownPlayer) return
     this.shownPlayer = now
     const income = texts.income(incomeFor(player))
@@ -164,19 +164,30 @@ export class Hud {
   }
 
   /** The scale of the copy: how much of the second cell is ready. */
-  private showCopy({ organelles }: Player, { look, copy }: Cell, spaceLevel: number): void {
-    const isReady = copy >= COPY_NEEDS
-    const [have, need] = [asAcids(copy), COPY_NEEDS / CELL.atomsPerAcid]
-    setText(this.goalName, `${texts.stages[4]} · ${texts.strength(strengthOf(organelles))}`)
-    setText(this.goalNote, isReady ? texts.copyDone : texts.copyNote(have, need))
+  private showCopy(player: Player, cell: Cell, spaceLevel: number): void {
+    const { look, copy, others } = cell
+    const needs = copyNeeds(cell)
+    const isReady = copy >= needs
+    const [have, need] = [asAcids(copy), needs / CELL.atomsPerAcid]
+    setText(
+      this.goalName,
+      `${texts.cellCount(1 + others.length)} · ${texts.strength(strengthOf(allOrganelles(player)))}`,
+    )
+    setText(
+      this.goalNote,
+      needs === 0 ? texts.allCellsNote : isReady ? texts.copyDone : texts.copyNote(have, need),
+    )
     this.slots.setAttribute('role', 'img')
     this.slots.setAttribute('aria-label', texts.copyNote(have, need))
-    const third = COPY_NEEDS / ORGANELLE.most
+    const third = needs / ORGANELLE.most
     this.slots.replaceChildren(
       ...Array.from({ length: ORGANELLE.most }, (_, i) => {
         const capsule = element('span', 'capsule part')
         capsule.style.setProperty('--colour', colourOfCell(look))
-        capsule.style.setProperty('--part', `${Math.min(1, Math.max(0, copy / third - i)) * 100}%`)
+        capsule.style.setProperty(
+          '--part',
+          `${Math.min(1, needs === 0 ? 1 : Math.max(0, copy / third - i)) * 100}%`,
+        )
         return capsule
       }),
     )

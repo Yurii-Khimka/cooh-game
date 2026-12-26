@@ -1,6 +1,12 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — feat(cell): the cell divides
+
+- With enough material every cell becomes two: 1 → 2 → 4. The cells live and swim as one creature.
+- With two or three cells another cell can join, or rarely keep one of them.
+- Other cells now also come from far away: before this they almost never had time to form.
+
 ## 2026-12-26 — feat(cell): three organelles become a cell
 
 - A membrane grows around three organelles, in one of ten looks. Things hold on to the membrane, then dive in or swim away; the cell knows its own amino acids better. It makes a copy of itself from them. Strength opens.

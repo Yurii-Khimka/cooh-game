@@ -1,7 +1,7 @@
 import { isAcidName, type AcidName } from './acids'
-import { readCell, type Cell } from './cell'
-import { createStranger, readStrangers, type Stranger } from './strangers'
-import { CHAIN, ORGANELLE, SPACE, VISITORS } from './balance'
+import { readBodies, readCell, type Cell } from './cell'
+import { createStranger, type Stranger } from './strangers'
+import { CHAIN, ORGANELLE, SPACE, STRANGER, VISITORS } from './balance'
 import { MOLECULE_TABLE } from './moleculeTable'
 import { readOrganelles, type Organelle } from './organelles'
 import { become, extendChain, fit } from './player'
@@ -62,7 +62,10 @@ export function saveOf(
     molecules: molecules.map(({ molecule: { formula } }) => formula),
     visitors: visitors.map(({ brings }) => brings),
     spaceLevel: space.level,
-    cell: player.cell && { ...player.cell },
+    cell: player.cell && {
+      ...player.cell,
+      others: player.cell.others.map(({ look, organelles: inside }) => ({ look, organelles: inside })),
+    },
     strangers: strangers.map(({ look, organelles: inside }) => ({ look, organelles: inside })),
   }
 }
@@ -115,7 +118,7 @@ export function readSave(data: unknown): Save | null {
     visitors: readVisitors(visitors),
     spaceLevel: isAmount(spaceLevel) ? Math.min(TOP_LEVEL, Math.floor(spaceLevel)) : 0,
     cell: finished.length === ORGANELLE.most ? readCell(cell) : null,
-    strangers: readStrangers(strangers),
+    strangers: readBodies(strangers, STRANGER.most),
   }
 }
 
@@ -133,7 +136,7 @@ export function restore(world: World, save: Save, random: Random): void {
     player.organelles = [...save.organelles]
     for (const name of save.chain) extendChain(player, name)
     if (save.cell) {
-      player.cell = { ...save.cell }
+      player.cell = { ...save.cell, others: [...save.cell.others] }
       player.chain = []
     }
     fit(player)

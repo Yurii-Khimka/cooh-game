@@ -49,6 +49,8 @@ function nameOf(news: News): MelodyName | null {
     case 'organelleBorn':
     case 'organelleJoined':
     case 'cellBorn':
+    case 'divided':
+    case 'cellJoined':
     case 'copyReady':
       return 'newStage'
     case 'acidJoined':
