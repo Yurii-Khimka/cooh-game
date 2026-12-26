@@ -17,3 +17,6 @@ _2026-12-26. Decisions: D-76, D-77._
 ## Not checked
 - The pace in a long real game with food, guests and hunting together.
 - Real frame rate on a real graphics card.
+
+## Owner's answer
+«Так, зливай» (2026-12-26).
