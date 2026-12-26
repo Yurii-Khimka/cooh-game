@@ -97,7 +97,7 @@ What lies on the membrane comes from the look of the cell: cilia, rays, lines, l
 **Rule for every form:** no shape that looks like an eye — no pointed oval with one round thing in the middle.
 
 ## Parameters
-**There are none for now** (D-47, D-48). Before this, every organism had 100 points of Energy, Strength, Defence, Regeneration and Evasion. The owner chose another way: energy decides. The new rules are for v0.2: `09_OPEN_QUESTIONS.md` → Q-15.
+**There are none for now** (D-47, D-48). Before this, every organism had 100 points of Energy, Strength, Defence, Regeneration and Evasion. The owner chose another way: energy decides. The rules: `03_MECHANICS.md` → *Meetings with other organisms*.
 
 ## What is saved (genome)
 Now: form · seed · generator version · name, and the whole creature with its four cells and its diary.

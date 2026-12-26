@@ -105,6 +105,23 @@ export const theme = {
     sway: { angle: 0.12, speed: 0.17 },
   },
   evolution: { gold: '#FFD58F' },
+  /** The glow shows the energy of a guest. */
+  guest: {
+    glow: '#FFD58F',
+    reach: 2.1,
+    alpha: { from: 0.1, to: 0.75 },
+    whiskers: {
+      count: 7,
+      /** Seconds that one lives. */
+      life: 2.4,
+      /** How deep it goes into a body, how wide they stand, and how much it bends, in pixels. */
+      inside: 20,
+      spread: 36,
+      bend: 5,
+      widths: [2.4, 1.5, 3],
+      alpha: 0.75,
+    },
+  },
   /** A rare form that the player does not have yet: a dark shape in the water. */
   rare: { seed: 11, shadow: { main: '#3C7D94', deep: '#1E5870', cover: 'rgb(18 62 82 / 80%)' } },
   /** Molecules in the water and everything about meeting them. */

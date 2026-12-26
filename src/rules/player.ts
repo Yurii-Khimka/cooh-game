@@ -127,6 +127,11 @@ export type News =
   | { type: 'ate'; x: number; y: number; material: number; isBig: boolean }
   | { type: 'fed'; x: number; y: number; energy: number; extra: number; isBig: boolean; isLoved: boolean }
   | { type: 'ateCell'; energy: number; isOwn: boolean }
+  | { type: 'guestHolds' }
+  | { type: 'guestStays' }
+  | { type: 'guestGave'; energy: number; extra: number }
+  | { type: 'guestTook'; energy: number }
+  | { type: 'guestLeft'; isPushed: boolean }
   | { type: 'refused'; x: number; y: number; isBig: boolean }
   | { type: 'foodTooDear'; x: number; y: number; energy: number }
   | { type: 'copyReady' }

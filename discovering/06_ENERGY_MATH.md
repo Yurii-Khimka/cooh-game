@@ -205,6 +205,29 @@ In these games the space had its first amino acid after 1–1.5 hours, its first
 | A quarter of an hour a day | 3 | 6 | 9 |
 | An hour a day | 3 | not reached by the bots; calculated 7 | – |
 
+### Meetings
+| What | Value |
+|---|---|
+| A guest comes | 15 min on average, by pure luck, and 90 s of rest after the last one: about 3 in an hour |
+| Its energy | 40–120% of the store of a usual organism with as many changes as the player's |
+| Chance of the player | own² / (own² + guest²), from 20% to 80% |
+| The player gets | 6 min of income |
+| The guest takes at once | 4 min of income, never more than 10% of the energy; *Lose less* makes it smaller |
+| It stays | 2–4 min and takes half of the income; *Lose less* makes it smaller |
+| A new try | after 30 s |
+| Light holds the two together | 4–6 s, they almost touch |
+| Speed of a guest | 36 px/s at most (a player who steers: about 104) |
+
+**Check with the real rules** (bots, 2026-12-26, 8 hours each, all energy in an hour):
+
+| Player | Without guests | With guests |
+|---|---|---|
+| Active, full store (3 games) | 36,100 | 36,800 |
+| Without steering, full store (3 games) | 26,800 | 27,700 |
+| Active, the store at 40% (2 games) | 36,000 | 33,500 |
+
+The first two differences are smaller than the difference between two games.
+
 ### The big world
 | What | Value |
 |---|---|

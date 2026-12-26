@@ -3,4 +3,4 @@ _Updated: 2026-12-26_
 
 No active tasks.
 
-**Next:** 2.3 meetings with other organisms (Q-15).
+**Next:** to choose with the owner: what is left of v0.2 (`docs/roadmap.md`).

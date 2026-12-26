@@ -68,7 +68,7 @@ No server is needed (D-67).
 - [x] **2.1 Rules and look of evolution** (Game Designer) — `docs/plans/evolution.md`, D-68, D-71. Approved 2026-12-26.
 - [x] **2.1a More kinds of amino acids, and one size for everything big** (Game Designer → Developer) — D-72, D-73. Merged 2026-12-26.
 - [x] **2.2 Evolution in the game** (Developer) — D-68, D-74. Merged 2026-12-26.
-- [ ] **2.3 Meetings with other organisms, led by the game** (Game Designer → Developer) — Q-15.
+- [x] **2.3 Meetings with other organisms, led by the game** (Game Designer → Developer) — D-75. Merged 2026-12-26.
 
 ## Phase 3 — v0.3: real players
 A server, sign-up (1.18), meetings between organisms of real players, then the donate button (1.21).
@@ -85,6 +85,6 @@ The Planner takes these when a task needs them.
 - **B-2 Design of the organelle stage, then the cell, then the organism** (Game Designer) — the look is in 1.22, the types of organelle are in D-38. Left: the cell and the organism.
 - **B-3 Energy balance table** (Game Designer) — *Q-03.* The way to the first cell is calculated (`discovering/06_ENERGY_MATH.md`, D-18). Left: meetings.
 - **B-4 Softer outline of the amino acid** (Game Designer) — a blurred shape in place of the clear frame. An experiment, the owner has not decided. *Q-12.*
-- **B-5 The life of an organism** (Game Designer, for v0.2) — «Щоб організм – це був продовження гри.» The first idea had branches of attack and defence; the owner then chose evolution and energy instead of fights: D-48, Q-15.
+- **B-5 The life of an organism** (Game Designer, for v0.2) — «Щоб організм – це був продовження гри.» The first idea had branches of attack and defence; the owner then chose evolution and energy instead of fights: D-48, D-75.
   - Left from the first idea: something that quietly takes energy from another organism. *Against X-01 (no viruses): the owner must decide before anybody builds it.*
 - **B-6 Very rare organisms** (Game Designer) — «Дуже рідкі організми, які рідко кому випадають. Тоді у людей би з'явилася ідея спробувати виростити такий організм.» They come by luck or by a rare way of growing, never for money: donations give no advantage. Done (D-64). Merged 2026-12-26.

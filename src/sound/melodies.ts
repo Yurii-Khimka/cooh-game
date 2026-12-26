@@ -70,6 +70,13 @@ function nameOf(news: News): MelodyName | null {
       return news.isBig ? 'left' : null
     case 'ate':
       return news.isBig ? 'latched' : 'spark'
+    case 'guestGave':
+      return 'absorbed'
+    case 'guestStays':
+    case 'guestTook':
+    case 'guestLeft':
+      return 'left'
+    case 'guestHolds':
     case 'caught':
       return 'hooked'
     case 'released':

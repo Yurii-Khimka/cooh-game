@@ -3,7 +3,7 @@
 **There are no fights in v0.1.** They come later, between **organisms**. But the rules are laid down now, so that every organism already has the right parameters.
 
 
-> **Out of date since 2026-12-26 (D-48).** There will be no fights as such. Creatures meet, share the energy of one screen and push each other away; energy and luck decide. The new rules are not written yet: `09_OPEN_QUESTIONS.md` → Q-15. Do not build from this page.
+> **Out of date since 2026-12-26 (D-48).** There will be no fights as such. Creatures meet, share the energy of one screen and push each other away; energy and luck decide. The rules: `03_MECHANICS.md` → *Meetings with other organisms*. Do not build from this page.
 
 ## Decided
 - **Automatic.** The result comes from the **parameters plus luck**. The player does not attack, defend or press anything.

@@ -67,6 +67,25 @@ The drawings follow the real edge of the form. On a form with legs or threads th
 
 Numbers: `06_ENERGY_MATH.md` → *Evolution*.
 
+## Meetings with other organisms
+Only an organism meets them (D-48, D-75). The game leads the guests; real players come later (D-63). There are no fights: energy decides, always with luck.
+
+1. **A guest comes** about three times in an hour, at random moments: sometimes two soon one after another, sometimes nobody for an hour. Very rare forms never come. While the game is closed, nobody comes.
+2. **Its glow shows its energy:** a bright one is strong, a pale one is weak. An organism without a glow is a traveller and only swims by.
+3. **It is slower than a player who steers.** Swim away, and it swims on after a while. Swim to it, or stay, and the two almost touch, and thin whiskers of light hold them together for some seconds. They grow out and melt softly: nothing flashes. Then energy and luck decide.
+
+| Who | What happens |
+|---|---|
+| The player is stronger | The guest leaves some energy and swims away |
+| The guest is stronger | It always takes a part of the energy at once. Then it stays for 2–4 minutes and takes half of the light from the source |
+| The guest has the player's colour | It comes in peace, does not hold on and takes no energy. It swims near and takes half of the light. The player pushes it off the screen by steering at it; this always works |
+
+- While a guest takes the light, a stream of light goes to it, and the number *per second* shows the half. Food stays with the player.
+- The player can try again to send a stronger guest away. A second try gives and takes no energy; the guest only leaves or stays.
+- The organism never dies and never loses its changes or the energy for the next one.
+
+Numbers: `06_ENERGY_MATH.md` → *Meetings*.
+
 ## The big world
 The water on the screen is a small window into an endless world (D-70). Most of what is seen is atoms and molecules; the rest comes from time to time.
 
