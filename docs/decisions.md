@@ -226,6 +226,13 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Means:** no attack and no strength as parameters. The energy on a screen is limited and is shared with a guest. The two can hold on to each other, and one pushes the other away. More energy means a better chance, never 100%. Every thing has its own energy. A mutation gives more room for it. The player may choose one of three ways: collect faster, hold more, lose less.
 **Not decided:** the numbers and the exact rules (`09_OPEN_QUESTIONS.md` → Q-15). For v0.2.
 
+### D-49 · New look of divided cells and organisms — `CONFIRMED` 2026-12-26
+**Owner:** «Давай усі 14 використаємо, щоб вони рандомно з'являлися.» · «Ну, а ці, які зараз у грі, приберемо.» · «Якось поєднати, щоб логіка була. А дизайн сам взагалі топ.»
+**Means:** divided cells press against each other like bricks, stand like an embryo in a clear shell, or make a thread. The way they stand decides the group of the organism. Two long forms were added for the thread, as the owner asked.
+**Replaces:** the ten families of D-47 and the round cells of 1.17. The look of a single cell stays.
+**Our choice, not the owner's words:** an embryo always becomes a ball of life. The owner said it fits the jelly too.
+**Details:** `discovering/11_ORGANISMS.md` → *The look*, *Divided cells*
+
 ## Dropped
 
 ### X-01 · Viruses and immunity — dropped 2026-12-25 (start brief)

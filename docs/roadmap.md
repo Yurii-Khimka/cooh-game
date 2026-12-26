@@ -43,7 +43,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [x] **1.16 Cell** (Developer) — membrane, ten looks, random; absorbing; foreign cells in the space (D-42, D-44, D-45). Merged 2026-12-26.
 - [x] **1.27 Division** (Developer) — 1 → 2 → 4; another cell can join or keep one (D-42, D-46). Merged 2026-12-26.
 - [~] **1.17 Cell fights with NPCs** — cancelled 2026-12-25 (D-20)
-- [→] **1.24 Organism** (Developer) — seed, ten families, colour from the organelles, name, new creature (D-47). Waits for the owner.
+- [→] **1.24 Organism** (Developer) — sixteen forms, colour from the organelles, name, new creature (D-47, D-49). Waits for the owner.
 - [ ] **1.25 Collection** (Developer) — the owner also wants to keep an unfinished creature, begin a new one and come back to the old one. *Q-14.*
 
 ### D. Release

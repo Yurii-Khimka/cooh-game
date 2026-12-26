@@ -66,7 +66,11 @@ export function saveOf(
     spaceLevel: space.level,
     cell: player.cell && {
       ...player.cell,
-      others: player.cell.others.map(({ look, organelles: inside }) => ({ look, organelles: inside })),
+      others: player.cell.others.map(({ look, organelles: inside, isGuest }) => ({
+        look,
+        organelles: inside,
+        isGuest: isGuest === true,
+      })),
     },
     strangers: strangers.map(({ look, organelles: inside }) => ({ look, organelles: inside })),
     organism: player.organism && { ...player.organism },

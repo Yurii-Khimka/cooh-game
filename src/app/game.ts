@@ -36,7 +36,6 @@ import { allOrganelles, copyNeeds, forecastFood, randomLook, strengthOf, type Fo
 import { coloursOf } from '../view/creatureColours'
 import { OrganismView } from '../view/organismView'
 import { mainKinds } from '../rules/organism'
-import { formOf } from '../rules/organismForm'
 import { createOrganelle, ORGANELLE_OF, type Organelle } from '../rules/organelles'
 import { createRandom } from '../rules/random'
 import { restore, saveOf, type Save } from '../rules/save'
@@ -450,7 +449,7 @@ export class Game {
     const { player } = this.world
     if (!player.organism) return
     const [kind = 'mitochondrion'] = mainKinds(allOrganelles(player))
-    const family = texts.families[formOf(player.organism.seed).family]
+    const family = texts.families[player.organism.family]
     this.organismCard.open(
       player.organism.name,
       texts.organismCard.note(family, texts.colourOf(texts.organelles[kind].name)),
@@ -558,7 +557,7 @@ export class Game {
     this.acidsView.update(acids, between, time)
     this.visitorsView.update(visitors, between, time)
     this.cellView.update(player, time, seconds, this.shown)
-    this.organismView.update(player, time, this.shown)
+    this.organismView.update(player, time, seconds, this.shown)
     this.strangersView.update(strangers, between, time, seconds, player)
     this.organellesView.update(player, time, seconds, this.shown, size, triedPlace, this.cellView.first)
     this.chainView.update(player, time, seconds, this.shown, triedPlace)

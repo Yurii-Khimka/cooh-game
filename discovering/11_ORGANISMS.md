@@ -1,7 +1,7 @@
 # 11 — Organisms
 
 What a finished creature is, how it gets its look and its parameters, and where it is kept.
-Living example: `docs/research/concepts-v1/index.html` (the owner's copy: https://claude.ai/artifact/KGJmFtNwZfj29ayPMo15x6).
+Living examples: `docs/research/concepts-v2` (organisms and divided cells), `docs/research/concepts-v1` (organelles and single cells).
 
 ## Decided
 - Every organism is **random**. Ideally no two players have the same one.
@@ -20,9 +20,28 @@ Living example: `docs/research/concepts-v1/index.html` (the owner's copy: https:
 
 ## The look
 - **One number, the seed, makes the whole organism.** The same seed always gives the same look, so the database keeps only the seed and the version of the generator. A new generator never changes old organisms.
-- Ten families of form: **drop, flower, cloud, veil, star, ring, spiral, chain, coral, shell**. Inside a family the seed changes: number of lobes, stretch, twist, inner layers, threads, light dots, colours, slow turning.
-- **The colour says what it is made of** (D-47). The most common kind of organelle in all four cells gives it: mitochondrion blue, vacuole orange, ribosome violet, chloroplast green. If two are equal, the older one decides. The next kind colours the lines inside. A cell gets its colour in the same way, from its own organelles.
-- Always inside: **glowing cores** — the cells it is made of. Always four, each in the colour of its cell. Never two: two look like eyes.
+- **It is made of cells**, like real life under a microscope. It is soft, round and kind: no spikes, nothing sharp (D-49).
+- Sixteen forms in four groups. The seed changes the rest: size, number of cells, waves, turning.
+
+| Group | Forms | What it is |
+|---|---|---|
+| Mosaic | bean, flower, cloud, mushroom, drop, clover | cells side by side under a clear skin |
+| Long mosaic | caterpillar, sprout | the same, but long |
+| Ball of life | sphere, pear, pumpkin, ringlet | a clear ball of small cells that turns slowly |
+| Jelly | jellyfish, dandelion, slipper, starlet | a soft clear body around the cells |
+
+**The way the four cells stood decides the group**, and luck decides the form in it:
+
+| The four cells | The organism |
+|---|---|
+| another cell joined (and its copy too), however they stand | jelly |
+| bricks with the *pearl* look | jelly |
+| an embryo in a clear shell | ball of life |
+| a thread | long mosaic |
+| all other bricks | mosaic |
+
+- **The colour says what it is made of** (D-47). The most common kind of organelle in all four cells gives it: mitochondrion blue, vacuole orange, ribosome violet, chloroplast green. If two are equal, the older one decides. The second colour is a deeper one of the same kind. A cell gets its colour in the same way, from its own organelles.
+- Always inside: **the four first cells**, bigger than the others and warm gold. A cell that joined keeps its own colour. Never two lights alone: two look like eyes.
 - It is made of the same liquid glass as the atoms: light at the top left, bright edge, soft glow.
 
 ### Organelle
@@ -30,6 +49,15 @@ A soft glass capsule. Inside are always the ten amino acids of its chain, in the
 
 ### Cell
 A big soft body with a membrane and the player's three organelles floating inside. Ten variants: **drop** (approved first), cilia, amoeba, capsule, honeycomb, pearl, rays, lace, diatom, lantern.
+
+### Divided cells
+Two, three or four cells **press against each other and share their walls**, like under a microscope. There is no space between them (D-49). Each new cell gets one of three ways to stand, by luck:
+
+- **bricks** — a soft square; half of all cells;
+- **embryo** — a round group in a clear shell; a quarter;
+- **thread** — cells in a row; a quarter.
+
+What lies on the membrane comes from the look of the cell: cilia, rays, lines, layers of a pearl, or dots. A cell that joined keeps its own colour.
 
 **Each new organelle and each new cell gets a random variant of the ten.** The variant is only a look: it changes no numbers. It is saved with the creature.
 
@@ -39,5 +67,5 @@ A big soft body with a membrane and the player's three organelles floating insid
 **There are none for now** (D-47, D-48). Before this, every organism had 100 points of Energy, Strength, Defence, Regeneration and Evasion. The owner chose another way: energy decides. The new rules are for v0.2: `09_OPEN_QUESTIONS.md` → Q-15.
 
 ## What is saved (genome)
-Now: seed · generator version · name, and the whole creature with its four cells and its diary.
+Now: form · seed · generator version · name, and the whole creature with its four cells and its diary.
 Later, with a server: owner · sector · date of birth.

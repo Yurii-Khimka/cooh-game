@@ -1,430 +1,442 @@
-import type { Texture } from 'pixi.js'
-import type { OrganismForm } from '../rules/organismForm'
-import { createRandom } from '../rules/random'
-import { drawTexture, withAlpha } from './bubble'
-import type { Colours } from './creatureColours'
-import { theme } from './theme'
+import type { Family } from '../rules/organism'
+import { createRandom, type Random } from '../rules/random'
+import { withAlpha } from './bubble'
+import {
+  FULL,
+  middleOf,
+  outlineOf,
+  place,
+  settle,
+  soften,
+  split,
+  type Edge,
+  type Point,
+  type Site,
+  type Spot,
+} from './geometry'
+import { mix, paintBall, paintGlass, paintGlow, paintLine, paintShine } from './glass'
 
-type Point = readonly [x: number, y: number]
-/** How far the edge of a body of radius 1 is at an angle. */
-type Edge = (angle: number) => number
-
-const FULL = Math.PI * 2
-const CORES = 4
-/** The texture is drawn for this radius and then scaled a little. */
-export const ORGANISM_PICTURE_RADIUS = 170
-/** Threads and the glow reach this many radii. */
-export const ORGANISM_REACH = 1.75
-
-/** Everything is drawn for a body of radius 1. */
-interface Brush {
-  ctx: CanvasRenderingContext2D
-  form: OrganismForm
+/** The forms are soft and round, made of real cells. No eyes, no spikes. Source: discovering/11_ORGANISMS.md → The look. */
+export interface OrganismColours {
   main: string
-  second: string
+  deep: string
+  /** The colours of the four first cells; null: warm gold. */
+  mothers: readonly (string | null)[]
+}
+/** Paints the organism with a radius of about 1. */
+export type OrganismPainter = (ctx: CanvasRenderingContext2D, colours: OrganismColours, time: number) => void
+
+/** The painter reaches this far from the middle. */
+export const PAINTER_REACH = 1.5
+
+const WARM = '#FFD39A'
+const LIGHT = '#FFE2A8'
+const NUCLEUS = '#FFD58F'
+const ZERO: Spot = { x: 0, y: 0 }
+const spot = ([x, y]: Point): Spot => ({ x, y })
+
+/** The same seed always gives the same body. */
+export function createPainter(family: Family, seed: number): OrganismPainter {
+  const random = createRandom(seed)
+  switch (family) {
+    case 'sphere':
+    case 'pear':
+    case 'pumpkin':
+    case 'ringlet':
+      return createBall(family, random)
+    case 'jellyfish':
+    case 'dandelion':
+    case 'slipper':
+    case 'starlet':
+      return createJelly(family, random)
+    default:
+      return createMosaic(MOSAICS[family], random)
+  }
 }
 
-export interface OrganismPicture {
-  texture: Texture
-  /** Where the four cells shine, for a body of radius 1. */
-  cores: readonly Point[]
+type Puff = readonly [x: number, y: number, radius: number]
+const around = (count: number, distance: number, radius: number, turn: number): Puff[] =>
+  Array.from({ length: count }, (_, i) => [...place((i / count) * FULL + turn, distance), radius])
+
+/** Round balls that melt into one body, seen from the middle. */
+const puffs =
+  (list: readonly Puff[], melt = 9): Edge =>
+  (z) => {
+    let sum = 0
+    for (const [x, y, radius] of list) {
+      const far = Math.hypot(x, y)
+      const angle = Math.atan2(y, x)
+      const inside = radius ** 2 - (far * Math.sin(z - angle)) ** 2
+      const reach = far * Math.cos(z - angle) + Math.sqrt(Math.max(0, inside))
+      if (inside > 0 && reach > 0) sum += Math.exp(melt * reach) * Math.min(1, (inside / radius ** 2) * 3)
+    }
+    return Math.log(sum + 1) / melt
+  }
+
+const bump = (z: number, at: number, width: number): number => Math.exp(-(((z - at) / width) ** 2))
+const TOP = Math.PI * 1.5
+
+const oval =
+  (wide: number, high: number, square: number): Edge =>
+  (z) =>
+    ((Math.abs(Math.cos(z)) / wide) ** square + (Math.abs(Math.sin(z)) / high) ** square) ** (-1 / square)
+
+interface MosaicForm {
+  cells: number
+  edge: Edge
+}
+const MOSAICS: Record<
+  'bean' | 'flower' | 'cloud' | 'mushroom' | 'drop' | 'clover' | 'caterpillar' | 'sprout',
+  MosaicForm
+> = {
+  bean: { cells: 26, edge: (z) => 0.86 * (1 + 0.1 * Math.cos(2 * z) - 0.22 * bump(z, TOP, 0.55)) },
+  flower: { cells: 31, edge: puffs([[0, 0, 0.55], ...around(5, 0.56, 0.36, -Math.PI / 2)]) },
+  cloud: {
+    cells: 28,
+    edge: puffs([
+      [0, 0.1, 0.6],
+      [-0.52, 0.16, 0.4],
+      [0.52, 0.18, 0.4],
+      [-0.2, -0.36, 0.42],
+      [0.32, -0.28, 0.38],
+    ]),
+  },
+  mushroom: {
+    cells: 27,
+    edge: puffs([
+      [0, -0.2, 0.62],
+      [-0.42, -0.12, 0.44],
+      [0.42, -0.12, 0.44],
+      [0, 0.42, 0.34],
+      [0, 0.58, 0.3],
+    ]),
+  },
+  drop: { cells: 24, edge: (z) => 0.78 * (1 + 0.36 * bump(z, TOP, 0.42) + 0.05 * Math.sin(z)) },
+  clover: { cells: 30, edge: puffs([[0, 0, 0.42], ...around(4, 0.48, 0.42, Math.PI / 4)]) },
+  caterpillar: {
+    cells: 28,
+    edge: puffs(
+      [
+        [0, -0.05, 0.46],
+        [-0.42, 0.03, 0.43],
+        [0.42, 0.03, 0.43],
+        [-0.8, 0.08, 0.36],
+        [0.8, 0.08, 0.36],
+      ],
+      14,
+    ),
+  },
+  sprout: { cells: 26, edge: (z) => oval(1.16, 0.48, 2.6)(z) * (1 + 0.08 * Math.sin(2 * z + 0.5)) },
 }
 
-/** The body without its cores: they move by themselves. The caller owns the texture. */
-export function drawOrganism(form: OrganismForm, [main, second]: Colours): OrganismPicture {
-  const r = ORGANISM_PICTURE_RADIUS
-  const half = Math.ceil(r * ORGANISM_REACH)
-  let cores: readonly Point[] = []
-  const texture = drawTexture(half * 2, half * 2, 2, (ctx) => {
-    ctx.translate(half, half)
-    // A form with long threads has a smaller body, so all of it has room.
-    const size = r * (form.threads.count > 0 && isRound(form) ? 0.82 : 1)
-    ctx.scale(size, size)
-    ctx.lineCap = 'round'
-    ctx.lineJoin = 'round'
-    const brush: Brush = { ctx, form, main, second }
-    paintHalo(ctx, 0, 0, 1, main, 0.26)
-    paintHalo(ctx, 0, 0, 0.6, main, 0.2)
-    cores = PAINTERS[form.family](brush).map(([x, y]) => [(x * size) / r, (y * size) / r])
+/** A clear skin, and under it cells that press against each other. Four big ones are the first cells. */
+function createMosaic({ cells, edge }: MosaicForm, random: Random): OrganismPainter {
+  // Every body is a little different, and so are the cells in it.
+  const [size, turn, second, other] = [0.05 * random(), random() * FULL, 0.035 * random(), random() * FULL]
+  const own: Edge = (z) => edge(z) * (1 + size * Math.sin(2 * z + turn) + second * Math.sin(3 * z + other))
+  const count = cells - 3 + Math.floor(random() * 7)
+  const sites = settle(outlineOf(own, 140), count, random).map((site) => ({
+    ...site,
+    tint: random() * 0.8,
+    phase: random() * FULL,
+  }))
+  return (ctx, { main, deep, mothers }, time) => {
+    const live: Edge = (z) =>
+      own(z) * (1 + 0.014 * Math.sin(3 * z + time * 0.8) + 0.012 * Math.sin(2 * z - time * 0.6))
+    paintGlow(ctx, ZERO, 1.3, main, 0.26)
+    const skin = outlineOf((z) => live(z) + 0.085, 120)
+    paintGlass(ctx, skin, ZERO, 1, main, { fill: 0.5, line: 0.011, edge: 0.75 })
+    const moved = sites.map((site): Site & { tint: number; phase: number } => ({
+      ...site,
+      x: site.x + 0.012 * Math.sin(time * 0.7 + site.phase),
+      y: site.y + 0.012 * Math.cos(time * 0.6 + site.phase),
+    }))
+    split(outlineOf(live, 140), moved, 0.016).forEach((part, i) => {
+      const site = moved[i]
+      const isMother = i < mothers.length
+      const points = soften(part, isMother ? 0.06 : 0.04, 56)
+      if (!site || points.length === 0) return
+      const middle = middleOf(points)
+      const { radius } = middle
+      const colour = isMother ? (mothers[i] ?? mix(WARM, main, 0.12)) : mix(main, deep, site.tint)
+      paintGlass(ctx, points, middle, radius * 1.2, colour, { fill: 1.45, line: 0.009, edge: 0.85 })
+      const shine = 0.85 + 0.15 * Math.sin(time * 0.9 + site.phase)
+      if (isMother) paintGlow(ctx, middle, radius * 1.3, LIGHT, 0.4 * shine)
+      const nucleus = isMother ? NUCLEUS : mix(colour, '#FFFFFF', 0.3)
+      paintBall(ctx, middle, radius * (isMother ? 0.36 : 0.27) * shine, nucleus, isMother ? 1 : 0.7)
+    })
+    paintShine(ctx, skin, ZERO, 0.7, 0.965)
+  }
+}
+
+type Deep = readonly [x: number, y: number, z: number]
+const GOLDEN = Math.PI * (3 - Math.sqrt(5))
+
+/** Points that lie evenly on a ball. */
+const onBall = (count: number, form: (point: Deep) => Deep): Deep[] =>
+  Array.from({ length: count }, (_, i) => {
+    const y = 1 - ((i + 0.5) / count) * 2
+    const r = Math.sqrt(1 - y * y)
+    return form([Math.cos(i * GOLDEN) * r, y, Math.sin(i * GOLDEN) * r])
   })
-  return { texture, cores }
-}
 
-const isRound = ({ family }: OrganismForm): boolean => PAINTERS[family] === paintRound
-
-const PAINTERS: Record<OrganismForm['family'], (brush: Brush) => Point[]> = {
-  drop: paintRound,
-  flower: paintRound,
-  cloud: paintRound,
-  veil: paintRound,
-  star: paintRound,
-  ring: paintRing,
-  spiral: paintSpiral,
-  chain: paintChain,
-  coral: paintCoral,
-  shell: paintShell,
-}
-
-function edgeOf({ family, lobes, phases, sizes, puffs, stretch }: OrganismForm): Edge {
-  const [a = 0, b = 0, c = 0, d = 0] = phases
-  const [big = 0, small = 0, third = 0] = sizes
-  const wave: Edge = (z) => 0.02 * Math.sin(3 * z + a) + 0.016 * Math.sin(5 * z + b)
-  const shape: Edge = (z) => {
-    switch (family) {
-      case 'flower':
-        return 0.62 + 0.36 * (0.5 + 0.5 * Math.cos(lobes * z)) ** (0.45 + big * 0.7)
-      case 'star':
-        return 0.5 + 0.46 * (0.5 + 0.5 * Math.cos(lobes * z)) ** (2 + small * 3)
-      case 'veil': {
-        const down = Math.max(0, Math.sin(z))
-        return 0.72 + 0.1 * third - 0.2 * down ** 2 + 0.1 * Math.abs(Math.sin(z * lobes)) * down
+function ballForm(
+  family: 'sphere' | 'pear' | 'pumpkin' | 'ringlet',
+  random: Random,
+): { points: Deep[]; inside: Puff[]; tilt: number } {
+  const many = (from: number): number => from - 12 + Math.floor(random() * 25)
+  const turn = random() * FULL
+  switch (family) {
+    case 'sphere':
+      return {
+        points: onBall(many(110), ([x, y, z]) => [x * 0.9, y * 0.9, z * 0.9]),
+        inside: around(4, 0.36, 0.2, turn),
+        tilt: 0.35,
       }
-      case 'cloud': {
-        // Round parts that melt into one another.
-        let sum = Math.exp(9 * 0.5)
-        for (const { angle, distance, radius } of puffs) {
-          const inside = radius ** 2 - (distance * Math.sin(z - angle)) ** 2
-          const far = distance * Math.cos(z - angle) + Math.sqrt(Math.max(0, inside))
-          if (inside > 0 && far > 0) sum += Math.exp(9 * far) * Math.min(1, (inside / radius ** 2) * 2)
-        }
-        return (Math.log(sum) / 9) * 0.98
+    case 'pear':
+      return {
+        points: onBall(many(110), ([x, y, z]) => {
+          const wide = (0.66 + 0.2 * y - 0.05 * y * y) * 1.05
+          return [x * wide, y * 0.98, z * wide]
+        }),
+        inside: [
+          [0, -0.42, 0.15],
+          [-0.27, 0.16, 0.2],
+          [0.27, 0.2, 0.2],
+          [0, 0.56, 0.2],
+        ],
+        tilt: 0.35,
       }
-      default:
-        return (
-          0.82 * (1 + (0.1 + 0.13 * big) * Math.sin(2 * z + c) + (0.05 + 0.09 * small) * Math.sin(3 * z + d))
-        )
+    case 'pumpkin': {
+      const lobes = 5 + Math.floor(random() * 4)
+      return {
+        points: onBall(many(130), ([x, y, z]) => {
+          const wide = 0.95 * (1 + 0.09 * Math.cos(lobes * Math.atan2(z, x)))
+          return [x * wide, y * 0.74, z * wide]
+        }),
+        inside: around(4, 0.38, 0.19, turn).map(([x, y, r]) => [x * 1.15, y * 0.75, r]),
+        tilt: 0.35,
+      }
+    }
+    case 'ringlet': {
+      const count = many(150)
+      return {
+        points: Array.from({ length: count }, (_, i) => {
+          const r = 0.62 + 0.3 * Math.cos(i * GOLDEN)
+          const along = (i / count) * FULL
+          return [Math.cos(along) * r, 0.3 * Math.sin(i * GOLDEN), Math.sin(along) * r]
+        }),
+        inside: [],
+        tilt: 0.95,
+      }
     }
   }
-  const [wide, high] = [Math.min(1, stretch), Math.min(1, 1 / stretch)]
-  const isStretched = family !== 'cloud' && family !== 'star'
-  return (z) => {
-    const round = shape(z) + wave(z)
-    return isStretched ? round * Math.hypot(Math.cos(z) * wide, Math.sin(z) * high) : round
+}
+
+/** A clear ball of small cells that hold each other by thin threads. The four first cells are inside. */
+function createBall(family: 'sphere' | 'pear' | 'pumpkin' | 'ringlet', random: Random): OrganismPainter {
+  const { points, inside, tilt } = ballForm(family, random)
+  const links = points.flatMap((from, i) =>
+    points
+      .map((to, j) => ({ far: Math.hypot(from[0] - to[0], from[1] - to[1], from[2] - to[2]), j }))
+      .sort((a, b) => a.far - b.far)
+      .slice(1, 6)
+      .filter(({ j }) => j > i)
+      .map(({ j }): [number, number] => [i, j]),
+  )
+  // In a ring the four first cells are a part of the ring itself.
+  const quarter = Math.floor(points.length / 4)
+  const motherOf = (i: number): number =>
+    inside.length === 0 && i % quarter === 1 ? Math.floor(i / quarter) : -1
+  const [cosTilt, sinTilt] = [Math.cos(tilt), Math.sin(tilt)]
+
+  return (ctx, { main, deep, mothers }, time) => {
+    const [cos, sin] = [Math.cos(time * 0.22), Math.sin(time * 0.22)]
+    const breath = 1 + 0.015 * Math.sin(time * 0.9)
+    const seen = points.map(([x, y, z]): Deep => {
+      const turned = -x * sin + z * cos
+      return [
+        (x * cos + z * sin) * breath,
+        (y * cosTilt - turned * sinTilt) * breath,
+        (y * sinTilt + turned * cosTilt) * breath,
+      ]
+    })
+    const paintHalf = (isFront: boolean): void => {
+      for (const [i, j] of links) {
+        const [from, to] = [seen[i], seen[j]]
+        if (!from || !to) continue
+        const z = (from[2] + to[2]) / 2
+        if (z > 0 !== isFront) continue
+        const line: Point[] = [
+          [from[0], from[1]],
+          [to[0], to[1]],
+        ]
+        paintLine(ctx, line, withAlpha(main, 0.08 + 0.2 * Math.max(0, z + 0.4)), 0.008, true)
+      }
+      seen.forEach(([x, y, z], i) => {
+        if (z > 0 !== isFront) return
+        const near = (z + 1) / 2
+        const mother = motherOf(i)
+        if (mother >= 0 && mother < mothers.length) {
+          paintGlow(ctx, { x, y }, 0.26, LIGHT, 0.4 * near)
+          paintBall(ctx, { x, y }, 0.085 + 0.03 * near, mothers[mother] ?? WARM, 0.4 + 0.6 * near)
+        } else paintBall(ctx, { x, y }, 0.034 + 0.04 * near, mix(deep, main, near), 0.25 + 0.75 * near)
+      })
+    }
+
+    paintGlow(ctx, ZERO, 1.3, main, 0.26)
+    paintHalf(false)
+    inside.forEach(([homeX, homeY, r], i) => {
+      const x = homeX + 0.03 * Math.sin(time * 0.5 + i * 2)
+      const y = homeY + 0.03 * Math.cos(time * 0.45 + i)
+      paintGlow(ctx, { x, y }, r * 2, LIGHT, 0.28)
+      const edge = outlineOf((z) => r * (1 + 0.03 * Math.sin(3 * z + time + i)), 50)
+      const round = edge.map(([u, v]): Point => [u + x, v + y])
+      const colour = mothers[i] ?? mix(WARM, main, 0.15)
+      paintGlass(ctx, round, { x, y }, r, colour, { fill: 1.3, line: 0.01, edge: 0.9 })
+      for (let k = 0; k < 9; k++) {
+        const [u, v] =
+          k < 6 ? place((k / 6) * FULL + time * 0.2 + i, r * 0.62) : place((k / 3) * FULL + i, r * 0.24)
+        paintBall(ctx, { x: x + u, y: y + v }, r * 0.17, mix(colour, '#FFD9A0', 0.6), 0.8)
+      }
+    })
+    paintGlow(ctx, { x: -0.36, y: -0.4 }, 0.72, '#FFFFFF', inside.length ? 0.13 : 0.05)
+    paintHalf(true)
   }
 }
 
-const place = (angle: number, distance: number): Point => [
-  Math.cos(angle) * distance,
-  Math.sin(angle) * distance,
+type JellyName = 'jellyfish' | 'dandelion' | 'slipper' | 'starlet'
+/** The body, and where the four cells are in it. */
+const JELLIES: Record<JellyName, { edge: Edge; cells: Puff }> = {
+  jellyfish: {
+    cells: [0, -0.24, 0.44],
+    edge: puffs([
+      [0, -0.2, 0.68],
+      [-0.32, -0.02, 0.5],
+      [0.32, -0.02, 0.5],
+    ]),
+  },
+  dandelion: { cells: [0, 0, 0.42], edge: () => 0.6 },
+  slipper: {
+    cells: [0, 0, 0.42],
+    edge: (z) => oval(0.98, 0.56, 2.3)(z) * (1 + 0.05 * Math.sin(2 * z + 0.6)),
+  },
+  starlet: { cells: [0, 0, 0.4], edge: puffs([[0, 0, 0.6], ...around(5, 0.6, 0.31, -Math.PI / 2)], 7) },
+}
+const FOUR: readonly Point[] = [
+  [-0.42, -0.32],
+  [-0.32, 0.42],
+  [0.32, -0.42],
+  [0.42, 0.32],
 ]
 
-function trace(ctx: CanvasRenderingContext2D, edge: Edge): void {
-  ctx.beginPath()
-  for (let i = 0; i < 180; i++) ctx.lineTo(...place((i / 180) * FULL, edge((i / 180) * FULL)))
-  ctx.closePath()
-}
-
-function stroke(ctx: CanvasRenderingContext2D, colour: string | CanvasGradient, width: number): void {
-  ctx.strokeStyle = colour
-  ctx.lineWidth = width
-  ctx.stroke()
-}
-
-/** Drop, flower, cloud, veil and star: one soft body with lines inside, sometimes with threads. */
-function paintRound(brush: Brush): Point[] {
-  const { ctx, form, main, second } = brush
-  const { layers, twist, dots, seed, phases, cores } = form
-  const edge = edgeOf(form)
-  paintThreads(brush, edge)
-
-  const glass = ctx.createRadialGradient(-0.35, -0.45, 0.05, 0, 0, 1.15)
-  glass.addColorStop(0, 'rgba(255, 255, 255, 0.42)')
-  glass.addColorStop(0.3, withAlpha(main, 0.46))
-  glass.addColorStop(0.75, withAlpha(main, 0.34))
-  glass.addColorStop(1, withAlpha(main, 0.2))
-  trace(ctx, edge)
-  ctx.fillStyle = glass
-  ctx.fill()
-  stroke(ctx, withAlpha(main, 0.9), 0.011)
-
-  for (let i = 1; i <= layers; i++) {
-    const colour = i % 2 ? second : main
-    trace(ctx, (z) => edge(z + twist * i * 0.4) * (1 - i / (layers + 1.4)))
-    ctx.fillStyle = withAlpha(main, 0.1)
-    ctx.fill()
-    stroke(ctx, withAlpha(colour, 0.42), 0.006)
-  }
-  const random = createRandom(seed + 99)
-  for (let i = 0; i < dots; i++) {
-    const angle = random() * FULL
-    paintDot(ctx, place(angle, edge(angle) * (0.45 + random() * 0.45)), random)
-  }
-  paintHalo(ctx, 0, 0, 0.16, '#FFE2A8', 0.55)
-  paintLight(ctx, edge, 0.88)
-  return Array.from({ length: CORES }, (_, i) => place((i / CORES) * FULL + (phases[0] ?? 0), cores))
-}
-
-function paintThreads({ ctx, form, main, second }: Brush, edge: Edge): void {
-  const { family, threads, phases } = form
-  const hangs = family === 'veil'
-  for (let i = 0; i < threads.count; i++) {
-    const angle = hangs
-      ? Math.PI * (0.16 + (0.68 * (i + 0.5)) / threads.count)
-      : (i / threads.count) * FULL + 0.2
-    const start = edge(angle) * 0.96
-    const long = threads.length * (0.65 + 0.35 * Math.sin(i * 2.4 + (phases[4] ?? 0)))
-    const [dx, dy] = hangs ? [0, 1] : place(angle, 1)
-    const [x, y] = place(angle, start)
-    let end: Point = [x, y]
-    ctx.beginPath()
-    for (let k = 0; k <= 18; k++) {
-      const part = k / 18
-      const swing = Math.sin(part * 5 + i) * 0.13 * part * (0.5 + threads.length * 0.5)
-      end = [x + dx * long * part - dy * swing, y + dy * long * part + dx * swing]
-      ctx.lineTo(...end)
+/** A soft clear body, and in it the four cells of the player. */
+function createJelly(name: JellyName, random: Random): OrganismPainter {
+  const { edge, cells } = JELLIES[name]
+  const [size, turn] = [0.05 * random(), random() * FULL]
+  const parts = random()
+  const long = 0.85 + random() * 0.3
+  const lights = 20 + Math.floor(random() * 12)
+  return (ctx, colours, time) => {
+    const { main, deep, mothers } = colours
+    const live: Edge = (z) =>
+      edge(z) *
+      (1 +
+        size * Math.sin(2 * z + turn) +
+        0.015 * Math.sin(3 * z + time * 0.8) +
+        0.02 * Math.sin(2 * z + time * 1.1))
+    const body = outlineOf(live, 150)
+    paintGlow(ctx, ZERO, 1.3, main, 0.26)
+    if (name === 'jellyfish') paintRibbons(ctx, colours, 5 + Math.floor(parts * 3), long, time)
+    if (name === 'dandelion') paintCrown(ctx, colours, 22 + Math.floor(parts * 12), long, time)
+    if (name === 'slipper') paintCilia(ctx, body, main, time)
+    paintGlass(ctx, body, ZERO, 0.95, main, { fill: 0.95, line: 0.014, edge: 0.9 })
+    for (let i = 0; i < lights; i++) {
+      const angle = (i / lights) * FULL
+      const point = spot(place(angle, live(angle) - 0.085))
+      paintBall(ctx, point, 0.026 + 0.012 * Math.sin(i * 2.1), mix(main, '#FFFFFF', 0.35), 0.75)
     }
-    const fade = ctx.createRadialGradient(0, 0, start * 0.7, 0, 0, start + long)
-    fade.addColorStop(0, withAlpha(main, 0.75))
-    fade.addColorStop(1, withAlpha(second, 0.12))
-    stroke(ctx, fade, 0.014)
-    ctx.beginPath()
-    ctx.arc(...end, 0.016, 0, FULL)
-    ctx.fillStyle = withAlpha(second, 0.85)
-    ctx.fill()
-  }
-}
 
-function paintRing({ ctx, form, main, second }: Brush): Point[] {
-  const { lobes, phases, sizes, twist, dots, seed } = form
-  const [a = 0, b = 0] = phases
-  const [big = 0, small = 0] = sizes
-  const wave: Edge = (z) => 0.03 * Math.sin(3 * z + a) + (0.02 + 0.06 * big) * Math.sin(lobes * z + b)
-  const outer: Edge = (z) => 0.86 + wave(z)
-  const inner: Edge = (z) => 0.36 + 0.1 * small + wave(z + 1) * 0.7
-  const between = (z: number, part: number): Point => place(z, inner(z) + (outer(z) - inner(z)) * part)
-
-  trace(ctx, outer)
-  for (let i = 0; i <= 180; i++) {
-    const angle = -(i / 180) * FULL
-    ctx[i ? 'lineTo' : 'moveTo'](...place(angle, inner(angle)))
-  }
-  ctx.closePath()
-  const glass = ctx.createRadialGradient(-0.3, -0.4, 0.1, 0, 0, 1)
-  glass.addColorStop(0, withAlpha(main, 0.6))
-  glass.addColorStop(1, withAlpha(main, 0.32))
-  ctx.fillStyle = glass
-  ctx.fill()
-  stroke(ctx, withAlpha(main, 0.9), 0.011)
-  for (let k = 1; k < 4; k++) {
-    trace(ctx, (z) => {
-      const from = inner(z + k * twist * 0.2)
-      return from + (outer(z) - from) * (k / 4)
+    const [x, y, r] = cells
+    paintGlow(ctx, { x, y }, r * 1.9, LIGHT, 0.35)
+    const round = outlineOf((z) => r * (1 + 0.02 * Math.sin(2 * z + time)), 90)
+    const sites = FOUR.map(([u, v], i): Site => ({
+      x: u * r + 0.008 * Math.sin(time + i),
+      y: v * r,
+      weight: 0,
+    }))
+    split(round, sites, 0.016).forEach((part, i) => {
+      const points = soften(part, 0.05, 60).map(([u, v]): Point => [u + x, v + y])
+      const middle = middleOf(points)
+      const { radius } = middle
+      const plain = i % 3 ? mix(main, '#FFFFFF', 0.15) : mix(WARM, main, 0.15)
+      const colour = mothers[i] ?? plain
+      paintGlass(ctx, points, middle, radius * 1.2, colour, { fill: 1.5, line: 0.011, edge: 0.9 })
+      paintBall(ctx, middle, radius * 0.38, NUCLEUS)
+      for (let k = 0; k < 3; k++) {
+        const [u, v] = place((k / 3) * FULL + i + time * 0.15, radius * 0.64)
+        const bead = mix(colour, deep, 0.15)
+        paintBall(ctx, { x: middle.x + u, y: middle.y + v }, radius * 0.13, mix(bead, '#FFFFFF', 0.4), 0.85)
+      }
     })
-    stroke(ctx, withAlpha(k % 2 ? second : main, 0.4), 0.006)
-  }
-  const random = createRandom(seed + 99)
-  for (let i = 0; i < 16 + dots; i++) {
-    paintDot(ctx, between(random() * FULL, 0.12 + random() * 0.76), random)
-  }
-  paintLight(ctx, outer, 0.93)
-  return Array.from({ length: CORES }, (_, i) => between((i / CORES) * FULL + 0.6, 0.5))
-}
-
-function paintSpiral(brush: Brush): Point[] {
-  const { form } = brush
-  const [big = 0] = form.sizes
-  const turns = 1.5 + big * 0.9
-  const at = (part: number): Point => place(part * FULL * turns + (form.phases[0] ?? 0), 0.08 + 0.76 * part)
-  const width = (part: number): number =>
-    (0.24 - 0.05 * turns) *
-    Math.sin(Math.PI * (0.12 + part * 0.86)) ** 0.6 *
-    (1 + 0.12 * Math.sin(part * form.lobes * 9))
-  paintTube(brush, at, width)
-  paintDotsAlong(brush, at, () => 0.06)
-  paintHalo(brush.ctx, 0, 0, 0.14, '#FFE2A8', 0.35)
-  return [0.35, 0.55, 0.74, 0.91].map(at)
-}
-
-function paintChain(brush: Brush): Point[] {
-  const { form } = brush
-  const [big = 0, small = 0] = form.sizes
-  const links = CORES + (form.lobes % 3)
-  const at = (part: number): Point => [
-    (part - 0.5) * 1.75,
-    Math.sin(part * (2 + big * 1.5) + (form.phases[1] ?? 0)) * 0.16,
-  ]
-  const width = (part: number): number =>
-    (0.1 + (0.11 + 0.05 * small) * Math.sin(part * Math.PI * links) ** 2) *
-    (0.75 + 0.4 * Math.sin(Math.PI * part)) *
-    Math.sqrt(Math.max(0, Math.min(1, part * 14, (1 - part) * 14)))
-  paintTube(brush, at, width)
-  paintDotsAlong(brush, at, (part) => width(part) * 0.75)
-  const first = Math.floor((links - CORES) / 2)
-  return Array.from({ length: CORES }, (_, i) => at((first + i + 0.5) / links))
-}
-
-/** A soft pipe along a line, with a second one inside. */
-function paintTube(brush: Brush, at: (part: number) => Point, width: (part: number) => number): void {
-  const { ctx, main, second } = brush
-  const outline = (share: number): void => {
-    const left: Point[] = []
-    const right: Point[] = []
-    for (let i = 0; i <= 140; i++) {
-      const part = i / 140
-      const [x, y] = at(part)
-      const [fromX, fromY] = at(Math.max(0, part - 0.007))
-      const [toX, toY] = at(Math.min(1, part + 0.007))
-      const angle = Math.atan2(toY - fromY, toX - fromX) + Math.PI / 2
-      const [dx, dy] = place(angle, width(part) * share)
-      left.push([x + dx, y + dy])
-      right.unshift([x - dx, y - dy])
-    }
-    ctx.beginPath()
-    for (const point of [...left, ...right]) ctx.lineTo(...point)
-    ctx.closePath()
-  }
-  const glass = ctx.createRadialGradient(-0.35, -0.45, 0.05, 0, 0, 1)
-  glass.addColorStop(0, withAlpha(main, 0.62))
-  glass.addColorStop(1, withAlpha(main, 0.38))
-  outline(1)
-  ctx.fillStyle = glass
-  ctx.fill()
-  stroke(ctx, withAlpha(main, 0.9), 0.011)
-  outline(0.5)
-  ctx.fillStyle = withAlpha(main, 0.2)
-  ctx.fill()
-  stroke(ctx, withAlpha(second, 0.45), 0.006)
-}
-
-function paintDotsAlong(
-  { ctx, form }: Brush,
-  at: (part: number) => Point,
-  far: (part: number) => number,
-): void {
-  const random = createRandom(form.seed + 99)
-  for (let i = 0; i < 16 + form.dots; i++) {
-    const part = random()
-    const [x, y] = at(part)
-    paintDot(ctx, [x, y + (random() * 2 - 1) * far(part)], random)
+    paintShine(ctx, body, ZERO, 0.7, 0.95)
   }
 }
 
-function paintCoral({ ctx, form, main, second }: Brush): Point[] {
-  const random = createRandom(form.seed + 5)
-  const ends: Point[] = []
-  // All branches are one outline, so the places where they meet cannot be seen.
-  const pipes: { from: Point; middle: Point; to: Point; width: number }[] = []
-  const branch = ([x, y]: Point, angle: number, long: number, width: number, depth: number): void => {
-    const turned = angle + (random() - 0.5) * 0.5
-    const [mx, my] = place((angle * 2 + turned) / 3, long * 0.5)
-    const [ex, ey] = place(turned, long)
-    const end: Point = [x + ex, y + ey]
-    pipes.push({ from: [x, y], middle: [x + mx, y + my], to: end, width })
-    if (depth === 2) {
-      ends.push(end)
-      return
-    }
-    branch(end, turned - 0.5 - random() * 0.3, long * 0.68, width * 0.68, depth + 1)
-    branch(end, turned + 0.5 + random() * 0.3, long * 0.68, width * 0.68, depth + 1)
-  }
-  const arms = 3 + (form.lobes % 3)
-  for (let i = 0; i < arms; i++) {
-    branch([0, 0], (i / arms) * FULL + (form.phases[0] ?? 0), 0.4, 0.16, 0)
-  }
-  const lines = (colour: string, extra: number): void => {
-    for (const { from, middle, to, width } of pipes) {
-      ctx.beginPath()
-      ctx.moveTo(...from)
-      ctx.quadraticCurveTo(...middle, ...to)
-      stroke(ctx, colour, width + extra)
-    }
-  }
-  lines(mix(main, '#FFFFFF', 0.15), 0.022)
-  lines(mix(main, theme.water.stops[1][1], 0.52), 0)
-  lines(withAlpha(second, 0.28), -0.06)
-  for (const [x, y] of ends) paintGlassBall(ctx, x, y, 0.058, second)
-  paintGlassBall(ctx, 0, 0, 0.27, main)
-  paintHalo(ctx, 0, 0, 0.14, '#FFE2A8', 0.35)
-  return Array.from({ length: CORES }, (_, i) => place((i / CORES) * FULL + 0.4, 0.135))
-}
-
-function paintShell({ ctx, form, main, second }: Brush): Point[] {
-  const { lobes, phases, sizes, seed, dots } = form
-  const layers = 5 + (lobes % 4)
-  const [, small = 0] = sizes
-  const edge: Edge = (z) =>
-    0.8 +
-    0.05 * Math.sin(2 * z + (phases[1] ?? 0)) +
-    (0.03 + 0.03 * small) * Math.cos((8 + lobes * 2) * z) * Math.max(0, -Math.sin(z))
-  for (let i = 0; i < layers; i++) {
-    const share = 1 - i / (layers + 0.6)
-    const colour = i % 2 ? second : main
-    ctx.save()
-    ctx.translate(0, 0.62 * (1 - share))
-    trace(ctx, (z) => edge(z) * share)
-    ctx.restore()
-    const glass = ctx.createRadialGradient(0, 0.5, 0.1, 0, 0, 1)
-    glass.addColorStop(0, 'rgba(255, 226, 168, 0.16)')
-    glass.addColorStop(1, withAlpha(main, 0.3))
-    ctx.fillStyle = glass
-    ctx.fill()
-    stroke(ctx, withAlpha(colour, 0.8), 0.011)
-  }
-  const random = createRandom(seed + 99)
-  for (let i = 0; i < 16 + dots; i++) {
-    const angle = random() * FULL
-    paintDot(ctx, place(angle, edge(angle) * 0.85 * random()), random)
-  }
-  paintLight(ctx, edge, 0.93)
-  return [0, 1, 2, 3].map((i) => [(i - 1.5) * 0.17, 0.4 - (i % 3 ? 0.1 : 0)])
-}
-
-function paintDot(ctx: CanvasRenderingContext2D, point: Point, random: () => number): void {
-  ctx.beginPath()
-  ctx.arc(...point, 0.007 + random() * 0.012, 0, FULL)
-  ctx.fillStyle = `rgba(255, 240, 210, ${0.25 + 0.45 * random()})`
-  ctx.fill()
-}
-
-function paintHalo(
+function paintRibbons(
   ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  radius: number,
-  colour: string,
-  alpha: number,
+  { main, deep }: OrganismColours,
+  count: number,
+  long: number,
+  time: number,
 ): void {
-  const reach = radius * ORGANISM_REACH
-  const halo = ctx.createRadialGradient(x, y, radius * 0.3, x, y, reach)
-  halo.addColorStop(0, withAlpha(colour, alpha))
-  halo.addColorStop(1, withAlpha(colour, 0))
-  ctx.fillStyle = halo
-  ctx.beginPath()
-  ctx.arc(x, y, reach, 0, FULL)
-  ctx.fill()
-}
-
-function paintGlassBall(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  radius: number,
-  colour: string,
-): void {
-  const glass = ctx.createRadialGradient(x - radius * 0.35, y - radius * 0.4, radius * 0.1, x, y, radius)
-  glass.addColorStop(0, 'rgba(255, 255, 255, 0.6)')
-  glass.addColorStop(0.4, withAlpha(colour, 0.6))
-  glass.addColorStop(1, withAlpha(colour, 0.3))
-  ctx.beginPath()
-  ctx.arc(x, y, radius, 0, FULL)
-  ctx.fillStyle = glass
-  ctx.fill()
-  stroke(ctx, withAlpha(colour, 0.85), 0.008)
-}
-
-/** The same light at the top left as on every bubble. */
-function paintLight(ctx: CanvasRenderingContext2D, edge: Edge, share: number): void {
-  ctx.beginPath()
-  for (let i = 0; i <= 14; i++) {
-    const angle = Math.PI * (1.12 + (i / 14) * 0.24)
-    ctx.lineTo(...place(angle, edge(angle) * share))
+  for (let i = 0; i < count; i++) {
+    const x = ((i + 0.5) / count - 0.5) * 1.26
+    const reach = (i % 2 ? 0.62 : 0.8) * long
+    const points = Array.from({ length: 22 }, (_, k): Point => {
+      const part = k / 21
+      return [x * (1 + part * 0.25) + Math.sin(part * 5 - time * 1.3 + i) * 0.07 * part, 0.32 + part * reach]
+    })
+    paintLine(ctx, points, withAlpha(i % 2 ? deep : main, 0.3), 0.1, true)
+    paintLine(ctx, points, withAlpha(main, 0.65), 0.02, true)
+    paintBall(ctx, spot(points.at(-1) ?? [0, 0]), 0.045, i % 2 ? '#FFD9A0' : main)
   }
-  stroke(ctx, 'rgba(255, 255, 255, 0.45)', 0.016)
 }
 
-/** `part` of the first colour, the rest is the second one. */
-function mix(one: string, two: string, part: number): string {
-  const channel = (colour: string, i: number): number =>
-    Number.parseInt(colour.slice(1 + i * 2, 3 + i * 2), 16)
-  return `rgb(${[0, 1, 2].map((i) => Math.round(channel(one, i) * part + channel(two, i) * (1 - part))).join(', ')})`
+function paintCrown(
+  ctx: CanvasRenderingContext2D,
+  { main, deep }: OrganismColours,
+  count: number,
+  long: number,
+  time: number,
+): void {
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * FULL + Math.sin(time * 0.8 + i * 0.7) * 0.05
+    const far = 0.58 + (0.32 + 0.07 * Math.sin(i * 2.3)) * long + 0.015 * Math.sin(time + i)
+    const end = place(angle + 0.03 * Math.sin(time + i), far)
+    paintLine(ctx, [place(angle, 0.58), end], withAlpha(main, 0.5), 0.014, true)
+    paintBall(ctx, spot(end), 0.052 + 0.012 * Math.sin(i * 1.7), i % 3 ? mix(main, deep, 0.3) : '#FFD9A0')
+  }
+}
+
+function paintCilia(
+  ctx: CanvasRenderingContext2D,
+  body: readonly Point[],
+  colour: string,
+  time: number,
+): void {
+  body.forEach(([x, y], i) => {
+    if (i % 3 !== 0) return
+    const [dx, dy] = place(Math.atan2(y, x) + 0.35 * Math.sin(time * 2.2 - i * 0.25), 0.12)
+    paintLine(
+      ctx,
+      [
+        [x, y],
+        [x + dx, y + dy],
+      ],
+      withAlpha(colour, 0.6),
+      0.013,
+      true,
+    )
+  })
 }

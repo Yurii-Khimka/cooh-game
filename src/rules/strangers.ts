@@ -164,7 +164,7 @@ export function joinPlayer(one: Stranger, strangers: Stranger[], player: Player,
   if (!cell || cell.others.length >= MOST_CELLS - 1) return
   strangers.splice(strangers.indexOf(one), 1)
   const { look, organelles } = one
-  cell.others.push({ look, organelles, from: { x: one.x - player.x, y: one.y - player.y } })
+  cell.others.push({ look, organelles, isGuest: true, from: { x: one.x - player.x, y: one.y - player.y } })
   fit(player)
   news.push({ type: 'cellJoined', organelles, count: 1 + cell.others.length })
 }

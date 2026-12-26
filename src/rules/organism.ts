@@ -1,13 +1,39 @@
 import { ORGANISM } from './balance'
+import type { Cell } from './cell'
 import { MOST_CELLS } from './cellShape'
 import type { Organelle, OrganelleKind } from './organelles'
 import { fit, isBusy, type News, type Player } from './player'
 import type { Random } from './random'
 import { STEP } from './time'
 
+/** Sixteen forms in three groups. Source: discovering/11_ORGANISMS.md → The look. */
+export const FAMILIES = {
+  /** Cells side by side, like a mosaic. */
+  mosaic: ['bean', 'flower', 'cloud', 'mushroom', 'drop', 'clover'],
+  /** The same, but long. */
+  long: ['caterpillar', 'sprout'],
+  /** A ball of small cells with young ones inside. */
+  ball: ['sphere', 'pear', 'pumpkin', 'ringlet'],
+  /** A soft clear body around the four cells. */
+  jelly: ['jellyfish', 'dandelion', 'slipper', 'starlet'],
+} as const
+export type Family = (typeof FAMILIES)[keyof typeof FAMILIES][number]
+
+/** The look of a pearl has lines inside: it becomes jelly too. */
+const PEARL = 5
+
+/** How the four cells stood decides the group; luck decides the form. */
+export function familyOf({ look, layout, others }: Cell, random: Random): Family {
+  const isJelly = others.some(({ isGuest }) => isGuest) || (layout === 'brick' && look === PEARL)
+  const group = isJelly ? 'jelly' : ({ brick: 'mosaic', embryo: 'ball', thread: 'long' } as const)[layout]
+  const forms = FAMILIES[group]
+  return forms[Math.floor(random() * forms.length)] ?? forms[0]
+}
+
 /** Four cells that became one body. Source: discovering/11_ORGANISMS.md. */
 export interface Organism {
-  /** One number makes the whole look. */
+  family: Family
+  /** One number makes everything else of the look. */
   seed: number
   /** Which generator drew it first: a new one never changes old organisms. */
   version: number
@@ -24,9 +50,9 @@ const SYLLABLES = [
   ['a', 's', 'ra', 'n', 'la', 'm', 'da', 'l'],
 ] as const
 
-export function createOrganism(random: Random): Organism {
+export function createOrganism(cell: Cell, random: Random): Organism {
   const name = SYLLABLES.map((part) => part[Math.floor(random() * part.length)] ?? '').join('')
-  return { seed: Math.floor(random() * SEEDS), version: GENERATOR, name }
+  return { family: familyOf(cell, random), seed: Math.floor(random() * SEEDS), version: GENERATOR, name }
 }
 
 /** Four cells wait until everything is calm, come closer and become one body. */
@@ -35,7 +61,7 @@ export function stepOrganism(player: Player, random: Random, news: News[]): void
   if (!cell || player.organism || cell.others.length < MOST_CELLS - 1) return
   if (!player.rising) {
     if (isBusy(player) || player.clinging.length > 0) return
-    player.rising = { organism: createOrganism(random), time: 0 }
+    player.rising = { organism: createOrganism(cell, random), time: 0 }
   }
   player.rising.time += STEP
   if (player.rising.time < ORGANISM.waits + ORGANISM.birthSeconds) return
@@ -64,10 +90,13 @@ export function cleanName(name: string): string | null {
 /** Checks data that comes from outside. */
 export function readOrganism(data: unknown): Organism | null {
   if (typeof data !== 'object' || data === null) return null
-  const { seed, version, name } = data as Record<string, unknown>
+  const { family, seed, version, name } = data as Record<string, unknown>
   if (!Number.isInteger(seed) || Number(seed) < 0 || version !== GENERATOR || typeof name !== 'string') {
     return null
   }
+  const form = Object.values(FAMILIES)
+    .flat()
+    .find((one) => one === family)
   const good = cleanName(name)
-  return good ? { seed: Number(seed), version, name: good } : null
+  return form && good ? { family: form, seed: Number(seed), version, name: good } : null
 }

@@ -2,7 +2,7 @@ import { isAcidName, type AcidName } from './acids'
 import { createAtom, type Atom, type AtomKind, type Atoms } from './atoms'
 import { BALANCE, CELL, CHAIN, ORGANELLE, ORGANISM } from './balance'
 import type { Partner, Plan } from './bonding'
-import { cellEdge, groupShape } from './cellShape'
+import { bodyOf, type CreatureBody, type Layout } from './cellShape'
 import type { Division } from './division'
 import type { Cell, Cling } from './cell'
 import type { Caught, Lost } from './strangers'
@@ -64,7 +64,7 @@ export interface Player extends Body {
   folding: { organelle: Organelle; time: number } | null
   bonding: Bonding | null
   /** Three organelles that become a cell now; `time` in seconds from the start. */
-  birth: { look: number; time: number } | null
+  birth: { look: number; layout: Layout; time: number } | null
   cell: Cell | null
   /** What holds on to the membrane of the cell now. */
   clinging: Cling[]
@@ -145,21 +145,9 @@ export function isBusy(player: Player): boolean {
 export const isHeld = ({ bonding, clinging }: Player, one: object): boolean =>
   bonding?.partner === one || clinging.some(({ food }) => food === one)
 
-/** The looks of all cells of the creature; the first one is the oldest. */
-export const looksOf = ({ look, others }: Cell): number[] => [look, ...others.map((other) => other.look)]
-
-/** The cell that is nearest to a point, and how far its membrane is. The point is given from the middle of the creature. */
-export function nearestCell(cell: Cell, x: number, y: number): { index: number; distance: number } {
-  const looks = looksOf(cell)
-  const { places, radius } = groupShape(looks)
-  let best = { index: 0, distance: Number.POSITIVE_INFINITY }
-  places.forEach((place, index) => {
-    const [dx, dy] = [x - place.x, y - place.y]
-    const distance = Math.hypot(dx, dy) - radius * cellEdge(looks[index] ?? 0, Math.atan2(dy, dx))
-    if (distance < best.distance) best = { index, distance }
-  })
-  return best
-}
+/** The body of the player's cells. */
+export const cellsBody = ({ look, layout, others }: Cell): CreatureBody =>
+  bodyOf(look, layout, 1 + others.length)
 
 /** Adds energy, but never more than the store can hold. Returns how much went in. */
 export function addEnergy(player: Player, energy: number): number {
@@ -189,7 +177,7 @@ export function fit(player: Player): void {
     return
   }
   if (cell) {
-    player.radius = groupShape(looksOf(cell)).reach
+    player.radius = cellsBody(cell).reach
     return
   }
   if (organelles.length > 0) {
@@ -245,7 +233,7 @@ export function distanceTo(player: Player, { x, y }: { x: number; y: number }): 
   const dy = y - player.y
   if (player.organism) return Math.hypot(dx, dy) - player.radius
   if (player.cell) {
-    return nearestCell(player.cell, dx, dy).distance
+    return Math.hypot(dx, dy) - cellsBody(player.cell).edge(Math.atan2(dy, dx))
   }
   if (player.chain.length < 2 || player.folding) return Math.hypot(dx, dy) - player.radius
   let least = Number.POSITIVE_INFINITY

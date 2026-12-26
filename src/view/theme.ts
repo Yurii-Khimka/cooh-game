@@ -68,23 +68,21 @@ export const theme = {
   organelle: {
     gap: 14,
     settleTime: 0.5,
+    settleInCell: 0.2,
     sway: { angle: 0.09, speed: 0.4 },
     breath: { size: 0.018, speed: 0.9 },
     kinds: { mitochondrion: '#8FE3F0', vacuole: '#F2B880', ribosome: '#B8A6F5', chloroplast: '#9BE0B0' },
-    /** The second colour of a creature that has only one kind. */
+    /** The second colour of a creature. */
     deepKinds: {
-      mitochondrion: '#62D2F0',
-      vacuole: '#FFC56B',
-      ribosome: '#A57BF0',
-      chloroplast: '#3FA99D',
+      mitochondrion: '#4FB9DE',
+      vacuole: '#F08F6A',
+      ribosome: '#8E7BEA',
+      chloroplast: '#4DBE93',
     },
   },
   cell: { speed: 0.8, size: 0.022, sway: { angle: 0.05, speed: 0.25 } },
   organism: {
-    breath: { size: 0.025, speed: 0.8 },
-    swing: { size: 0.075, speed: 0.9 },
     sway: { angle: 0.12, speed: 0.17 },
-    light: { size: 0.12, speed: 0.9 },
   },
   /** Molecules in the water and everything about meeting them. */
   meeting: { colour: '#B9A0F0' },

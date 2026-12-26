@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { ACIDS, type AcidName } from '../../src/rules/acids'
 import { CHAIN, ORGANELLE, ORGANISM, STRANGER } from '../../src/rules/balance'
-import { cleanName, mainKinds, readOrganism } from '../../src/rules/organism'
-import { FAMILIES, formOf } from '../../src/rules/organismForm'
+import type { Cell } from '../../src/rules/cell'
+import { LAYOUTS, type Layout } from '../../src/rules/cellShape'
+import { cleanName, FAMILIES, familyOf, mainKinds, readOrganism, type Family } from '../../src/rules/organism'
 import { createOrganelle, type Organelle } from '../../src/rules/organelles'
 import { become, fit, playerStage, storeFor } from '../../src/rules/player'
 import { createRandom } from '../../src/rules/random'
@@ -24,6 +25,7 @@ function creature(cells: number): World {
   player.organelles = three()
   player.cell = {
     look: 0,
+    layout: 'brick',
     copy: 0,
     others: Array.from({ length: cells - 1 }, () => ({ look: 1, organelles: three() })),
   }
@@ -92,29 +94,36 @@ describe('the save', () => {
 
   it('leaves out an organism without its four cells, and bad data', () => {
     const world = creature(2)
-    world.player.organism = { seed: 1, version: 1, name: 'Lara' }
+    world.player.organism = { family: 'bean', seed: 1, version: 1, name: 'Lara' }
     expect(readSave(JSON.parse(JSON.stringify(saveOf(world, 1))))?.organism).toBeNull()
-    expect(readOrganism({ seed: -1, version: 1, name: 'Lara' })).toBeNull()
-    expect(readOrganism({ seed: 1, version: 1, name: '  ' })).toBeNull()
-    expect(readOrganism({ seed: 1, version: 2, name: 'Lara' })).toBeNull()
+    expect(readOrganism({ family: 'bean', seed: -1, version: 1, name: 'Lara' })).toBeNull()
+    expect(readOrganism({ family: 'bean', seed: 1, version: 1, name: '  ' })).toBeNull()
+    expect(readOrganism({ family: 'bean', seed: 1, version: 2, name: 'Lara' })).toBeNull()
+    expect(readOrganism({ family: 'dragon', seed: 1, version: 1, name: 'Lara' })).toBeNull()
   })
 })
 
 describe('the look', () => {
-  it('the same seed gives the same form, another seed another one', () => {
-    expect(formOf(12345)).toEqual(formOf(12345))
-    expect(formOf(12345)).not.toEqual(formOf(12346))
+  const cellsOf = (layout: Layout, look = 0, isGuest = false): Cell => ({
+    look,
+    layout,
+    copy: 0,
+    others: [{ look, organelles: three(), isGuest }],
+  })
+  const formsOf = (cell: Cell): Set<Family> =>
+    new Set(Array.from({ length: 200 }, () => familyOf(cell, random)))
+
+  it('how the cells stood decides the group, and every form can come', () => {
+    expect(formsOf(cellsOf('brick'))).toEqual(new Set(FAMILIES.mosaic))
+    expect(formsOf(cellsOf('thread'))).toEqual(new Set(FAMILIES.long))
+    expect(formsOf(cellsOf('embryo'))).toEqual(new Set(FAMILIES.ball))
   })
 
-  it('all ten families come about equally often', () => {
-    const luck = createRandom(8)
-    const count = new Map<string, number>()
-    for (let i = 0; i < 5000; i++) {
-      const { family } = formOf(Math.floor(luck() * 2 ** 31))
-      count.set(family, (count.get(family) ?? 0) + 1)
+  it('a cell that joined or a pearl makes jelly', () => {
+    for (const layout of LAYOUTS) {
+      expect(formsOf(cellsOf(layout, 0, true))).toEqual(new Set(FAMILIES.jelly))
     }
-    expect(count.size).toBe(FAMILIES.length)
-    for (const many of count.values()) expect(many).toBeGreaterThan(400)
+    expect(formsOf(cellsOf('brick', 5))).toEqual(new Set(FAMILIES.jelly))
   })
 
   it('the most common organelle gives the colour; of two equal ones the older', () => {

@@ -10,7 +10,7 @@ Four cells become an organism (1.24, D-47).
 ## Steps
 1. The generator: one seed makes the form.
 2. The birth, the save, the name.
-3. The picture: ten families, four cores, colour from the organelles; the same rule of colour for cells.
+3. The picture: sixteen forms (D-49; first it was ten families), the four first cells inside, colour from the organelles; the same rule of colour for cells.
 4. The card with the name and "New creature"; the finished organism is kept.
 
 ## Do NOT
@@ -18,7 +18,7 @@ Four cells become an organism (1.24, D-47).
 - Build the page of the collection: it is 1.25.
 
 ## Verification
-- Unit tests, the browser check, a sheet with all ten families, pictures of the birth
+- Unit tests, the browser check, a sheet with all forms, pictures of the birth
 
 ## Branch
 The session's branch, pull request into `main`
