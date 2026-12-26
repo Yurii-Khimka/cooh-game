@@ -4,6 +4,7 @@ import { SecretDoor } from '../hud/secretDoor'
 import { choicesOf } from '../rules/choices'
 import { fillWater } from '../rules/fullWater'
 import { AwayCard } from '../hud/awayCard'
+import { Elsewhere } from '../hud/elsewhere'
 import { HomeScreen, nameOf as nameOfCreature, pictureOf, levelOf, toggleFullScreen } from '../hud/homeScreen'
 import { HelpCard } from '../hud/helpCard'
 import { lovesOf } from '../hud/loves'
@@ -80,7 +81,7 @@ import { Water } from '../view/water/water'
 import { Whispers } from '../view/whispers'
 import { Pointer } from './pointer'
 import { Replay, type Step } from './replay'
-import { storage } from './storage'
+import { SAVE_KEY, storage } from './storage'
 
 /** How many times faster the game runs in a test build after the F key. */
 const FAST_PLAY = 10
@@ -146,6 +147,18 @@ export class Game {
   ]
   private readonly joyView = new JoyView()
   private readonly whispers = new Whispers()
+  /** Everything that lives in the water. Behind an open screen only the water itself is seen. */
+  private readonly lifeViews = [
+    ...this.creatureViews,
+    this.sparksView,
+    this.atomsView,
+    this.moleculesView,
+    this.acidsView,
+    this.visitorsView,
+    this.strangersView,
+    this.aimView,
+    this.whispers,
+  ]
   private readonly darkness = new Darkness()
   private readonly sound = new Sound(storage.readSound(), storage.readMusic(), Math.random)
   private readonly hud: Hud
@@ -156,6 +169,7 @@ export class Game {
   private door: SecretDoor | null = null
   private readonly home: HomeScreen
   private readonly awayCard: AwayCard
+  private readonly elsewhere: Elsewhere
   private readonly replay = new Replay()
   /** What the small picture of the creature shows. */
   private drawnMe = ''
@@ -190,6 +204,7 @@ export class Game {
     this.notices = new Notices(parent)
     this.card = new PointCard(parent)
     this.awayCard = new AwayCard(parent, () => this.replay.skip())
+    this.elsewhere = new Elsewhere(parent, () => this.playHere())
     this.home = new HomeScreen(parent, {
       onNew: () => this.beginNew(),
       onStartAgain: () => this.startAgain(),
@@ -229,6 +244,10 @@ export class Game {
     // The browser stops the ticker by itself while the tab is hidden.
     pixi.ticker.add((ticker) => this.frame(ticker.elapsedMS))
     document.addEventListener('visibilitychange', () => (document.hidden ? this.save() : this.comeBack()))
+    window.addEventListener('storage', ({ key }) => {
+      if (key === SAVE_KEY) this.onOtherWindow()
+    })
+    window.addEventListener('focus', () => this.playHere())
     window.addEventListener('pagehide', () => {
       // A hidden page is already saved; a second save would lose the time it was hidden.
       if (!document.hidden) this.save()
@@ -247,7 +266,8 @@ export class Game {
       antialias: true,
       autoDensity: true,
       resolution: Math.min(2, window.devicePixelRatio || 1),
-      preference: 'webgl',
+      // Without a graphics card the page says so: the plain canvas of PixiJS cannot draw this water.
+      preference: ['webgl', 'webgpu'],
     })
     parent.append(pixi.canvas)
     const { width, height } = pixi.screen
@@ -416,6 +436,7 @@ export class Game {
   private comeBack(): void {
     // The story of the last absence goes on; what happened since then comes after it.
     if (this.replay.isPlaying) return
+    this.elsewhere.hide()
     const save = storage.read()
     const away = Date.now() - (save?.savedAt ?? this.savedAt)
     // At the start, or when the game went on in another tab.
@@ -520,12 +541,25 @@ export class Game {
 
   private save(): void {
     // The story shows the past; the present is saved already.
-    if (this.replay.isPlaying) return
+    if (this.replay.isPlaying || this.elsewhere.isShown) return
     this.savedAt = Date.now()
     this.sinceSave = 0
     const isKept = storage.write(saveOf(this.world, this.savedAt))
     if (!isKept && this.canSave) this.tellNotSaved()
     this.canSave = isKept
+  }
+
+  /** The game was saved in another window. Only one of them may play, or they would write over each other. */
+  private onOtherWindow(): void {
+    const save = storage.read()
+    if (!save || save.savedAt === this.savedAt || document.hidden || this.replay.isPlaying) return
+    if (!document.hasFocus()) this.elsewhere.show()
+    else if (!this.sleepView.isPlaying) this.load(save)
+  }
+
+  /** The player came to this window again: the game goes on here, from the last save. */
+  private playHere(): void {
+    if (this.elsewhere.isShown) this.comeBack()
   }
 
   /** A new creature. Nothing of the old one stays, on the screen or in the save. */
@@ -640,6 +674,7 @@ export class Game {
       this.door?.isOpen ||
       this.help.isOpen ||
       this.home.isOpen ||
+      this.elsewhere.isShown ||
       this.sleepView.isPlaying ||
       this.replay.isPlaying
     )
@@ -812,8 +847,8 @@ export class Game {
     this.whispers.update(shownSeconds)
     this.hud.update(player, time, space.level)
     this.showMe()
-    // The creature is on the screen of creatures now, not behind it.
-    for (const view of this.creatureViews) view.renderable = !this.home.isOpen && !this.help.isOpen
+    const isCovered = this.home.isOpen || this.help.isOpen || (this.door?.isOpen ?? false)
+    for (const view of this.lifeViews) view.renderable = !isCovered
     this.showCard()
     this.sinceSave += elapsedMs
     if (this.sinceSave > SAVE_EVERY) this.save()

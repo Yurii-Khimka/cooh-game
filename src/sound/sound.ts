@@ -1,7 +1,7 @@
 import type { Random } from '../rules/random'
 import { MELODIES, type Melody, type MelodyName } from './melodies'
 import { Music } from './music'
-import { nextMusic, type MusicChoice } from './tracks'
+import { nextMusic, SCORES, type MusicChoice } from './tracks'
 import { createWaterNoise } from './noise'
 
 /** Seconds between the starts of two notes. */
@@ -60,8 +60,9 @@ export class Sound {
   /** The next track, or no music. The sounds of the game stay as they are. */
   changeMusic(): void {
     this.choice = nextMusic(this.choice)
-    if (this.context) this.player?.change(this.choice)
-    else this.wake()
+    if (!this.context) return this.wake()
+    this.player?.change(this.choice)
+    if (this.water) fade(this.water.gain, this.waterLevel, this.context)
   }
 
   /** On pause the water is silent and the music is softer. */
@@ -69,8 +70,14 @@ export class Sound {
     if (isCalm === this.isCalm) return
     this.isCalm = isCalm
     if (!this.context) return
-    if (this.water) fade(this.water.gain, isCalm ? 0 : 1, this.context)
+    if (this.water) fade(this.water.gain, this.waterLevel, this.context)
     if (this.music) fade(this.music.gain, isCalm ? CALM_MUSIC : 1, this.context)
+  }
+
+  /** Silent on pause, and quieter under a light track. */
+  private get waterLevel(): number {
+    if (this.isCalm) return 0
+    return this.choice ? SCORES[this.choice].water : 1
   }
 
   play(name: MelodyName): void {
@@ -89,7 +96,7 @@ export class Sound {
       this.water.gain.value = 0
       this.water.connect(this.master)
       startWater(context, this.water)
-      fade(this.water.gain, this.isCalm ? 0 : 1, context)
+      fade(this.water.gain, this.waterLevel, context)
       this.music = context.createGain()
       this.music.gain.value = this.isCalm ? CALM_MUSIC : 1
       this.music.connect(this.master)

@@ -58,7 +58,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [x] **1.36 Play without the internet** (Developer) — after the first visit the game opens and saves with no network. Asked by the owner 2026-12-26; next after the balance. D-58. Merged 2026-12-26.
 - [x] **1.37 The secret door** (Developer) — a secret code opens the choice of a stage and of a creature. D-59. Merged 2026-12-26.
 - [ ] **1.21 Donate button** (Developer) — support or cosmetics only. **Later: everything with a server waits (D-63).**
-- [ ] **1.20 Release check** (QA) — full matrix, 30-minute memory test, performance audit.
+- [x] **1.20 Release check** (QA) — full matrix, 30-minute memory test, performance audit. Done 2026-12-26: `docs/audits/release-check-2026-12-26.md`. Merged 2026-12-26 with new music (D-65) and smaller organisms (D-66).
 
 ---
 

@@ -1850,6 +1850,29 @@ em {
   text-align: center;
 }
 
+/* The same game is open in two windows, and this one waits. */
+.elsewhere {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: rgb(6 27 41 / 78%);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.elsewhere b {
+  display: block;
+  margin-bottom: 8px;
+  font: var(--name);
+  font-size: 22px;
+}
+
+.elsewhere span {
+  color: var(--muted);
+}
+
 .frame-meter {
   position: fixed;
   bottom: 8px;

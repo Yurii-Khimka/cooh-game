@@ -214,6 +214,47 @@ async function checkDiary() {
   await page.close()
 }
 
+/** The same game in two windows: one of them waits and does not write over the other. */
+async function checkTwoWindows() {
+  const context = await browser.newContext({ viewport: { width: 1000, height: 700 } })
+  await context.addInitScript(skipIntro)
+  const pages = [await context.newPage(), await context.newPage()]
+  for (const page of pages) page.on('pageerror', (e) => problems.push(`two windows: ${e.message}`))
+  const [first, second] = pages
+  // Playwright tells every page that it has the focus; here only one of them has it.
+  await first.addInitScript(() => (document.hasFocus = () => false))
+  for (const page of pages) {
+    await page.goto(url)
+    await page.waitForSelector('#game[data-ready] canvas')
+  }
+  const isWaiting = (page) => page.locator('.elsewhere').isVisible()
+  await first.waitForSelector('.elsewhere', { timeout: 15_000 })
+  if (await isWaiting(second)) problems.push('Two windows: both of them wait')
+  await shoot(first, 'two-windows')
+  await second.evaluate(() => (document.hasFocus = () => false))
+  await first.click('.elsewhere')
+  await second.waitForSelector('.elsewhere', { timeout: 15_000 })
+  if (await isWaiting(first)) problems.push('Two windows: the click does not bring the game here')
+  await context.close()
+}
+
+/** Without a graphics card the page must say why there is no game. */
+async function checkNoGraphics() {
+  const page = await browser.newPage()
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+      return /webg/.test(type) ? null : original.call(this, type, ...rest)
+    }
+    delete Navigator.prototype.gpu
+  })
+  await page.goto(url)
+  await page
+    .waitForSelector('.message', { timeout: 10_000 })
+    .catch(() => problems.push('No graphics: the page does not say it'))
+  await page.close()
+}
+
 async function checkSound() {
   const page = await open('sound', { width: 1280, height: 800 })
   const label = () => page.getAttribute('[data-button=sound]', 'aria-label')
@@ -369,6 +410,7 @@ async function checkSaving() {
 
 await Promise.all([checkScreens(), checkControl(), checkSaving()])
 await Promise.all([checkSound(), checkOffline()])
+await Promise.all([checkTwoWindows(), checkNoGraphics()])
 await checkIntro()
 await Promise.all([checkDiary(), checkSecretDoor()])
 await checkOrganelles()

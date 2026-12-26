@@ -314,6 +314,15 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Means:** luck (1 in 25) and an own way of each form (1 in 4). Dark shapes with clues in *Your creatures*. Some of them look like real small life, always without eyes; the word "virus" stays out of the game (X-01). The clues and the exact ways are the Planner's proposal.
 **Details:** `discovering/11_ORGANISMS.md` → *Very rare organisms*
 
+### D-65 · Three really different tracks — `CONFIRMED` 2026-12-26
+**Owner:** «щодо треків 3 різних, вони дуже схожі між собою.» · «Quiet Garden. Вона має бути ще легкою … Відчувається там напруга, а там має бути щось максимально легке.» · «Space лише таким, як є, а усі інші трошки допрацюй.»
+**Means:** *Space* stays. *Quiet garden* is a light piano without the drone, the bowls and the Japanese scale of D-51. *Sea* is a rocking guitar with surf.
+**Details:** `discovering/07_UI_UX.md` → *Sound*
+
+### D-66 · Organisms are smaller — `CONFIRMED` 2026-12-26
+**Owner:** «я би зробив ці організми трошки меншими, бо вони занадто великі.» · «Я би їх, мабуть, зменшив в половину. Може, трошки менше. Подумай, який варіант буде найкраще.»
+**Means:** 64% of the old size (radius 90, not 140). At a half an organism would be as small as an amino acid. The cells that it catches are smaller in the same way.
+
 ## Dropped
 
 ### X-01 · Viruses and immunity — dropped 2026-12-25 (start brief)

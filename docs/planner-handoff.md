@@ -1,15 +1,15 @@
-# Planner handoff — 2026-12-25
-_Written by the set-up session, for the first Planner. Read this first, then `docs/planner.md`, `docs/roadmap.md`, `docs/decisions.md`, `discovering/README.md`._
+# Planner handoff — 2026-12-26
+_For the next Planner. Read this first, then `docs/planner.md`, `docs/roadmap.md`, `docs/decisions.md`, `discovering/README.md`._
 
 ## Where we are
-- The repository has documents and the approved prototype. The code is only the skeleton: an empty water scene (task 1.1).
-- `main` exists and is the default branch.
-- No decisions were made for you. Everything marked `PROPOSED` waits for you or the owner.
+- v0.1 is live, without sign-up and donations: https://yurii-khimka.github.io/cooh-game/. The whole way from one atom to an organism works, with 32 forms, 16 of them very rare.
+- The release check is done: `docs/audits/release-check-2026-12-26.md`.
+- New music for *Sea* and *Quiet garden* (D-65) and smaller organisms (D-66) are merged and live. The owner has not yet said how the new music feels.
+- Everything with a database and a server waits (D-63): 1.18 sign-up, 1.21 donate button.
 
 ## Your first steps
-1. Check that `main` holds the latest documents.
-2. Plan 1.2 (water) and 1.3 (the atom). Let the owner play them early.
-
+1. Read `docs/plan.md` and the last decisions, D-56 and later.
+2. Ask the owner what comes next: the server, or the design of v0.2 (D-48, Q-15).
 
 ## About the owner
 - Yurii, a product designer who also builds. Does not write the code; runs a team of agents and approves.
@@ -18,19 +18,18 @@ _Written by the set-up session, for the first Planner. Read this first, then `do
 - Knows design well. Show the preview and screenshots rather than long text.
 
 ## What to watch
-- **The feel is the product.** The owner approved the prototype's motion. Tasks 1.2–1.4 are the riskiest: let the owner play them early.
-- **The prototype's motion depends on 60 FPS** (`discovering/03_MECHANICS.md` → *Control*). It must be rebuilt to depend on time.
-- **The balance is calculated, not played.** The numbers for the first cell come from a simulation (D-18). Check them with real play as soon as the amino acid stage works.
+- **The feel is the product.** The owner approved the prototype's motion and the look of every stage.
+- **The balance is checked with bots, not with real people.** An hour a day should lead to an organism in about a month (D-56).
 - **Where the prototype and the decisions differ, the decisions win** for rules, and the prototype wins for the look. Known differences: atoms that leave do not come back, molecules are random sets, no knock-out by foreign atoms, nitrogen does nothing.
 - **v0.1 now goes to the organism, without fights and without a visible map** (D-20 to D-24). Fight parameters and home sectors are in the data from the start.
 - **The owner likes the water, atoms and molecules of the prototype, but wants a better interface** (D-24).
 - **v0.1 has sign-up and a donate button** (D-17). The old GDD page says otherwise. Sign-up needs a server, so do not leave that choice to the end.
-- **Cloud sessions cannot prove everything:** only Chromium, usually no graphics card. Safari, Firefox, a touchpad and real FPS need a real computer. Plan one short check by the owner before the release.
+- **A cloud session has no graphics card.** Real FPS, a touchpad and Safari itself need a real computer. Firefox (conda-forge) and WebKitGTK (Ubuntu) can run there through WebDriver.
 
 ## Lessons from the owner's other projects
 - One plan file and one result file per task. Parallel pull requests conflict only in `docs/changelog.md` and `docs/session.md`: keep both sides.
 - The owner gets one short summary, never raw Developer or QA output.
 - Long QA is only for changes the player can see. The owner has pushed back on long checks.
 - **The repository is public**: write nothing private in documents, commits or pull requests.
-- Pushes that change only documents should not start a preview build. Set this up in task 1.1.
+- Pushes that change only documents should not start a preview build.
 - Sessions can stop without a word. Set a check-in when you start one.

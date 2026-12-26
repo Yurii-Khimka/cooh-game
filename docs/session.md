@@ -1,8 +1,8 @@
 # COOH — Session State
-_Last updated: 2026-12-25_
+_Last updated: 2026-12-26_
 
 ## Current phase
-**Phase 0 — set-up.** Structure and documents are ready. The water, the atom and the living water are built (1.2–1.4), and so are energy and the interface (1.5). Joining atoms and real molecules are built too (1.6, 1.9). So are saving, help and "Start again" (1.7, 1.8). So are amino acids and the chain (1.11). So are molecules in the water (1.10). So is sound (1.12). So is the first minute of a new player (1.13). The first performance audit is done (1.14). The diary finishes the new interface (1.23). Music plays under the water. The organelle is built (1.15). Next: the cell (1.16).
+**Phase 1 — v0.1.** The whole way from one atom to an organism is built and live. The release check (1.20) is done: `docs/audits/release-check-2026-12-26.md`. Sign-up (1.18) and the donate button (1.21) wait for a server (D-63).
 
 ## Environment
 - Repository: `Yurii-Khimka/cooh-game` (public)
@@ -10,6 +10,7 @@ _Last updated: 2026-12-25_
 - Live: https://yurii-khimka.github.io/cooh-game/ (GitHub Pages, updates after every merge that changes the game)
 
 ## Completed
+- [2026-12-26] Release check — three browser engines, saves, memory, speed; five fixes
 - [2026-12-26] Very rare organisms — sixteen forms, luck and ways, dark shapes with clues
 - [2026-12-26] Organism — four cells become one body with a name; new creature
 - [2026-12-26] Division — 1 → 2 → 4 cells, other cells join or keep one
