@@ -1,4 +1,5 @@
 import { Application } from 'pixi.js'
+import { CreaturesCard, nameOf as nameOfCreature } from '../hud/creaturesCard'
 import { DiaryCard } from '../hud/diaryCard'
 import { HelpCard } from '../hud/helpCard'
 import { lovesOf } from '../hud/loves'
@@ -40,6 +41,7 @@ import { FAMILIES, mainKinds } from '../rules/organism'
 import { createOrganelle, ORGANELLE_OF, type Organelle } from '../rules/organelles'
 import { createRandom } from '../rules/random'
 import { restore, saveOf, type Save } from '../rules/save'
+import { wake, type Sleeper } from '../rules/sleep'
 import { STEP, StepClock, toSeconds } from '../rules/time'
 import { createVisitor, forecastVisitor, type Visitor } from '../rules/visitors'
 import { createAcid, enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
@@ -67,6 +69,7 @@ import { MoleculesView } from '../view/moleculesView'
 import { OrganellesView } from '../view/organellesView'
 import { PlayerView } from '../view/playerView'
 import { SparksView } from '../view/sparksView'
+import { SleepView } from '../view/sleepView'
 import { theme } from '../view/theme'
 import { VisitorsView } from '../view/visitorsView'
 import { Water } from '../view/water/water'
@@ -128,6 +131,14 @@ export class Game {
   private readonly organellesView = new OrganellesView()
   private readonly chainView = new ChainView()
   private readonly aimView = new AimView()
+  /** Everything that the creature of the player is made of. */
+  private readonly creatureViews = [
+    this.cellView,
+    this.playerView,
+    this.organellesView,
+    this.chainView,
+    this.organismView,
+  ]
   private readonly joyView = new JoyView()
   private readonly whispers = new Whispers()
   private readonly darkness = new Darkness()
@@ -137,6 +148,8 @@ export class Game {
   private readonly help: HelpCard
   private readonly diaryCard: DiaryCard
   private readonly organismCard: OrganismCard
+  private readonly creaturesCard: CreaturesCard
+  private readonly sleepView = new SleepView()
   private diary = storage.readDiary()
   private readonly card: PointCard
   /** Only for a new player, until the first join. */
@@ -164,6 +177,7 @@ export class Game {
       onSound: () => this.toggleSound(),
       onMusic: () => this.changeMusic(),
       onDiary: () => this.openDiary(),
+      onCreatures: () => this.openCreatures(),
       onHelp: () => this.openHelp(),
       onOrganism: () => this.openOrganism(),
     })
@@ -176,6 +190,10 @@ export class Game {
     this.organismCard = new OrganismCard(parent, {
       onName: (name) => this.nameOrganism(name),
       onNewCreature: () => this.beginNew(),
+    })
+    this.creaturesCard = new CreaturesCard(parent, {
+      onSleep: () => this.beginNew(),
+      onWake: (sleeper) => this.wakeUp(sleeper),
     })
     this.help = new HelpCard(parent, () => (this.world.player.organism ? this.beginNew() : this.startAgain()))
     pixi.stage.addChild(
@@ -190,6 +208,7 @@ export class Game {
       this.organellesView,
       this.chainView,
       this.organismView,
+      this.sleepView,
       this.strangersView,
       this.aimView,
       this.joyView,
@@ -435,10 +454,7 @@ export class Game {
     this.savedAt = Date.now()
     this.sinceSave = 0
     const isKept = storage.write(saveOf(this.world, this.savedAt))
-    if (!isKept && this.canSave) {
-      const colour = theme.whispers.quiet
-      this.notices.bubble({ sign: '…', colour, title: texts.notSaved, note: texts.notSavedWhy })
-    }
+    if (!isKept && this.canSave) this.tellNotSaved()
     this.canSave = isKept
   }
 
@@ -447,17 +463,72 @@ export class Game {
     this.world = createWorld(this.world.size, this.random)
     this.diary = emptyDiary()
     this.keepDiary()
-    this.notices.clear()
-    this.whispers.clear()
-    if (this.paused) this.togglePause()
+    this.clearWater()
     this.save()
   }
 
-  /** The finished organism goes into the collection, and the player is one atom again. */
+  private clearWater(): void {
+    this.notices.clear()
+    this.whispers.clear()
+    if (this.paused) this.togglePause()
+  }
+
+  /** The creature falls asleep, and the player is one atom again. */
   private beginNew(): void {
-    if (storage.collect(saveOf(this.world, Date.now()), this.diary)) return this.startAgain()
+    this.fallAsleep(() => this.startAgain())
+  }
+
+  /** First everybody sees how it falls asleep. Nothing changes in the saves before the end of it. */
+  private fallAsleep(then: () => void): void {
+    if (this.sleepView.isPlaying) return
+    this.sound.play('fellAsleep')
+    this.sleepView.play('sleep', this.colour, () => {
+      const save = saveOf(this.world, Date.now())
+      if (!storage.putToSleep({ save, diary: this.diary })) return this.tellNotSaved()
+      then()
+      const { fellAsleep, fellAsleepNote } = texts.creatures
+      this.notices.bubble({
+        sign: 'z',
+        colour: theme.joy.gold,
+        title: fellAsleep(nameOfCreature(save)),
+        note: fellAsleepNote,
+      })
+    })
+  }
+
+  /** The creature in the water falls asleep, and another one wakes up. An atom that never joined anything is not kept. */
+  private wakeUp(sleeper: Sleeper): void {
+    if (this.world.player.hasTried) this.fallAsleep(() => this.replaceWith(sleeper))
+    else this.replaceWith(sleeper)
+  }
+
+  private replaceWith(sleeper: Sleeper): void {
+    const now = Date.now()
+    const awake = wake(sleeper.save, now)
+    // It leaves the sleeping ones only when it is safe here: at the worst it is there twice, but never lost.
+    if (!storage.write(awake)) return this.tellNotSaved()
+    storage.writeDiary(sleeper.diary)
+    storage.forgetSleeper(sleeper)
+    this.clearWater()
+    this.load(awake)
+    this.save()
+    this.sound.play('wokeUp')
+    this.sleepView.play('wake', this.colour, () => undefined)
+    const { wokeUp, spent, asBefore } = texts.creatures
+    const lost = Math.round(sleeper.save.energy - awake.energy)
+    const note = lost > 0 ? spent(lost) : asBefore
+    this.report({ sign: '○', colour: this.colour, title: wokeUp(nameOfCreature(awake)), note })
+  }
+
+  private tellNotSaved(): void {
     const colour = theme.whispers.quiet
     this.notices.bubble({ sign: '…', colour, title: texts.notSaved, note: texts.notSavedWhy })
+  }
+
+  private openCreatures(): void {
+    if (this.intro || this.isReading) return
+    const now = Date.now()
+    this.creaturesCard.open(saveOf(this.world, now), this.world.player.hasTried, storage.readSleepers(), now)
   }
 
   private openOrganism(): void {
@@ -478,9 +549,15 @@ export class Game {
     this.save()
   }
 
-  /** The player reads; the world waits. */
+  /** The player reads, or a creature falls asleep; the world waits. */
   private get isReading(): boolean {
-    return this.help.isOpen || this.diaryCard.isOpen || this.organismCard.isOpen
+    return (
+      this.help.isOpen ||
+      this.diaryCard.isOpen ||
+      this.organismCard.isOpen ||
+      this.creaturesCard.isOpen ||
+      this.sleepView.isPlaying
+    )
   }
 
   private openDiary(): void {
@@ -524,6 +601,7 @@ export class Game {
   }
 
   private togglePause(): void {
+    if (this.sleepView.isPlaying) return
     this.paused = !this.paused
     this.hud.showPause(this.paused)
   }
@@ -538,6 +616,7 @@ export class Game {
     if (this.intro || this.isReading) return
     if (code === 'KeyD') return this.openDiary()
     if (code === 'KeyH') return this.openHelp()
+    if (code === 'KeyZ') return this.openCreatures()
     // A button with the focus gets the space bar itself.
     if (code !== 'Space' || target instanceof HTMLButtonElement) return
     event.preventDefault()
@@ -588,6 +667,7 @@ export class Game {
     this.strangersView.update(strangers, between, time, seconds, player)
     this.organellesView.update(player, time, seconds, this.shown, size, triedPlace, this.cellView.first)
     this.chainView.update(player, time, seconds, this.shown, triedPlace)
+    this.sleepView.update(toSeconds(elapsedMs), this.shown, player.radius, this.creatureViews)
     this.showAim(between)
     this.aimView.showWaiting(texts.chance(trial?.chance ?? 0), triedPlace, tried?.radius ?? 0)
     this.joyView.update(seconds, size)

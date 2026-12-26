@@ -174,6 +174,17 @@ The world stops. Pointing at anything shows its price, the chance and what it gi
 
 The first join of a new player never happens without them. A hidden browser tab counts as a closed game.
 
+## Anabiosis
+The player can put a creature aside, begin a new one, and come back to the old one at any time (D-52). A creature that waits is in **anabiosis**: life almost stops, like in a spore or a dried water bear.
+
+- It falls asleep: it becomes small, a clear shell closes around it and its light becomes weak.
+- It takes in nothing, does not grow and gets no energy. It lives on what it has collected: a cell and an organism spend **1% of their energy a day**.
+- When **a half** is left, life stands still and nothing more is spent. **A sleeping creature never dies.**
+- Atoms, molecules, amino acids and organelles do not live yet. They simply wait and spend nothing.
+- It wakes up exactly as it was, only with a little less energy. Its diary, the space and the cells around it are kept with it.
+- One creature is in the water at a time. When another one wakes up, the present one falls asleep. An atom that never joined anything is not kept.
+- "Start again" does not put a creature to sleep, it clears it. Only a finished organism falls asleep then: it is never deleted.
+
 ## Entity parameters
 The whole game stands on one set of parameters. A stage never brings a new system; it opens one or two new parameters. The player watches only 5–6 numbers.
 

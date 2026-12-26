@@ -1,13 +1,22 @@
 import { emptyDiary, readDiary, type Diary } from '../rules/diary'
 import { TRACKS, type MusicChoice } from '../sound/tracks'
 import { readSave, type Save } from '../rules/save'
+import type { Sleeper } from '../rules/sleep'
 
 const KEY = 'cooh-save'
-const COLLECTION_KEY = 'cooh-collection'
+/** The first finished organisms were kept under this name, so it stays. */
+const SLEEPERS_KEY = 'cooh-collection'
 const DIARY_KEY = 'cooh-diary'
 const SOUND_KEY = 'cooh-sound'
 const MUSIC_KEY = 'cooh-music'
 const INTRO_KEY = 'cooh-intro'
+
+/** Throws when the data is broken: then nothing is written over it. */
+function readAll(): unknown[] {
+  const data: unknown = JSON.parse(localStorage.getItem(SLEEPERS_KEY) ?? '[]')
+  if (!Array.isArray(data)) throw new Error('The sleeping creatures cannot be read')
+  return data as unknown[]
+}
 
 /** The save in this browser. Some pages and private windows do not allow it; the game still works there. */
 export const storage = {
@@ -29,15 +38,40 @@ export const storage = {
     }
   },
 
-  /** Puts a finished creature with its diary into the collection. It is never deleted. Returns false if the browser did not keep it. */
-  collect(save: Save, diary: Diary): boolean {
+  /** All sleeping creatures. The oldest first. */
+  readSleepers(): Sleeper[] {
     try {
-      const data: unknown = JSON.parse(localStorage.getItem(COLLECTION_KEY) ?? '[]')
-      if (!Array.isArray(data)) return false
-      localStorage.setItem(COLLECTION_KEY, JSON.stringify([...(data as unknown[]), { save, diary }]))
+      return readAll().flatMap((one) => {
+        const { save, diary } = (one ?? {}) as Record<string, unknown>
+        const good = readSave(save)
+        return good ? [{ save: good, diary: readDiary(diary) }] : []
+      })
+    } catch {
+      return []
+    }
+  },
+
+  /** A creature falls asleep. Returns false if the browser did not keep it. */
+  putToSleep({ save, diary }: Sleeper): boolean {
+    try {
+      localStorage.setItem(SLEEPERS_KEY, JSON.stringify([...readAll(), { save, diary }]))
       return true
     } catch {
       return false
+    }
+  },
+
+  /** Only when the creature is safe in its own save. */
+  forgetSleeper({ save }: Sleeper): void {
+    try {
+      const all = readAll()
+      const at = all.findIndex((one) => {
+        const same = readSave((one as Partial<Sleeper> | null)?.save)
+        return same?.savedAt === save.savedAt && same.time === save.time
+      })
+      if (at >= 0) localStorage.setItem(SLEEPERS_KEY, JSON.stringify(all.filter((_, i) => i !== at)))
+    } catch {
+      // Then it is there twice, but never lost.
     }
   },
 

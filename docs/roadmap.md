@@ -47,7 +47,8 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [x] **1.29 The organism eats** (Developer) — food becomes energy, loved food, cells flee (D-50). Merged 2026-12-26.
 - [x] **1.30 Three kinds of music** (Developer) — space (now), sea, and calm eastern meditation (D-51). Merged 2026-12-26.
 - [ ] **1.31 Better help** (Game Designer → Developer) — the help card is one long list. The owner wants to work on its UX separately.
-- [ ] **1.25 Collection** (Developer) — the owner also wants to keep an unfinished creature, begin a new one and come back to the old one. *Q-14.*
+- [→] **1.25 Collection and anabiosis** (Developer) — put a creature aside, begin a new one, come back to the old one (D-52).
+- [ ] **1.32 Better diary** (Game Designer → Developer) — simple and handy, everything in sight. First a few pictures for the owner. Also: one diary for all creatures or one for each?
 
 ### D. Release
 - [ ] **1.18 Sign-up and saving in the account** (Developer) — needs a server; the Planner chooses it (candidate: Supabase). Holds the collection and the hidden home sectors.

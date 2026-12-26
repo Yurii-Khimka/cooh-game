@@ -1,6 +1,12 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — feat(sleep): anabiosis and the page with all creatures
+
+- A creature can be put aside: it falls asleep in a shell, and the player begins a new one or wakes up another one.
+- A new card "Your creatures" (button and key Z) shows the one in the water and all sleeping ones.
+- Finished organisms from before are there too.
+
 ## 2026-12-26 — feat(music): three tracks and keys
 
 - Two new tracks next to the first one: the sea and a quiet eastern garden. The music has its own button and can be off while the sounds stay on.

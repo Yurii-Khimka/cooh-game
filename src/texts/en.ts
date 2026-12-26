@@ -139,7 +139,7 @@ export const texts = {
     back: 'Back to the water',
     newCreature: 'New creature',
     question: 'Begin again from one atom?',
-    kept: 'This organism is kept in this browser together with its diary. The page where you can see your collection comes later.',
+    kept: 'This organism falls asleep. You find it among your creatures and can wake it up at any time.',
     stay: 'Stay with it',
   },
   families: {
@@ -253,6 +253,7 @@ export const texts = {
       ['M', 'music'],
       ['S', 'sound'],
       ['D', 'diary'],
+      ['Z', 'your creatures'],
       ['H', 'help'],
     ],
     rules: [
@@ -275,6 +276,30 @@ export const texts = {
       'Energy grows while you are away. After a night the creature slowly grows too.',
     ],
     back: 'Back to the water',
+  },
+  creatures: {
+    name: 'Your creatures',
+    title: 'Your creatures',
+    inWater: 'in the water now',
+    energy: (energy: number) => `${energy} energy`,
+    sleep: 'Let it sleep, begin a new one',
+    asleep:
+      'In anabiosis life almost stops. A sleeping cell or organism spends about 1% of its energy a day, and at a half it spends nothing more. It never dies.',
+    nobody:
+      'Nobody sleeps yet. A creature that you put aside waits here, and you can wake it up at any time.',
+    wake: 'Wake up',
+    wakeWho: (name: string) => `Wake up: ${name}`,
+    organelles: (count: number) => `${count} organelles`,
+    since: (hours: number) => {
+      const [count, name] = hours < 24 ? [Math.floor(hours), 'hour'] : [Math.floor(hours / 24), 'day']
+      return count < 1 ? 'fell asleep just now' : `asleep for ${count} ${name}${count > 1 ? 's' : ''}`
+    },
+    still: 'life stands still',
+    fellAsleep: (name: string) => `${capital(name)} fell asleep`,
+    fellAsleepNote: 'Look for it among your creatures',
+    wokeUp: (name: string) => `${capital(name)} woke up`,
+    spent: (energy: number) => `−${energy} energy in its sleep`,
+    asBefore: 'Everything is as it was',
   },
   diary: {
     name: 'Diary',

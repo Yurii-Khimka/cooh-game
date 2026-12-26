@@ -523,17 +523,19 @@ em {
   background: radial-gradient(circle at 32% 28%, #fff, #62d2f0 55%);
 }
 
-.diary {
+.diary,
+.creatures {
   width: min(720px, calc(100% - 32px));
   overflow: hidden;
 }
 
-.diary[open] {
+.diary[open],
+.creatures[open] {
   display: flex;
   flex-direction: column;
 }
 
-.diary .scroll {
+.sheet .scroll {
   min-height: 0;
   margin-top: 16px;
   padding: 4px;
@@ -542,13 +544,15 @@ em {
   scrollbar-color: var(--edge) transparent;
 }
 
-.diary .scroll:focus-visible {
+.sheet .scroll:focus-visible {
   border-radius: 12px;
   outline: 2px solid var(--gold);
 }
 
 .diary h2,
-.diary .choice {
+.diary .choice,
+.creatures h2,
+.creatures .choice {
   flex: none;
 }
 
@@ -588,18 +592,21 @@ em {
   background: radial-gradient(circle at 32% 24%, rgb(190 240 250 / 22%), rgb(18 64 84 / 35%) 60%);
 }
 
-.pages line {
+.pages line,
+.portrait line {
   stroke: rgb(230 238 242 / 60%);
   stroke-width: 3;
 }
 
-.pages circle {
+.pages circle,
+.portrait circle {
   fill: color-mix(in srgb, var(--colour) 55%, #0b2a3b);
   stroke: var(--colour);
   stroke-width: 2;
 }
 
-.pages text {
+.pages text,
+.portrait text {
   fill: #fff;
   font-family: Unbounded, sans-serif;
   font-weight: 600;
@@ -711,6 +718,83 @@ em {
 .organism input:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
+}
+
+/* All creatures: the one in the water on top, the sleeping ones under it. */
+.awake {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 480px) {
+  .awake {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+.awake button {
+  margin-top: 14px;
+}
+
+.sleepers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 22px 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sleepers li {
+  text-align: center;
+}
+
+.sleepers button {
+  margin-top: 10px;
+}
+
+.awake b,
+.awake span,
+.sleepers b,
+.sleepers span {
+  display: block;
+}
+
+.awake b,
+.sleepers b {
+  font: var(--name);
+}
+
+.awake b::first-letter,
+.sleepers b::first-letter {
+  text-transform: uppercase;
+}
+
+.awake span,
+.sleepers span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.portrait {
+  display: block;
+  flex: none;
+  width: 132px;
+  height: 132px;
+}
+
+.sleepers .portrait {
+  width: 116px;
+  height: 116px;
+  margin: 0 auto 6px;
+}
+
+/* A molecule does not live, so it has no shell: it is only paler while it waits. */
+.sleepers svg.portrait {
+  opacity: 0.6;
 }
 
 /* News: a glass bubble that rises at the bottom left. */

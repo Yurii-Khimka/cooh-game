@@ -43,6 +43,7 @@ export class CellView extends Container {
   readonly first = { x: 0, y: 0, radius: bodyOf(0, 'brick', 1).reach, alpha: 1, look: 0 }
   private single: Sprite | null = null
   private look = -1
+  private oldest: Organelle | undefined
   private tissue: LivePicture | null = null
   /** How much of the shared picture is seen; the rest is the single cell. */
   private shared = 0
@@ -55,7 +56,9 @@ export class CellView extends Container {
     const { cell, birth, division, rising } = player
     const settle = 1 - Math.exp(-seconds / theme.organelle.settleTime)
     const look = player.organism ? -1 : (cell?.look ?? birth?.look ?? -1)
-    if (look !== this.look) this.rebuild(look, player.organelles)
+    // Two creatures can have the same look, so the organelles are compared too.
+    const isOther = look >= 0 && player.organelles[0] !== this.oldest
+    if (look !== this.look || isOther) this.rebuild(look, player.organelles)
     this.first.alpha = look < 0 ? 0 : 1
     this.meltAll(seconds, x, y)
     if (!this.single || player.organism) return
@@ -232,6 +235,7 @@ export class CellView extends Container {
 
   private rebuild(look: number, organelles: readonly Organelle[]): void {
     this.look = look
+    this.oldest = organelles[0]
     this.single?.destroy({ texture: true, textureSource: true })
     this.single = look < 0 ? null : this.addChild(createBody({ look, organelles }))
     this.tissue?.remove()

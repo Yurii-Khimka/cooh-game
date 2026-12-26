@@ -1,6 +1,4 @@
 # COOH — Current Plan
 _Updated: 2026-12-26_
 
-No active tasks.
-
-**Next:** 1.25 Collection (`docs/roadmap.md`).
+- 1.25 Collection and anabiosis — `docs/results/anabiosis.md`. Built; waits for the owner.
