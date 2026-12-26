@@ -1,4 +1,4 @@
-import type { Evolution, Mark, Way } from '../rules/evolution'
+import { WAYS, type Evolution, type Mark, type Way } from '../rules/evolution'
 import type { Family } from '../rules/organism'
 import { createRandom } from '../rules/random'
 import { withAlpha } from './bubble'
@@ -30,7 +30,7 @@ const LONG: readonly (Mark | null)[] = ['feelers', 'tendrils']
 const WITH_LEGS: readonly Family[] = ['waterBear', 'jellyfish', 'wanderer']
 /** Behind the body; the others are over it. */
 const BEHIND: readonly Mark[] = ['feelers', 'cilia', 'tendrils']
-const ORDER: readonly Way[] = ['collect', 'hold', 'keep']
+const ORDER: readonly Way[] = WAYS
 
 const at = (angle: number, distance: number): Spot => ({
   x: Math.cos(angle) * distance,
@@ -100,6 +100,36 @@ const PAINT: Record<Mark, (scene: Scene) => void> = {
       line(ctx, points, withAlpha(colour, 0.65), 0.014)
       for (let i = 8; i < 26; i += 6) paintBall(ctx, points[i] ?? { x: 0, y: 0 }, 0.015, '#FFFFFF', 0.85)
       drop(ctx, points.at(-1), 0.03, 0.1)
+    }
+  },
+  /** Small clear bubbles rise from the back and melt away. */
+  breath({ ctx, edge, time, count, seed }) {
+    const colour = theme.atoms.O
+    for (const { angle, a, b } of placesOf(4 + count * 2, seed + 5, true)) {
+      const way = (time * (0.07 + b * 0.05) + a) % 1
+      const from = at(angle, edge(angle) * 0.92)
+      const spot = {
+        x: from.x * (1 - way * 0.25) + Math.sin(time * 0.8 + b * 9) * 0.03,
+        y: from.y - way * 0.42,
+      }
+      const seen = Math.sin(Math.PI * Math.min(1, way * 1.05))
+      paintBall(ctx, spot, (0.045 + b * 0.035) * (0.6 + 0.5 * way), colour, 0.9 * seen)
+    }
+  },
+  /** Thin threads under the skin, and light runs along them. */
+  veins({ ctx, edge, time, count, seed }) {
+    const colour = theme.atoms.O
+    for (const { angle, a, b } of placesOf(4 + count, seed + 7, false)) {
+      const points = Array.from({ length: 15 }, (_, i) => {
+        const part = i / 14
+        const turn = angle + Math.sin(part * 4 + a * 6) * 0.22 * part
+        return at(turn, edge(turn) * (0.2 + 0.72 * part))
+      })
+      line(ctx, points, withAlpha(colour, 0.5), 0.016)
+      const light = points[Math.floor(((time * 0.22 + b) % 1) * points.length)]
+      if (!light) continue
+      paintGlow(ctx, light, 0.09, colour, 0.7)
+      paintBall(ctx, light, 0.022, '#FFFFFF')
     }
   },
   beads({ ctx, edge, time, count }) {

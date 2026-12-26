@@ -7,8 +7,11 @@ import {
   changesOf,
   mutationRate,
   noEvolution,
+  oddsOf,
+  pullsOf,
   readEvolution,
   stepEvolution,
+  taste,
   WAYS,
 } from '../../src/rules/evolution'
 import { addEnergy, incomeFor, storeFor, type News } from '../../src/rules/player'
@@ -51,7 +54,7 @@ describe('evolution', () => {
     const random = createRandom(3)
     const evolution = noEvolution()
     for (let i = 0; i < 90; i++) change(evolution, false, random)
-    for (const way of WAYS) expect(evolution.ways[way].count).toBeGreaterThan(18)
+    for (const way of WAYS) expect(evolution.ways[way].count).toBeGreaterThan(11)
   })
 
   it('is always good: 3 to 7 percent, and keeps its first drawing', () => {
@@ -59,9 +62,10 @@ describe('evolution', () => {
     const evolution = noEvolution()
     const marks = new Set<string>()
     for (let i = 0; i < 200; i++) {
-      const { gain, mark } = change(evolution, true, random)
-      expect(gain).toBeGreaterThanOrEqual(EVOLUTION.gain.from)
-      expect(gain).toBeLessThanOrEqual(EVOLUTION.gain.to)
+      const { way, gain, mark } = change(evolution, true, random)
+      const times = way === 'recover' ? EVOLUTION.recovery.times : 1
+      expect(gain).toBeGreaterThanOrEqual(EVOLUTION.gain.from * times)
+      expect(gain).toBeLessThanOrEqual(EVOLUTION.gain.to * times + 1e-9)
       marks.add(mark)
     }
     expect(marks.size).toBe(WAYS.length)
@@ -120,6 +124,8 @@ describe('evolution', () => {
 
   it('really helps in each way', () => {
     const { player, evolution, world } = organism()
+    // With a full store Recovery has nothing to do; it has a test of its own.
+    player.energy = 1e6
     const [income, store] = [incomeFor(player), storeFor(player)]
     const before = leftAfter(saveOf(world, 0), 5 * DAY)
     for (const way of WAYS) evolution.ways[way] = { count: 4, gain: 0.2, mark: null }
@@ -154,5 +160,34 @@ describe('evolution', () => {
     expect(read.ways.hold.gain).toBeCloseTo(0.14)
     expect(read.ways.keep.count).toBe(0)
     expect(readEvolution(null)).toEqual(noEvolution())
+  })
+
+  it('goes where the food pulls, but never surely', () => {
+    const evolution = noEvolution()
+    for (const way of WAYS) expect(oddsOf(evolution)[way]).toBeCloseTo(0.25)
+    for (let i = 0; i < 30; i++) taste(evolution, ['N'], 1)
+    const odds = oddsOf(evolution)
+    expect(odds.keep).toBeGreaterThan(0.6)
+    for (const way of WAYS) expect(odds[way]).toBeGreaterThanOrEqual(EVOLUTION.taste.least)
+    expect(WAYS.reduce((sum, way) => sum + odds[way], 0)).toBeCloseTo(1)
+    // After a mutation the count begins again.
+    change(evolution, false, createRandom(5))
+    expect(oddsOf(evolution).keep).toBeCloseTo(0.25)
+  })
+
+  it('a meal pulls by its atoms, and rare ones count for more', () => {
+    const water = pullsOf(['H', 'H', 'O'])
+    expect(water.collect + water.recover).toBeCloseTo(1)
+    expect(pullsOf(['N', 'H', 'H', 'H']).keep).toBeGreaterThan(0.5)
+  })
+
+  it('recovery helps only while the store is low', () => {
+    const { player, evolution } = organism()
+    player.energy = 0
+    const low = incomeFor(player)
+    evolution.ways.recover = { count: 1, gain: 0.15, mark: 'veins' }
+    expect(incomeFor(player)).toBeCloseTo(low * 1.15)
+    player.energy = storeFor(player)
+    expect(incomeFor(player)).toBeCloseTo(low)
   })
 })

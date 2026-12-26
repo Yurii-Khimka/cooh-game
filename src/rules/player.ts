@@ -1,7 +1,7 @@
 import { between, type Random } from './random'
 import { isAcidName, type AcidName } from './acids'
 import { createAtom, type Atom, type AtomKind, type Atoms } from './atoms'
-import { BALANCE, CELL, CHAIN, ORGANELLE, ORGANISM } from './balance'
+import { BALANCE, CELL, CHAIN, ORGANELLE, ORGANISM, EVOLUTION } from './balance'
 import type { Partner, Plan } from './bonding'
 import { bodyOf, type CreatureBody, type Layout } from './cellShape'
 import type { Division } from './division'
@@ -233,12 +233,17 @@ export function storeFor(player: Player): number {
   return Math.round(CHAIN.storeTimesPrice * acidPrice(player) * more)
 }
 
+/** Recovery helps an organism while its store is not full enough, for example after a mutation. */
+export const isTired = (player: Player): boolean =>
+  player.organism !== null && player.energy < storeFor(player) * EVOLUTION.recovery.below
+
 /** Energy the player gets by itself, per second. */
 export function incomeFor(player: Player): number {
   const { molecule, chain, organelles, cell } = player
   const { income, mitochondrion } = ORGANELLE
   return (
     strengthOfWay(player, 'collect') *
+    (isTired(player) ? strengthOfWay(player, 'recover') : 1) *
     (incomeOf(molecule.atoms) +
       CHAIN.incomePerAcid * chain.length +
       income * organelles.length +

@@ -56,15 +56,25 @@ An organism mutates little by little, without an end (D-68, D-74, D-76). It happ
 3. **A mutation spends energy from the store.** Then the store fills again.
 4. Each mutation is good: 3–7%, by luck. After each one the next comes more rarely.
 5. It also happens while the game is closed. The player sees such mutations one by one after coming back.
-6. Luck chooses one of three ways. The player chooses nothing and presses nothing.
+6. Luck chooses one of four ways. The player presses nothing, but **the food turns the luck** (D-77).
 
-**What else takes energy:** to hunt a cell, to go to a guest or to push it. Food and defence are free. The energy that is left is the strength against guests. The card of the organism stays small: three signs show what the mutations gave. Under the mouse each one explains itself and tells the chance of the next mutation.
+**What else takes energy:** to hunt a cell, to go to a guest or to push it. Food and defence are free. The energy that is left is the strength against guests. The card of the organism stays small: four signs show what the mutations gave. The colour of its atom fills each sign: this is the chance that the next mutation goes there. Under the mouse each one explains itself and tells the chance of the next mutation.
+
+**The food turns the luck.** Each atom pulls the next mutation its own way. Atoms, molecules, amino acids and everything made of them count by the atoms inside; rare atoms count for more. It is only a chance, never a promise: every way always keeps at least 10%. After a mutation the count begins again. The food does not make mutations more frequent. Other cells do not count.
+
+| Atom | Way |
+|---|---|
+| H | Speed |
+| O | Recovery |
+| C | Store |
+| N | Protection |
 
 | Way | What it gives | Drawings (luck chooses one, later it grows) |
 |---|---|---|
-| Collect faster | more energy from everything | feelers, cilia, long tendrils |
-| Hold more | a bigger store: more strength against guests, and more is left after a mutation | a golden necklace, an inner light, golden bubbles |
-| Lose less | loses less to cells of another colour and in anabiosis | a clear shell that becomes thicker, a cloud of grains (a ball always has the cloud) |
+| Speed | more energy from everything | feelers, cilia, long tendrils |
+| Recovery | energy comes back faster while the store is less than three quarters full, for example after a mutation | bubbles of breath, threads of light |
+| Store | a bigger store: more strength against guests, and more is left after a mutation | a golden necklace, an inner light, golden bubbles |
+| Protection | loses less to cells of another colour and in anabiosis | a clear shell that becomes thicker, a cloud of grains (a ball always has the cloud) |
 
 The drawings follow the real edge of the form. On a form with legs or threads they grow from its back. After eight changes of one way its drawing does not get bigger; the numbers still grow. Organisms that swim by have their own changes.
 

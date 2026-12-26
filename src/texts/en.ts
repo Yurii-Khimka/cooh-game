@@ -78,13 +78,17 @@ export const texts = {
   copyReady: ['Everything for a copy', 'It begins to divide'],
   stranger: 'Another cell',
   evolution: {
-    /** Three signs in the card. The words are seen under the mouse. */
-    names: { collect: 'Speed', hold: 'Store', keep: 'Protection' },
+    /** Four signs in the card. The words are seen under the mouse. */
+    names: { collect: 'Speed', recover: 'Recovery', hold: 'Store', keep: 'Protection' },
     about: {
       collect: 'It collects more energy from everything.',
+      recover: 'Energy comes back faster while the store is not three quarters full.',
       hold: 'More energy fits in. A fuller store is stronger against guests.',
       keep: 'It loses less energy to cells of another colour and in anabiosis.',
     },
+    /** Which atom turns the next mutation to it, and how far. */
+    feeds: (atom: string, odds: number) => `${atom} feeds it · ${odds}% for the next one`,
+    pulls: (names: readonly string[]) => `Feeds ${names.join(' and ')}`,
     chance: (chance: number) => `Chance of the next mutation: ${chance}% an hour`,
     needs: (price: number) => `The next mutation is possible from ${price} energy`,
     spent: (energy: number) => ` · −${energy} energy`,
@@ -92,6 +96,8 @@ export const texts = {
       feelers: 'Feelers',
       cilia: 'Cilia',
       tendrils: 'Long tendrils',
+      breath: 'Bubbles of breath',
+      veins: 'Threads of light',
       beads: 'A golden necklace',
       lamp: 'An inner light',
       buds: 'Golden bubbles',
@@ -102,6 +108,7 @@ export const texts = {
     more: (mark: string) => `${mark}: more of it`,
     gives: {
       collect: (part: string) => `It collects energy ${part} faster`,
+      recover: (part: string) => `It gets energy back ${part} faster`,
       hold: (part: string) => `It holds ${part} more energy`,
       keep: (part: string) => `It keeps its energy ${part} better`,
     },

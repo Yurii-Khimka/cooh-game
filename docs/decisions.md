@@ -373,6 +373,12 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Later the same day:** «зробимо мутацію випадковою до одного з параметрів. І ці параметри будемо підписувати там, де енергія написана … мені не подобається оця величезна картка. Її треба зробити, як вона була раніше.» So the choice of a way is gone. From four drawings the owner chose three small signs in the card in place of the four cells, with an explanation of each under the mouse.
 **Details:** `discovering/03_MECHANICS.md` → *Evolution*
 
+### D-77 · The food turns the next mutation — `CONFIRMED` 2026-12-26, numbers wait for the play test
+**Owner:** «кожен елемент має свою перевагу в контексті мутацій … мотивувати набирати конкретний атом чи молекули де багато атому якогось, щоб прокачати конкретний скіл» · «Так, роби варіант А» · «вживання конкретного атому лише збільшує шанс на конкретну мутацію проте не гарантує, оскільки є фактор рандому»
+**Means:** H → Speed, O → Recovery (new), C → Store, N → Protection. The food changes only where the next mutation goes, never surely, and not how often.
+**Not chosen:** a gain for every so many atoms (it feels like work); a strength for some minutes (it asks for attention).
+**Details:** `discovering/03_MECHANICS.md` → *Evolution*
+
 ## Dropped
 
 ### X-04 · The map with sectors — dropped 2026-12-26 (D-67)

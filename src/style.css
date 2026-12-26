@@ -266,7 +266,7 @@ em {
 /* What the mutations of an organism gave. */
 .gains {
   display: flex;
-  gap: 8px;
+  gap: 5px;
   margin-top: 8px;
 }
 
@@ -276,19 +276,22 @@ em {
 }
 
 .gain {
+  --fill: color-mix(in srgb, var(--atom) 38%, transparent);
+
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 9px;
-  border: 1px solid rgb(159 240 228 / 35%);
+  gap: 3px;
+  padding: 2px 7px 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--atom) 45%, transparent);
   border-radius: 12px;
-  color: #9ff0e4;
+  background: linear-gradient(90deg, var(--fill) var(--part), transparent var(--part));
+  color: #eaf6f8;
   pointer-events: auto;
 }
 
 .gain:hover,
 .gain:focus-visible {
-  border-color: #9ff0e4;
+  border-color: var(--atom);
   outline: none;
 }
 
@@ -297,11 +300,15 @@ em {
   font-size: 13px;
 }
 
+.gain .tip .feeds {
+  color: var(--atom);
+}
+
 .gain svg {
   width: 13px;
   height: 13px;
   fill: none;
-  stroke: currentcolor;
+  stroke: var(--atom);
   stroke-width: 1.6;
   stroke-linejoin: round;
 }

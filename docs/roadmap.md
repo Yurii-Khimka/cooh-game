@@ -69,7 +69,7 @@ No server is needed (D-67).
 - [x] **2.1a More kinds of amino acids, and one size for everything big** (Game Designer → Developer) — D-72, D-73. Merged 2026-12-26.
 - [x] **2.2 Evolution in the game** (Developer) — D-68, D-74. Merged 2026-12-26.
 - [x] **2.3 Meetings with other organisms, led by the game** (Game Designer → Developer) — D-75. Merged 2026-12-26.
-- [ ] **2.4 One energy, mutations by chance** (Game Designer → Developer) — D-76. Done 2026-12-26, waits for the owner.
+- [ ] **2.4 One energy, mutations by chance** (Game Designer → Developer) — D-76, D-77. Done 2026-12-26, waits for the owner.
 
 ## Phase 3 — v0.3: real players
 A server, sign-up (1.18), meetings between organisms of real players, then the donate button (1.21).

@@ -349,6 +349,21 @@ export const EVOLUTION = {
   /** With just enough energy the chance is this part of the full one. */
   least: 0.1,
   gain: { from: 0.03, to: 0.07 },
+  /** Recovery works only while the store is not full enough, so one mutation of it gives so many times more. */
+  recovery: { below: 0.75, times: 3 },
+  /** What the organism eats turns the next mutation one way. */
+  taste: {
+    /** Every way keeps at least this chance. */
+    least: 0.1,
+    /** One meal, in points. They are divided between its atoms. */
+    points: { atom: 1, molecule: 2, acid: 2, protein: 3, organelle: 3 },
+    /** Each way begins with so many points, so the first bites do not decide everything. */
+    before: 3,
+    /** It remembers about so many last points. */
+    memory: 60,
+    /** Rare atoms count for more: a point is divided by how common the atom is in food (measured, in percent). */
+    common: { H: 44, O: 29, C: 19, N: 8 },
+  },
   /** Seconds between two mutations, when several came while the game was closed. */
   rest: 12,
 } as const

@@ -196,7 +196,11 @@ In these games the space had its first amino acid after 1–1.5 hours, its first
 | A mutation spends | 22,800 energy, a half of the usual store; with less there is no chance |
 | With a full store it comes on average after | 1.5 hours the first time, and 2.5 hours more after each one |
 | With just enough energy | a tenth of that chance; it grows with the square of what is above the price |
-| One mutation | 3–7% |
+| One mutation | 3–7%; Recovery 9–21%, because it works only below three quarters of the store |
+| One meal, in points | an atom 1, a molecule 2, an amino acid 2, a protein or an organelle 3 |
+| A point is divided between the atoms of the meal | each atom counts as 1 / how common it is: H 44, O 29, C 19, N 8 |
+| Memory | about the last 60 points; each way begins with 3 |
+| Chance of a way | 10% + 60% × its points² / the sum of all points² |
 | Between two mutations after a break | 12 s |
 | An organism that swims by has changed | 0–11 times |
 
@@ -210,6 +214,18 @@ The time while the game is closed counts as a half, for at most 8 hours in a row
 | An hour a day | 1.3 (0–3) | 4.6 (3–8) | 10 (6–14) | 18 | 38 |
 | Open for 8 hours a day, nobody steers | 2.4 (1–4) | 7.7 (4–11) | 17 (12–21) | 29 | 58 |
 
+**Where the next mutation goes** (the real rules, bots, 2026-12-26; 6 games each, after an hour of play without a mutation):
+
+| Way of playing | Speed (H) | Recovery (O) | Store (C) | Protection (N) |
+|---|---|---|---|---|
+| Nobody steers | 30% | 25% | 24% | 20% |
+| Hunts hydrogen half of the time | **55%** | 14% | 18% | 13% |
+| Hunts oxygen half of the time | 19% | **48%** | 19% | 14% |
+| Hunts carbon half of the time | 24% | 19% | **42%** | 15% |
+| Hunts nitrogen half of the time | 22% | 18% | 21% | **39%** |
+
+After ten minutes of hunting the chance is already 33–42%.
+
 ### Meetings
 | What | Value |
 |---|---|
@@ -217,8 +233,8 @@ The time while the game is closed counts as a half, for at most 8 hours in a row
 | Its energy | 40–120% of the store of a usual organism with as many changes as the player's |
 | Chance of the player | own² / (own² + guest²), from 20% to 80% |
 | The player gets | 6 min of income |
-| The guest takes at once | 4 min of income, never more than 10% of the energy; *Lose less* makes it smaller |
-| It stays | 2–4 min and takes half of the income; *Lose less* makes it smaller |
+| The guest takes at once | 4 min of income, never more than 10% of the energy; *Protection* makes it smaller |
+| It stays | 2–4 min and takes half of the income; *Protection* makes it smaller |
 | A new try | after 30 s |
 | To go to a guest by one's own will, a try or a push | 1 min of income; defence is free |
 | Light holds the two together | 4–6 s, they almost touch |
