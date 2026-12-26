@@ -14,3 +14,6 @@ _Date: 2026-12-26_
 ## Checks
 - First visit, no network, a new version with the network, the new version without it, a silent network; in a folder, as on GitHub Pages
 - Not checked: Safari, Firefox, the real address (only after the merge)
+
+## Owner's answer
+- 2026-12-26: approved («Так, зливай»).
