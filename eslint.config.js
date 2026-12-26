@@ -12,6 +12,10 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {
+    files: ['scripts/offlineWorker.js'],
+    languageOptions: { globals: { ...globals.serviceworker, __FILES__: 'readonly' } },
+  },
+  {
     // The rules of the game must run without a screen: in tests and later on the server.
     files: ['src/rules/**/*.ts'],
     languageOptions: {
