@@ -129,9 +129,9 @@ async function checkDiary() {
   await page.waitForSelector('#game[data-ready] canvas')
   if (await dot()) problems.push('Diary: still new after it was read')
   await button.click()
-  await page.click('[data-button=help]')
-  await page.click('.help .quiet >> visible=true')
-  await page.click('.help .quiet >> visible=true')
+  await page.click('.sea .now button')
+  await page.click('.who .quiet')
+  await page.click('.notice .quiet')
   if (await page.locator('.home').isVisible()) problems.push('The creatures stay open after a new start')
   await page.keyboard.press('KeyD')
   if ((await page.locator('.pages li, .story li').count()) > 0)
@@ -239,9 +239,22 @@ async function checkSaving() {
     label,
   )
   await second.keyboard.press('KeyH')
-  await second.click('.help .quiet >> visible=true')
+  const stage = await second.locator('.help .now').textContent()
+  const isShown = await second.locator('.help .now[aria-pressed=true]').isVisible()
+  expect('help opens at the stage of the player', isShown && stage === 'Molecule', stage)
+  for (const button of await second.locator('.help nav button').all()) {
+    await button.click()
+    expect(
+      'help has three pictures',
+      (await second.locator('.scene').count()) === 3,
+      await button.textContent(),
+    )
+  }
+  await second.keyboard.press('Escape')
+  await second.keyboard.press('KeyD')
+  await second.click('.who .quiet')
   await shoot(second, 'start-again')
-  await second.click('.help .quiet >> visible=true')
+  await second.click('.notice .quiet')
   await second.waitForTimeout(300)
   found = await read(second)
   expect('start again', isNew(found), found)

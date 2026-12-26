@@ -48,7 +48,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [x] **1.30 Three kinds of music** (Developer) — space (now), sea, and calm eastern meditation (D-51). Merged 2026-12-26.
 - [x] **1.31–1.33 A simpler interface** (Game Designer → Developer) — few buttons in the game; one screen with cards of all creatures, also for a new game; a journal inside each creature in place of the diary (the owner sees no need for a diary); a notice that the present creature will fall asleep. D-53. Merged 2026-12-26.
 - [x] **1.34 What happened while you were away** (Developer) — first the creature as the player left it, then every join one after another, up to the big moment. The owner: «щоб користувач не пропустив оцей момент дофаміну». It can be skipped. Merged 2026-12-26.
-- [ ] **1.35 Better help** (Game Designer → Developer) — the help card is still one long list; the owner wants to work on its UX separately.
+- [→] **1.35 Better help** (Game Designer → Developer) — moving pictures for each stage in place of a list. D-55.
 - [x] **1.25 Collection and anabiosis** (Developer) — put a creature aside, begin a new one, come back to the old one (D-52). Merged 2026-12-26.
 
 ### D. Release

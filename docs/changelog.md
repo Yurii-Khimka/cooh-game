@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — feat(hud): the help shows moving pictures
+
+- Three small moving pictures for each stage in place of a list of rules. The help opens at the stage of the player.
+- "Start again" moved from the help to the journal of the present creature. An organism does not have it.
+
 ## 2026-12-26 — feat(hud): one button, one screen with all creatures, the story of the time away
 
 - The seven buttons in the water became one: a picture of the player's own creature. Pause is the space bar.

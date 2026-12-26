@@ -239,7 +239,7 @@ export const texts = {
 
   help: {
     name: 'Help',
-    title: 'How life grows here',
+    title: 'How life grows',
     keys: [
       ['Space', 'pause'],
       ['M', 'music'],
@@ -249,24 +249,41 @@ export const texts = {
       ['D', 'journal'],
       ['H', 'help'],
     ],
-    rules: [
-      'Hold the mouse to swim. Let go to drift.',
-      'Golden sparks from the left give energy.',
-      'Swim into an atom to join it. More energy means a better chance.',
-      'If it lets go, half of the energy comes back.',
-      'A new atom can take the place of an old one. You can never get stuck.',
-      'A molecule can hold you for a while. It gives energy and defence.',
-      'Become an amino acid, then join ten of them into a chain.',
-      'If you do nothing, your creature still grows by itself, only slower.',
-      'The space grows up with you: atoms join into molecules, and these into amino acids and proteins.',
-      'A full chain folds into an organelle. Its most common amino acid decides what it gives.',
-      'Three organelles become a cell. What touches the membrane is let in or swims away: the bigger it is, the more rarely. The cell knows the amino acids of its own organelles better. It makes a copy of itself from all this.',
-      'Another cell can take you in for a while and keep a little energy. It never takes an organelle.',
-      'With enough material each cell divides: one, two, four. With two or three cells another one may join you, or, rarely, keep one of yours.',
-      'Four cells become one organism. Its colour comes from its organelles. How the cells stood, and whether another cell joined, decides its form.',
-      'An organism makes energy from everything it eats. It loves the atom and the amino acid of its colour: they give twice as much.',
-      'Cells swim away from an organism. Steer at one to catch it. A cell of your colour gives energy, a cell of another colour takes some.',
-      'Energy grows while you are away. After a night the creature slowly grows too.',
+    /** Three for each stage; the pictures are in hud/helpScenes.ts. */
+    stages: [
+      [
+        ['Lead it', 'Hold the mouse to swim. Let go to drift.'],
+        ['Catch golden sparks', 'They give energy. More energy means a better chance.'],
+        ['Touch an atom', 'It joins you. If it lets go, half of the energy comes back.'],
+      ],
+      [
+        ['You never get stuck', 'A new atom can take the place of an old one.'],
+        ['Hold on to others', 'A molecule can hold you for a while. It makes you stronger.'],
+        ['Collect an amino acid', 'The card on the right shows which atoms you still need.'],
+      ],
+      [
+        ['Build a chain', 'Ten amino acids make one. Fill your energy before each try.'],
+        ['Take a whole protein', 'It brings several at once, but it holds more rarely.'],
+        [
+          'It folds by itself',
+          'A full chain becomes an organelle. The most common amino acid decides which one.',
+        ],
+      ],
+      [
+        ['Four kinds', 'Each helps in its own way, as long as you live.'],
+        ['Meet another one', 'A whole organelle in the water can join you. It is rare.'],
+        ['Three make a cell', 'They come together in one body.'],
+      ],
+      [
+        ['The membrane chooses', 'Small things come in easily, big ones more rarely. The rest swims away.'],
+        ['It divides', 'With enough material one becomes two, and two become four.'],
+        ['Other cells', 'One can take you in for a while. Later it may join you, or keep one of yours.'],
+      ],
+      [
+        ['It loves its colour', 'Food of its colour gives twice as much energy.'],
+        ['Catch a cell', 'It flees, so steer right at it. Your colour gives energy, another takes some.'],
+        ['Let it sleep', 'Begin a new life at any time. The old one waits in its shell and never dies.'],
+      ],
     ],
     back: 'Back to the water',
   },
@@ -312,7 +329,6 @@ export const texts = {
         : new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
   },
   startAgain: {
-    whole: 'This organism falls asleep. You find it among your creatures and can wake it up at any time.',
     name: 'Start again',
     question: 'Start again from one atom?',
     warning: 'Your molecule, energy and journal will be gone for good.',

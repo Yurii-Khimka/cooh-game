@@ -18,6 +18,8 @@ import { svgElement } from './svg'
 interface Actions {
   /** The present creature falls asleep, and a new one begins. */
   onNew: () => void
+  /** The present creature is gone for good, and a new one begins. */
+  onStartAgain: () => void
   onWake: (sleeper: Sleeper) => void
   onName: (name: string) => void
   /** The player reads the journal of the present creature. */
@@ -213,6 +215,10 @@ export class HomeScreen {
           ...facts.filter(Boolean).map((fact) => element('p', '', fact)),
           ...(isAwake && save.organism ? [this.createNameField(save.organism.name, title)] : []),
           go,
+          // An organism is never deleted: a new game lets it sleep.
+          ...(isAwake && !save.organism
+            ? [createButton('quiet', texts.startAgain.name, () => this.askStartAgain())]
+            : []),
         ),
         createStory(diary, save.discovered, now),
       ),
@@ -256,9 +262,10 @@ export class HomeScreen {
       { viewBox: '0 0 24 24', 'aria-hidden': 'true' },
       svgElement('path', { d: icons.arrow }),
     )
-    const card = element(
-      'div',
-      'glass',
+    this.showNotice(
+      isAlive(save) ? sleeps(name) : waits(name),
+      isAlive(save) ? sleepsNote : waitsNote,
+      [yes, createButton('quiet', stay(name), () => this.closeNotice())],
       element(
         'div',
         'change',
@@ -266,21 +273,41 @@ export class HomeScreen {
         arrow,
         next ? pictureOf(next.save, false, PICTURE.notice) : element('span', 'plus', '+'),
       ),
-      element('h2', '', isAlive(save) ? sleeps(name) : waits(name)),
-      element('p', '', isAlive(save) ? sleepsNote : waitsNote),
-      element(
-        'div',
-        'choice',
-        yes,
-        createButton('quiet', stay(name), () => this.closeNotice()),
-      ),
+    )
+  }
+
+  private askStartAgain(): void {
+    const { question, warning, keep, name } = texts.startAgain
+    this.showNotice(question, warning, [
+      createButton('gold', keep, () => this.closeNotice()),
+      createButton('quiet', name, () => {
+        this.dialog.close()
+        this.actions.onStartAgain()
+      }),
+    ])
+  }
+
+  /** The first button has the focus. */
+  private showNotice(
+    title: string,
+    note: string,
+    choice: readonly HTMLButtonElement[],
+    ...picture: Element[]
+  ): void {
+    const card = element(
+      'div',
+      'glass',
+      ...picture,
+      element('h2', '', title),
+      element('p', '', note),
+      element('div', 'choice', ...choice),
     )
     card.setAttribute('role', 'alertdialog')
-    card.setAttribute('aria-label', name)
+    card.setAttribute('aria-label', title)
     this.notice.replaceChildren(card)
     this.notice.hidden = false
     this.list.inert = this.journal.inert = true
-    yes.focus()
+    choice[0]?.focus()
   }
 
   private closeNotice(): void {
@@ -389,6 +416,16 @@ export function nameOf(save: Save): string {
   const { length } = chainOf(save)
   if (length === CHAIN.length) return texts.protein
   return length > 1 ? texts.peptide(length) : moleculeOf(save.formula).name
+}
+
+/** The place on the ladder of stages, from 0. */
+export function levelOf(save: Save): number {
+  const { organism, cell, organelles, formula } = save
+  if (organism) return 5
+  if (cell) return 4
+  if (organelles.length > 0) return 3
+  if (chainOf(save).length > 0) return 2
+  return moleculeOf(formula).shape.atoms.length > 1 ? 1 : 0
 }
 
 /** The kind of the creature, in small words. */

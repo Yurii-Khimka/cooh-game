@@ -1,6 +1,6 @@
 import { Application } from 'pixi.js'
 import { AwayCard } from '../hud/awayCard'
-import { HomeScreen, nameOf as nameOfCreature, pictureOf, toggleFullScreen } from '../hud/homeScreen'
+import { HomeScreen, nameOf as nameOfCreature, pictureOf, levelOf, toggleFullScreen } from '../hud/homeScreen'
 import { HelpCard } from '../hud/helpCard'
 import { lovesOf } from '../hud/loves'
 import { asAcids, Hud } from '../hud/hud'
@@ -184,6 +184,7 @@ export class Game {
     this.awayCard = new AwayCard(parent, () => this.replay.skip())
     this.home = new HomeScreen(parent, {
       onNew: () => this.beginNew(),
+      onStartAgain: () => this.startAgain(),
       onWake: (sleeper) => this.wakeUp(sleeper),
       onName: (name) => this.nameOrganism(name),
       onRead: () => this.readJournal(),
@@ -193,11 +194,7 @@ export class Game {
     })
     this.home.showSound(this.sound.on)
     this.home.showMusic(this.sound.track)
-    this.help = new HelpCard(parent, () => {
-      this.home.close()
-      if (this.world.player.organism) this.beginNew()
-      else this.startAgain()
-    })
+    this.help = new HelpCard(parent)
     pixi.stage.addChild(
       water,
       this.sparksView,
@@ -660,7 +657,9 @@ export class Game {
   }
 
   private openHelp(): void {
-    this.help.open(this.world.player.organism !== null)
+    const { creatures, help } = texts
+    const level = levelOf(saveOf(this.world, Date.now()))
+    this.help.open(level, this.home.isOpen ? creatures.all : help.back)
   }
 
   private changeMusic(): void {
@@ -757,7 +756,7 @@ export class Game {
     this.hud.update(player, time, space.level)
     this.showMe()
     // The creature is on the screen of creatures now, not behind it.
-    for (const view of this.creatureViews) view.renderable = !this.home.isOpen
+    for (const view of this.creatureViews) view.renderable = !this.home.isOpen && !this.help.isOpen
     this.showCard()
     this.sinceSave += elapsedMs
     if (this.sinceSave > SAVE_EVERY) this.save()

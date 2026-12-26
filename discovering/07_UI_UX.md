@@ -29,7 +29,7 @@ Progress text example: «до гліцину: C 1/2 · H 3/5 · N 0/1 · O 2/2»
 - **Toasts** (short messages at the top, at most 3): discoveries, joins, meetings.
 - **Floating text in the water:** "+1", "flew away…", the reason why an atom did not stick.
 - **Hint at the bottom:** first 40 seconds and on pause.
-- **Help card:** rules, "Start", "Start again". "Start again" asks to confirm.
+- **Help:** see *Help* below. "Start again" is not in it (D-55).
 
 ## Language
 **The game speaks English.** The prototype and the concept page are in Ukrainian; they are only examples of the look.
@@ -66,7 +66,6 @@ Three levels. The calmer the news, the smaller the sign.
 - Bubbles and moments are kept in the **journal** of the creature: the last 30, the newest first. News that is only for now (tips, energy for the time away, no saving) is not kept. Growth while the game was closed is kept.
 - The journal also has **every discovered molecule**: its real shape, name and formula. It says how many there are, but not how many are left: one creature cannot meet them all.
 - **A gold dot** on the button means a new discovery or a new stage. "Start again" clears the journal.
-- "Start again" is the only question that stops the game.
 
 ### Your creatures
 There is **one button in the water: a round picture of the player's own creature** (D-53). It opens the only other screen of the game. While it is open, the world waits.
@@ -77,6 +76,17 @@ There is **one button in the water: a round picture of the player's own creature
 - **Before another creature or a new game begins, a notice** shows who falls asleep and who comes instead. The player can stay with the present one.
 - A player who has sleeping creatures sees this screen first, when the game opens.
 - A gold dot on the button means something new in the journal.
+
+- **"Start again" is in the journal of the present creature**, under "Play on". It clears the creature for good, so it asks first, and the safe answer has the focus. An organism does not have this button: it is never deleted, and "New game" lets it sleep.
+
+### Help
+**Pictures, not a list of rules** (D-55). The help only explains; nothing in it changes the game.
+
+- It opens at the stage where the player is: three small moving pictures, each with a name and a short note.
+- The six stages are at the top, and the player can look at any of them. The present one is gold.
+- The keys are in one row at the bottom.
+- The pictures use the same atoms, molecules, organelles and creatures as the game.
+- When the browser asks for less movement, the pictures stand still and show the result.
 
 ### While you were away
 When something joined the creature during a long absence, the player first sees it as they left it. Then each part flies in and joins, one after another, and the creature changes before their eyes. At the end the new stage is said in big words. It takes about 15 seconds and can be skipped. The result is saved before the story begins. Only energy, or material for a copy, is told in a small bubble.
