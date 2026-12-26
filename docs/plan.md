@@ -1,6 +1,6 @@
 # COOH — Current Plan
 _Updated: 2026-12-26_
 
-No active tasks.
+**Active:** more kinds of amino acids, then 2.2 evolution in the game (`docs/plans/evolution.md`).
 
-**Next:** the owner chooses: the server (sign-up, donate button; D-63) or the design of v0.2.
+**Next:** 2.3 meetings with other organisms.

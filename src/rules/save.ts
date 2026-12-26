@@ -1,7 +1,7 @@
 import { isAcidName, type AcidName } from './acids'
 import { copiesOf, readBodies, readCell, type Cell } from './cell'
 import { createStranger, type Stranger } from './strangers'
-import { CHAIN, ORGANELLE, SPACE, STRANGER, VISITORS } from './balance'
+import { CHAIN, FAR, ORGANELLE, SPACE, STRANGER } from './balance'
 import { MOLECULE_TABLE } from './moleculeTable'
 import { readOrganism, type Organism } from './organism'
 import { readOrganelles, type Organelle } from './organelles'
@@ -11,7 +11,7 @@ import { between, type Random } from './random'
 import { ACID_LIFE, distantAcid } from './waterAcids'
 import { TOP_LEVEL } from './space'
 import { createVisitor, readBrings, type Brings } from './visitors'
-import { createWaterMolecule, MOLECULE_LIFE } from './waterMolecules'
+import { createWaterMolecule } from './waterMolecules'
 import type { World } from './world'
 
 export const VERSION = 1
@@ -157,26 +157,35 @@ export function restore(world: World, save: Save, random: Random): void {
     }
     fit(player)
   }
-  world.acids = save.acids.map((name) => distantAcid(name, random))
+  world.acids = save.acids.map((name) => {
+    const one = distantAcid(name, random)
+    return { ...one, away: between(FAR.returns.acid, random) }
+  })
   player.energy = Math.min(save.energy, storeFor(player))
   player.hasTried = save.hasTried
   player.defence = save.defence
   player.discovered = new Set(save.discovered)
   player.path = { ...save.path, tastes: [...save.path.tastes] }
   world.time = save.time
-  world.strangers = save.strangers.map(({ look, organelles }) => createStranger(look, organelles, random))
+  world.strangers = save.strangers.map(({ look, organelles }) => {
+    const one = createStranger(look, organelles, random)
+    return { ...one, away: between(player.organism ? FAR.returns.cell : STRANGER.away, random) }
+  })
+  // A creature that is just an atom has seen nothing yet; the others meet somebody soon.
+  if (save.time > 0) world.far.next = between(FAR.back, random)
   world.space = { level: Math.max(save.spaceLevel, save.acids.length > 0 ? 2 : 0) }
   // Everything waits outside the screen and swims in little by little.
   world.molecules = save.molecules.map((formula) => {
     const one = createWaterMolecule(formula, between(SPACE.molecule.energy, random), 0, 0)
-    one.away = between(MOLECULE_LIFE.away, random)
-    one.growIn = between(SPACE.molecule.step, random)
+    one.away = between(FAR.returns.molecule, random)
+    one.growIn = random() * between(SPACE.molecule.step, random)
     return one
   })
   world.visitors = save.visitors.map((brings) => {
     const one = createVisitor(brings, 0, 0)
-    one.away = between(VISITORS[brings.type].away, random)
-    one.growIn = between(SPACE.protein.step, random)
+    one.away = between(FAR.returns[brings.type], random)
+    // It has already waited for a part of its time.
+    one.growIn = random() * between(SPACE.protein.step, random)
     return one
   })
 }

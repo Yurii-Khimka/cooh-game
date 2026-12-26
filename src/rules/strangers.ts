@@ -97,8 +97,10 @@ export function stepStrangers(
     one.x += one.vx * STEP
     one.y += one.vy * STEP
     if (isOutside(one, size)) {
-      if (random() < STRANGER.leaves) strangers.splice(strangers.indexOf(one), 1)
-      else one.away = between(STRANGER.away, random)
+      // It swims on for good. Sometimes another one is already on its way.
+      const place = strangers.indexOf(one)
+      if (random() < STRANGER.leaves) strangers.splice(place, 1)
+      else strangers[place] = player.organism ? createPrey(player, random) : distantStranger(random)
     } else if (
       !player.organism &&
       one.rest === 0 &&

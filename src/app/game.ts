@@ -48,6 +48,7 @@ import { createRandom } from '../rules/random'
 import { restore, saveOf, type Save } from '../rules/save'
 import { chainOf, wake, type Sleeper } from '../rules/sleep'
 import { STEP, StepClock, toSeconds } from '../rules/time'
+import { createTraveller } from '../rules/far'
 import { createVisitor, forecastVisitor, type Visitor } from '../rules/visitors'
 import { createAcid, enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
 import { createWaterMolecule, type WaterMolecule } from '../rules/waterMolecules'
@@ -63,6 +64,7 @@ import {
 import { melodyFor } from '../sound/melodies'
 import { Sound } from '../sound/sound'
 import { texts } from '../texts/en'
+import { FarView } from '../view/farView'
 import { AcidsView } from '../view/acidsView'
 import { AimView, type Aim } from '../view/aimView'
 import { AtomsView } from '../view/atomsView'
@@ -127,6 +129,7 @@ export class Game {
   private readonly shown: Body
   private readonly sparksView = new SparksView()
   private readonly atomsView = new AtomsView()
+  private readonly farView = new FarView()
   private readonly acidsView = new AcidsView()
   private readonly moleculesView = new MoleculesView()
   private readonly visitorsView = new VisitorsView()
@@ -150,6 +153,7 @@ export class Game {
   /** Everything that lives in the water. Behind an open screen only the water itself is seen. */
   private readonly lifeViews = [
     ...this.creatureViews,
+    this.farView,
     this.sparksView,
     this.atomsView,
     this.moleculesView,
@@ -183,6 +187,7 @@ export class Game {
   private savedAt = Date.now()
   private sinceSave = 0
   private canSave = true
+  private calledTravellers = 0
   /** More than 1 only in a test build. */
   private speed = 1
   private paused = false
@@ -220,6 +225,7 @@ export class Game {
     this.help = new HelpCard(parent)
     pixi.stage.addChild(
       water,
+      this.farView,
       this.sparksView,
       this.atomsView,
       this.moleculesView,
@@ -400,6 +406,17 @@ export class Game {
       ),
       createVisitor({ type: 'organelle', organelle }, size.width * 0.75, size.height * 0.7),
     )
+  }
+
+  /** Someone from the big world, each time another kind. Not for players. */
+  callTraveller(): void {
+    this.endIntro()
+    const { far, size } = this.world
+    const kinds = ['organism', 'cells', 'organelle', 'protein', 'acid'] as const
+    const one = createTraveller(kinds[this.calledTravellers % kinds.length] ?? 'cells', this.random)
+    this.calledTravellers += 1
+    Object.assign(one, { x: size.width * 0.72, y: size.height * 0.35, vx: -24, vy: 8 })
+    far.travellers = [Object.assign(one, { fromX: one.x, fromY: one.y })]
   }
 
   /** Two molecules near the player. Not for players. */
@@ -808,7 +825,8 @@ export class Game {
     const between = this.clock.advance(seconds * this.speed, () =>
       stepWorld(this.world, this.lead, this.random),
     )
-    const { player, atoms, acids, molecules, visitors, strangers, space, sparks, size, news } = this.world
+    const { player, atoms, acids, molecules, visitors, strangers, space, sparks, far, size, news } =
+      this.world
     const time = this.world.time + (between - 1) * STEP
     Object.assign(this.shown, placeBetween(player, between))
 
@@ -828,6 +846,7 @@ export class Game {
     const tried = player.attempt?.atom ?? player.bonding?.partner ?? null
     const triedPlace = tried && placeBetween(tried, between)
     this.water.update(time, shownSeconds, this.shown, size)
+    this.farView.update(far.travellers, between, time, shownSeconds)
     this.sparksView.update(sparks.list, between)
     this.atomsView.update(atoms.list, between)
     this.moleculesView.update(molecules, between)
@@ -1231,7 +1250,9 @@ export class Game {
     const molecule = molecules.find((one) => one.away <= 0 && one !== player.hook?.partner && isNear(one))
     if (molecule) return this.card.showMolecule(molecule, player, hover, size)
     const organelle = this.organellesView.at(hover)
-    if (organelle) this.card.showOrganelle(organelle, hover, size)
+    if (organelle) return this.card.showOrganelle(organelle, hover, size)
+    const traveller = this.world.far.travellers.find(isNear)
+    if (traveller) this.card.showTraveller(traveller, hover, size)
     else this.card.hide()
   }
 

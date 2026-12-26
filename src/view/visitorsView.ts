@@ -44,7 +44,7 @@ export class VisitorsView extends Container {
   }
 }
 
-class ProteinPicture extends Container {
+export class ProteinPicture extends Container {
   private readonly coil = new Container()
 
   constructor(chain: readonly AcidName[], radius: number) {
@@ -77,7 +77,7 @@ class ProteinPicture extends Container {
   }
 }
 
-class OrganellePicture extends Container {
+export class OrganellePicture extends Container {
   private readonly sprite: Sprite
 
   constructor(organelle: Organelle) {

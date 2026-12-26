@@ -1,6 +1,17 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — feat(world): the big world
+
+- Travellers swim by: amino acids, proteins, organelles, one to four cells and whole organisms, also far ahead of the player.
+- What leaves the screen never comes back; another one comes. What is missing at the player's level comes from far away.
+- After a reload organelles and cells come in minutes, not after 7–25.
+
+## 2026-12-26 — fix(sound): the sea is 30% quieter behind the music; no map in the plan
+
+- D-67 no map, D-68 evolution never ends and never harms, D-69 quieter waves in *Sea*.
+- The plan of v0.2 is new: the life of an organism, without a server.
+
 ## 2026-12-26 — feat(sound): the quiet garden and the sea are new; smaller organisms
 
 - *Quiet garden* is a light piano with much silence. *Sea* is a rocking guitar, a marimba and surf. *Space* is as before.

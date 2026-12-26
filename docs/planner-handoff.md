@@ -5,11 +5,12 @@ _For the next Planner. Read this first, then `docs/planner.md`, `docs/roadmap.md
 - v0.1 is live, without sign-up and donations: https://yurii-khimka.github.io/cooh-game/. The whole way from one atom to an organism works, with 32 forms, 16 of them very rare.
 - The release check is done: `docs/audits/release-check-2026-12-26.md`.
 - New music for *Sea* and *Quiet garden* (D-65) and smaller organisms (D-66) are merged and live. The owner has not yet said how the new music feels.
+- Merged: the big world (D-70), quieter *Sea* (D-69), the drawings of evolution (D-71). Result: `docs/results/big-world.md`.
 - Everything with a database and a server waits (D-63): 1.18 sign-up, 1.21 donate button.
 
 ## Your first steps
 1. Read `docs/plan.md` and the last decisions, D-56 and later.
-2. Ask the owner what comes next: the server, or the design of v0.2 (D-48, Q-15).
+2. v0.2 is the life of an organism, without a server and without a map (D-67, D-68). See `docs/plans/evolution.md`.
 
 ## About the owner
 - Yurii, a product designer who also builds. Does not write the code; runs a team of agents and approves.
@@ -21,7 +22,7 @@ _For the next Planner. Read this first, then `docs/planner.md`, `docs/roadmap.md
 - **The feel is the product.** The owner approved the prototype's motion and the look of every stage.
 - **The balance is checked with bots, not with real people.** An hour a day should lead to an organism in about a month (D-56).
 - **Where the prototype and the decisions differ, the decisions win** for rules, and the prototype wins for the look. Known differences: atoms that leave do not come back, molecules are random sets, no knock-out by foreign atoms, nitrogen does nothing.
-- **v0.1 now goes to the organism, without fights and without a visible map** (D-20 to D-24). Fight parameters and home sectors are in the data from the start.
+- **v0.1 now goes to the organism, without fights** (D-20 to D-24). The map is dropped (D-67).
 - **The owner likes the water, atoms and molecules of the prototype, but wants a better interface** (D-24).
 - **v0.1 has sign-up and a donate button** (D-17). The old GDD page says otherwise. Sign-up needs a server, so do not leave that choice to the end.
 - **A cloud session has no graphics card.** Real FPS, a touchpad and Safari itself need a real computer. Firefox (conda-forge) and WebKitGTK (Ubuntu) can run there through WebDriver.

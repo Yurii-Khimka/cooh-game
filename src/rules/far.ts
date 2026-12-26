@@ -1,0 +1,182 @@
+import { ACIDS, type AcidName } from './acids'
+import { CHAIN, FAR, ORGANELLE, ORGANISM } from './balance'
+import { randomLayout, randomLook, type Cell, type CellBody } from './cell'
+import { bodyOf, GROUP_UNIT, MOST_CELLS } from './cellShape'
+import { chainShape } from './chain'
+import { MOLECULE_TABLE } from './moleculeTable'
+import { moleculeOf, stageOf } from './molecules'
+import { isOutside, swimIn, type Body, type Size } from './motion'
+import { createOrganelle, ORGANELLE_RADIUS, type Organelle } from './organelles'
+import { bodyFor, createOrganism, FAMILIES, type Organism } from './organism'
+import { distanceTo, type Player } from './player'
+import { between, type Random } from './random'
+import { STEP } from './time'
+
+/**
+ * The big world behind the edge of the screen: almost nobody is met twice, and far travellers show what is ahead.
+ * Source: discovering/03_MECHANICS.md → The big world.
+ */
+
+const pick = <T>(all: readonly T[], random: Random): T | undefined => all[Math.floor(random() * all.length)]
+const times = <T>(count: number, make: (i: number) => T): T[] =>
+  Array.from({ length: count }, (_, i) => make(i))
+
+export const anyAcid = (random: Random): AcidName => pick(ACIDS, random) ?? 'glycine'
+
+/** Any protein that is not full yet. */
+export const anyProtein = (random: Random): AcidName[] =>
+  times(Math.floor(between({ from: 2, to: CHAIN.length }, random)), () => anyAcid(random))
+
+/** One amino acid is more common in it, so all four kinds come equally often. */
+export function anyOrganelle(random: Random): Organelle {
+  const main = anyAcid(random)
+  return createOrganelle(
+    times(CHAIN.length, () => (random() < 0.6 ? main : anyAcid(random))),
+    random,
+  )
+}
+
+const threeOrganelles = (random: Random): Organelle[] => times(ORGANELLE.most, () => anyOrganelle(random))
+
+const formulas: string[] = []
+/** Another real molecule that is about as big: it grew somewhere else. */
+export function anyMolecule(size: number, random: Random): string {
+  if (formulas.length === 0) {
+    formulas.push(
+      ...Object.keys(MOLECULE_TABLE).filter((formula) => {
+        const molecule = moleculeOf(formula)
+        return molecule.stable && stageOf(molecule) === 'molecule'
+      }),
+    )
+  }
+  const near = formulas.filter((formula) => Math.abs(moleculeOf(formula).atoms.length - size) <= 1)
+  return pick(near, random) ?? 'H₂O'
+}
+
+/** What a traveller is. */
+export type Kind =
+  | { type: 'acid'; name: AcidName }
+  | { type: 'protein'; chain: readonly AcidName[] }
+  | { type: 'organelle'; organelle: Organelle }
+  | { type: 'cells'; cell: Cell; organelles: readonly Organelle[] }
+  | { type: 'organism'; organism: Organism; cell: Cell; organelles: readonly Organelle[] }
+
+/** Someone on a long way: it gives nothing, takes nothing and never comes back. */
+export interface Traveller extends Body {
+  kind: Kind
+  /** Everybody is a little bigger or smaller than usual. */
+  size: number
+}
+
+export interface FarWorld {
+  travellers: Traveller[]
+  /** Seconds until the next one. */
+  next: number
+}
+
+/** The level of each kind, as in the space; an organism is above all. */
+const LEVELS = { acid: 2, protein: 3, organelle: 4, cells: 5, organism: 6 } as const satisfies Record<
+  Kind['type'],
+  number
+>
+const TYPES = Object.keys(LEVELS) as Kind['type'][]
+
+/** How often a kind comes to a player of this level. Smaller things live in the space itself. */
+export function shareOf(type: Kind['type'], level: number): number {
+  const ahead = LEVELS[type] - level
+  if (ahead > 0) return FAR.ahead[Math.min(ahead, FAR.ahead.length) - 1] ?? 0
+  return LEVELS[type] >= LEVELS.cells ? FAR.equal : 0
+}
+
+function pickType(level: number, random: Random): Kind['type'] {
+  let roll = random() * TYPES.reduce((sum, type) => sum + shareOf(type, level), 0)
+  for (const type of TYPES) {
+    roll -= shareOf(type, level)
+    if (roll < 0) return type
+  }
+  return 'organism'
+}
+
+function cellsOf(count: number, random: Random): { cell: Cell; organelles: Organelle[] } {
+  const organelles = threeOrganelles(random)
+  const look = randomLook(random)
+  const others = times(count - 1, (): CellBody => ({ look, organelles }))
+  return { cell: { look, layout: randomLayout(random), copy: 0, others }, organelles }
+}
+
+function kindOf(type: Kind['type'], random: Random): Kind {
+  switch (type) {
+    case 'acid':
+      return { type, name: anyAcid(random) }
+    case 'protein':
+      return { type, chain: anyProtein(random) }
+    case 'organelle':
+      return { type, organelle: anyOrganelle(random) }
+    case 'cells':
+      return { type, ...cellsOf(1 + Math.floor(random() * MOST_CELLS), random) }
+    case 'organism': {
+      // A very rare form stays a secret.
+      const forms = [...FAMILIES.mosaic, ...FAMILIES.long, ...FAMILIES.ball, ...FAMILIES.jelly]
+      const family = pick(forms, random) ?? 'bean'
+      const { cell, organelles } = cellsOf(MOST_CELLS, random)
+      const { look, layout } = bodyFor(family, random)
+      const organism = createOrganism(family, random)
+      return { type, organism, cell: { ...cell, look, layout }, organelles }
+    }
+  }
+}
+
+function radiusOf(kind: Kind): number {
+  switch (kind.type) {
+    case 'acid':
+      return FAR.acidRadius
+    case 'protein':
+      return chainShape(kind.chain.length).reach * FAR.proteinScale
+    case 'organelle':
+      return ORGANELLE_RADIUS
+    case 'cells': {
+      const { look, layout, others } = kind.cell
+      return FAR.cellUnit * (bodyOf(look, layout, 1 + others.length).reach / GROUP_UNIT)
+    }
+    case 'organism':
+      return ORGANISM.radius
+  }
+}
+
+export function createTraveller(type: Kind['type'], random: Random): Traveller {
+  const kind = kindOf(type, random)
+  const size = between(FAR.size, random)
+  return { kind, size, radius: radiusOf(kind) * size, x: 0, y: 0, fromX: 0, fromY: 0, vx: 0, vy: 0 }
+}
+
+export function stepFar(far: FarWorld, player: Player, level: number, size: Size, random: Random): void {
+  const { travellers } = far
+  far.next -= STEP
+  if (far.next <= 0) {
+    far.next = between(FAR.every, random)
+    if (travellers.length < FAR.most) {
+      const one = createTraveller(pickType(player.organism ? LEVELS.organism : level, random), random)
+      swimIn(one, size, FAR.speed, random)
+      travellers.push(one)
+    }
+  }
+  for (const one of [...travellers]) {
+    if (distanceTo(player, one) < one.radius) {
+      // A soft touch: it lets the player pass.
+      const angle = Math.atan2(one.y - player.y, one.x - player.x)
+      one.vx += Math.cos(angle) * FAR.push * STEP
+      one.vy += Math.sin(angle) * FAR.push * STEP
+      const speed = Math.hypot(one.vx, one.vy)
+      const slower = Math.min(1, FAR.topSpeed / speed)
+      one.vx *= slower
+      one.vy *= slower
+    }
+    one.x += one.vx * STEP
+    one.y += one.vy * STEP
+    if (isOutside(one, size)) travellers.splice(travellers.indexOf(one), 1)
+  }
+}
+
+/** True about once in so many seconds, while there is room for one more. */
+export const comes = (count: number, most: number, every: number, random: Random): boolean =>
+  count < most && random() < STEP / every

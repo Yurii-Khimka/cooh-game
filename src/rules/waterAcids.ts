@@ -4,6 +4,7 @@ import { CHAIN, JOINING, ORGANELLE } from './balance'
 import { BONDING, letGo, startBonding, type Plan } from './bonding'
 import { isCalmReady } from './calm'
 import { chanceOf } from './energy'
+import { anyAcid } from './far'
 import { knockOutPlan, stageOf } from './molecules'
 import { drawCloser, type Body, type Lead, type Size } from './motion'
 import { countOf } from './organelles'
@@ -93,7 +94,7 @@ export function stepAcids(
 ): void {
   const plan = forecastAcid(player)
   const isDrawn = !lead && plan !== null && isCalmReady(player, plan.price)
-  for (const acid of acids) {
+  for (const [i, acid] of acids.entries()) {
     if (isHeld(player, acid)) continue
     if (acid.away > 0) {
       acid.away -= STEP
@@ -104,7 +105,7 @@ export function stepAcids(
     if (isDrawn && acid.rest === 0) drawCloser(acid, player)
     acid.x += acid.vx * STEP
     acid.y += acid.vy * STEP
-    if (isOutside(acid, size)) acid.away = between(ACID_LIFE.away, random)
+    if (isOutside(acid, size)) acids[i] = { ...distantAcid(anyAcid(random), random), growIn: acid.growIn }
     else if (acid.rest === 0 && distanceTo(player, acid) < acid.radius) {
       meet(acid, player, water, lead !== null, random, news)
     }

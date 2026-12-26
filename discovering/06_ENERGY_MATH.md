@@ -190,6 +190,28 @@ _Calculated 2026-12-26 with the rules of the game, 1,500 runs for each number. A
 
 In these games the space had its first amino acid after 1–1.5 hours, its first protein after about 3.5 and its first organelle after about 7. On the screen there were on average 5 atoms, 2–3 molecules, 1–2 amino acids and sometimes a protein or an organelle.
 
+### The big world
+| What | Value |
+|---|---|
+| A traveller comes | every 100–260 s; for a new player the first one after 5 minutes; after a break in 15–60 s |
+| How often it is one / two / three and more levels ahead | 6 : 3 : 1 |
+| Cells and organisms for a player of the same level or higher | 4 |
+| Size | 0.8–1.2 of the usual |
+| What is missing at the player's level comes from far away, on average | molecule 1 min, amino acid 1.5 min, protein 10 min, organelle 15 min |
+| An organelle is outside the screen | 5–12 min (before: 10–25) |
+| A new cell for an organism | about once in 5 minutes (before: 10) |
+
+**Check with the real rules** (bots, 2026-12-26, breaks after every 40 minutes). How much of the time each thing is on the screen of an organism:
+
+| | Protein | Organelle | Single cell to eat | Travelling cells | Travelling organism |
+|---|---|---|---|---|---|
+| Before | 0% | 0% | 3% | – | – |
+| Now | 26% | 13% | 23% | 14% | 15% |
+
+Molecules stay on the screen 97% of the time, so they are still the main thing. An amino acid now also sees proteins (31%), organelles (12%), cells (5%) and organisms (3%); before it saw only proteins (17%).
+
+**The way to an organism is as long as before.** Bots that play an hour a day, days to the first organism: 30.3 before (6 games, 27–34), 28.7 now (8 games, 25–39). A quarter of an hour a day: 46.8 before, 48.3 with the first numbers of this change (6 games each). Cells come more often now, so one touch does less: see *Other cells*.
+
 ### The cell
 | What | Value |
 |---|---|
@@ -216,11 +238,11 @@ In these games the space had its first amino acid after 1–1.5 hours, its first
 | Outside the screen between two visits | 7–18 minutes; half of them leave for good |
 | A new one from far away, when the player has a cell and there is none | about once in 105 minutes |
 | Speed when it follows the player | at most 30 px/s (a player who steers: about 104) |
-| Swallows after a touch | 50% |
+| Swallows after a touch | 30% (50% before D-70) |
 | Keeps | 20% of the energy, but at most 5 minutes of income, × 40 / (40 + defence) |
 | Also one amino acid of the chain, or half an amino acid of material | 25% |
-| Joins two or three cells after a touch | 8% |
-| Keeps one of two or three cells after it held the player | 3% × 40 / (40 + defence) |
+| Joins two or three cells after a touch | 4% (8% before D-70) |
+| Keeps one of two or three cells after it held the player | 1.5% × 40 / (40 + defence) (3% before D-70) |
 
 ### From cell to organism
 One cell becomes two for the material of 3 organelles (30 amino acids), two become four for the material of 6 (60). Three cells need 30. Four cells make an organism.
@@ -243,7 +265,7 @@ Untouched it is more than two times slower.
 | Chance | as for a cell; a try is free |
 | Food of its colour | up to × 2 |
 | Rest after a try without the player | 20–40 s |
-| A new cell comes | about once in 10 minutes; half of them have the organism's colour |
+| A new cell comes | about once in 5 minutes (D-70); half of them have the organism's colour |
 | A cell flees at | 50 px/s at most (a player who steers: about 104) |
 | A crash without steering | the two come closer at 45 px/s or faster |
 | A cell of its own colour gives | 5–15 min of income |

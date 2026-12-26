@@ -41,7 +41,7 @@ function composeSea(index: number, random: Random): Note[] {
   const notes: Note[] = []
   const side = random() * 0.8 - 0.4
   const start = random() * 1.5
-  const volume = between({ from: 0.02, to: 0.03 }, random)
+  const volume = between({ from: 0.014, to: 0.021 }, random)
   notes.push(
     { voice: 'wave', start, seconds: 5, hz: between({ from: 700, to: 1100 }, random), volume, side },
     { voice: 'foam', start: start + 2.4, seconds: 4.5, hz: 1800, volume: volume * 0.5, side: -side },
@@ -131,7 +131,7 @@ function composeGarden(index: number, random: Random): Note[] {
 
 export const SCORES: Record<TrackName, Track> = {
   space: { seconds: CHORD_SECONDS, volume: 1, room: 1, water: 1, compose: composeChord },
-  sea: { seconds: SEA_SECONDS, volume: 1.5, room: 0.12, water: 0.3, compose: composeSea },
+  sea: { seconds: SEA_SECONDS, volume: 1.5, room: 0.12, water: 0.21, compose: composeSea },
   garden: { seconds: GARDEN.seconds, volume: 1.7, room: 0.3, water: 0.2, compose: composeGarden },
 }
 

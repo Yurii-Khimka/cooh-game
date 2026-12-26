@@ -16,7 +16,7 @@ Decided:
 - **Energy is calculated on the server** from the time that passed, so nobody can cheat.
 - **The creature is saved as a genome** in the database, ready for future fights between players.
 
-- **Ready for later, hidden in v0.1:** every organism has fight parameters (`04_COMBAT.md`), and every player and organism has a sector (`05_WORLD_MAP.md`).
+- **Ready for later, hidden in v0.1:** every organism has fight parameters (`04_COMBAT.md`).
 - **Organisms are born on the server.** It chooses the seed, so nobody can pick a lucky one.
 
 Tables, first idea: `players` (home sector) · `creatures` (the one in work) · `organisms` (genome, `11_ORGANISMS.md`) · `sectors` (number, neighbours, kind). `fights` comes with v0.3.
@@ -66,8 +66,8 @@ A donate button. It is only support or cosmetics. **Never an advantage in the ga
 | Version | What the player gets |
 |---|---|
 | **v0.1** | one player, from atom to **organism**; random organisms with parameters; a collection saved in the account; sign-up; donate button. **No fights, no map on the screen.** |
-| **v0.2** | the map with hexagonal sectors and real players: moving between sectors, sharing energy, eviction |
-| **v0.3** | automatic fights between players' organisms, adaptation |
+| **v0.2** | the life of an organism (D-67, D-68): endless evolution, then meetings with other organisms led by the game. No server |
+| **v0.3** | a server: sign-up, real players, the donate button |
 | **v1.0** | the title "the most resilient in the Universe" |
 
-v0.1 shows no sectors and has no sector bonus (`docs/decisions.md` → D-17, D-20). The old GDD page still says that it has a map: do not follow it.
+There is no map (D-67). Sign-up and the donate button moved from v0.1 to v0.3 (D-63).

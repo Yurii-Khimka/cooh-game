@@ -17,7 +17,7 @@ The Game Designer edits this folder by a plan. The Planner may edit it after the
 | 02 | `02_STAGES.md` | the six stages and what moves the player from one to the next |
 | 03 | `03_MECHANICS.md` | control, the living water, joining, meetings, dead-end protection, entity parameters |
 | 04 | `04_COMBAT.md` | fights and adaptation |
-| 05 | `05_WORLD_MAP.md` | planet map, sectors, movement, eviction, rooms |
+| 05 | `05_WORLD_MAP.md` | dropped (D-67): the planet map and sectors |
 | 06 | `06_ENERGY_MATH.md` | every energy number: income, prices, chances, weights, balance target |
 | 07 | `07_UI_UX.md` | screen layout, visual style, onboarding, sound |
 | 08 | `08_TECH.md` | stack, architecture, accounts and saving, money, version plan |

@@ -121,7 +121,7 @@ A successful join gives rings, a warm flash over the screen and a rising chord. 
 - A very quiet sound of water lies under the tones. It is silent on pause, and everything is silent when the tab is hidden. *(New: the prototype has no sound of water.)*
 - **Quiet music** plays all the time. The player chooses one of three tracks, or no music (D-51). The music button or the key M goes on to the next one; the game remembers the choice. "No music" leaves the sounds of the game on, and the sound button turns off everything. When a track changes, the old one fades away in about three seconds.
   - *Space* — the first one, described below.
-  - *Sea* — a sunny shore (D-65): a soft guitar that rocks like a boat, six steps in a bar, a short warm line of a marimba, and real surf with foam. Major chords, almost no echo. Sometimes only the sea is heard.
+  - *Sea* — a sunny shore (D-65): a soft guitar that rocks like a boat, six steps in a bar, a short warm line of a marimba, and surf with foam, far behind the music (D-69). Major chords, almost no echo. Sometimes only the sea is heard.
   - *Quiet garden* — the lightest one (D-65): single tones of a quiet piano, now and then a small bird, and much silence. Nothing low, nothing long, no drone. The melody uses only C, D, E, G and A, so no two tones hurt each other.
 - **Space:** slow wide chords, a deep bass, rare small bells and, in every third part, a soft pulse. It is written by the game while it plays, so it never repeats exactly. It uses only A minor and C major, so the tones of the game always fit. It is quieter than those tones. The scale and the loudness are the same for all three tracks; the style, the size of the room and the water under the music are different. On pause the music goes on, but softer.
 

@@ -66,7 +66,12 @@ export function drawSilhouette(family: RareFamily, size: number): HTMLCanvasElem
   return canvas
 }
 
-function paintCells(ctx: CanvasRenderingContext2D, cell: Cell, organelles: readonly Organelle[]): void {
+export function paintCells(
+  ctx: CanvasRenderingContext2D,
+  cell: Cell,
+  organelles: readonly Organelle[],
+  time = 2,
+): void {
   const { look, layout } = cell
   const all = bodiesOf(cell, organelles)
   const shape = GROUPS[layout][all.length - 1] ?? GROUPS.brick[0]
@@ -84,7 +89,7 @@ function paintCells(ctx: CanvasRenderingContext2D, cell: Cell, organelles: reado
         organelles: one.organelles,
       })),
     },
-    2,
+    time,
   )
 }
 

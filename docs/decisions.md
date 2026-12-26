@@ -323,7 +323,35 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Owner:** «я би зробив ці організми трошки меншими, бо вони занадто великі.» · «Я би їх, мабуть, зменшив в половину. Може, трошки менше. Подумай, який варіант буде найкраще.»
 **Means:** 64% of the old size (radius 90, not 140). At a half an organism would be as small as an amino acid. The cells that it catches are smaller in the same way.
 
+### D-67 · No map — `CONFIRMED` 2026-12-26
+**Owner:** «Я думаю, ми від карти відмовимося зрештою, бо вона ускладнює гру, а гра має бути ламповою. Справжні гравці, да, це вже наступний етап. І донат – це коли буде готовий сервер.»
+**Means:** no sectors, no moving between them, no eviction. v0.2 is the life of an organism, without a server. Real players, sign-up and the donate button come after it.
+**Replaces:** the map in the version plan. Dropped: X-04.
+
+### D-68 · Evolution never ends and never harms — `CONFIRMED` 2026-12-26, the exact rules are open
+**Owner:** «Еволюцію, да, давай додамо» · «так, вона нескінченна» · «невдалим може бути, умовно кажучи, поглинання іншими організмами. В тому плані, що інший організм може забрати енергію. Або ж забирати половину ресурсів в воді на екрані.»
+**Means:** no bad mutations. What can go badly is a meeting: another organism takes energy, or takes half of what swims on the screen.
+**Proposal of the rules:** `docs/plans/evolution.md`, waits for the owner.
+
+### D-69 · The sea stays behind the music — `CONFIRMED` 2026-12-26
+**Owner:** «Їх треба на 30% менше зробити, щоб на передньому фоні була саме музика. І на задньому фоні десь там, якби, наче море було.»
+**Means:** in the track *Sea* the waves, the foam and the water of the game are 30% quieter. The guitar and the marimba stay as they were.
+
+### D-70 · The big world — `CONFIRMED` 2026-12-26, numbers wait for the play test
+**Owner:** «немає органел, немає клітин … Немає, знову ж таки, організмів.» · «нам треба створити видимість величезного світу, нескінченного» · «відчуття, що ми кожен раз на нову якусь клітину наражаємось» · «гра в якихось моментах рандомно має іти вперед … для того, щоб у мене було бажання дійти до цього рівня старшого.»
+**Means:** nobody is met twice, the space always has things of the player's level, and travellers show what is ahead.
+**Replaces:** a part of D-41: things no longer have to grow near the player only.
+**The cause of the empty water:** after each reload organelles and cells waited 7–25 minutes outside the screen, and organisms did not exist in the water at all.
+**Details:** `discovering/03_MECHANICS.md` → *The big world*
+
+### D-71 · The look of evolution — `CONFIRMED` 2026-12-26 in part
+**Owner:** «Мені подобаються щупальця дуже сильно. Віки подобаються, але якщо вони знаходяться не на ніжках, а на самому тілі. Віяла мені не дуже подобаються» · «внутрішнє світіння, намисто і бульбашка запасу – це мені нормально» · «захисний шар я би не робив подвійне … додавав товщину» · «Лусочки взагалі не подобаються. Хмаринка зерен – це прикольно … особливо до кульок.»
+**Means:** feelers, cilia only on the body, a necklace, a light inside, bubbles, one shell that gets thicker, a cloud of grains (always for the balls). Fans and scales are out. Long tendrils are a new proposal and wait for the owner.
+
 ## Dropped
+
+### X-04 · The map with sectors — dropped 2026-12-26 (D-67)
+It makes a calm game complicated.
 
 ### X-01 · Viruses and immunity — dropped 2026-12-25 (start brief)
 **Owner:** «Віруси й імунітет прибрано.»
