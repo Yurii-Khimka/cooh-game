@@ -54,3 +54,6 @@ Ready in 1.5 s with 20 Mbit and 3.4 s with 1.6 Mbit; 302 KB. The build is 324 KB
 - FPS on a weaker computer.
 - Safari itself, a touchpad, the sound by ear in Safari and Firefox.
 - A real new player on the whole way, and whether the clues of the rare organisms are clear.
+
+## Owner's answer
+- 2026-12-26: approved, together with the new music and the smaller organisms («Так, зливай»).

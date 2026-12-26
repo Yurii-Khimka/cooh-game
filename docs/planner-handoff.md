@@ -4,7 +4,7 @@ _For the next Planner. Read this first, then `docs/planner.md`, `docs/roadmap.md
 ## Where we are
 - v0.1 is live, without sign-up and donations: https://yurii-khimka.github.io/cooh-game/. The whole way from one atom to an organism works, with 32 forms, 16 of them very rare.
 - The release check is done: `docs/audits/release-check-2026-12-26.md`.
-- New music for *Sea* and *Quiet garden* (D-65) and smaller organisms (D-66) are done on the same branch; all wait for the owner.
+- New music for *Sea* and *Quiet garden* (D-65) and smaller organisms (D-66) are merged and live. The owner has not yet said how the new music feels.
 - Everything with a database and a server waits (D-63): 1.18 sign-up, 1.21 donate button.
 
 ## Your first steps
