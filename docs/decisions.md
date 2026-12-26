@@ -292,6 +292,10 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Means:** one code opens a page with stages and forms, in place of a code for each stage (D-56). The Planner's proposal: the present creature falls asleep and is never lost; the public project keeps only a print of the code.
 **Details:** `discovering/03_MECHANICS.md` → *The secret door*
 
+### D-60 · The water behind the secret door has the level of the creature — `CONFIRMED` 2026-12-26
+**Owner:** «якщо я ввів чит код, то потрібно додати відповідні рівні сутностей у воді»
+**Details:** `discovering/03_MECHANICS.md` → *The secret door*
+
 ## Dropped
 
 ### X-01 · Viruses and immunity — dropped 2026-12-25 (start brief)

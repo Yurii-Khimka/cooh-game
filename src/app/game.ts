@@ -2,6 +2,7 @@ import { Application } from 'pixi.js'
 import { isSecretCode, SecretCode } from './secretCode'
 import { SecretDoor } from '../hud/secretDoor'
 import { choicesOf } from '../rules/choices'
+import { fillWater } from '../rules/fullWater'
 import { AwayCard } from '../hud/awayCard'
 import { HomeScreen, nameOf as nameOfCreature, pictureOf, levelOf, toggleFullScreen } from '../hud/homeScreen'
 import { HelpCard } from '../hud/helpCard'
@@ -711,6 +712,7 @@ export class Game {
     this.renew(save)
     const { player } = this.world
     player.energy = storeFor(player)
+    fillWater(this.world, this.random)
     this.diary = emptyDiary()
     this.keepDiary()
     this.save()
