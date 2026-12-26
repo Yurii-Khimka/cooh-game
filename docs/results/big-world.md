@@ -20,3 +20,6 @@ _2026-12-26. Decision: D-70. Rules: `discovering/03_MECHANICS.md` → *The big w
 
 ## For the owner
 - There are only four kinds of amino acids in the game, so amino acids still look alike. Real life has twenty.
+
+## Owner's answer
+2026-12-26: «Намагаюся робити, який написав, і додай більше амінокислот.» Read as: do as you wrote (merge and begin evolution), and add more amino acids.
