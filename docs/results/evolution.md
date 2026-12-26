@@ -19,3 +19,6 @@ _2026-12-26. Decisions: D-72, D-73, D-74._
 - Real frame rate on a real graphics card.
 - All 32 forms with each drawing: six were looked at.
 - The pace of evolution after two months: calculated only.
+
+## Owner's answer
+2026-12-26: «Так, зливай»
