@@ -22,4 +22,4 @@ All four steps of the plan.
 - Not checked: Safari, Firefox, FPS on a real computer
 
 ## Owner's play test
-Waits.
+- 2026-12-26: approved («Так, зливай»).
