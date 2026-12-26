@@ -160,8 +160,8 @@ function turnTogether(one: Guest, player: Player, size: Size): void {
   const [dx, dy] = [one.x - player.x, one.y - player.y]
   const distance = Math.hypot(dx, dy) || 1
   const angle = Math.atan2(dy, dx) + GUEST.turn * STEP
-  // Distance to the edge of the player at this angle, so the two forms touch.
-  const wanted = distance - distanceTo(player, one) + one.radius * GUEST.touch * 0.85
+  // Distance to the edge of the player at this angle, so the light between the two forms is seen.
+  const wanted = distance - distanceTo(player, one) + one.radius * GUEST.touch + GUEST.holdGap
   const near = distance + (wanted - distance) * (1 - Math.exp(-STEP / 0.3))
   const middle = { x: player.x + dx / 2, y: player.y + dy / 2 }
   const [hx, hy] = [(Math.cos(angle) * near) / 2, (Math.sin(angle) * near) / 2]

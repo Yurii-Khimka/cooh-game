@@ -26,11 +26,11 @@ export class LightBridge extends Container<Ribbon> {
     const [nx, ny] = [-dy / distance, dx / distance]
     this.children.forEach((ribbon, i) => {
       const bend =
-        (theme.guest.rays[i]?.bend ?? 0) * (0.4 + 0.6 * strength) + Math.sin(time * 0.8 + i * 1.7) * 9
+        (theme.guest.rays[i]?.bend ?? 0) * (0.4 + 0.6 * strength) + Math.sin(time * 0.8 + i * 1.7) * 5
       ribbon.points.forEach((point, j) => {
         const t = j / (POINTS - 1)
         // A slow wave runs along the ray, so the light seems to flow.
-        const wave = Math.sin(t * 7 - time * 2.2 + i * 2.1) * 5
+        const wave = Math.sin(t * 6 - time * 2.2 + i * 2.1) * 6
         const side = Math.sin(t * Math.PI) * (bend + wave)
         point.x = from.x + dx * t + nx * side
         point.y = from.y + dy * t + ny * side

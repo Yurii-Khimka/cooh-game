@@ -111,14 +111,10 @@ export const theme = {
     reach: 2.1,
     alpha: { from: 0.1, to: 0.75 },
     rays: [
-      { bend: -150, width: 5, alpha: 0.2 },
-      { bend: -122, width: 16, alpha: 0.2 },
-      { bend: -92, width: 9, alpha: 0.26 },
-      { bend: -60, width: 14, alpha: 0.24 },
-      { bend: 60, width: 14, alpha: 0.24 },
-      { bend: 90, width: 9, alpha: 0.26 },
-      { bend: 124, width: 16, alpha: 0.2 },
-      { bend: 150, width: 5, alpha: 0.2 },
+      { bend: -25, width: 7, alpha: 0.32 },
+      { bend: -8, width: 14, alpha: 0.26 },
+      { bend: 14, width: 9, alpha: 0.32 },
+      { bend: 30, width: 5, alpha: 0.3 },
     ],
   },
   /** A rare form that the player does not have yet: a dark shape in the water. */

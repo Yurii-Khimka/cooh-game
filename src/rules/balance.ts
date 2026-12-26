@@ -191,6 +191,8 @@ export const GUEST = {
   /** Seconds between two tries. */
   tryAgain: 30,
   holds: { from: 4, to: 6 },
+  /** Light holds the two together at this distance, in pixels. */
+  holdGap: 45,
   /** It looks for the player so long, then it swims on. */
   patience: 75,
   /** A player who steers swims at about 104. */

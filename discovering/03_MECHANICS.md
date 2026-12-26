@@ -72,7 +72,7 @@ Only an organism meets them (D-48, D-75). The game leads the guests; real player
 
 1. **A guest comes** about three times in an hour, at random moments: sometimes two soon one after another, sometimes nobody for an hour. Very rare forms never come. While the game is closed, nobody comes.
 2. **Its glow shows its energy:** a bright one is strong, a pale one is weak. An organism without a glow is a traveller and only swims by.
-3. **It is slower than a player who steers.** Swim away, and it swims on after a while. Swim to it, or stay, and the two hold each other for some seconds. Then energy and luck decide.
+3. **It is slower than a player who steers.** Swim away, and it swims on after a while. Swim to it, or stay, and a few soft rays of light hold the two together for some seconds. Then energy and luck decide.
 
 | Who | What happens |
 |---|---|
