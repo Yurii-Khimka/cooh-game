@@ -13,3 +13,6 @@ _Date: 2026-12-26_
 ## Checks
 - Unit tests, bots, pictures of a hunt for both kinds of cells
 - Not checked: Safari, Firefox, FPS on a real computer
+
+## Owner's play test
+- 2026-12-26: approved («А поки зливай»).

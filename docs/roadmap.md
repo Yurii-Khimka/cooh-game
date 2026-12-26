@@ -44,8 +44,9 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [x] **1.27 Division** (Developer) — 1 → 2 → 4; another cell can join or keep one (D-42, D-46). Merged 2026-12-26.
 - [~] **1.17 Cell fights with NPCs** — cancelled 2026-12-25 (D-20)
 - [x] **1.24 Organism** (Developer) — sixteen forms, colour from the organelles, name, new creature (D-47, D-49). Merged 2026-12-26.
-- [→] **1.29 The organism eats** (Developer) — food becomes energy, loved food, cells flee (D-50).
-- [→] **1.30 Three kinds of music** (Developer) — space (now), sea, and calm eastern meditation (D-51).
+- [x] **1.29 The organism eats** (Developer) — food becomes energy, loved food, cells flee (D-50). Merged 2026-12-26.
+- [x] **1.30 Three kinds of music** (Developer) — space (now), sea, and calm eastern meditation (D-51). Merged 2026-12-26.
+- [ ] **1.31 Better help** (Game Designer → Developer) — the help card is one long list. The owner wants to work on its UX separately.
 - [ ] **1.25 Collection** (Developer) — the owner also wants to keep an unfinished creature, begin a new one and come back to the old one. *Q-14.*
 
 ### D. Release

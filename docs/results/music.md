@@ -16,3 +16,6 @@ _Date: 2026-12-26_
 
 ## Test keys
 On the test page only: K changes the form of the organism. "Molecules" moved from M to L.
+
+## Owner's play test
+- 2026-12-26: approved («А поки зливай»).
