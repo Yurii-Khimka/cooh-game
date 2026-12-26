@@ -207,6 +207,31 @@ export const ORGANISM = {
   },
 } as const
 
+/** Very rare organisms. Source: 11_ORGANISMS.md → Very rare organisms. */
+export const RARE = {
+  /** The chance of every creature, and of a creature that went the way of a form. */
+  byLuck: 1 / 25,
+  onWay: 1 / 4,
+  ways: {
+    sleptDays: 7,
+    discovered: 20,
+    /** How many of all golden sparks. */
+    sparks: 0.75,
+    ownFood: 0.6,
+    bigFood: 0.5,
+    caught: 15,
+    /** The same amino acid so many times one after another. */
+    row: 7,
+    /** So many of its ten amino acids are the same. */
+    pure: 6,
+    /** Shares of the life as a cell. */
+    steered: 0.8,
+    drifted: 0.005,
+    full: 0.5,
+    fullFrom: 0.98,
+  },
+} as const
+
 /** Other cells in the space. Source: 06_ENERGY_MATH.md → Other cells. */
 export const STRANGER = {
   most: 1,

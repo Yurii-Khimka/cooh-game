@@ -5,6 +5,7 @@ import { CHAIN, ORGANELLE, SPACE, STRANGER, VISITORS } from './balance'
 import { MOLECULE_TABLE } from './moleculeTable'
 import { readOrganism, type Organism } from './organism'
 import { readOrganelles, type Organelle } from './organelles'
+import { readPath, type Path } from './path'
 import { become, extendChain, fit } from './player'
 import { between, type Random } from './random'
 import { ACID_LIFE, distantAcid } from './waterAcids'
@@ -38,6 +39,7 @@ export interface Save {
   cell: Cell | null
   strangers: Pick<Stranger, 'look' | 'organelles'>[]
   organism: Organism | null
+  path: Path
 }
 
 export function saveOf(
@@ -74,6 +76,7 @@ export function saveOf(
     },
     strangers: strangers.map(({ look, organelles: inside }) => ({ look, organelles: inside })),
     organism: player.organism && { ...player.organism },
+    path: { ...player.path, tastes: [...player.path.tastes] },
   }
 }
 
@@ -98,6 +101,7 @@ export function readSave(data: unknown): Save | null {
     cell,
     strangers,
     organism,
+    path,
   } = data as Record<string, unknown>
   const isAmount = (value: unknown): value is number =>
     typeof value === 'number' && Number.isFinite(value) && value >= 0
@@ -129,6 +133,7 @@ export function readSave(data: unknown): Save | null {
     cell: goodCell,
     strangers: readBodies(strangers, STRANGER.most),
     organism: goodCell && copiesOf(goodCell) === 0 ? readOrganism(organism) : null,
+    path: readPath(path),
   }
 }
 
@@ -157,6 +162,7 @@ export function restore(world: World, save: Save, random: Random): void {
   player.hasTried = save.hasTried
   player.defence = save.defence
   player.discovered = new Set(save.discovered)
+  player.path = { ...save.path, tastes: [...save.path.tastes] }
   world.time = save.time
   world.strangers = save.strangers.map(({ look, organelles }) => createStranger(look, organelles, random))
   world.space = { level: Math.max(save.spaceLevel, save.acids.length > 0 ? 2 : 0) }

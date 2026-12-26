@@ -4,6 +4,7 @@ import type { CellBody } from '../rules/cell'
 import { moleculeOf } from '../rules/molecules'
 import type { Organelle, OrganelleKind } from '../rules/organelles'
 import type { Organism } from '../rules/organism'
+import { newPath } from '../rules/path'
 import type { Save } from '../rules/save'
 import { drawPortrait } from '../view/portrait'
 import { theme } from '../view/theme'
@@ -121,6 +122,7 @@ function creature(
     cell: count > 0 ? { look, layout: 'brick', copy: 0, others } : null,
     strangers: [],
     organism,
+    path: newPath(),
   }
   return put(x, y, size, drawPortrait(save, isAsleep, SHARP), motion)
 }

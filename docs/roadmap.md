@@ -82,4 +82,4 @@ The Planner takes these when a task needs them.
 - **B-4 Softer outline of the amino acid** (Game Designer) — a blurred shape in place of the clear frame. An experiment, the owner has not decided. *Q-12.*
 - **B-5 The life of an organism** (Game Designer, for v0.2) — «Щоб організм – це був продовження гри.» The first idea had branches of attack and defence; the owner then chose evolution and energy instead of fights: D-48, Q-15.
   - Left from the first idea: something that quietly takes energy from another organism. *Against X-01 (no viruses): the owner must decide before anybody builds it.*
-- **B-6 Very rare organisms** (Game Designer) — «Дуже рідкі організми, які рідко кому випадають. Тоді у людей би з'явилася ідея спробувати виростити такий організм.» They come by luck or by a rare way of growing, never for money: donations give no advantage.
+- **B-6 Very rare organisms** (Game Designer) — «Дуже рідкі організми, які рідко кому випадають. Тоді у людей би з'явилася ідея спробувати виростити такий організм.» They come by luck or by a rare way of growing, never for money: donations give no advantage. Done (D-64). Merged 2026-12-26.

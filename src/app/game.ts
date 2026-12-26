@@ -42,6 +42,7 @@ import { coloursOf } from '../view/creatureColours'
 import { OrganismView } from '../view/organismView'
 import { FAMILIES } from '../rules/organism'
 import { createOrganelle, ORGANELLE_OF, type Organelle } from '../rules/organelles'
+import { isRare } from '../rules/path'
 import { createRandom } from '../rules/random'
 import { restore, saveOf, type Save } from '../rules/save'
 import { chainOf, wake, type Sleeper } from '../rules/sleep'
@@ -716,6 +717,7 @@ export class Game {
       time,
       defence: old.defence,
       discovered: [...new Set([...old.discovered, ...save.discovered])],
+      path: old.path,
     })
     const { player } = this.world
     player.energy = Math.round(storeFor(player) * DOOR.energy)
@@ -906,7 +908,9 @@ export class Game {
           title: `${news.name} ${lovesOf(this.world.player)}`,
           note: texts.lovesNote,
         })
-        return this.announce(news.name, texts.newStage.organism[1])
+        const family = this.world.player.organism?.family ?? ''
+        const note = isRare(family) ? texts.rare.born(texts.families[family]) : texts.newStage.organism[1]
+        return this.announce(news.name, note)
       }
       case 'ate':
         return this.sayAbove(texts.ate(asAcids(news.material)), theme.whispers.good)

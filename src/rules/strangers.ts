@@ -113,6 +113,7 @@ export function stepStrangers(
       }
       if (random() >= STRANGER.swallows) continue
       player.caught = { stranger: one, timeLeft: between(STRANGER.holds, random) }
+      player.path.caught += 1
       news.push({ type: 'caught' })
     }
   }

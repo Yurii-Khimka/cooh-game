@@ -1,15 +1,24 @@
 import { createAtom, createAtoms, stepAtoms, type AtomKind, type Atoms } from './atoms'
-import { BALANCE, CALM, MEETING } from './balance'
+import { BALANCE, CALM, MEETING, RARE } from './balance'
 import { stepBonding } from './bonding'
 import { moodOf } from './calm'
 import { stepCellBirth, stepFeeding } from './cell'
 import { stepDivision } from './division'
 import { stepOrganism } from './organism'
+import { newPath } from './path'
 import { stepFolding } from './folding'
 import { stepJoining } from './joining'
 import { moleculeOf, reactionOf } from './molecules'
 import { keepInside, stepPlayer, type Body, type Lead, type Size } from './motion'
-import { addEnergy, incomeFor, SINGLE_ATOM_RADIUS, sparkFor, type News, type Player } from './player'
+import {
+  addEnergy,
+  incomeFor,
+  SINGLE_ATOM_RADIUS,
+  sparkFor,
+  storeFor,
+  type News,
+  type Player,
+} from './player'
 import type { Random } from './random'
 import { createSparks, stepSparks, type Sparks } from './sparks'
 import { STEP } from './time'
@@ -72,6 +81,7 @@ export function createWorld(size: Size, random: Random): World {
     latched: [],
     hasTried: false,
     discovered: new Set(),
+    path: newPath(),
     x,
     y,
     fromX: x,
@@ -103,6 +113,11 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   player.meetRest = Math.max(0, player.meetRest - STEP)
   // While the player steers, the calm way is closed.
   player.calmRest = Math.max(lead ? CALM.afterSteering : 0, player.calmRest - STEP)
+  if (player.cell && !player.organism) {
+    player.path.lived += STEP
+    if (lead) player.path.steered += STEP
+    if (player.energy >= storeFor(player) * RARE.ways.fullFrom) player.path.full += STEP
+  }
   remember(player)
   for (const atom of atoms.list) remember(atom)
   for (const acid of acids) remember(acid)
@@ -127,12 +142,13 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   stepCellBirth(player, random, news)
   stepFeeding(world, lead, random)
   stepDivision(player, news)
-  stepOrganism(player, random, news)
+  stepOrganism(player, world.time, random, news)
   stepMolecules(molecules, player, atoms, size, random, news)
   // The player may have grown right at the edge.
   keepInside(player, size)
   earn(world)
   const caught = stepSparks(sparks, player, incomeFor(player), size, random)
+  player.path.sparks += caught
   for (let i = 0; i < caught; i++) {
     const energy = sparkFor(player, random)
     news.push({ type: 'spark', energy })

@@ -5,7 +5,7 @@ Living examples: `docs/research/concepts-v2` (organisms and divided cells), `doc
 
 ## Decided
 - Every organism is **random**. Ideally no two players have the same one.
-- **It does not look like a person or an animal.** No eyes, no face. An abstract, liquid, beautiful form.
+- **It does not look like a person or an animal.** No eyes, no face. An abstract, liquid, beautiful form. Only some very rare organisms look like real small life (D-64), also without eyes.
 - Each finished organism goes into the player's **collection** in the database. Over a few months a player makes several.
 - **Unique from the first one**, already in v0.1.
 
@@ -21,7 +21,7 @@ Living examples: `docs/research/concepts-v2` (organisms and divided cells), `doc
 ## The look
 - **One number, the seed, makes the whole organism.** The same seed always gives the same look, so the database keeps only the seed and the version of the generator. A new generator never changes old organisms.
 - **It is made of cells**, like real life under a microscope. It is soft, round and kind: no spikes, nothing sharp (D-49).
-- Sixteen forms in four groups. The seed changes the rest: size, number of cells, waves, turning.
+- Sixteen usual forms in four groups, and sixteen very rare ones (see below). The seed changes the rest: size, number of cells, waves, turning.
 
 | Group | Forms | What it is |
 |---|---|---|
@@ -43,6 +43,39 @@ Living examples: `docs/research/concepts-v2` (organisms and divided cells), `doc
 - **The colour says what it is made of** (D-47). The most common kind of organelle in all four cells gives it: mitochondrion blue, vacuole orange, ribosome violet, chloroplast green. If two are equal, the older one decides. The second colour is a deeper one of the same kind. A cell gets its colour in the same way, from its own organelles.
 - Always inside: **the four first cells**, bigger than the others and warm gold. A cell that joined keeps its own colour. Never two lights alone: two look like eyes.
 - It is made of the same liquid glass as the atoms: light at the top left, bright edge, soft glow.
+
+### Very rare organisms
+Sixteen forms that few players will have (D-64). They are a reason to grow one more creature. **They give no advantage and nobody can buy them.**
+
+- **Luck:** every organism has one chance in 25 to become one of them, any of the sixteen.
+- **The way:** each form has its own way of growing. Who went it has one chance in 4 for this very form. After several ways, luck chooses one of them. If this chance fails, the usual luck is still there.
+- **The player sees only a dark shape and a clue**, in *Your creatures* under all creatures. No numbers, no deadline, no list of tasks. The shape lights up when the player has this organism.
+- At the birth the notice says that it is a very rare organism.
+- They have the colour of their organelles and the four warm first cells, like all others.
+- Saves made before this rule have no path: they start to count from now.
+
+| Form | Clue | The way |
+|---|---|---|
+| Water bear | Who sleeps deeply lives long | 7 days in anabiosis without a break, as a cell |
+| Wheel | The light swims into its hands | caught 3 of 4 golden sparks or more |
+| Trumpet | It eats what it loves | 60% of the food had the loved colour |
+| Bells | What sways does not break | other cells caught it 15 times |
+| Spiral thread | They stood in one row | the same amino acid 7 times one after another in one protein |
+| Diatom | A pattern of everything around | the cell ate every kind of food: all four atoms, a molecule, an amino acid, a protein, an organelle |
+| Crystal | Ten equal sides | a protein of ten equal amino acids |
+| Wanderer | Always on the way | the player steered 80% of its life as a cell |
+| Aurora | One colour remembers all the others | all organelles of one kind, and in each chain at least 6 of 10 amino acids are the same |
+| Lantern | Who has seen much gives light | 20 different stable molecules in one creature |
+| Lotus | It opens when there is strength enough | half of its life as a cell with a full store of energy |
+| Galaxy | Strangers become its own | another cell joined |
+| Knot | The end holds on to the beginning | every protein begins and ends with the same amino acid |
+| Shell | Step by step, all of them in one circle | all four kinds of organelles; this needs a cell that joined |
+| Veil | Quiet water carries far | as a cell it was almost never steered |
+| Coral | Much food, many branches | half of the food was amino acids or bigger |
+
+For the proteins of the spiral thread, the crystal and the knot only the player's own ones count.
+
+The numbers are in `src/rules/balance.ts` → `RARE`. **Checked with bots** (2026-12-26, 22 games to the end): 3 of 18 games with a player went some way by accident, so about 8 of 100 usual organisms are very rare. A creature that is left open and never steered always goes the way of the veil (4 of 4 games), but this takes 90 hours or more of an open game.
 
 ### Organelle
 A soft glass capsule. Inside are always the ten amino acids of its chain, in their own colours. Ten variants: **ribbon** (approved first), folds, shell, discs, clusters, beads, double thread, sun, net, petals.

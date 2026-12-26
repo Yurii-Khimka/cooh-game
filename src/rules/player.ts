@@ -13,6 +13,7 @@ import { moleculeOf, stageOf, type Molecule, type Stage } from './molecules'
 import type { Body } from './motion'
 import { clusterShape, countOf, type Organelle } from './organelles'
 import type { Organism } from './organism'
+import type { Path } from './path'
 import { organismBody } from './organismShape'
 import type { NoFit, Visitor } from './visitors'
 import type { Acid } from './waterAcids'
@@ -92,6 +93,8 @@ export interface Player extends Body {
   hasTried: boolean
   /** Formulas of the stable molecules the player has already been. */
   discovered: Set<string>
+  /** How it lived: it decides which rare form it is close to. */
+  path: Path
 }
 
 /** Something the player should see. The screen reads the news after every frame and clears them. */

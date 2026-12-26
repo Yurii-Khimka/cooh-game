@@ -1,4 +1,5 @@
 import type { Family } from '../rules/organism'
+import { isRare, type RareFamily } from '../rules/path'
 import { createRandom, type Random } from '../rules/random'
 import { withAlpha } from './bubble'
 import {
@@ -15,6 +16,8 @@ import {
   type Spot,
 } from './geometry'
 import { mix, paintBall, paintGlass, paintGlow, paintLine, paintShine } from './glass'
+import * as light from './rareLight'
+import * as micro from './rareMicro'
 
 /** The forms are soft and round, made of real cells. No eyes, no spikes. Source: discovering/11_ORGANISMS.md → The look. */
 export interface OrganismColours {
@@ -35,9 +38,12 @@ const NUCLEUS = '#FFD58F'
 const ZERO: Spot = { x: 0, y: 0 }
 const spot = ([x, y]: Point): Spot => ({ x, y })
 
+const RARE_PAINTERS: Record<RareFamily, (random: Random) => OrganismPainter> = { ...micro, ...light }
+
 /** The same seed always gives the same body. */
 export function createPainter(family: Family, seed: number): OrganismPainter {
   const random = createRandom(seed)
+  if (isRare(family)) return RARE_PAINTERS[family](random)
   switch (family) {
     case 'sphere':
     case 'pear':

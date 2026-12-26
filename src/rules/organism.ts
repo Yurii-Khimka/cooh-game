@@ -1,13 +1,14 @@
 import type { AtomKind } from './atoms'
 import { ORGANISM } from './balance'
-import { CELL_LOOKS, randomLook, type Cell } from './cell'
+import { allOrganelles, CELL_LOOKS, randomLayout, randomLook, type Cell } from './cell'
 import { MOST_CELLS } from './cellShape'
 import type { Organelle, OrganelleKind } from './organelles'
+import { isRare, RARE_FAMILIES, rareFormOf } from './path'
 import { fit, isBusy, type News, type Player } from './player'
 import type { Random } from './random'
 import { STEP } from './time'
 
-/** Sixteen forms in four groups. Source: discovering/11_ORGANISMS.md → The look. */
+/** Sixteen forms in four groups, and sixteen very rare ones. Source: discovering/11_ORGANISMS.md → The look. */
 export const FAMILIES = {
   /** Cells side by side, like a mosaic. */
   mosaic: ['bean', 'flower', 'cloud', 'mushroom', 'drop', 'clover'],
@@ -17,6 +18,8 @@ export const FAMILIES = {
   ball: ['sphere', 'pear', 'pumpkin', 'ringlet'],
   /** A soft clear body around the four cells. */
   jelly: ['jellyfish', 'dandelion', 'slipper', 'starlet'],
+  /** Almost nobody has them. */
+  rare: RARE_FAMILIES,
 } as const
 export type Family = (typeof FAMILIES)[keyof typeof FAMILIES][number]
 
@@ -37,6 +40,8 @@ export function bodyFor(
   random: Random,
 ): Pick<Cell, 'look' | 'layout'> & { hasGuest: boolean } {
   const isIn = (forms: readonly Family[]): boolean => forms.includes(family)
+  // A rare form can come out of any cells.
+  if (isRare(family)) return { look: randomLook(random), layout: randomLayout(random), hasGuest: false }
   if (isIn(FAMILIES.jelly)) return { look: randomLook(random), layout: 'brick', hasGuest: true }
   const layout = isIn(FAMILIES.ball) ? 'embryo' : isIn(FAMILIES.long) ? 'thread' : 'brick'
   // A pearl makes only jelly.
@@ -64,18 +69,31 @@ const SYLLABLES = [
   ['a', 's', 'ra', 'n', 'la', 'm', 'da', 'l'],
 ] as const
 
-export function createOrganism(cell: Cell, random: Random): Organism {
+export function createOrganism(family: Family, random: Random): Organism {
   const name = SYLLABLES.map((part) => part[Math.floor(random() * part.length)] ?? '').join('')
-  return { family: familyOf(cell, random), seed: Math.floor(random() * SEEDS), version: GENERATOR, name }
+  return { family, seed: Math.floor(random() * SEEDS), version: GENERATOR, name }
+}
+
+/** Rarely a very rare form, and usually one of the ordinary ones. */
+function formOf(player: Player, cell: Cell, time: number, random: Random): Family {
+  const life = {
+    path: player.path,
+    organelles: allOrganelles(player),
+    own: player.organelles,
+    hasGuest: cell.others.some(({ isGuest }) => isGuest),
+    discovered: player.discovered.size,
+    time,
+  }
+  return rareFormOf(life, random) ?? familyOf(cell, random)
 }
 
 /** Four cells wait until everything is calm, come closer and become one body. */
-export function stepOrganism(player: Player, random: Random, news: News[]): void {
+export function stepOrganism(player: Player, time: number, random: Random, news: News[]): void {
   const { cell } = player
   if (!cell || player.organism || cell.others.length < MOST_CELLS - 1) return
   if (!player.rising) {
     if (isBusy(player) || player.clinging.length > 0) return
-    player.rising = { organism: createOrganism(cell, random), time: 0 }
+    player.rising = { organism: createOrganism(formOf(player, cell, time, random), random), time: 0 }
   }
   player.rising.time += STEP
   if (player.rising.time < ORGANISM.waits + ORGANISM.birthSeconds) return
