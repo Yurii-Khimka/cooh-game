@@ -14,6 +14,14 @@ Version 0.2 works. Three minor problems were found and fixed. One question of ba
 ## For the owner
 **The store of an organism is almost always full.** In games of an hour a day by bots it is 90–96% full on average, and Recovery works 7–21% of the time. So mutations of Store and Recovery help less than those of Speed and Protection. Nothing was changed.
 
+**A dearer mutation hardly helps.** Tried with the real rules, two games of seven days for each price. An organism fills up again while the game is closed, and mutations are rare.
+
+| Price | Store full on average | Recovery works |
+|---|---|---|
+| 22,800 (now) | 85–93% | 10–29% of the time |
+| 36,480 | 86–92% | 15–24% |
+| 43,300 | 81–86% | 21–30% |
+
 ## What was tried
 - **Browsers:** Chromium; Firefox 162 and WebKitGTK 2.52 (the engine of Safari, not Safari itself): first minute, steering, pause, cell, creatures, help, organism, mutation, explanation of a sign, guest, saving, full screen, no internet. No errors.
 - **Saves:** 10 kinds of data of mutations, 19 kinds of damaged saves, no storage, full storage, a clock that went back, 400 days away, reload, two windows.
