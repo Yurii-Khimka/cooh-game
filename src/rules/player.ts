@@ -1,7 +1,7 @@
 import { between, type Random } from './random'
 import { isAcidName, type AcidName } from './acids'
 import { createAtom, type Atom, type AtomKind, type Atoms } from './atoms'
-import { BALANCE, CELL, CHAIN, ORGANELLE, ORGANISM, EVOLUTION } from './balance'
+import { BALANCE, CELL, CHAIN, ORGANELLE, ORGANISM } from './balance'
 import type { Partner, Plan } from './bonding'
 import { bodyOf, type CreatureBody, type Layout } from './cellShape'
 import type { Division } from './division'
