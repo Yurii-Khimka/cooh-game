@@ -104,6 +104,7 @@ export const theme = {
   organism: {
     sway: { angle: 0.12, speed: 0.17 },
   },
+  evolution: { gold: '#FFD58F' },
   /** A rare form that the player does not have yet: a dark shape in the water. */
   rare: { seed: 11, shadow: { main: '#3C7D94', deep: '#1E5870', cover: 'rgb(18 62 82 / 80%)' } },
   /** Molecules in the water and everything about meeting them. */

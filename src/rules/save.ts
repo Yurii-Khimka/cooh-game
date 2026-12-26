@@ -3,6 +3,7 @@ import { copiesOf, readBodies, readCell, type Cell } from './cell'
 import { createStranger, type Stranger } from './strangers'
 import { CHAIN, FAR, ORGANELLE, SPACE, STRANGER } from './balance'
 import { MOLECULE_TABLE } from './moleculeTable'
+import { copyOf } from './evolution'
 import { readOrganism, type Organism } from './organism'
 import { readOrganelles, type Organelle } from './organelles'
 import { readPath, type Path } from './path'
@@ -75,7 +76,7 @@ export function saveOf(
       })),
     },
     strangers: strangers.map(({ look, organelles: inside }) => ({ look, organelles: inside })),
-    organism: player.organism && { ...player.organism },
+    organism: player.organism && { ...player.organism, evolution: copyOf(player.organism.evolution) },
     path: { ...player.path, tastes: [...player.path.tastes] },
   }
 }
@@ -153,7 +154,7 @@ export function restore(world: World, save: Save, random: Random): void {
     if (save.cell) {
       player.cell = { ...save.cell, others: [...save.cell.others] }
       player.chain = []
-      player.organism = save.organism && { ...save.organism }
+      player.organism = save.organism && { ...save.organism, evolution: copyOf(save.organism.evolution) }
     }
     fit(player)
   }

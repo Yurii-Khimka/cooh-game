@@ -63,8 +63,8 @@ export const texts = {
   strength: (strength: number) => `strength ${strength}`,
   refused: 'not let in',
   fedPlan: (energy: number) => `+${energy} energy · a try is free`,
-  fed: (energy: number, isLoved: boolean) =>
-    energy === 0 ? 'full of energy' : `+${energy}${isLoved ? ' · it loves this' : ''}`,
+  fed: (energy: number, extra: number, isLoved: boolean) =>
+    energy === 0 ? `+${extra} for its next change` : `+${energy}${isLoved ? ' · it loves this' : ''}`,
   prey: {
     own: 'A cell of your colour',
     other: 'A cell of another colour',
@@ -77,6 +77,30 @@ export const texts = {
   },
   copyReady: ['Everything for a copy', 'It begins to divide'],
   stranger: 'Another cell',
+  evolution: {
+    next: 'Energy for the next change',
+    choose: 'Choose where it grows next',
+    isChosen: 'It grows here. Click again to leave it to luck',
+    ways: { collect: 'Collect faster', hold: 'Hold more', keep: 'Lose less' },
+    total: (gain: number) => `+${Math.round(gain * 100)}%`,
+    marks: {
+      feelers: 'Feelers',
+      cilia: 'Cilia',
+      tendrils: 'Long tendrils',
+      beads: 'A golden necklace',
+      lamp: 'An inner light',
+      buds: 'Golden bubbles',
+      shell: 'A clear shell',
+      cloud: 'A cloud of grains',
+    },
+    first: (mark: string) => `New: ${mark.charAt(0).toLowerCase()}${mark.slice(1)}`,
+    more: (mark: string) => `${mark}: more of it`,
+    gives: {
+      collect: (part: string) => `It collects energy ${part} faster`,
+      hold: (part: string) => `It holds ${part} more energy, and collects longer while you are away`,
+      keep: (part: string) => `It keeps its energy ${part} better`,
+    },
+  },
   traveller: {
     names: {
       acid: 'An amino acid',
@@ -339,7 +363,7 @@ export const texts = {
         ['Take a whole protein', 'It brings several at once, but it holds more rarely.'],
         [
           'It folds by itself',
-          'A full chain becomes an organelle. The most common amino acid decides which one.',
+          'A full chain becomes an organelle. The most common family decides which one.',
         ],
       ],
       [
@@ -353,7 +377,7 @@ export const texts = {
         ['Other cells', 'One can take you in for a while. Later it may join you, or keep one of yours.'],
       ],
       [
-        ['It loves its colour', 'Food of its colour gives twice as much energy.'],
+        ['It loves its colour', 'It gives twice as much. Energy that does not fit in feeds its next change.'],
         ['Catch a cell', 'It flees, so steer right at it. Your colour gives energy, another takes some.'],
         ['Let it sleep', 'Begin a new life at any time. The old one waits in its shell and never dies.'],
       ],

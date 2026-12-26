@@ -151,6 +151,8 @@ export const FAR = {
   size: { from: 0.8, to: 1.2 },
   /** An amino acid and a protein are as big as in the water; `cellUnit` is the radius of a usual single cell. */
   acidRadius: 58,
+  /** An organism from far away has changed fewer times than this. */
+  changes: 12,
   proteinScale: 0.5,
   cellUnit: 90,
   /** What the player's level should already have around it comes from far away, on average after so many seconds. */
@@ -291,6 +293,16 @@ export const STRANGER = {
   /** Only when the player has two or three cells: it joins them after a touch, or keeps one of them. Defence makes the second smaller. */
   joins: 0.04,
   eats: 0.015,
+} as const
+
+/** An organism changes without an end. Source: 06_ENERGY_MATH.md → Evolution. */
+export const EVOLUTION = {
+  /** Energy for change number n: price × n^power. */
+  price: 60000,
+  power: 1.5,
+  gain: { from: 0.03, to: 0.07 },
+  /** Seconds between two changes, when several are ready. */
+  rest: 12,
 } as const
 
 /** A creature from the secret door begins with this share of its store. Source: 03_MECHANICS.md → The secret door. */

@@ -5,9 +5,10 @@ import { birthPart, type Organism } from '../rules/organism'
 import type { Organelle } from '../rules/organelles'
 import type { Player } from '../rules/player'
 import { coloursOf } from './creatureColours'
+import { createEvolvedPainter, looksOf } from './evolutionMarks'
 import { soft, type Spot } from './geometry'
 import { LivePicture } from './livePicture'
-import { createPainter, PAINTER_REACH, type OrganismColours, type OrganismPainter } from './organismPicture'
+import type { OrganismColours, OrganismPainter } from './organismPicture'
 import { theme } from './theme'
 
 /** Its colour comes from all its organelles. A cell that joined keeps its own colour. */
@@ -26,7 +27,7 @@ export class OrganismView extends Container {
   update(player: Player, time: number, seconds: number, { x, y }: Spot): void {
     const { rising } = player
     const organism = player.organism ?? rising?.organism ?? null
-    const look = organism ? `${organism.family} ${organism.seed}` : ''
+    const look = organism ? `${organism.family} ${organism.seed} ${looksOf(organism.evolution)}` : ''
     if (look !== this.drawn) this.rebuild(player, organism)
     this.drawn = look
     if (!this.body) return
@@ -45,10 +46,9 @@ export class OrganismView extends Container {
     this.body?.picture.remove()
     this.body = null
     if (!organism || !cell) return
-    this.body = {
-      picture: this.addChild(new LivePicture(Math.ceil(ORGANISM.radius * PAINTER_REACH))),
-      painter: createPainter(organism.family, organism.seed),
-      colours: organismColours(cell, organelles),
-    }
+    const colours = organismColours(cell, organelles)
+    const { paint, reach } = createEvolvedPainter(organism, colours)
+    const picture = this.addChild(new LivePicture(Math.ceil(ORGANISM.radius * reach)))
+    this.body = { picture, painter: paint, colours }
   }
 }

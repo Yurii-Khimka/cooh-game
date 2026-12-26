@@ -306,6 +306,71 @@ em {
   display: none;
 }
 
+.evolution {
+  margin-top: 9px;
+}
+
+.evolution[hidden] {
+  display: none;
+}
+
+.evolution .bar {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 14%);
+}
+
+.evolution .bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--gold);
+  transition: width 0.6s;
+}
+
+.evolution .choices {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.evolution button {
+  display: grid;
+  justify-items: center;
+  min-width: 84px;
+  min-height: 40px;
+  padding: 5px 9px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.evolution button:hover {
+  background: rgb(255 255 255 / 8%);
+}
+
+.evolution button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.evolution button[aria-pressed='true'] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.evolution button b {
+  min-height: 1.2em;
+  font-size: 12px;
+}
+
 /* A way that is not open yet. */
 .ways span {
   color: var(--muted);

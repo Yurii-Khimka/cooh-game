@@ -7,6 +7,7 @@ import { LAYOUTS, type Layout } from '../../src/rules/cellShape'
 import { cleanName, FAMILIES, familyOf, mainKinds, readOrganism, type Family } from '../../src/rules/organism'
 import { createOrganelle, type Organelle } from '../../src/rules/organelles'
 import { become, fit, incomeFor, playerStage, type News, storeFor } from '../../src/rules/player'
+import { noEvolution } from '../../src/rules/evolution'
 import { createRandom } from '../../src/rules/random'
 import { readSave, restore, saveOf } from '../../src/rules/save'
 import { createPrey, isOfColour, type Stranger } from '../../src/rules/strangers'
@@ -84,7 +85,7 @@ describe('the save', () => {
 
   it('leaves out an organism without its four cells, and bad data', () => {
     const world = creature(2)
-    world.player.organism = { family: 'bean', seed: 1, version: 1, name: 'Lara' }
+    world.player.organism = { family: 'bean', seed: 1, version: 1, name: 'Lara', evolution: noEvolution() }
     expect(readSave(JSON.parse(JSON.stringify(saveOf(world, 1))))?.organism).toBeNull()
     expect(readOrganism({ family: 'bean', seed: -1, version: 1, name: 'Lara' })).toBeNull()
     expect(readOrganism({ family: 'bean', seed: 1, version: 1, name: '  ' })).toBeNull()

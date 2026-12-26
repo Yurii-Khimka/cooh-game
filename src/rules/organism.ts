@@ -1,3 +1,4 @@
+import { noEvolution, readEvolution, type Evolution } from './evolution'
 import type { AtomKind } from './atoms'
 import { ORGANISM } from './balance'
 import { allOrganelles, CELL_LOOKS, randomLayout, randomLook, type Cell } from './cell'
@@ -22,6 +23,9 @@ export const FAMILIES = {
   rare: RARE_FAMILIES,
 } as const
 export type Family = (typeof FAMILIES)[keyof typeof FAMILIES][number]
+
+/** The drawing of some changes depends on it. */
+export const isBall = (family: Family | undefined): boolean => FAMILIES.ball.some((form) => form === family)
 
 /** The look of a pearl has lines inside: it becomes jelly too. */
 const PEARL = 5
@@ -57,6 +61,7 @@ export interface Organism {
   /** Which generator drew it first: a new one never changes old organisms. */
   version: number
   name: string
+  evolution: Evolution
 }
 
 const GENERATOR = 1
@@ -71,7 +76,7 @@ const SYLLABLES = [
 
 export function createOrganism(family: Family, random: Random): Organism {
   const name = SYLLABLES.map((part) => part[Math.floor(random() * part.length)] ?? '').join('')
-  return { family, seed: Math.floor(random() * SEEDS), version: GENERATOR, name }
+  return { family, seed: Math.floor(random() * SEEDS), version: GENERATOR, name, evolution: noEvolution() }
 }
 
 /** Rarely a very rare form, and usually one of the ordinary ones. */
@@ -130,7 +135,7 @@ export function cleanName(name: string): string | null {
 /** Checks data that comes from outside. */
 export function readOrganism(data: unknown): Organism | null {
   if (typeof data !== 'object' || data === null) return null
-  const { family, seed, version, name } = data as Record<string, unknown>
+  const { family, seed, version, name, evolution } = data as Record<string, unknown>
   if (!Number.isInteger(seed) || Number(seed) < 0 || version !== GENERATOR || typeof name !== 'string') {
     return null
   }
@@ -138,5 +143,7 @@ export function readOrganism(data: unknown): Organism | null {
     .flat()
     .find((one) => one === family)
   const good = cleanName(name)
-  return form && good ? { family: form, seed: Number(seed), version, name: good } : null
+  return form && good
+    ? { family: form, seed: Number(seed), version, name: good, evolution: readEvolution(evolution) }
+    : null
 }

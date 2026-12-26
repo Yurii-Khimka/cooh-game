@@ -5,7 +5,8 @@ import { chainShape } from '../rules/chain'
 import { texts } from '../texts/en'
 import { AcidPicture } from './acidPicture'
 import { LivePicture } from './livePicture'
-import { createPainter, PAINTER_REACH } from './organismPicture'
+import { createEvolvedPainter } from './evolutionMarks'
+import { PAINTER_REACH } from './organismPicture'
 import { organismColours } from './organismView'
 import { paintCells } from './portrait'
 import { theme } from './theme'
@@ -66,9 +67,9 @@ function createPicture(kind: Kind, size: number): Picture {
     case 'cells':
       return alive(FAR.cellUnit * size, (ctx, time) => paintCells(ctx, kind.cell, kind.organelles, time))
     case 'organism': {
-      const paint = createPainter(kind.organism.family, kind.organism.seed)
       const colours = organismColours(kind.cell, kind.organelles)
-      return alive(ORGANISM.radius * size, (ctx, time) => paint(ctx, colours, time))
+      const { paint, reach } = createEvolvedPainter(kind.organism, colours)
+      return alive(ORGANISM.radius * size, (ctx, time) => paint(ctx, colours, time), reach)
     }
   }
 }
@@ -79,8 +80,12 @@ function swaying(body: ProteinPicture | OrganellePicture, size: number): Picture
 }
 
 /** A soft body that moves. `unit`: its radius in pixels. */
-function alive(unit: number, paint: (ctx: CanvasRenderingContext2D, time: number) => void): Picture {
-  const body = new LivePicture(Math.ceil(unit * PAINTER_REACH), FRAME)
+function alive(
+  unit: number,
+  paint: (ctx: CanvasRenderingContext2D, time: number) => void,
+  reach = PAINTER_REACH,
+): Picture {
+  const body = new LivePicture(Math.ceil(unit * reach), FRAME)
   const { angle, speed } = theme.organism.sway
   return {
     body,

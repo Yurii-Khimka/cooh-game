@@ -5,6 +5,7 @@ import { mainKindOf, randomLook, type Cell } from './cell'
 import { MOST_CELLS } from './cellShape'
 import { isOutside, swimIn, type Body, type Lead, type Size } from './motion'
 import { mainKinds } from './organism'
+import { strengthOfWay } from './evolution'
 import { createOrganelle, ORGANELLE_OF, type Organelle } from './organelles'
 import { addEnergy, distanceTo, fit, incomeFor, isBusy, type News, type Player } from './player'
 import { between, type Random } from './random'
@@ -173,7 +174,9 @@ function stepEaten(
   strangers.splice(strangers.indexOf(one), 1)
   const isOwn = isOfColour(one, player)
   const amount = incomeFor(player) * between(isOwn ? prey.gives : prey.takes, random)
-  const energy = isOwn ? addEnergy(player, amount) : -Math.min(amount, player.energy * prey.mostShare)
+  const energy = isOwn
+    ? addEnergy(player, amount)
+    : -Math.min(amount, player.energy * prey.mostShare) / strengthOfWay(player, 'keep')
   if (!isOwn) player.energy += energy
   news.push({ type: 'ateCell', energy: Math.round(energy), isOwn })
 }

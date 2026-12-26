@@ -2,12 +2,13 @@ import { acidFrom, anyAcid, anyFamily, type AcidName } from './acids'
 import { CHAIN, FAR, ORGANELLE, ORGANISM } from './balance'
 import { randomLayout, randomLook, type Cell, type CellBody } from './cell'
 import { bodyOf, GROUP_UNIT, MOST_CELLS } from './cellShape'
+import { change } from './evolution'
 import { chainShape } from './chain'
 import { MOLECULE_TABLE } from './moleculeTable'
 import { moleculeOf, stageOf } from './molecules'
 import { isOutside, swimIn, type Body, type Size } from './motion'
 import { createOrganelle, ORGANELLE_RADIUS, type Organelle } from './organelles'
-import { bodyFor, createOrganism, FAMILIES, type Organism } from './organism'
+import { bodyFor, createOrganism, FAMILIES, isBall, type Organism } from './organism'
 import { distanceTo, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
@@ -119,6 +120,9 @@ function kindOf(type: Kind['type'], random: Random): Kind {
       const { cell, organelles } = cellsOf(MOST_CELLS, random)
       const { look, layout } = bodyFor(family, random)
       const organism = createOrganism(family, random)
+      // It has lived for a while already.
+      const changes = Math.floor(random() * FAR.changes)
+      for (let i = 0; i < changes; i++) change(organism.evolution, isBall(family), random)
       return { type, organism, cell: { ...cell, look, layout }, organelles }
     }
   }

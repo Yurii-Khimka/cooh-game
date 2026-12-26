@@ -48,6 +48,25 @@ The space around the player lives by **the same rules and at about the same pace
 
 **Simple things never vanish.** Atoms only become a little fewer, and two amino acids always stay for the player. The goal is a space with as many different things as possible.
 
+## Evolution
+An organism changes little by little, without an end (D-68, D-74). There is no button and no hurry.
+
+1. When the store is full, energy is not lost: it feeds the next change. A gold line in the card shows how far it is.
+2. The player may choose where it grows. Without a choice luck decides. The choice stays until the player clicks it again.
+3. Each change is good: 3–7%, by luck.
+4. Each one needs more energy than the last.
+5. The time while the game is closed counts. Several ready changes are shown one by one.
+
+| Way | What it gives | Drawings (luck chooses one, later it grows) |
+|---|---|---|
+| Collect faster | more energy from everything | feelers, cilia, long tendrils |
+| Hold more | a bigger store, and a longer time of collecting while the game is closed | a golden necklace, an inner light, golden bubbles |
+| Lose less | loses less to cells of another colour and in anabiosis | a clear shell that becomes thicker, a cloud of grains (a ball always has the cloud) |
+
+The drawings follow the real edge of the form. On a form with legs or threads they grow from its back. After eight changes of one way its drawing does not get bigger; the numbers still grow. Organisms that swim by have their own changes.
+
+Numbers: `06_ENERGY_MATH.md` → *Evolution*.
+
 ## The big world
 The water on the screen is a small window into an endless world (D-70). Most of what is seen is atoms and molecules; the rest comes from time to time.
 

@@ -3,6 +3,8 @@ import { CELL, CHAIN, ORGANELLE } from '../rules/balance'
 import { copyNeeds, allOrganelles, strengthOf, type Cell } from '../rules/cell'
 import { nearestGoal } from '../rules/goals'
 import { lovesOf } from './loves'
+import { changesOf, type Way } from '../rules/evolution'
+import { EvolutionPanel } from './evolutionPanel'
 import type { Organism } from '../rules/organism'
 import type { Stage } from '../rules/molecules'
 import { incomeFor, isAminoAcid, playerStage, storeFor, type Player } from '../rules/player'
@@ -21,6 +23,7 @@ const STAGES: readonly Stage[] = ['atom', 'molecule', 'aminoAcid', 'organelle', 
 interface Actions {
   onCreatures: () => void
   onJournal: () => void
+  onWay: (way: Way) => void
 }
 
 /** Everything around the water: energy, stages, the goal and one button: the player's own creature. */
@@ -32,6 +35,7 @@ export class Hud {
   private readonly goalNote = element('span')
   private readonly slots = element('div', 'slots')
   private readonly ways = element('div', 'ways')
+  private readonly evolution: EvolutionPanel
   private readonly openCard: HTMLButtonElement
   private readonly hint = element('p', 'hint glass')
   private readonly panel: HTMLElement
@@ -44,7 +48,7 @@ export class Hud {
   private shownPlayer = ''
   private shownLevel = -1
 
-  constructor(parent: HTMLElement, { onCreatures, onJournal }: Actions) {
+  constructor(parent: HTMLElement, { onCreatures, onJournal, onWay }: Actions) {
     const drop = element('div', 'drop', this.level)
     drop.setAttribute('aria-hidden', 'true')
     const energy = element(
@@ -74,6 +78,7 @@ export class Hud {
     this.said.setAttribute('role', 'status')
     const button = element('div', 'my', this.me, this.said)
 
+    this.evolution = new EvolutionPanel(onWay)
     this.openCard = createButton('gold', texts.openJournal, onJournal)
     this.openCard.hidden = true
     const goal = element(
@@ -83,6 +88,7 @@ export class Hud {
       this.goalNote,
       this.slots,
       this.ways,
+      this.evolution.root,
       this.openCard,
     )
     this.panel = element('div', 'hud', energy, ladder, element('div', 'right', goal, button))
@@ -131,8 +137,9 @@ export class Hud {
       this.level.style.transform = `translateY(${100 - level}%)`
     }
     this.hint.classList.toggle('gone', time > HINT_TIME)
+    this.evolution.update(player.organism?.evolution ?? null)
 
-    const now = `${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence} ${spaceLevel} ${player.cell?.copy ?? -1} ${player.cell?.others.length ?? 0} ${player.organism?.name ?? ''}`
+    const now = `${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence} ${spaceLevel} ${player.cell?.copy ?? -1} ${player.cell?.others.length ?? 0} ${player.organism?.name ?? ''} ${player.organism ? changesOf(player.organism.evolution) : ''}`
     if (now === this.shownPlayer) return
     this.shownPlayer = now
     const income = texts.income(incomeFor(player))

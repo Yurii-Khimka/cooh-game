@@ -320,7 +320,8 @@ function stepCling(world: World, cling: Cling, random: Random): void {
     const plan = forecastFood(player, food)
     remove(world, food)
     const energy = Math.round(addEnergy(player, plan?.energy ?? 0))
-    news.push({ type: 'fed', x: food.x, y: food.y, energy, isBig, isLoved: plan?.isOwn ?? false })
+    const extra = Math.max(0, (plan?.energy ?? 0) - energy)
+    news.push({ type: 'fed', x: food.x, y: food.y, energy, extra, isBig, isLoved: plan?.isOwn ?? false })
     return
   }
   const material = Math.min(materialOf(food), copyNeeds(cell) - cell.copy)

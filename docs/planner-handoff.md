@@ -6,6 +6,7 @@ _For the next Planner. Read this first, then `docs/planner.md`, `docs/roadmap.md
 - The release check is done: `docs/audits/release-check-2026-12-26.md`.
 - New music for *Sea* and *Quiet garden* (D-65) and smaller organisms (D-66) are merged and live. The owner has not yet said how the new music feels.
 - Merged: the big world (D-70), quieter *Sea* (D-69), the drawings of evolution (D-71). Result: `docs/results/big-world.md`.
+- On the branch, waits for the owner: 18 amino acids, one size, evolution (D-72 to D-74). Result: `docs/results/evolution.md`.
 - Everything with a database and a server waits (D-63): 1.18 sign-up, 1.21 donate button.
 
 ## Your first steps

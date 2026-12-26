@@ -356,6 +356,11 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Owner:** «додай більше амінокислот»
 **Means:** 14 new real ones, in four families. A family leads to one organelle, so the balance stays the same. `02_STAGES.md` → *Amino acids*. The families are the Game Designer's proposal.
 
+### D-74 · Evolution in the game — `CONFIRMED` 2026-12-26 as a plan, the result waits for the play test
+**Owner:** «Намагаюся робити, який написав» (after the question whether to begin evolution with these drawings).
+**Means:** the rules of `03_MECHANICS.md` → *Evolution*.
+**Added by the Game Designer:** an organism spends almost no energy now, so a bigger store alone would give nothing. *Hold more* also makes the time of collecting longer while the game is closed. To look at again with 2.3, meetings.
+
 ## Dropped
 
 ### X-04 · The map with sectors — dropped 2026-12-26 (D-67)

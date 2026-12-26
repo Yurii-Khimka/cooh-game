@@ -190,6 +190,21 @@ _Calculated 2026-12-26 with the rules of the game, 1,500 runs for each number. A
 
 In these games the space had its first amino acid after 1–1.5 hours, its first protein after about 3.5 and its first organelle after about 7. On the screen there were on average 5 atoms, 2–3 molecules, 1–2 amino acids and sometimes a protein or an organelle.
 
+### Evolution
+| What | Value |
+|---|---|
+| Energy for change number n | 60,000 × n^1.5 |
+| One change | 3–7% |
+| Between two ready changes | 12 s |
+| An organism that swims by has changed | 0–11 times |
+
+**Check with the real rules** (bots, 2026-12-26; 4 games, the rest of the day the game is closed):
+
+| Changes after | A week | A month | Two months |
+|---|---|---|---|
+| A quarter of an hour a day | 3 | 6 | 9 |
+| An hour a day | 3 | not reached by the bots; calculated 7 | – |
+
 ### The big world
 | What | Value |
 |---|---|

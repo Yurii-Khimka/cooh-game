@@ -1,6 +1,7 @@
 import { isAcidName, type AcidName } from './acids'
 import { SLEEP } from './balance'
 import type { Diary } from './diary'
+import { strengthOfWay } from './evolution'
 import { moleculeOf } from './molecules'
 import type { Save } from './save'
 
@@ -20,7 +21,7 @@ export const sleptFor = ({ savedAt }: Save, now: number): number => Math.max(0, 
 /** Which part of its energy is left. It becomes smaller very slowly and stops: a sleeping creature never dies. */
 export function leftAfter(save: Save, now: number): number {
   if (!isAlive(save)) return 1
-  return Math.max(SLEEP.least, 1 - (SLEEP.perDay * sleptFor(save, now)) / DAY)
+  return Math.max(SLEEP.least, 1 - (SLEEP.perDay * sleptFor(save, now)) / DAY / strengthOfWay(save, 'keep'))
 }
 
 /** Life stands still now: nothing more is spent. */
