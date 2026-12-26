@@ -25,6 +25,38 @@ async function open(name, viewport, path = '?meter', isNew = false) {
 
 const shoot = (page, name) => shots && page.screenshot({ path: `${shots}/${name}.png` })
 
+/** The first visit is with the internet, the second one without any server. */
+async function checkOffline() {
+  const own = await preview({ preview: { port: 0 } })
+  const address = own.resolvedUrls.local[0]
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+  await context.addInitScript(skipIntro)
+  const page = await context.newPage()
+  page.on('pageerror', (e) => problems.push(`offline: ${e.message}`))
+  await page.goto(address)
+  await page.waitForSelector('#game[data-ready] canvas')
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.keyboard.press('KeyS')
+  await page.close()
+  await own.close()
+
+  const second = await context.newPage()
+  second.on('pageerror', (e) => problems.push(`offline: ${e.message}`))
+  try {
+    await second.goto(address + '?meter')
+    await second.waitForSelector('#game[data-ready] canvas', { timeout: 15000 })
+    const fonts = await second.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').length)
+    if (fonts < 2) problems.push(`offline: ${fonts} fonts`)
+    await second.keyboard.press('KeyZ')
+    const sound = await second.locator('[data-button=sound]').textContent()
+    if (!sound.startsWith('Sound off')) problems.push(`offline: the settings are not kept (${sound})`)
+    await shoot(second, 'offline')
+  } catch (error) {
+    problems.push(`offline: the game does not open (${error.message.split('\n')[0]})`)
+  }
+  await context.close()
+}
+
 async function checkScreens() {
   for (const [width, height] of [
     [1280, 800],
@@ -293,7 +325,7 @@ async function checkSaving() {
 }
 
 await Promise.all([checkScreens(), checkControl(), checkSaving()])
-await checkSound()
+await Promise.all([checkSound(), checkOffline()])
 await checkIntro()
 await checkDiary()
 await checkOrganelles()

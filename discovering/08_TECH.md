@@ -29,6 +29,14 @@ Tables, first idea: `players` (home sector) · `creatures` (the one in work) · 
 - Progress is saved by itself. Until sign-up exists it stays in the browser: molecule, energy, discoveries and time of play. The water is new each time.
 - **"Start again" clears the whole state** — everything, including what is on the screen now. Only the collection of finished organisms stays. An earlier prototype had a bug where the old state stayed.
 
+## Without the internet
+After the first visit the browser keeps all files of the game, so it opens and saves with no network (D-58).
+
+- With the internet the player always gets the newest version. If the network is silent for 4 seconds, the kept version opens.
+- A new version never takes files from a game that is open now.
+- Progress is saved in the same place as before. Nothing is sent anywhere.
+- The files: `scripts/offlineWorker.js`, `scripts/offline.mjs`.
+
 ## Performance
 - Stable **60 FPS** on an average laptop.
 - No memory leaks in 30 minutes of play.

@@ -4,6 +4,18 @@ import { Game } from './app/game'
 import { texts } from './texts/en'
 import { theme } from './view/theme'
 
+/** After the first visit the game opens without the internet too. Without this it simply needs the internet. */
+function keepForOffline(): void {
+  if (!import.meta.env.PROD || import.meta.env.VITE_PLAY_TEST || !('serviceWorker' in navigator)) return
+  navigator.serviceWorker
+    .register('sw.js')
+    // The browser looks for a new version late; a short visit must be enough.
+    .then(async (kept) => {
+      if (navigator.onLine && kept.active) await kept.update()
+    })
+    .catch((error: unknown) => console.warn('The game is not kept for the time without the internet', error))
+}
+
 async function main(parent: HTMLElement): Promise<void> {
   // Letters are drawn into textures once, so the fonts must be ready. Without them, the system font is fine.
   const fonts = [theme.font, theme.textFont]
@@ -12,6 +24,7 @@ async function main(parent: HTMLElement): Promise<void> {
   const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 1
   const game = await Game.start(parent, seed)
   parent.dataset.ready = 'true'
+  keepForOffline()
 
   // A test build for the owner: T plays ten times faster, G jumps ahead, L calls molecules, O makes an organelle, W is a week away,
   // I starts a new game from the first minute, K changes the form of the organism.

@@ -283,6 +283,10 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Owner:** «я б додав тут рандом - причому іноді може випасти і екстра висока іскра, ми ніяк її не підсвічуємо, але загалом в середньому 40»
 **Means:** a spark gives 15–55; one in 50 gives 190–380. On average 40, as before. Nothing shows a rare one before the catch.
 
+### D-58 · The game opens without the internet — `CONFIRMED` 2026-12-26
+**Owner:** «ой офлайн» · «так, це було б чудово» (after the proposal: after the first visit the game opens with no network).
+**Details:** `discovering/08_TECH.md` → *Without the internet*
+
 ## Dropped
 
 ### X-01 · Viruses and immunity — dropped 2026-12-25 (start brief)
