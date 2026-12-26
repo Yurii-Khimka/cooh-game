@@ -233,6 +233,13 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Our choice, not the owner's words:** an embryo always becomes a ball of life. The owner said it fits the jelly too.
 **Details:** `discovering/11_ORGANISMS.md` → *The look*, *Divided cells*
 
+### D-50 · An organism eats — `CONFIRMED` 2026-12-26, numbers wait for the play test
+**Owner:** «Організм вже теж має харчуватися чимось.» · «Клітини кольору організм може поїдати ті клітини, які його кольору. Якщо він буде поїдати ті, які не його кольору, він буде втрачати енергію. Але їсти клітини можна тільки, якщо ти прямо вказав ловити клітину.» · «Загалом клітини від організму тікають.»
+**Means:** food becomes energy; food of its colour gives twice as much. Cells flee; a cell of its colour gives energy, another one takes some. The amount is luck.
+**For v0.2:** without its loved food an organism collects slower, but never less than a half. No minus: the game is for relaxing.
+**Also:** divided cells and organisms are 15% smaller, because they took too much of the screen.
+**Details:** `discovering/03_MECHANICS.md` → *The food of an organism*
+
 ## Dropped
 
 ### X-01 · Viruses and immunity — dropped 2026-12-25 (start brief)

@@ -14,7 +14,7 @@ async function main(parent: HTMLElement): Promise<void> {
   parent.dataset.ready = 'true'
 
   // A test build for the owner: F plays ten times faster, G jumps ahead, M calls molecules, O makes an organelle, W is a week away,
-  // I starts a new game from the first minute.
+  // I starts a new game from the first minute, K changes the form of the organism.
   if (import.meta.env.DEV || import.meta.env.VITE_PLAY_TEST) {
     window.addEventListener('keydown', ({ code, repeat, target }) => {
       if (target instanceof HTMLInputElement) return
@@ -25,6 +25,7 @@ async function main(parent: HTMLElement): Promise<void> {
       if (code === 'KeyP' && !repeat) game.callVisitors()
       if (code === 'KeyC' && !repeat) game.makeCell()
       if (code === 'KeyJ' && !repeat) game.joinStranger()
+      if (code === 'KeyK' && !repeat) game.nextForm()
       if (code === 'KeyB' && !repeat) game.callStranger()
       if (code === 'KeyW' && !repeat) game.skipWeek()
       if (code === 'KeyI' && !repeat) game.replayIntro()

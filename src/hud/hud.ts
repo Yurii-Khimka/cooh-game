@@ -1,8 +1,9 @@
 import type { AcidName } from '../rules/acids'
 import { CELL, CHAIN, ORGANELLE } from '../rules/balance'
-import { allOrganelles, copyNeeds, strengthOf, type Cell } from '../rules/cell'
+import { copyNeeds, allOrganelles, strengthOf, type Cell } from '../rules/cell'
 import { nearestGoal } from '../rules/goals'
-import { mainKinds, type Organism } from '../rules/organism'
+import { lovesOf } from './loves'
+import type { Organism } from '../rules/organism'
 import type { Stage } from '../rules/molecules'
 import { incomeFor, isAminoAcid, playerStage, storeFor, type Player } from '../rules/player'
 import { texts } from '../texts/en'
@@ -216,8 +217,7 @@ export class Hud {
   private showOrganism(player: Player, { name }: Organism): void {
     const all = [player.organelles, ...(player.cell?.others ?? []).map(({ organelles }) => organelles)]
     setText(this.goalName, name)
-    const [kind = 'mitochondrion'] = mainKinds(allOrganelles(player))
-    setText(this.goalNote, texts.colourOf(texts.organelles[kind].name))
+    setText(this.goalNote, lovesOf(player))
     this.slots.setAttribute('role', 'img')
     this.slots.setAttribute('aria-label', texts.cellCount(all.length))
     this.slots.replaceChildren(

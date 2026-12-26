@@ -1,6 +1,7 @@
 import { Application } from 'pixi.js'
 import { DiaryCard } from '../hud/diaryCard'
 import { HelpCard } from '../hud/helpCard'
+import { lovesOf } from '../hud/loves'
 import { OrganismCard } from '../hud/organismCard'
 import { asAcids, Hud } from '../hud/hud'
 import { Intro } from '../hud/intro'
@@ -31,11 +32,11 @@ import {
   type News,
 } from '../rules/player'
 import { MOST_CELLS } from '../rules/cellShape'
-import { createStranger, joinPlayer } from '../rules/strangers'
+import { createPrey, createStranger, isOfColour, joinPlayer, type Stranger } from '../rules/strangers'
 import { allOrganelles, copyNeeds, forecastFood, randomLook, strengthOf, type Food } from '../rules/cell'
 import { coloursOf } from '../view/creatureColours'
 import { OrganismView } from '../view/organismView'
-import { mainKinds } from '../rules/organism'
+import { FAMILIES, mainKinds } from '../rules/organism'
 import { createOrganelle, ORGANELLE_OF, type Organelle } from '../rules/organelles'
 import { createRandom } from '../rules/random'
 import { restore, saveOf, type Save } from '../rules/save'
@@ -101,6 +102,8 @@ const DEAR: ReadonlySet<News['type']> = new Set([
 /** Something the player can try to join. */
 interface Target {
   target: Body
+  /** In place of the chance. */
+  title?: string
   chance: number
   note: string
 }
@@ -283,6 +286,7 @@ export class Game {
   callStranger(): void {
     this.endIntro()
     const { strangers, player } = this.world
+    if (strangers.length === 0 && player.organism) strangers.push(createPrey(player, this.random))
     if (strangers.length === 0) {
       const inside = (['valine', 'serine', 'glycine'] as const).map((acid) =>
         createOrganelle(new Array<AcidName>(CHAIN.length).fill(acid), this.random),
@@ -302,6 +306,15 @@ export class Game {
     if (!one) return
     if (one.x < 0) Object.assign(one, { x: player.x + 300, y: player.y })
     joinPlayer(one, strangers, player, news)
+  }
+
+  /** The organism takes the next form. Not for players. */
+  nextForm(): void {
+    const { organism } = this.world.player
+    if (!organism) return
+    const all = Object.values(FAMILIES).flat()
+    organism.family = all[(all.indexOf(organism.family) + 1) % all.length] ?? 'sphere'
+    organism.seed += 1
   }
 
   /** As if the player comes back after a week. Not for players. */
@@ -607,6 +620,8 @@ export class Game {
       case 'grewNearby':
         return this.whispers.say(nameOf(news.one), news.one.x, news.one.y - news.one.radius - 20, pair)
       case 'spaceGrew': {
+        // The words about another cell are for those whom it can take in.
+        if (news.level === 5 && this.world.player.organism) return
         const [title = '', note = ''] = texts.spaceGrew[news.level] ?? []
         return this.report({ sign: '…', colour: theme.whispers.spark, title, note })
       }
@@ -652,10 +667,22 @@ export class Game {
       }
       case 'organismBorn': {
         this.joyView.celebrate(x, y, this.colour, true)
+        this.report({
+          sign: '♡',
+          colour: this.colour,
+          title: `${news.name} ${lovesOf(this.world.player)}`,
+          note: texts.lovesNote,
+        })
         return this.announce(news.name, texts.newStage.organism[1])
       }
       case 'ate':
         return this.sayAbove(texts.ate(asAcids(news.material)), theme.whispers.good)
+      case 'fed': {
+        const colour = news.isLoved ? theme.whispers.spark : theme.whispers.good
+        return this.sayAbove(texts.fed(news.energy, news.isLoved), colour)
+      }
+      case 'ateCell':
+        return this.tellAteCell(news.energy, news.isOwn)
       case 'refused':
         return news.isBig ? this.whispers.say(texts.refused, news.x, news.y - 40, quiet) : undefined
       case 'foodTooDear':
@@ -789,6 +816,14 @@ export class Game {
     })
   }
 
+  private tellAteCell(energy: number, isOwn: boolean): void {
+    const { ate, ateOther, full } = texts.prey
+    const colour = isOwn ? theme.joy.gold : theme.meeting.colour
+    if (isOwn) this.joyView.celebrate(this.shown.x, this.shown.y, this.colour, false)
+    const note = energy > 0 ? texts.grownAway(energy) : isOwn ? full : `−${-energy} energy`
+    this.report({ sign: '○', colour, title: isOwn ? ate : ateOther, note })
+  }
+
   private sayAbove(words: string, colour: string): void {
     const { x, y } = this.shown
     this.whispers.say(words, x, y - this.world.player.radius - 30, colour)
@@ -804,7 +839,7 @@ export class Game {
         ? this.aimAtBig()
         : this.aimAtAtom(atoms.list)
     if (!aim) return this.aimView.show(null, size.width)
-    const { target, chance, note } = aim
+    const { target, chance, note, title = texts.chance(chance) } = aim
     const to = placeBetween(target, between)
     // The line starts at the edge, so it does not cross the player.
     const distance = Math.hypot(to.x - this.shown.x, to.y - this.shown.y) || 1
@@ -815,7 +850,7 @@ export class Game {
       x: this.shown.x + (to.x - this.shown.x) * part,
       y: this.shown.y + (to.y - this.shown.y) * part,
     }
-    const line: Aim = { from, to, size: target.radius, chance, title: texts.chance(chance), note }
+    const line: Aim = { from, to, size: target.radius, chance, title, note }
     this.aimView.show(line, size.width)
   }
 
@@ -836,12 +871,33 @@ export class Game {
   private aimAtFood(): Target | null {
     const { player } = this.world
     const { lead } = this.pointer
+    const prey = lead && player.organism && this.strangerAt(lead)
+    if (prey) {
+      const isOwn = isOfColour(prey, player)
+      const { own, other, gives, takes } = texts.prey
+      return {
+        target: prey,
+        chance: isOwn ? 1 : 0,
+        title: isOwn ? own : other,
+        note: isOwn ? gives : takes,
+      }
+    }
     const target = lead && this.foodAt(lead)
     const plan = target && forecastFood(player, target)
     if (!target || !plan) return null
-    const { material, chance, price, isEnough } = plan
+    const { material, energy, chance, price, isEnough } = plan
+    if (player.organism) return { target, chance, note: texts.fedPlan(energy) }
     const note = isEnough ? texts.foodPlan(asAcids(material), price) : texts.foodPoor(price)
     return { target, chance, note }
+  }
+
+  private strangerAt({ x, y }: { x: number; y: number }): Stranger | undefined {
+    return this.world.strangers.find(
+      (one) =>
+        one.away <= 0 &&
+        one.eaten === undefined &&
+        Math.hypot(one.x - x, one.y - y) < one.radius + POINT_MARGIN,
+    )
   }
 
   private foodAt({ x, y }: { x: number; y: number }): Food | null {
@@ -883,11 +939,12 @@ export class Game {
   /** The card of the thing under the free cursor. */
   private showCard(): void {
     const { hover } = this.pointer
-    const { atoms, acids, molecules, visitors, strangers, player, size } = this.world
+    const { atoms, acids, molecules, visitors, player, size } = this.world
     if (!hover || this.isReading) return this.card.hide()
     const isNear = ({ x, y, radius }: Body): boolean =>
       Math.hypot(x - hover.x, y - hover.y) < radius + POINT_MARGIN
-    const stranger = strangers.find((one) => one.away <= 0 && isNear(one))
+    const stranger = this.strangerAt(hover)
+    if (stranger && player.organism) return this.card.showPrey(isOfColour(stranger, player), hover, size)
     if (stranger) return this.card.showStranger(hover, size)
     const food = player.cell && this.foodAt(hover)
     if (food) return this.card.showFood(food, titleOf(food), player, hover, size)

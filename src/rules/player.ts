@@ -12,6 +12,7 @@ import { moleculeOf, stageOf, type Molecule, type Stage } from './molecules'
 import type { Body } from './motion'
 import { clusterShape, countOf, type Organelle } from './organelles'
 import type { Organism } from './organism'
+import { organismBody } from './organismShape'
 import type { NoFit, Visitor } from './visitors'
 import type { Acid } from './waterAcids'
 import type { Hook, WaterMolecule } from './waterMolecules'
@@ -116,6 +117,8 @@ export type News =
   | { type: 'organismBorn'; name: string }
   | { type: 'cellJoined'; organelles: readonly Organelle[]; count: number }
   | { type: 'ate'; x: number; y: number; material: number; isBig: boolean }
+  | { type: 'fed'; x: number; y: number; energy: number; isBig: boolean; isLoved: boolean }
+  | { type: 'ateCell'; energy: number; isOwn: boolean }
   | { type: 'refused'; x: number; y: number; isBig: boolean }
   | { type: 'foodTooDear'; x: number; y: number; energy: number }
   | { type: 'copyReady' }
@@ -148,6 +151,10 @@ export const isHeld = ({ bonding, clinging }: Player, one: object): boolean =>
 /** The body of the player's cells. */
 export const cellsBody = ({ look, layout, others }: Cell): CreatureBody =>
   bodyOf(look, layout, 1 + others.length)
+
+/** The body of a cell, of some cells or of an organism. */
+export const bodyOfCreature = ({ organism }: Player, cell: Cell): CreatureBody =>
+  organism ? organismBody(organism.family, ORGANISM.radius) : cellsBody(cell)
 
 /** Adds energy, but never more than the store can hold. Returns how much went in. */
 export function addEnergy(player: Player, energy: number): number {
@@ -231,9 +238,8 @@ export function sparkFor({ organelles }: Player): number {
 export function distanceTo(player: Player, { x, y }: { x: number; y: number }): number {
   const dx = x - player.x
   const dy = y - player.y
-  if (player.organism) return Math.hypot(dx, dy) - player.radius
   if (player.cell) {
-    return Math.hypot(dx, dy) - cellsBody(player.cell).edge(Math.atan2(dy, dx))
+    return Math.hypot(dx, dy) - bodyOfCreature(player, player.cell).edge(Math.atan2(dy, dx))
   }
   if (player.chain.length < 2 || player.folding) return Math.hypot(dx, dy) - player.radius
   let least = Number.POSITIVE_INFINITY

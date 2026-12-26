@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { ACIDS, type AcidName } from '../../src/rules/acids'
-import { CHAIN, ORGANELLE, ORGANISM, STRANGER } from '../../src/rules/balance'
-import type { Cell } from '../../src/rules/cell'
+import { CHAIN, ORGANELLE, ORGANISM } from '../../src/rules/balance'
+import { createAtom, type AtomKind } from '../../src/rules/atoms'
+import { forecastFood, mainKindOf, type Cell } from '../../src/rules/cell'
 import { LAYOUTS, type Layout } from '../../src/rules/cellShape'
 import { cleanName, FAMILIES, familyOf, mainKinds, readOrganism, type Family } from '../../src/rules/organism'
 import { createOrganelle, type Organelle } from '../../src/rules/organelles'
-import { become, fit, playerStage, storeFor } from '../../src/rules/player'
+import { become, fit, incomeFor, playerStage, type News, storeFor } from '../../src/rules/player'
 import { createRandom } from '../../src/rules/random'
 import { readSave, restore, saveOf } from '../../src/rules/save'
-import { createStranger } from '../../src/rules/strangers'
+import { createPrey, isOfColour, type Stranger } from '../../src/rules/strangers'
 import { STEP } from '../../src/rules/time'
 import { createWorld, stepWorld, type World } from '../../src/rules/world'
 
@@ -66,17 +67,6 @@ describe('the birth of an organism', () => {
     live(world, 30)
     expect(world.player.energy).toBeGreaterThan(energy)
     expect(world.player.energy).toBeLessThanOrEqual(storeFor(world.player))
-  })
-
-  it('no other cell takes it in; the cell swims away', () => {
-    const world = creature(4)
-    live(world, 30)
-    const one = createStranger(0, three(), random)
-    Object.assign(one, { away: 0, x: world.player.x + 50, y: world.player.y })
-    world.strangers = [one]
-    expect(live(world, 5)).not.toContain('caught')
-    const distance = Math.hypot(one.x - world.player.x, one.y - world.player.y)
-    expect(distance).toBeGreaterThan(STRANGER.radius)
   })
 })
 
@@ -138,5 +128,96 @@ describe('the name', () => {
     expect(cleanName('  My   friend ')).toBe('My friend')
     expect(cleanName('   ')).toBeNull()
     expect(Array.from(cleanName('🌊'.repeat(50)) ?? '')).toHaveLength(20)
+  })
+})
+
+describe('the food of an organism', () => {
+  /** A blue organism in quiet water, with some energy. */
+  function grown(): World {
+    const world = creature(4)
+    live(world, ORGANISM.waits + ORGANISM.birthSeconds + 5)
+    const { player } = world
+    Object.assign(player, { x: 500, y: 350, vx: 0, vy: 0, energy: 10_000 })
+    world.atoms = { list: [], nextArrival: Number.POSITIVE_INFINITY }
+    world.sparks = { ...world.sparks, list: [], nextBig: Number.POSITIVE_INFINITY }
+    Object.assign(world, { acids: [], molecules: [], visitors: [], strangers: [] })
+    expect(mainKindOf(player)).toBe('mitochondrion')
+    return world
+  }
+  const energyOf = (world: World, kind: AtomKind): number =>
+    forecastFood(world.player, createAtom(kind, 0, 0))?.energy ?? 0
+
+  it('gives energy for free, and twice as much for the loved atom', () => {
+    const world = grown()
+    expect(energyOf(world, 'H')).toBe(Math.round(incomeFor(world.player) * ORGANISM.food.atom))
+    expect(energyOf(world, 'O') / energyOf(world, 'H')).toBeCloseTo(2, 1)
+    expect(forecastFood(world.player, createAtom('O', 0, 0))?.price).toBe(0)
+  })
+
+  it('eats some of the atoms that it meets', () => {
+    const world = grown()
+    const fed: News[] = []
+    for (let i = 0; i < 60; i++) {
+      world.atoms.list = [createAtom('O', world.player.x, world.player.y - 100)]
+      for (let step = 0; step < 5 / STEP; step++) {
+        stepWorld(world, { x: 500, y: 350 }, random)
+        fed.push(...world.news.splice(0).filter(({ type }) => type === 'fed'))
+      }
+    }
+    expect(fed.length).toBeGreaterThan(3)
+    expect(fed.length).toBeLessThan(30)
+    expect(fed[0]).toMatchObject({ isLoved: true, isBig: false })
+  })
+
+  function preyOf(world: World, isOwn: boolean): Stranger {
+    for (;;) {
+      const one = createPrey(world.player, random)
+      if (isOfColour(one, world.player) !== isOwn) continue
+      const place = { x: 850, y: 350 }
+      Object.assign(one, place, { fromX: place.x, fromY: place.y, away: 0 })
+      world.strangers = [one]
+      return one
+    }
+  }
+  function ateIn(world: World, seconds: number, hunts: boolean) {
+    const [one] = world.strangers
+    for (let i = 0; i < seconds / STEP; i++) {
+      stepWorld(world, hunts && one ? { x: one.x, y: one.y } : null, random)
+      const eaten = world.news.splice(0).find((item) => item.type === 'ateCell')
+      if (eaten) return eaten
+    }
+    return null
+  }
+
+  it('catches a cell on purpose: its own colour gives energy, another one takes some', () => {
+    for (const isOwn of [true, false]) {
+      const world = grown()
+      preyOf(world, isOwn)
+      const eaten = ateIn(world, 20, true)
+      expect(eaten).toMatchObject({ isOwn })
+      expect(Math.sign(eaten?.energy ?? 0)).toBe(isOwn ? 1 : -1)
+      expect(world.player.energy).toBeGreaterThan(0)
+      expect(world.strangers).toHaveLength(0)
+    }
+  })
+
+  it('a cell swims away from a drifting organism, and a soft touch is no catch', () => {
+    let caught = 0
+    for (let i = 0; i < 20; i++) {
+      const world = grown()
+      const one = preyOf(world, true)
+      Object.assign(one, { x: 700, vx: -18 })
+      if (ateIn(world, 10, false)) caught += 1
+      expect(world.player.caught).toBeNull()
+    }
+    expect(caught).toBe(0)
+  })
+
+  it('a real crash is a catch without steering', () => {
+    const world = grown()
+    const one = preyOf(world, true)
+    Object.assign(one, { x: 780, vx: -30 })
+    world.player.vx = 100
+    expect(ateIn(world, 6, false)).not.toBeNull()
   })
 })

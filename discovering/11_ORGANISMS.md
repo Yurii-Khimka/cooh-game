@@ -13,7 +13,7 @@ Living examples: `docs/research/concepts-v2` (organisms and divided cells), `doc
 1. One atom → … → cell. The cell divides until **four cells** make an organism (D-42).
 2. The organism is born by itself: the four cells come together for 12 seconds and become one body. It is a big quiet moment with its own melody.
 3. The game gives it a name. The player can change it (up to 20 characters).
-4. The organism stays on the screen: it swims and collects energy. Other cells cannot take it in.
+4. The organism stays on the screen: it swims, eats and collects energy (`03_MECHANICS.md` → *The food of an organism*). Other cells swim away from it.
 5. When the player wants, the button "New creature" puts it with its diary into the collection, and the game begins again from one atom.
 
 "Start again" clears only the creature in work. **It never deletes the collection.**

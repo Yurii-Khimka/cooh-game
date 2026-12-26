@@ -1,3 +1,4 @@
+import type { AtomKind } from './atoms'
 import { ORGANISM } from './balance'
 import type { Cell } from './cell'
 import { MOST_CELLS } from './cellShape'
@@ -6,7 +7,7 @@ import { fit, isBusy, type News, type Player } from './player'
 import type { Random } from './random'
 import { STEP } from './time'
 
-/** Sixteen forms in three groups. Source: discovering/11_ORGANISMS.md → The look. */
+/** Sixteen forms in four groups. Source: discovering/11_ORGANISMS.md → The look. */
 export const FAMILIES = {
   /** Cells side by side, like a mosaic. */
   mosaic: ['bean', 'flower', 'cloud', 'mushroom', 'drop', 'clover'],
@@ -74,6 +75,14 @@ export function stepOrganism(player: Player, random: Random, news: News[]): void
 /** How far the birth is, from 0 to 1. */
 export const birthPart = (time: number): number =>
   Math.min(1, Math.max(0, (time - ORGANISM.waits) / ORGANISM.birthSeconds))
+
+/** The atom that each colour loves: a mitochondrion breathes oxygen, a chloroplast takes carbon from CO₂, a ribosome builds proteins, a vacuole keeps water. */
+export const LOVED_ATOM = {
+  mitochondrion: 'O',
+  chloroplast: 'C',
+  ribosome: 'N',
+  vacuole: 'H',
+} as const satisfies Record<OrganelleKind, AtomKind>
 
 /** The kinds of organelles from the most common one. If two are equal, the older one is first. They give the colour. */
 export function mainKinds(organelles: readonly Organelle[]): OrganelleKind[] {

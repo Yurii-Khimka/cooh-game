@@ -144,6 +144,25 @@ When the space has three organelles, they become a cell too. When the player has
   - after it held the player, it **keeps one cell**, the youngest. Then it takes no energy, and the material stays. Defence makes this chance smaller.
 - One cell alone is never eaten. Four cells hold together: nobody joins them or takes one.
 
+## The food of an organism
+An organism needs no material any more. **It makes energy from everything it eats** (D-50): atoms, molecules, amino acids, proteins, organelles. Things hold on to its edge, then dive in or swim away, like with a cell. The bigger the food, the smaller the chance and the bigger the gain. A try is free.
+
+**It loves the food of its own colour**, which gives twice as much; a part of its colour gives a part of that.
+
+| Colour | Loves | Why |
+|---|---|---|
+| blue, mitochondrion | oxygen, glycine | it breathes oxygen |
+| green, chloroplast | carbon, valine | it takes carbon from CO₂ |
+| violet, ribosome | nitrogen, serine | it builds proteins, and they have nitrogen |
+| orange, vacuole | hydrogen, alanine | it keeps water |
+
+**Other cells do not want to be eaten.** They are a little smaller than the organism and swim away when they see it.
+- The player catches one only by steering at it, or in a real crash. After a soft touch the two slide apart.
+- A cell of the organism's colour gives some energy. A cell of another colour takes some. How much is luck.
+- Half of the cells that come have the organism's colour. Pointing at a cell shows which one it is.
+
+Numbers: `06_ENERGY_MATH.md` → *The organism eats*.
+
 ## Pause
 The world stops. Pointing at anything shows its price, the chance and what it gives.
 

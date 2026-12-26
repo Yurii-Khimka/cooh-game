@@ -1,5 +1,5 @@
 /** How far the edge of a cell of radius 1 is at an angle. */
-type Edge = (angle: number) => number
+export type Edge = (angle: number) => number
 
 const wave: Edge = (z) => 0.02 * Math.sin(2 * z) + 0.016 * Math.sin(3 * z) + 0.01 * Math.sin(5 * z)
 
@@ -59,7 +59,7 @@ const group = (
 })
 
 /** One unit of the shapes below, in pixels. */
-export const GROUP_UNIT = 165
+export const GROUP_UNIT = 140
 /** The clear shell of an embryo stands so far from its cells. */
 export const SHELL = 0.1
 
