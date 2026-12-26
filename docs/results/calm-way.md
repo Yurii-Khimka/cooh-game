@@ -23,4 +23,4 @@ First amino acid: 1.9 hours for a player, 4.3 hours for an untouched game. Three
 - Not built: growth while the game is closed (Q-13)
 
 ## Owner's play test
-Waits.
+- 2026-12-26: approved («Так, зливай і роби»).
