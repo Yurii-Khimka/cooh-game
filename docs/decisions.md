@@ -379,6 +379,11 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Not chosen:** a gain for every so many atoms (it feels like work); a strength for some minutes (it asks for attention).
 **Details:** `discovering/03_MECHANICS.md` → *Evolution*
 
+### D-78 · The name of an organism is on its page — `CONFIRMED` 2026-12-26
+**Owner:** «мені ось тут не подобається кнопка name та journal. Давай краще її сховаємо, а назвати зможемо на екрані карточки» · «при формуванні організму як варіант будемо пропонувати зробити це на екрані організму - але без переривань гри і не нав'язливо»
+**Means:** no button in the card of an organism. At its birth a bubble offers a name once.
+**Details:** `discovering/07_UI_UX.md` → *Your creatures*
+
 ## Dropped
 
 ### X-04 · The map with sectors — dropped 2026-12-26 (D-67)

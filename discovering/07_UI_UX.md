@@ -58,7 +58,7 @@ Three levels. The calmer the news, the smaller the sign.
 | Level | For | How |
 |---|---|---|
 | **Whisper** | small things: +40, "flew away" | text next to the creature, 2 seconds |
-| **Bubble** | discoveries, a place taken, a meeting, no connection | a glass bubble rises from the bottom left (on a phone: under the goal), 5 seconds |
+| **Bubble** | discoveries, a place taken, a meeting, no connection | a glass bubble rises from the bottom left (on a phone: under the goal), 5 seconds; 12 when it offers something |
 | **Moment** | a new stage, a new organism | big quiet words under the creature, the water lights up, 5 seconds |
 
 - One bubble at a time; the others wait. Never over the creature.
@@ -72,7 +72,8 @@ There is **one button in the water: a round picture of the player's own creature
 
 - **All creatures drift in the water.** The present one is big and stands in the middle, the sleeping ones are in their shells, the newest first. "New game" is always the first after the present one. The screen scrolls when there are many.
 - **At the bottom are the settings:** sound, music, full screen, help. Each shows its key.
-- A click on a creature opens its **journal**: a big picture, what it is, its energy, what it loves, and a button to play it. Next to it is what happened to it, with dates, and the molecules it discovered. An organism in the water can get a new name here.
+- A click on a creature opens its **journal**: a big picture, what it is, its energy, what it loves, and a button to play it. Next to it is what happened to it, with dates, and the molecules it discovered. An organism in the water can get a new name here, and only here: the card in the water has no button (D-78).
+- **When an organism is born, a bubble offers once to name it** (D-78). It stays 12 seconds and goes away by itself; the game goes on. A press opens the page of the organism with the name ready to be changed.
 - **Before another creature or a new game begins, a notice** shows who falls asleep and who comes instead. The player can stay with the present one.
 - A player who has sleeping creatures sees this screen first, when the game opens.
 - A gold dot on the button means something new in the journal.
@@ -84,7 +85,7 @@ There is **one button in the water: a round picture of the player's own creature
 **Pictures, not a list of rules** (D-55). The help only explains; nothing in it changes the game.
 
 - It opens at the stage where the player is: three small moving pictures, each with a name and a short note.
-- The six stages are at the top, and the player can look at any of them. The present one is gold.
+- The six stages are at the top, and the player can look at any of them. The present one is gold. After them comes *Evolution*: mutations, food and guests.
 - The keys are in one row at the bottom.
 - The pictures use the same atoms, molecules, organelles and creatures as the game.
 - When the browser asks for less movement, the pictures stand still and show the result.

@@ -3,7 +3,8 @@ import type { AtomKind } from '../rules/atoms'
 import type { CellBody } from '../rules/cell'
 import { moleculeOf } from '../rules/molecules'
 import type { Organelle, OrganelleKind } from '../rules/organelles'
-import { noEvolution } from '../rules/evolution'
+import { atomOfWay, noEvolution, WAYS, type Evolution } from '../rules/evolution'
+import { texts } from '../texts/en'
 import type { Organism } from '../rules/organism'
 import { newPath } from '../rules/path'
 import type { Save } from '../rules/save'
@@ -15,7 +16,7 @@ import { drawMolecule } from './moleculeDrawing'
 import { svgElement } from './svg'
 
 /**
- * The small moving pictures of the help, three for each stage. Places are on a field of 300 × 216.
+ * The small moving pictures of the help, three for each stage and for evolution. Places are on a field of 300 × 216.
  * `go`: moves to the point and stays; `join`: moves there and disappears in the other thing;
  * `appear` and `vanish`: in the middle of the scene; `bob`: drifts.
  */
@@ -96,6 +97,16 @@ const ORGANELLES = {
 const OWN = [ORGANELLES.energy, ORGANELLES.room, ORGANELLES.chance]
 const FOREIGN = [ORGANELLES.sparks, made('chloroplast', 1, 'valine'), made('chloroplast', 2, 'valine')]
 const JELLYFISH: Organism = { family: 'jellyfish', seed: 7, version: 1, name: '', evolution: noEvolution() }
+const EVOLVED: Evolution = {
+  ...noEvolution(),
+  ways: {
+    collect: { count: 3, gain: 0, mark: 'feelers' },
+    recover: { count: 0, gain: 0, mark: null },
+    hold: { count: 2, gain: 0, mark: 'beads' },
+    keep: { count: 0, gain: 0, mark: null },
+  },
+}
+const BEAN: Organism = { family: 'bean', seed: 3, version: 1, name: '', evolution: noEvolution() }
 
 function creature(
   x: number,
@@ -140,8 +151,10 @@ interface Creature {
 const one = (organelle: Organelle): Creature => ({ organelles: [organelle] })
 const cells = (count: number): Creature => ({ organelles: OWN, count })
 const jellyfish: Creature = { organelles: OWN, count: 4, organism: JELLYFISH }
+const bean: Creature = { organelles: OWN, count: 4, organism: BEAN }
+const guest: Creature = { organelles: FOREIGN, count: 4, look: 4, organism: { ...BEAN, seed: 8 } }
 
-/** In the order of `texts.help.stages`. */
+/** In the order of `texts.help.stages`. The last page is evolution. */
 export const SCENES: readonly (readonly [Scene, Scene, Scene])[] = [
   [
     () => [atom(80, 140, 'O', { how: 'go', to: [200, 80] }), mouse(225, 85)],
@@ -246,6 +259,24 @@ export const SCENES: readonly (readonly [Scene, Scene, Scene])[] = [
     () => [
       creature(98, 108, 126, { ...jellyfish, isAsleep: true }),
       put(222, 108, 104, element('i', 'empty', '+')),
+    ],
+  ],
+  [
+    () => [
+      put(52, 108, 62, element('i', 'fill')),
+      creature(185, 108, 165, bean, { how: 'vanish' }),
+      creature(185, 108, 165, { ...bean, organism: { ...BEAN, evolution: EVOLVED } }, { how: 'appear' }),
+    ],
+    () =>
+      WAYS.flatMap((way, i) => {
+        const [x, y] = [85 + (i % 2) * 130, 50 + Math.floor(i / 2) * 98]
+        return [atom(x, y, atomOfWay(way), { how: 'bob' }), word(x, y + 40, texts.evolution.names[way])]
+      }),
+    () => [
+      put(232, 108, 190, element('i', 'glow')),
+      creature(80, 108, 135, bean),
+      creature(262, 108, 135, guest, { how: 'go', to: [218, 108] }),
+      ring(148, 108),
     ],
   ],
 ]

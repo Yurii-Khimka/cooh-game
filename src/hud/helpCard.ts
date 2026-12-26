@@ -4,7 +4,7 @@ import { element, setText } from './dom'
 import { SCENES } from './helpScenes'
 
 /**
- * How life grows: three small moving pictures for each stage. It opens at the stage of the player.
+ * How life grows: three small moving pictures for each stage, and for evolution. It opens at the stage of the player.
  * While it is open, the world waits. Source: discovering/07_UI_UX.md → Help.
  */
 export class HelpCard {
@@ -16,7 +16,7 @@ export class HelpCard {
   constructor(parent: HTMLElement) {
     const { help, stages } = texts
     this.dialog.setAttribute('aria-label', help.name)
-    this.stages = stages.map((name, i) => {
+    this.stages = [...stages, help.evolution].map((name, i) => {
       const button = element('button', '', element('i'), name)
       button.type = 'button'
       button.addEventListener('click', () => this.show(i))

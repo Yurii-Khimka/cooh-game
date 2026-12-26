@@ -160,6 +160,9 @@ describe('evolution', () => {
     expect(read.ways.hold.gain).toBeCloseTo(0.14)
     expect(read.ways.keep.count).toBe(0)
     expect(readEvolution(null)).toEqual(noEvolution())
+    // Damaged data never gives endless strength.
+    const huge = { waiting: 1e300, ways: { collect: { count: 1e300, gain: 1e300, mark: 'cilia' } } }
+    expect(readEvolution(huge)).toEqual(noEvolution())
   })
 
   it('goes where the food pulls, but never surely', () => {

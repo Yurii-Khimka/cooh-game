@@ -1,6 +1,12 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — feat(help): evolution and guests in the help, the check of v0.2
+
+- A new page of the help: mutations, food, guests.
+- The button "Name · journal" is gone from the card. A new organism offers once to be named; the name is changed on its page (D-78).
+- Fixed: damaged data could give endless mutations; "Progress is not saved here" was lost in the dark of the first minute; two soft bodies are no longer painted in one frame.
+
 ## 2026-12-26 — feat(organism): the food turns the next mutation
 
 - Each atom pulls the next mutation its own way: H to Speed, O to Recovery, C to Store, N to Protection. It is a chance, not a promise.

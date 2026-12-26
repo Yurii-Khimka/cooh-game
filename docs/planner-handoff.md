@@ -9,6 +9,8 @@ _For the next Planner. Read this first, then `docs/planner.md`, `docs/roadmap.md
 - Merged: 18 amino acids, one size, evolution (D-72 to D-74). Result: `docs/results/evolution.md`.
 - Merged: meetings with other organisms (D-75). Result: `docs/results/meetings.md`.
 - Merged: one energy, mutations by chance, the food turns them (D-76, D-77). Result: `docs/results/one-energy.md`.
+- Merged: help about evolution and guests, no name button in the card (D-78), the check of v0.2. Audit: `docs/audits/release-check-v0.2-2026-12-26.md`.
+- The store of an organism is almost always full, so Recovery seldom works (see the audit). The owner agreed: Recovery will shorten the wait for the next mutation.
 - Everything with a database and a server waits (D-63): 1.18 sign-up, 1.21 donate button.
 
 ## Your first steps

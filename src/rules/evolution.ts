@@ -174,7 +174,10 @@ export function readEvolution(data: unknown): Evolution {
   const { waiting, stored, ways, tastes } = data as Record<string, unknown>
   const isAmount = (value: unknown): value is number =>
     typeof value === 'number' && Number.isFinite(value) && value >= 0
-  if (isAmount(waiting) && Number.isInteger(waiting)) result.waiting = waiting
+  // Even in ten years there are fewer: more than this is damaged data.
+  const isWhole = (value: unknown): value is number =>
+    isAmount(value) && Number.isInteger(value) && value <= 1000
+  if (isWhole(waiting)) result.waiting = waiting
   // In older saves energy for the next change was kept apart: it is not lost.
   else if (isAmount(stored) && stored >= EVOLUTION.price) result.waiting = 1
   const eaten = (typeof tastes === 'object' && tastes !== null ? tastes : {}) as Record<string, unknown>
@@ -185,7 +188,7 @@ export function readEvolution(data: unknown): Evolution {
     const { count, gain, mark } = (all[way] ?? {}) as Record<string, unknown>
     const marks: readonly Mark[] = MARKS[way]
     const known = marks.find((one) => one === mark)
-    if (!known || !isAmount(count) || !Number.isInteger(count) || count === 0 || !isAmount(gain)) continue
+    if (!known || !isWhole(count) || count === 0 || !isAmount(gain)) continue
     result.ways[way] = { count, gain: Math.min(gain, count * EVOLUTION.gain.to * timesOf(way)), mark: known }
   }
   return result

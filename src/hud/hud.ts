@@ -10,7 +10,6 @@ import { incomeFor, isAminoAcid, playerStage, storeFor, type Player } from '../r
 import { texts } from '../texts/en'
 import { coloursOf } from '../view/creatureColours'
 import { theme } from '../view/theme'
-import { createButton } from './dialog'
 import { element, setText } from './dom'
 import { Gains } from './gains'
 
@@ -22,7 +21,6 @@ const STAGES: readonly Stage[] = ['atom', 'molecule', 'aminoAcid', 'organelle', 
 
 interface Actions {
   onCreatures: () => void
-  onJournal: () => void
 }
 
 /** Everything around the water: energy, stages, the goal and one button: the player's own creature. */
@@ -35,7 +33,6 @@ export class Hud {
   private readonly slots = element('div', 'slots')
   private readonly ways = element('div', 'ways')
   private readonly gains = new Gains()
-  private readonly openCard: HTMLButtonElement
   private readonly hint = element('p', 'hint glass')
   private readonly panel: HTMLElement
   /** The picture of the creature. It opens the screen with all creatures and the settings. */
@@ -47,7 +44,7 @@ export class Hud {
   private shownPlayer = ''
   private shownLevel = -1
 
-  constructor(parent: HTMLElement, { onCreatures, onJournal }: Actions) {
+  constructor(parent: HTMLElement, { onCreatures }: Actions) {
     const drop = element('div', 'drop', this.level)
     drop.setAttribute('aria-hidden', 'true')
     const energy = element(
@@ -77,8 +74,6 @@ export class Hud {
     this.said.setAttribute('role', 'status')
     const button = element('div', 'my', this.me, this.said)
 
-    this.openCard = createButton('gold', texts.openJournal, onJournal)
-    this.openCard.hidden = true
     const goal = element(
       'div',
       'goal glass',
@@ -87,7 +82,6 @@ export class Hud {
       this.slots,
       this.gains.root,
       this.ways,
-      this.openCard,
     )
     this.panel = element('div', 'hud', energy, ladder, element('div', 'right', goal, button))
     parent.append(this.panel, this.hint)
@@ -147,7 +141,6 @@ export class Hud {
     if (taken > 0) setText(this.income, `${income} · ${texts.guest.shared}`)
     else setText(this.income, player.defence > 0 ? `${income} · ${texts.defence(player.defence)}` : income)
     this.showStage(STAGES.indexOf(playerStage(player)))
-    this.openCard.hidden = !player.organism
     this.slots.hidden = false
     if (player.organism) this.showOrganism(player, player.organism)
     else if (player.cell) this.showCopy(player, player.cell, spaceLevel)

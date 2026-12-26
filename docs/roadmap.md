@@ -70,6 +70,7 @@ No server is needed (D-67).
 - [x] **2.2 Evolution in the game** (Developer) — D-68, D-74. Merged 2026-12-26.
 - [x] **2.3 Meetings with other organisms, led by the game** (Game Designer → Developer) — D-75. Merged 2026-12-26.
 - [x] **2.4 One energy, mutations by chance** (Game Designer → Developer) — D-76, D-77. Merged 2026-12-26.
+- [x] **2.5 Help about evolution and guests, check of version 0.2** (Developer, QA) — D-78, `docs/audits/release-check-v0.2-2026-12-26.md`. Merged 2026-12-26.
 
 ## Phase 3 — v0.3: real players
 A server, sign-up (1.18), meetings between organisms of real players, then the donate button (1.21).
