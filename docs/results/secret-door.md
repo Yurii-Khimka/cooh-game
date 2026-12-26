@@ -15,3 +15,6 @@ _Date: 2026-12-26_
 - Every form of every stage is saved, read back and lives in a test
 - The browser test opens the door with a code of its own and checks that a wrong one does nothing
 - Not checked: Safari, Firefox
+
+## Owner's answer
+- 2026-12-26: approved («Так, зливай»).
