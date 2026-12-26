@@ -39,7 +39,7 @@ What each parameter does: `03_MECHANICS.md` → *Entity parameters*.
 
 **Organelle → cell.** Several organelles make the first cell. Three ways to collect them: `03_MECHANICS.md` → *Ways to collect a cell*. How many: `06_ENERGY_MATH.md` → *Balance for v0.1*.
 
-**Cell → organism.** The cell does not start again from an atom: it takes atoms, molecules, amino acids, proteins and organelles to copy itself, and divides: 1 → 2 → 4. Four cells make an organism (number proposed, D-42). It is random and goes into the collection. Details: `11_ORGANISMS.md`.
+**Cell → organism.** The cell does not start again from an atom: it takes atoms, molecules, amino acids, proteins and organelles to copy itself, and divides: 1 → 2 → 4. Four cells make an organism (D-42, D-46). It is random and goes into the collection. Details: `11_ORGANISMS.md`.
 
 ## How stages look
 The game shows only three looks for the early stages: **atom, molecule, amino acid**. Different molecules do not get their own design. **Organelle, cell and organism each get their own design.**

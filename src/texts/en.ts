@@ -1,3 +1,4 @@
+import type { Lost } from '../rules/strangers'
 const capital = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1)
 
 /** Every text the player can read. The game speaks English. */
@@ -56,12 +57,18 @@ export const texts = {
   ate: (material: string) => `+${material}`,
   strength: (strength: number) => `strength ${strength}`,
   refused: 'not let in',
-  copyReady: ['Everything for a copy', 'Your cell is almost ready to divide'],
+  copyReady: ['Everything for a copy', 'It begins to divide'],
   stranger: 'Another cell',
   caught: 'you are inside another cell',
   released: 'The other cell let you go',
-  releasedNote: (energy: number, lost: 'acid' | 'material' | null) =>
-    `−${energy} energy${lost === 'acid' ? ' and one amino acid' : lost === 'material' ? ' and a little material' : ''}`,
+  releasedNote: (energy: number, lost: Lost) =>
+    lost === 'cell'
+      ? 'It kept one of your cells. Your material is still here'
+      : `−${energy} energy${lost === 'acid' ? ' and one amino acid' : lost === 'material' ? ' and a little material' : ''}`,
+  cellCount: (count: number) => ['Cell', 'Two cells', 'Three cells', 'Four cells'][count - 1] ?? 'Cells',
+  divided: 'They live as one, and each collects for its copy',
+  allCells: 'Everything for an organism is here',
+  cellJoined: 'Another cell joined you',
 
   organelleBorn: (gives: string, acid: string) => `most ${acid} · ${gives}`,
 
@@ -104,8 +111,9 @@ export const texts = {
   },
   cellNote: (have: number, need: number) => `for a cell: ${have} of ${need} amino acids`,
   cellReady: 'three organelles · a cell is being born',
-  copyNote: (have: string, need: number) => `for a copy: ${have} of ${need} amino acids`,
-  copyDone: 'next: division',
+  copyNote: (have: string, need: number) => `for copies: ${have} of ${need} amino acids`,
+  copyDone: 'dividing now',
+  allCellsNote: 'next: organism',
   cellSlots: (have: number, need: number, organelles: number) =>
     `Material for a cell: ${have} of ${need} amino acids, ${organelles} of 3 organelles`,
   /** The three ways to collect a cell. */
@@ -202,6 +210,7 @@ export const texts = {
       'A full chain folds into an organelle. Its most common amino acid decides what it gives.',
       'Three organelles become a cell. What touches the membrane is let in or swims away: the bigger it is, the more rarely. The cell knows the amino acids of its own organelles better. It makes a copy of itself from all this.',
       'Another cell can take you in for a while and keep a little energy. It never takes an organelle.',
+      'With enough material each cell divides: one, two, four. With two or three cells another one may join you, or, rarely, keep one of yours.',
       'Energy grows while you are away. After a night the creature slowly grows too.',
     ],
     back: 'Back to the water',

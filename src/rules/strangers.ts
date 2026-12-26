@@ -1,7 +1,9 @@
-import { ORGANELLE, STRANGER } from './balance'
-import { isLook } from './cell'
+import { ACIDS, type AcidName } from './acids'
+import { CHAIN, ORGANELLE, STRANGER } from './balance'
+import { randomLook, type Cell } from './cell'
+import { MOST_CELLS } from './cellShape'
 import { isOutside, swimIn, type Body, type Size } from './motion'
-import { readOrganelles, type Organelle } from './organelles'
+import { createOrganelle, type Organelle } from './organelles'
 import { fit, incomeFor, isBusy, type News, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
@@ -22,12 +24,29 @@ export interface Caught {
   timeLeft: number
 }
 
+/** What the player lost inside, besides energy. */
+export type Lost = 'acid' | 'material' | 'cell' | null
+
 /** It waits outside the screen first. */
 export function createStranger(look: number, organelles: readonly Organelle[], random: Random): Stranger {
   const { radius, away } = STRANGER
   const place = { x: -1000, y: -1000, fromX: -1000, fromY: -1000, vx: 0, vy: 0 }
   return { look, organelles, ...place, radius, away: between(away, random), rest: 0 }
 }
+
+/** A cell from far away, with three organelles of any kind. */
+function distantStranger(random: Random): Stranger {
+  const three = Array.from({ length: ORGANELLE.most }, () => {
+    const main = pick(random)
+    return createOrganelle(
+      Array.from({ length: CHAIN.length }, () => (random() < 0.6 ? main : pick(random))),
+      random,
+    )
+  })
+  return createStranger(randomLook(random), three, random)
+}
+
+const pick = (random: Random): AcidName => ACIDS[Math.floor(random() * ACIDS.length)] ?? 'glycine'
 
 export function stepStrangers(
   strangers: Stranger[],
@@ -36,6 +55,9 @@ export function stepStrangers(
   random: Random,
   news: News[],
 ): void {
+  if (player.cell && strangers.length < STRANGER.most && random() < STEP / STRANGER.arrives) {
+    strangers.push(distantStranger(random))
+  }
   if (player.caught) stepCaught(player, player.caught, size, random, news)
   for (const one of [...strangers]) {
     if (player.caught?.stranger === one) continue
@@ -55,6 +77,10 @@ export function stepStrangers(
     } else if (one.rest === 0 && distance < one.radius + player.radius * 0.5 && !isBusy(player)) {
       // Not every touch ends inside.
       one.rest = STRANGER.rest
+      if (random() < joinChance(player.cell)) {
+        joinPlayer(one, strangers, player, news)
+        continue
+      }
       if (random() >= STRANGER.swallows) continue
       player.caught = { stranger: one, timeLeft: between(STRANGER.holds, random) }
       news.push({ type: 'caught' })
@@ -85,9 +111,11 @@ function stepCaught(player: Player, caught: Caught, size: Size, random: Random, 
   if (caught.timeLeft > 0) return
 
   player.caught = null
-  const energy = Math.round(lossOf(player))
+  const eaten = random() < eatChance(player) && loseCell(player)
+  // It is full: it leaves the energy alone.
+  const energy = eaten ? 0 : Math.round(lossOf(player))
   player.energy -= energy
-  const lost = random() < STRANGER.takesPart ? losePart(player) : null
+  const lost = eaten ? 'cell' : random() < STRANGER.takesPart ? losePart(player) : null
   // The player leaves to the side with more water.
   const angle = Math.atan2(size.height / 2 - player.y, size.width / 2 - player.x) + (random() - 0.5)
   player.vx = Math.cos(angle) * STRANGER.partingSpeed
@@ -100,9 +128,38 @@ function stepCaught(player: Player, caught: Caught, size: Size, random: Random, 
 
 /** Part of the energy, never more than a few minutes of income. Defence makes it smaller. */
 export function lossOf(player: Player): number {
-  const { share, mostSeconds, halfDefence } = STRANGER.takes
-  const most = Math.min(player.energy * share, incomeFor(player) * mostSeconds)
-  return (most * halfDefence) / (halfDefence + player.defence)
+  const { share, mostSeconds } = STRANGER.takes
+  return Math.min(player.energy * share, incomeFor(player) * mostSeconds) * openness(player)
+}
+
+/** From 1 with no defence down to 0. */
+const openness = ({ defence }: Player): number =>
+  STRANGER.takes.halfDefence / (STRANGER.takes.halfDefence + defence)
+
+/** One cell alone never joins with another. Four cells need nobody. */
+const joinChance = (cell: Cell | null): number =>
+  cell && cell.others.length > 0 && cell.others.length < MOST_CELLS - 1 ? STRANGER.joins : 0
+
+/** The last cell is never eaten, and four cells hold together. */
+export const eatChance = (player: Player): number =>
+  joinChance(player.cell) > 0 ? STRANGER.eats * openness(player) : 0
+
+/** Another cell becomes a cell of the player. */
+export function joinPlayer(one: Stranger, strangers: Stranger[], player: Player, news: News[]): void {
+  const { cell } = player
+  if (!cell || cell.others.length >= MOST_CELLS - 1) return
+  strangers.splice(strangers.indexOf(one), 1)
+  const { look, organelles } = one
+  cell.others.push({ look, organelles, from: { x: one.x - player.x, y: one.y - player.y } })
+  fit(player)
+  news.push({ type: 'cellJoined', look, count: 1 + cell.others.length })
+}
+
+/** The youngest cell is gone. The material stays. */
+export function loseCell(player: Player): boolean {
+  const gone = player.cell?.others.pop()
+  if (gone) fit(player)
+  return gone !== undefined
 }
 
 /** The last amino acid of the chain or a little material. Never a finished organelle, never the last thing. */
@@ -116,16 +173,4 @@ function losePart(player: Player): 'acid' | 'material' | null {
   player.chain.pop()
   fit(player)
   return 'acid'
-}
-
-/** Checks data that comes from outside. */
-export function readStrangers(data: unknown): Pick<Stranger, 'look' | 'organelles'>[] {
-  if (!Array.isArray(data)) return []
-  return data
-    .flatMap((one: unknown) => {
-      const { look, organelles } = (one ?? {}) as Record<string, unknown>
-      const good = readOrganelles(organelles, ORGANELLE.most)
-      return isLook(look) && good.length === ORGANELLE.most ? [{ look, organelles: good }] : []
-    })
-    .slice(0, STRANGER.most)
 }

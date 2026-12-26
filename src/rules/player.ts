@@ -2,9 +2,10 @@ import { isAcidName, type AcidName } from './acids'
 import { createAtom, type Atom, type AtomKind, type Atoms } from './atoms'
 import { BALANCE, CELL, CHAIN, ORGANELLE } from './balance'
 import type { Partner, Plan } from './bonding'
-import { cellEdge } from './cellShape'
+import { cellEdge, groupShape } from './cellShape'
+import type { Division } from './division'
 import type { Cell, Cling } from './cell'
-import type { Caught } from './strangers'
+import type { Caught, Lost } from './strangers'
 import { BEAD_RADIUS, chainShape } from './chain'
 import { incomeOf, storeOf } from './energy'
 import { moleculeOf, stageOf, type Molecule, type Stage } from './molecules'
@@ -66,6 +67,7 @@ export interface Player extends Body {
   cell: Cell | null
   /** What holds on to the membrane of the cell now. */
   clinging: Cling[]
+  division: Division | null
   /** Another cell holds the player inside. */
   caught: Caught | null
   /** Seconds until the drifting player draws atoms and amino acids again. */
@@ -106,12 +108,14 @@ export type News =
   | { type: 'grewNearby'; one: WaterMolecule | Acid | Visitor }
   | { type: 'organelleBorn'; organelle: Organelle; count: number }
   | { type: 'cellBorn' }
+  | { type: 'divided'; count: number }
+  | { type: 'cellJoined'; look: number; count: number }
   | { type: 'ate'; x: number; y: number; material: number; isBig: boolean }
   | { type: 'refused'; x: number; y: number; isBig: boolean }
   | { type: 'foodTooDear'; x: number; y: number; energy: number }
   | { type: 'copyReady' }
   | { type: 'caught' }
-  | { type: 'released'; energy: number; lost: 'acid' | 'material' | null }
+  | { type: 'released'; energy: number; lost: Lost }
   | { type: 'hooked'; x: number; y: number; molecule: Molecule }
   | { type: 'absorbed'; molecule: Molecule; atoms: number; energy: number }
   | { type: 'parted'; molecule: Molecule; how: 'gave' | 'fellApart' | 'swamOn'; kind: AtomKind | null }
@@ -127,13 +131,29 @@ export interface Joined {
 }
 
 /** One thing at a time: the answer of a try, a meeting or a big change comes first. */
-export function isBusy({ attempt, bonding, hook, caught, folding, birth }: Player): boolean {
-  return Boolean(attempt ?? bonding ?? hook ?? caught ?? folding ?? birth)
+export function isBusy({ attempt, bonding, hook, caught, folding, birth, division }: Player): boolean {
+  return Boolean(attempt ?? bonding ?? hook ?? caught ?? folding ?? birth ?? division)
 }
 
 /** True when the player holds this thing in a try. */
 export const isHeld = ({ bonding, clinging }: Player, one: object): boolean =>
   bonding?.partner === one || clinging.some(({ food }) => food === one)
+
+/** The looks of all cells of the creature; the first one is the oldest. */
+export const looksOf = ({ look, others }: Cell): number[] => [look, ...others.map((other) => other.look)]
+
+/** The cell that is nearest to a point, and how far its membrane is. The point is given from the middle of the creature. */
+export function nearestCell(cell: Cell, x: number, y: number): { index: number; distance: number } {
+  const looks = looksOf(cell)
+  const { places, radius } = groupShape(looks)
+  let best = { index: 0, distance: Number.POSITIVE_INFINITY }
+  places.forEach((place, index) => {
+    const [dx, dy] = [x - place.x, y - place.y]
+    const distance = Math.hypot(dx, dy) - radius * cellEdge(looks[index] ?? 0, Math.atan2(dy, dx))
+    if (distance < best.distance) best = { index, distance }
+  })
+  return best
+}
 
 /** Adds energy, but never more than the store can hold. Returns how much went in. */
 export function addEnergy(player: Player, energy: number): number {
@@ -159,7 +179,7 @@ export function extendChain(player: Player, name: AcidName): void {
 export function fit(player: Player): void {
   const { chain, organelles, molecule, cell } = player
   if (cell) {
-    player.radius = CELL.radius
+    player.radius = groupShape(looksOf(cell)).reach
     return
   }
   if (organelles.length > 0) {
@@ -197,7 +217,7 @@ export function incomeFor({ molecule, chain, organelles, cell }: Player): number
     incomeOf(molecule.atoms) +
     CHAIN.incomePerAcid * chain.length +
     income * organelles.length +
-    (cell ? CELL.income : 0) +
+    (cell ? CELL.income * (1 + cell.others.length) : 0) +
     mitochondrion.income * countOf(organelles, 'mitochondrion')
   )
 }
@@ -213,7 +233,7 @@ export function distanceTo(player: Player, { x, y }: { x: number; y: number }): 
   const dx = x - player.x
   const dy = y - player.y
   if (player.cell) {
-    return Math.hypot(dx, dy) - player.radius * cellEdge(player.cell.look, Math.atan2(dy, dx))
+    return nearestCell(player.cell, dx, dy).distance
   }
   if (player.chain.length < 2 || player.folding) return Math.hypot(dx, dy) - player.radius
   let least = Number.POSITIVE_INFINITY

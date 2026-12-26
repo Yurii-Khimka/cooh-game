@@ -210,6 +210,11 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Replaces:** the first version of 1.16, where the chosen food always got in.
 **Details:** `discovering/03_MECHANICS.md` → *The cell*
 
+### D-46 · Rules of division — `CONFIRMED` 2026-12-26, numbers wait for the play test
+**Owner:** «Так, роби поділ» (after four rules: 1 → 2 for 30 amino acids, 2 → 4 for 60; another cell can join two or more; it can rarely eat one of them, never the last).
+**Means:** every cell collects for its own copy, so three cells need 30. Four cells are complete: nobody joins them or takes one.
+**Details:** `discovering/03_MECHANICS.md` → *Division*, *Other cells*
+
 ## Dropped
 
 ### X-01 · Viruses and immunity — dropped 2026-12-25 (start brief)

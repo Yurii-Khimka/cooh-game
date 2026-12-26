@@ -70,6 +70,8 @@ export function stepSpace(all: Inhabitants, random: Random, news: News[]): void 
     news.push({ type: 'spaceGrew', level })
   }
 
+  // It came from far away.
+  if (strangers.some(({ away }) => away <= 0)) reach(5)
   if (molecules.length < SPACE.molecule.most && may(1)) {
     if (joinPairs(atoms, molecules, random, news)) reach(1)
   }
