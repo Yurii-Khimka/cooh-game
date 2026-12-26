@@ -38,8 +38,7 @@ export class CreaturesCard {
     return this.dialog.open
   }
 
-  /** `canSleep`: false for an atom that has not joined anything yet, there is nothing to keep. */
-  open(awake: Save, canSleep: boolean, sleepers: readonly Sleeper[], now: number): void {
+  open(awake: Save, sleepers: readonly Sleeper[], now: number): void {
     const { inWater, energy, sleep, asleep, nobody } = texts.creatures
     this.now.replaceChildren(
       pictureOf(awake, false, 132),
@@ -48,14 +47,10 @@ export class CreaturesCard {
         '',
         element('b', '', nameOf(awake)),
         element('span', '', `${inWater} · ${energy(Math.floor(awake.energy))}`),
-        ...(canSleep
-          ? [
-              createButton('quiet', sleep, () => {
-                this.dialog.close()
-                this.actions.onSleep()
-              }),
-            ]
-          : []),
+        createButton('quiet', sleep, () => {
+          this.dialog.close()
+          this.actions.onSleep()
+        }),
       ),
     )
     this.note.textContent = sleepers.length > 0 ? asleep : nobody

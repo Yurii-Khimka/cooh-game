@@ -496,10 +496,9 @@ export class Game {
     })
   }
 
-  /** The creature in the water falls asleep, and another one wakes up. An atom that never joined anything is not kept. */
+  /** The creature in the water falls asleep, and another one wakes up. */
   private wakeUp(sleeper: Sleeper): void {
-    if (this.world.player.hasTried) this.fallAsleep(() => this.replaceWith(sleeper))
-    else this.replaceWith(sleeper)
+    this.fallAsleep(() => this.replaceWith(sleeper))
   }
 
   private replaceWith(sleeper: Sleeper): void {
@@ -528,7 +527,7 @@ export class Game {
   private openCreatures(): void {
     if (this.intro || this.isReading) return
     const now = Date.now()
-    this.creaturesCard.open(saveOf(this.world, now), this.world.player.hasTried, storage.readSleepers(), now)
+    this.creaturesCard.open(saveOf(this.world, now), storage.readSleepers(), now)
   }
 
   private openOrganism(): void {

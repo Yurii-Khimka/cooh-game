@@ -182,7 +182,7 @@ The player can put a creature aside, begin a new one, and come back to the old o
 - When **a half** is left, life stands still and nothing more is spent. **A sleeping creature never dies.**
 - Atoms, molecules, amino acids and organelles do not live yet. They simply wait and spend nothing.
 - It wakes up exactly as it was, only with a little less energy. Its diary, the space and the cells around it are kept with it.
-- One creature is in the water at a time. When another one wakes up, the present one falls asleep. An atom that never joined anything is not kept.
+- One creature is in the water at a time. When another one wakes up, the present one falls asleep. Every new game is kept, also when it is still one atom.
 - "Start again" does not put a creature to sleep, it clears it. Only a finished organism falls asleep then: it is never deleted.
 
 ## Entity parameters

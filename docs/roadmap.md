@@ -49,6 +49,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [ ] **1.31 Better help** (Game Designer → Developer) — the help card is one long list. The owner wants to work on its UX separately.
 - [→] **1.25 Collection and anabiosis** (Developer) — put a creature aside, begin a new one, come back to the old one (D-52).
 - [ ] **1.32 Better diary** (Game Designer → Developer) — simple and handy, everything in sight. First a few pictures for the owner. Also: one diary for all creatures or one for each?
+- [ ] **1.33 Start screen** (Game Designer → Developer) — one screen with all organisms and other creatures of the player. From it the player goes on with any of them or begins a new game. The owner: «нам потрібен один екран, де ми бачимо усі свої організми і можемо почати з цього екрану гру будь-яким організмом або нову гру». First a few pictures for the owner; together with 1.31 and 1.32.
 
 ### D. Release
 - [ ] **1.18 Sign-up and saving in the account** (Developer) — needs a server; the Planner chooses it (candidate: Supabase). Holds the collection and the hidden home sectors.
