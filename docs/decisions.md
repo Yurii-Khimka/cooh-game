@@ -245,6 +245,15 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Means:** space, sea, quiet garden, or no music. A button and the key M. The help card shows all keys.
 **Details:** `discovering/07_UI_UX.md` → *Sound*, *Keys*
 
+### D-52 · Anabiosis — `CONFIRMED` 2026-12-26
+**Owner:** «Коли воно в сплячку впадає при поганих умовах, воно виживає абсолютно, але не приймає енергії, але споживає дуже повільно. Або взагалі не споживає.» · «Так, роби анабіоз.»
+**Means:** a creature that is put aside sleeps in a shell. A cell and an organism spend 1% of their energy a day, and nothing after a half. It never dies and wakes up as it was. One card shows all creatures: this is also the collection.
+**For v0.2:** a creature that loses almost all energy to a guest may fall into anabiosis by itself. Losing means sleep, not death.
+**Added by the owner the same day:** every new game is kept in the list, also one atom. Later one start screen shows all creatures (1.33).
+**Answers:** the main part of Q-14.
+**Not decided:** one diary for all creatures or one for each. For now each creature keeps its own. The owner wants to think about the interface of the diary separately.
+**Details:** `discovering/03_MECHANICS.md` → *Anabiosis*
+
 ## Dropped
 
 ### X-01 · Viruses and immunity — dropped 2026-12-25 (start brief)

@@ -16,7 +16,7 @@ Living examples: `docs/research/concepts-v2` (organisms and divided cells), `doc
 4. The organism stays on the screen: it swims, eats and collects energy (`03_MECHANICS.md` → *The food of an organism*). Other cells swim away from it.
 5. When the player wants, the button "New creature" puts it with its diary into the collection, and the game begins again from one atom.
 
-"Start again" clears only the creature in work. **It never deletes the collection.**
+"Start again" clears only the creature in work. **It never deletes the collection.** The collection is the card "Your creatures": all organisms and other creatures that sleep there (`03_MECHANICS.md` → *Anabiosis*).
 
 ## The look
 - **One number, the seed, makes the whole organism.** The same seed always gives the same look, so the database keeps only the seed and the version of the generator. A new generator never changes old organisms.

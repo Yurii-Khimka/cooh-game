@@ -26,6 +26,7 @@ interface Actions {
   onSound: () => void
   onMusic: () => void
   onDiary: () => void
+  onCreatures: () => void
   onHelp: () => void
   onOrganism: () => void
 }
@@ -53,7 +54,10 @@ export class Hud {
   private shownPlayer = ''
   private shownLevel = -1
 
-  constructor(parent: HTMLElement, { onPause, onSound, onMusic, onDiary, onHelp, onOrganism }: Actions) {
+  constructor(
+    parent: HTMLElement,
+    { onPause, onSound, onMusic, onDiary, onCreatures, onHelp, onOrganism }: Actions,
+  ) {
     const drop = element('div', 'drop', this.level)
     drop.setAttribute('aria-hidden', 'true')
     const energy = element(
@@ -84,7 +88,9 @@ export class Hud {
     this.diary = new RoundButton('diary', onDiary)
     const help = new RoundButton('help', onHelp)
     help.show(icons.help, texts.help.name)
-    buttons.append(this.diary.node, help.node)
+    const creatures = new RoundButton('creatures', onCreatures)
+    creatures.show(icons.creatures, texts.creatures.name)
+    buttons.append(this.diary.node, creatures.node, help.node)
 
     this.openCard = createButton('gold', texts.organismCard.open, onOrganism)
     this.openCard.hidden = true

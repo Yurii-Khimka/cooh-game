@@ -3,4 +3,4 @@ _Updated: 2026-12-26_
 
 No active tasks.
 
-**Next:** 1.25 Collection (`docs/roadmap.md`).
+**Next:** pictures for the owner: start screen, diary, help (1.31–1.33, `docs/roadmap.md`).

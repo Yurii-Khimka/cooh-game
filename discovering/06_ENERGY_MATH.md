@@ -232,6 +232,9 @@ Untouched it is more than two times slower.
 
 **Check with the real rules** (bots, 2026-12-26): in an hour of active play food gives about 14,500 energy next to an income of 23,200. Without the player about 2,400. Hunting right at a cell succeeds in 77% of cases; without steering 0 of 60 were caught.
 
+### Anabiosis
+The rules: `03_MECHANICS.md` → *Anabiosis*. A sleeping cell or organism spends 1% of the energy it fell asleep with each day, and stops at 50%, so after 50 days. No income.
+
 ### Why not keep the prototype's numbers
 With 3 organelles they also give a typical player about 24 hours. But a player who catches no sparks needs 57 hours, almost four times more than one who catches them all (15.7). Income that grows with the creature makes the gap smaller (two times) and suits a calm game: you get stronger, not only quicker.
 

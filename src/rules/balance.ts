@@ -228,3 +228,11 @@ export const STRANGER = {
   joins: 0.08,
   eats: 0.03,
 } as const
+
+/** Anabiosis: a creature that sleeps. Source: 06_ENERGY_MATH.md → Anabiosis. */
+export const SLEEP = {
+  /** It spends this share of its energy in a day. */
+  perDay: 0.01,
+  /** When this share is left, life stands still and nothing more is spent. */
+  least: 0.5,
+} as const

@@ -19,6 +19,8 @@ export const MELODIES = {
   absorbed: { notes: [392, 523, 659, 784], seconds: 0.7, volume: 0.08 },
   joined: { notes: [523, 659, 784, 1047], seconds: 0.8, volume: 0.09 },
   discovery: { notes: [660, 880, 1100], seconds: 0.5, volume: 0.08 },
+  wokeUp: { notes: [262, 392, 523, 784], seconds: 1.4, volume: 0.07 },
+  fellAsleep: { notes: [784, 659, 523, 392, 262], seconds: 1.6, volume: 0.06 },
   knockedOut: { notes: [200, 150], seconds: 0.4, volume: 0.06 },
   failed: { notes: [180, 140], seconds: 0.3, volume: 0.05 },
   hooked: { notes: [330, 262], seconds: 0.5, volume: 0.05 },

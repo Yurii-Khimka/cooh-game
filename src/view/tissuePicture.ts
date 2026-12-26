@@ -163,7 +163,7 @@ function paintInside(
   organelles.forEach((organelle, i) => {
     const spot = places[i]
     if (!spot) return
-    const { image, reach } = pictureOf(organelle)
+    const { image, reach } = organellePicture(organelle)
     const half = size * middle.radius * reach
     ctx.save()
     ctx.translate(middle.x + spot.x * middle.radius, middle.y + spot.y * middle.radius)
@@ -176,7 +176,7 @@ function paintInside(
 const pictures = new WeakMap<Organelle, { image: HTMLCanvasElement; reach: number }>()
 
 /** The drawing of an organelle, kept as long as the organelle lives. */
-function pictureOf(organelle: Organelle): { image: HTMLCanvasElement; reach: number } {
+export function organellePicture(organelle: Organelle): { image: HTMLCanvasElement; reach: number } {
   const known = pictures.get(organelle)
   if (known) return known
   const texture = drawOrganelle(organelle)

@@ -1,13 +1,21 @@
 import { Container } from 'pixi.js'
 import { ORGANISM } from '../rules/balance'
-import { bodiesOf } from '../rules/cell'
+import { bodiesOf, type Cell } from '../rules/cell'
 import { birthPart, type Organism } from '../rules/organism'
+import type { Organelle } from '../rules/organelles'
 import type { Player } from '../rules/player'
 import { coloursOf } from './creatureColours'
 import { soft, type Spot } from './geometry'
 import { LivePicture } from './livePicture'
 import { createPainter, PAINTER_REACH, type OrganismColours, type OrganismPainter } from './organismPicture'
 import { theme } from './theme'
+
+/** Its colour comes from all its organelles. A cell that joined keeps its own colour. */
+export function organismColours(cell: Cell, organelles: readonly Organelle[]): OrganismColours {
+  const cells = bodiesOf(cell, organelles)
+  const [main, deep] = coloursOf(cells.flatMap((one) => one.organelles))
+  return { main, deep, mothers: cells.map((one) => (one.isGuest ? coloursOf(one.organelles)[0] : null)) }
+}
 
 /** The whole organism: a soft body that is painted again and again. */
 export class OrganismView extends Container {
@@ -37,17 +45,10 @@ export class OrganismView extends Container {
     this.body?.picture.remove()
     this.body = null
     if (!organism || !cell) return
-    const cells = bodiesOf(cell, organelles)
-    const [main, deep] = coloursOf(cells.flatMap((one) => one.organelles))
     this.body = {
       picture: this.addChild(new LivePicture(Math.ceil(ORGANISM.radius * PAINTER_REACH))),
       painter: createPainter(organism.family, organism.seed),
-      colours: {
-        main,
-        deep,
-        // A cell that joined keeps its own colour.
-        mothers: cells.map((one) => (one.isGuest ? coloursOf(one.organelles)[0] : null)),
-      },
+      colours: organismColours(cell, organelles),
     }
   }
 }
