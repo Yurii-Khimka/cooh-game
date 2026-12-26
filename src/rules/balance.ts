@@ -235,6 +235,9 @@ export const STRANGER = {
   eats: 0.03,
 } as const
 
+/** A creature from the secret door begins with this share of its store. Source: 03_MECHANICS.md → The secret door. */
+export const DOOR = { energy: 0.2 } as const
+
 /** Anabiosis: a creature that sleeps. Source: 06_ENERGY_MATH.md → Anabiosis. */
 export const SLEEP = {
   /** It spends this share of its energy in a day. */

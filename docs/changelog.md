@@ -1,6 +1,8 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — feat(door): a chosen creature begins with 20% of its energy
+
 ## 2026-12-26 — fix(door): the chosen creature lives in the present game
 
 - The present creature turns into it. No new game appears in the list.

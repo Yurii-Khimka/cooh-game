@@ -58,6 +58,9 @@ async function checkSecretDoor() {
   await page.waitForFunction(() => localStorage.getItem('cooh-save')?.includes('"family":"jellyfish"'))
   const asleep = await page.evaluate(() => JSON.parse(localStorage.getItem('cooh-collection') ?? '[]').length)
   if (asleep !== 0) problems.push('secret door: it makes a new game')
+  // The store of an organism is from 45,600 on; a fifth of it is the beginning.
+  const energy = await page.evaluate(() => JSON.parse(localStorage.getItem('cooh-save')).energy)
+  if (energy < 9000 || energy > 14000) problems.push(`secret door: energy ${energy}`)
   await page.close()
 }
 
