@@ -167,6 +167,45 @@ export const FAR = {
   },
 } as const
 
+/** Other organisms that meet the player's. Source: 06_ENERGY_MATH.md → Meetings. */
+export const GUEST = {
+  /** On average three in an hour: this time, the rest after a meeting and the visit itself. */
+  every: 900,
+  rest: 90,
+  /** Its energy, as a share of the store of a usual organism with as many changes. */
+  power: { from: 0.4, to: 1.2 },
+  /** One change gives 5% to one of three ways. */
+  perChange: 0.05 / 3,
+  changes: { from: 0.6, to: 1.4 },
+  mostChanges: 24,
+  chance: { from: 0.2, to: 0.8 },
+  /** Seconds of income. */
+  gives: 360,
+  takes: 240,
+  /** Never more than this part of the energy. */
+  mostShare: 0.1,
+  /** The part of the income that it takes while it stays. */
+  light: 0.5,
+  stays: { from: 120, to: 240 },
+  leastStay: 5,
+  /** Seconds between two tries. */
+  tryAgain: 30,
+  holds: { from: 4, to: 6 },
+  /** It looks for the player so long, then it swims on. */
+  patience: 75,
+  /** A player who steers swims at about 104. */
+  topSpeed: 36,
+  pull: 14,
+  slide: 120,
+  leaveSpeed: 70,
+  partingSpeed: 60,
+  turn: 0.35,
+  /** The form is smaller than its circle: a touch begins at this part of the radius. */
+  touch: 0.85,
+  /** In peace it swims so far from the edge of the player, in pixels. */
+  beside: { from: 50, to: 130 },
+} as const
+
 /** Proteins and organelles that join the player. */
 export const VISITORS = {
   speed: { from: 18, to: 28 },

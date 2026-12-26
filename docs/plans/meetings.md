@@ -1,5 +1,5 @@
 # Plan — meetings with other organisms
-_2026-12-26. A proposal of the Game Designer; the rules and the numbers wait for the owner (Q-15). Decided before: D-48 (energy decides, always with luck, no fights), D-67 (no map, no real players yet), D-68 (what can go badly)._
+_2026-12-26. Built: the rules now live in `discovering/03_MECHANICS.md` → *Meetings with other organisms*. This plan is the history; the owner changed some of it (D-75)._
 
 Only for a player who already has an organism. The guest is led by the game.
 

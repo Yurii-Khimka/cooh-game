@@ -1,5 +1,5 @@
 import { createAtom, createAtoms, stepAtoms, type AtomKind, type Atoms } from './atoms'
-import { BALANCE, CALM, FAR, MEETING, RARE } from './balance'
+import { BALANCE, CALM, FAR, GUEST, MEETING, RARE } from './balance'
 import { stepBonding } from './bonding'
 import { moodOf } from './calm'
 import { stepCellBirth, stepFeeding } from './cell'
@@ -8,6 +8,7 @@ import { stepEvolution } from './evolution'
 import { isBall, stepOrganism } from './organism'
 import { newPath } from './path'
 import { stepFar, type FarWorld } from './far'
+import { lightTaken, stepGuests, type Guests } from './guests'
 import { stepFolding } from './folding'
 import { stepJoining } from './joining'
 import { moleculeOf, reactionOf } from './molecules'
@@ -52,6 +53,7 @@ export interface World {
   strangers: Stranger[]
   space: Space
   far: FarWorld
+  guests: Guests
   sparks: Sparks
   /** Income that is not shown to the player yet. */
   quietIncome: number
@@ -105,6 +107,7 @@ export function createWorld(size: Size, random: Random): World {
     strangers: [],
     space: { level: 0 },
     far: { travellers: [], next: FAR.first },
+    guests: { now: null, next: GUEST.every },
     sparks: createSparks(),
     quietIncome: 0,
     sinceIncomeNews: 0,
@@ -114,7 +117,7 @@ export function createWorld(size: Size, random: Random): World {
 
 export function stepWorld(world: World, lead: Lead, random: Random): void {
   world.time += STEP
-  const { player, atoms, acids, molecules, visitors, strangers, sparks, far, size, news } = world
+  const { player, atoms, acids, molecules, visitors, strangers, sparks, far, guests, size, news } = world
   player.meetRest = Math.max(0, player.meetRest - STEP)
   // While the player steers, the calm way is closed.
   player.calmRest = Math.max(lead ? CALM.afterSteering : 0, player.calmRest - STEP)
@@ -131,9 +134,10 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   for (const stranger of strangers) remember(stranger)
   for (const spark of sparks.list) remember(spark)
   for (const one of far.travellers) remember(one)
+  if (guests.now) remember(guests.now)
 
-  // Inside another cell nobody can steer.
-  if (!player.caught) stepPlayer(player, lead, size, random)
+  // Inside another cell, or in the arms of another organism, nobody can steer.
+  if (!player.caught && guests.now?.mood !== 'holds') stepPlayer(player, lead, size, random)
   stepStrangers(strangers, player, size, random, news, lead)
   for (const { x, y, kinds } of stepAtoms(atoms, player, moodOf(player, lead), size, random)) {
     news.push({ type: 'pair', x, y, kinds })
@@ -142,6 +146,7 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   stepSpace(world, random, news)
   stepArrivals(world, random)
   stepFar(far, player, levelOf(player), size, random)
+  stepGuests(guests, player, lead, size, random, news)
   stepJoining(player, atoms, lead, random, news)
   stepAcids(acids, player, atoms, lead, size, random, news)
   stepVisitors(visitors, player, lead, size, random, news)
@@ -200,7 +205,8 @@ export function resizeWorld(world: World, size: Size): void {
 
 /** The passive income. Small gains are collected, so the player sees whole numbers from time to time. */
 function earn(world: World): void {
-  world.quietIncome += addEnergy(world.player, incomeFor(world.player) * STEP)
+  const { player, guests } = world
+  world.quietIncome += addEnergy(player, incomeFor(player) * (1 - lightTaken(guests, player)) * STEP)
   world.sinceIncomeNews += STEP
   const whole = Math.floor(world.quietIncome + 1e-9)
   if (whole < 1 || world.sinceIncomeNews < INCOME_NEWS_EVERY) return

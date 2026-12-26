@@ -14,7 +14,6 @@ The only place where open questions live. When the owner answers one:
 | Q-04 | **Adaptation.** The exact gain per fight (guide: 0.01). Is there a limit? | Game Designer | fights, v0.3 |
 | Q-07 | **What does carbon give?** The GDD says both "bigger energy store" and "defence". The prototype gives only the store. Recommendation: only the store. | Game Designer | molecule stage |
 | Q-12 | **The outline around the amino acid.** A softer, blurred outline instead of a clear frame? An experiment; the owner has not decided. | Game Designer | — |
-| Q-15 | **Meetings with other organisms (v0.2).** Does the owner agree with `docs/plans/meetings.md`? See D-48, D-68. | Game Designer | v0.2 |
 
 ## Scope and technology
 | ID | Question | Who | Needed for |

@@ -7,14 +7,14 @@ const POINTS = 32
 
 /** Ribbons of light from the energy source to the player. */
 export class EnergyStream extends Container<Ribbon> {
-  constructor() {
+  constructor(colour: string = theme.stream.colour) {
     super()
     for (let k = 0; k < theme.stream.count; k++) {
-      this.addChild(new Ribbon(POINTS, 10 - k * 3, theme.stream.colour, 0.1 - k * 0.025))
+      this.addChild(new Ribbon(POINTS, 10 - k * 3, colour, 0.1 - k * 0.025))
     }
   }
 
-  update(time: number, player: Body, size: Size): void {
+  update(time: number, player: Pick<Body, 'x' | 'y' | 'radius'>, size: Size): void {
     const middle = size.height / 2
     this.children.forEach((ribbon, k) => {
       const offset = (k - 1) * 26

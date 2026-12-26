@@ -1,5 +1,6 @@
 import type { Atom } from '../rules/atoms'
 import { JOINING, MEETING, ORGANELLE } from '../rules/balance'
+import { chanceAgainst, type Guest } from '../rules/guests'
 import { forecast } from '../rules/joining'
 import { stageOf } from '../rules/molecules'
 import type { Size } from '../rules/motion'
@@ -91,6 +92,18 @@ export class PointCard {
     this.name.style.color = theme.meeting.colour
     for (const line of [this.gives, this.result, this.chance]) setText(line, '')
     setText(this.note, note)
+    this.place(cursor, screen)
+  }
+
+  /** Another organism that wants the light. */
+  showGuest(guest: Guest, player: Player, cursor: Point, screen: Size): void {
+    const { name, own, strength, peace, takesLight } = texts.guest
+    setText(this.name, guest.isOwn ? own : name)
+    this.name.style.color = guest.isOwn ? theme.joy.gold : theme.meeting.colour
+    setText(this.gives, guest.isOwn ? peace : strength(chanceAgainst(guest, player)))
+    setText(this.result, guest.mood === 'stays' ? takesLight : '')
+    setText(this.chance, '')
+    setText(this.note, guestNote(guest))
     this.place(cursor, screen)
   }
 
@@ -201,6 +214,15 @@ export class PointCard {
     const y = Math.min(cursor.y + GAP, screen.height - CARD.height - HINT_ROOM)
     this.node.style.transform = `translate(${Math.max(8, x)}px, ${Math.max(8, y)}px)`
   }
+}
+
+/** What the player can do about a guest now. */
+export function guestNote({ mood, isOwn, rest }: Guest): string {
+  const { comes, push, again, rests, leaves, holds } = texts.guest
+  if (mood === 'leaves') return leaves
+  if (mood === 'holds') return holds
+  if (isOwn) return push
+  return mood === 'comes' ? comes : rest > 0 ? rests : again
 }
 
 /** What the player gets for the price. */

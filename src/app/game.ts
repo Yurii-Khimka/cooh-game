@@ -11,7 +11,7 @@ import { lovesOf } from '../hud/loves'
 import { asAcids, Hud } from '../hud/hud'
 import { Intro } from '../hud/intro'
 import { Notices, type Bubble } from '../hud/notices'
-import { PointCard, visitorNeeds, visitorPlan } from '../hud/pointCard'
+import { PointCard, visitorNeeds, visitorPlan, guestNote } from '../hud/pointCard'
 import { emptyDiary, writeDown } from '../rules/diary'
 import { ACID_FAMILIES, anyAcid, type AcidName } from '../rules/acids'
 import type { Atom } from '../rules/atoms'
@@ -51,6 +51,7 @@ import { chainOf, wake, type Sleeper } from '../rules/sleep'
 import { STEP, StepClock, toSeconds } from '../rules/time'
 import { changePrice, type Way } from '../rules/evolution'
 import { createTraveller } from '../rules/far'
+import { chanceAgainst, createGuest, lightTaken, type Guest } from '../rules/guests'
 import { createVisitor, forecastVisitor, type Visitor } from '../rules/visitors'
 import { createAcid, enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
 import { createWaterMolecule, type WaterMolecule } from '../rules/waterMolecules'
@@ -67,6 +68,7 @@ import { melodyFor } from '../sound/melodies'
 import { Sound } from '../sound/sound'
 import { texts } from '../texts/en'
 import { FarView } from '../view/farView'
+import { GuestView } from '../view/guestView'
 import { AcidsView } from '../view/acidsView'
 import { AimView, type Aim } from '../view/aimView'
 import { AtomsView } from '../view/atomsView'
@@ -108,6 +110,8 @@ const DEAR: ReadonlySet<News['type']> = new Set([
   'cellJoined',
   'organismBorn',
   'changed',
+  'guestGave',
+  'guestTook',
   'copyReady',
   'released',
   'parted',
@@ -133,6 +137,7 @@ export class Game {
   private readonly sparksView = new SparksView()
   private readonly atomsView = new AtomsView()
   private readonly farView = new FarView()
+  private readonly guestView = new GuestView()
   private readonly acidsView = new AcidsView()
   private readonly moleculesView = new MoleculesView()
   private readonly visitorsView = new VisitorsView()
@@ -157,6 +162,7 @@ export class Game {
   private readonly lifeViews = [
     ...this.creatureViews,
     this.farView,
+    this.guestView,
     this.sparksView,
     this.atomsView,
     this.moleculesView,
@@ -191,6 +197,7 @@ export class Game {
   private sinceSave = 0
   private canSave = true
   private calledTravellers = 0
+  private calledGuests = 0
   /** More than 1 only in a test build. */
   private speed = 1
   private paused = false
@@ -230,6 +237,7 @@ export class Game {
     pixi.stage.addChild(
       water,
       this.farView,
+      this.guestView,
       this.sparksView,
       this.atomsView,
       this.moleculesView,
@@ -438,6 +446,19 @@ export class Game {
     this.calledTravellers += 1
     Object.assign(one, { x: size.width * 0.72, y: size.height * 0.35, vx: -24, vy: 8 })
     far.travellers = [Object.assign(one, { fromX: one.x, fromY: one.y })]
+  }
+
+  /** Another organism, in turns of another colour and of the player's. Not for players. */
+  callGuest(): void {
+    const { player, guests, size } = this.world
+    if (!player.organism) return
+    this.calledGuests += 1
+    const isOwn = this.calledGuests % 2 === 0
+    let one = createGuest(player, this.random)
+    for (let i = 0; i < 200 && one.isOwn !== isOwn; i++) one = createGuest(player, this.random)
+    const x = player.x < size.width / 2 ? size.width * 0.8 : size.width * 0.2
+    const y = size.height * 0.4
+    guests.now = Object.assign(one, { x, y, fromX: x, fromY: y })
   }
 
   /** Two molecules near the player. Not for players. */
@@ -847,7 +868,7 @@ export class Game {
     const between = this.clock.advance(seconds * this.speed, () =>
       stepWorld(this.world, this.lead, this.random),
     )
-    const { player, atoms, acids, molecules, visitors, strangers, space, sparks, far, size, news } =
+    const { player, atoms, acids, molecules, visitors, strangers, space, sparks, far, guests, size, news } =
       this.world
     const time = this.world.time + (between - 1) * STEP
     Object.assign(this.shown, placeBetween(player, between))
@@ -867,7 +888,9 @@ export class Game {
     const trial = player.attempt ?? player.bonding
     const tried = player.attempt?.atom ?? player.bonding?.partner ?? null
     const triedPlace = tried && placeBetween(tried, between)
-    this.water.update(time, shownSeconds, this.shown, size)
+    const guest = guests.now
+    const guestPlace = this.guestView.update(guest, player, this.shown, between, time, shownSeconds)
+    this.water.update(time, shownSeconds, this.shown, size, guest?.mood === 'stays' ? guestPlace : null)
     this.farView.update(far.travellers, between, time, shownSeconds)
     this.sparksView.update(sparks.list, between)
     this.atomsView.update(atoms.list, between)
@@ -886,7 +909,7 @@ export class Game {
     this.aimView.showWaiting(texts.chance(trial?.chance ?? 0), triedPlace, tried?.radius ?? 0)
     this.joyView.update(shownSeconds, size)
     this.whispers.update(shownSeconds)
-    this.hud.update(player, time, space.level)
+    this.hud.update(player, time, space.level, lightTaken(guests, player))
     this.showMe()
     const isCovered = this.home.isOpen || this.help.isOpen || (this.door?.isOpen ?? false)
     for (const view of this.lifeViews) view.renderable = !isCovered
@@ -996,6 +1019,14 @@ export class Game {
       }
       case 'changed':
         return this.tellChange(news)
+      case 'guestHolds':
+        return this.whispers.say(texts.guest.holds, x, y - radius - 30, theme.meeting.colour)
+      case 'guestStays':
+        return this.whispers.say(texts.guest.peace, x, y - radius - 30, theme.joy.gold)
+      case 'guestGave':
+      case 'guestTook':
+      case 'guestLeft':
+        return this.tellGuest(news)
       case 'ateCell':
         return this.tellAteCell(news.energy, news.isOwn)
       case 'refused':
@@ -1141,6 +1172,21 @@ export class Game {
     this.report({ sign: '✦', colour: theme.joy.gold, title, note })
   }
 
+  private tellGuest(news: News & { type: 'guestGave' | 'guestTook' | 'guestLeft' }): void {
+    const words = texts.guest
+    const say = (title: string, note: string, colour: string): void =>
+      this.report({ sign: '○', colour, title, note })
+    if (news.type === 'guestGave') {
+      this.joyView.celebrate(this.shown.x, this.shown.y, this.colour, false)
+      return say(words.gave, words.gaveNote(news.energy, news.extra), theme.joy.gold)
+    }
+    if (news.type === 'guestLeft') {
+      return say(news.isPushed ? words.pushed : words.left, words.leftNote, theme.joy.gold)
+    }
+    if (news.energy > 0) return say(words.took, words.tookNote(news.energy), theme.meeting.colour)
+    return say(words.still, words.stillNote, theme.meeting.colour)
+  }
+
   private tellAteCell(energy: number, isOwn: boolean): void {
     const { ate, ateOther, full } = texts.prey
     const colour = isOwn ? theme.joy.gold : theme.meeting.colour
@@ -1196,6 +1242,12 @@ export class Game {
   private aimAtFood(): Target | null {
     const { player } = this.world
     const { lead } = this.pointer
+    const guest = lead && this.guestAt(lead)
+    if (guest && guest.mood !== 'leaves' && guest.mood !== 'holds') {
+      const { own, strength } = texts.guest
+      const chance = guest.isOwn ? 1 : chanceAgainst(guest, player)
+      return { target: guest, chance, title: guest.isOwn ? own : strength(chance), note: guestNote(guest) }
+    }
     const prey = lead && player.organism && this.strangerAt(lead)
     if (prey) {
       const isOwn = isOfColour(prey, player)
@@ -1214,6 +1266,11 @@ export class Game {
     if (player.organism) return { target, chance, note: texts.fedPlan(energy) }
     const note = isEnough ? texts.foodPlan(asAcids(material), price) : texts.foodPoor(price)
     return { target, chance, note }
+  }
+
+  private guestAt({ x, y }: { x: number; y: number }): Guest | null {
+    const { now } = this.world.guests
+    return now && Math.hypot(now.x - x, now.y - y) < now.radius ? now : null
   }
 
   private strangerAt({ x, y }: { x: number; y: number }): Stranger | undefined {
@@ -1268,6 +1325,8 @@ export class Game {
     if (!hover || this.isReading) return this.card.hide()
     const isNear = ({ x, y, radius }: Body): boolean =>
       Math.hypot(x - hover.x, y - hover.y) < radius + POINT_MARGIN
+    const guest = this.guestAt(hover)
+    if (guest) return this.card.showGuest(guest, player, hover, size)
     const stranger = this.strangerAt(hover)
     if (stranger && player.organism) return this.card.showPrey(isOfColour(stranger, player), hover, size)
     if (stranger) return this.card.showStranger(hover, size)

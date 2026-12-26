@@ -4,6 +4,7 @@ import { createStranger, type Stranger } from './strangers'
 import { CHAIN, FAR, ORGANELLE, SPACE, STRANGER } from './balance'
 import { MOLECULE_TABLE } from './moleculeTable'
 import { copyOf } from './evolution'
+import { noGuests } from './guests'
 import { readOrganism, type Organism } from './organism'
 import { readOrganelles, type Organelle } from './organelles'
 import { readPath, type Path } from './path'
@@ -174,6 +175,8 @@ export function restore(world: World, save: Save, random: Random): void {
   })
   // A creature that is just an atom has seen nothing yet; the others meet somebody soon.
   if (save.time > 0) world.far.next = between(FAR.back, random)
+  // Nobody stays while the game is closed.
+  world.guests = noGuests(random)
   world.space = { level: Math.max(save.spaceLevel, save.acids.length > 0 ? 2 : 0) }
   // Everything waits outside the screen and swims in little by little.
   world.molecules = save.molecules.map((formula) => {

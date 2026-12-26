@@ -101,6 +101,32 @@ export const texts = {
       keep: (part: string) => `It keeps its energy ${part} better`,
     },
   },
+  guest: {
+    name: 'Another organism',
+    own: 'An organism of your colour',
+    /** From the weakest to the strongest glow. */
+    strength: (chance: number) =>
+      chance > 0.6 ? 'it is weaker than you' : chance < 0.4 ? 'it is stronger than you' : 'as strong as you',
+    peace: 'it came in peace, for a little light',
+    takesLight: 'It takes half of the light',
+    comes: 'It is slower than you: swim away or go to meet it',
+    push: 'Swim at it to push it away',
+    again: 'Swim at it to try again',
+    rests: 'Rest a little before you try again',
+    leaves: 'It swims away',
+    holds: 'who has more energy?',
+    gave: 'You held your place',
+    gaveNote: (energy: number, extra: number) =>
+      energy > 0 ? `The other organism left you ${energy} energy` : `+${extra} for your next change`,
+    took: 'It was stronger',
+    tookNote: (energy: number) => `−${energy} energy. It stays for a while and takes half of the light`,
+    still: 'It is still stronger',
+    stillNote: 'It took nothing more. It will leave by itself',
+    pushed: 'You pushed it away',
+    left: 'It swam on',
+    leftNote: 'All the light is yours again',
+    shared: 'half of the light',
+  },
   traveller: {
     names: {
       acid: 'An amino acid',

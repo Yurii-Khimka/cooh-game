@@ -128,7 +128,8 @@ export class Hud {
   }
 
   /** `spaceLevel`: what has formed in the space, so the player knows which ways are open. */
-  update(player: Player, time: number, spaceLevel: number): void {
+  /** `taken`: the part of the light that a guest takes. */
+  update(player: Player, time: number, spaceLevel: number, taken = 0): void {
     const store = storeFor(player)
     setText(this.amount, `${Math.floor(player.energy)} / ${store}`)
     const level = Math.min(100, Math.round((player.energy / store) * 200) / 2)
@@ -139,11 +140,12 @@ export class Hud {
     this.hint.classList.toggle('gone', time > HINT_TIME)
     this.evolution.update(player.organism?.evolution ?? null)
 
-    const now = `${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence} ${spaceLevel} ${player.cell?.copy ?? -1} ${player.cell?.others.length ?? 0} ${player.organism?.name ?? ''} ${player.organism ? changesOf(player.organism.evolution) : ''}`
+    const now = `${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence} ${spaceLevel} ${player.cell?.copy ?? -1} ${player.cell?.others.length ?? 0} ${player.organism?.name ?? ''} ${player.organism ? changesOf(player.organism.evolution) : ''} ${taken}`
     if (now === this.shownPlayer) return
     this.shownPlayer = now
-    const income = texts.income(incomeFor(player))
-    setText(this.income, player.defence > 0 ? `${income} · ${texts.defence(player.defence)}` : income)
+    const income = texts.income(incomeFor(player) * (1 - taken))
+    if (taken > 0) setText(this.income, `${income} · ${texts.guest.shared}`)
+    else setText(this.income, player.defence > 0 ? `${income} · ${texts.defence(player.defence)}` : income)
     this.showStage(STAGES.indexOf(playerStage(player)))
     this.openCard.hidden = !player.organism
     if (player.organism) this.showOrganism(player, player.organism)

@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — feat(organism): meetings with other organisms
+
+- About three guests in an hour. Energy and luck decide who is stronger.
+- A stronger guest takes energy and then half of the light for a few minutes. One of the same colour comes in peace and can be pushed away.
+
 ## 2026-12-26 — feat(organism): evolution
 
 - Energy that has no place in the store feeds the next change of an organism.

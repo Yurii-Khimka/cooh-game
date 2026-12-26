@@ -361,6 +361,11 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Means:** the rules of `03_MECHANICS.md` → *Evolution*.
 **Added by the Game Designer:** an organism spends almost no energy now, so a bigger store alone would give nothing. *Hold more* also makes the time of collecting longer while the game is closed. To look at again with 2.3, meetings.
 
+### D-75 · Meetings with other organisms — `CONFIRMED` 2026-12-26, numbers wait for the play test
+**Owner:** «якщо гість атакує і він виявився сильнішим, то він забирає частину твоєї енергії в будь-якому випадку, і він ще деякий час … має він на екрані ще плавати і забирати половину енергії, яка генерується там джерелом» · «Якщо організм одного кольору, так, він мирно пливе собі поруч, але ти можеш штовхнути його … Щоб він плив собі за екран і не забирав … ресурси з джерела» · «в середньому 3 за годину супер» · «Гостями не можуть бути рідкісні організми.»
+**Means:** the rules of `03_MECHANICS.md` → *Meetings with other organisms*. Closes Q-15.
+**Added by the Game Designer:** 2–4 minutes of staying; a second try; a guest of the same colour also takes half of the light, and a push at it always works.
+
 ## Dropped
 
 ### X-04 · The map with sectors — dropped 2026-12-26 (D-67)

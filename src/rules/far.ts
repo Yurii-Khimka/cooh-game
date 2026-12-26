@@ -103,7 +103,7 @@ function cellsOf(count: number, random: Random): { cell: Cell; organelles: Organ
   return { cell: { look, layout: randomLayout(random), copy: 0, others }, organelles }
 }
 
-function kindOf(type: Kind['type'], random: Random): Kind {
+function kindOf(type: Kind['type'], random: Random, changes: number): Kind {
   switch (type) {
     case 'acid':
       return { type, name: anyAcid(random) }
@@ -121,7 +121,6 @@ function kindOf(type: Kind['type'], random: Random): Kind {
       const { look, layout } = bodyFor(family, random)
       const organism = createOrganism(family, random)
       // It has lived for a while already.
-      const changes = Math.floor(random() * FAR.changes)
       for (let i = 0; i < changes; i++) change(organism.evolution, isBall(family), random)
       return { type, organism, cell: { ...cell, look, layout }, organelles }
     }
@@ -145,8 +144,12 @@ function radiusOf(kind: Kind): number {
   }
 }
 
-export function createTraveller(type: Kind['type'], random: Random): Traveller {
-  const kind = kindOf(type, random)
+export function createTraveller(
+  type: Kind['type'],
+  random: Random,
+  changes = Math.floor(random() * FAR.changes),
+): Traveller {
+  const kind = kindOf(type, random, changes)
   const size = between(FAR.size, random)
   return { kind, size, radius: radiusOf(kind) * size, x: 0, y: 0, fromX: 0, fromY: 0, vx: 0, vy: 0 }
 }
