@@ -36,7 +36,7 @@ Calculated, not checked with the real rules yet (three meetings an hour, no meet
 | 20% of the store | 20% | −2% of the income |
 | A half | 32% | +3% |
 | Full | 62% | +15% |
-| Full, *Hold more* +50% | 75% | +19% |
+| Full, *Hold more* +50% | 75% | +20% |
 
 ## How it works with evolution
 - *Hold more* gives a better chance. Until now a big store had almost no use.
