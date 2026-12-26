@@ -1,6 +1,12 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — fix: what the release check found
+
+- The game in two windows does not write over itself: one window waits.
+- Without graphics acceleration the page says so, in place of a black screen.
+- Nothing shines through the open screens but the water.
+
 ## 2026-12-26 — feat(organism): sixteen very rare organisms
 
 - Water bear, wheel, trumpet, bells, spiral thread, diatom, crystal, wanderer, aurora, lantern, lotus, galaxy, knot, shell, veil, coral.
