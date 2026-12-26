@@ -3,7 +3,7 @@ import { MEETING } from './balance'
 import { forecast, takeAtom } from './joining'
 import { moleculeOf, withoutAtom, type Molecule } from './molecules'
 import { isOutside, swimIn, type Body, type Size } from './motion'
-import { addEnergy, isAminoAcid, distanceTo, isBusy, type News, type Player } from './player'
+import { addEnergy, isAminoAcid, distanceTo, isBusy, isHeld, type News, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 
@@ -92,7 +92,7 @@ export function stepMolecules(
     one.x += one.vx * STEP
     one.y += one.vy * STEP
     one.turn += MOLECULE_LIFE.turn * STEP
-    if (player.hook?.partner === one || player.bonding?.partner === one) continue
+    if (player.hook?.partner === one || isHeld(player, one)) continue
     if (isOutside(one, size)) one.away = between(MOLECULE_LIFE.away, random)
     else if (one.rest === 0 && distanceTo(player, one) < one.radius) {
       meet(one, molecules, player, water, random, news)

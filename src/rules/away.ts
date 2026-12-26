@@ -1,7 +1,7 @@
 import { ACIDS, type AcidName } from './acids'
 import { WATER_LIFE, type AtomKind } from './atoms'
 import { feedAlone } from './cell'
-import { BALANCE, CELL, JOINING } from './balance'
+import { BALANCE, JOINING } from './balance'
 import { fitsCalmly } from './calm'
 import { chanceOf, priceOf } from './energy'
 import { reactionOf, type Molecule } from './molecules'
@@ -42,7 +42,7 @@ function growAlone(player: Player, time: number, story: AwayStory, random: Rando
   const { sparks, findAtom, findAcid } = BALANCE.away
   if (player.cell) {
     // A cell eats what its income can pay, as slowly as on the calm way.
-    story.material = feedAlone(player, Math.max(0, time) * incomeFor(player) * CELL.calmChance)
+    story.material = feedAlone(player, Math.max(0, time) * incomeFor(player))
     return
   }
   let left = time

@@ -177,12 +177,19 @@ In these games the space had its first amino acid after 1–1.5 hours, its first
 |---|---|
 | Material for a copy | 30 amino acids = 300 atoms |
 | Income | 1 per second, on top of the organelles |
-| Price for each atom of material | atom 900 · molecule 750 · amino acid 540 · protein 450 · organelle 380 |
-| Example: one amino acid | 5,400 |
-| Energy store | 1.2 × the price of an organelle (45,600) |
-| Food that came by itself | holds in 30%, half of the energy comes back; then 20–50 s of rest |
+| Energy store | 45,600 (more with a vacuole) |
+| The cell knows the amino acid | chance × 1.5 |
+| Rest after a try without the player | 200–400 s |
 
-**Check with the real rules** (bots, 2026-12-26): from the birth of the cell to everything for a copy — **about 14 hours** of active play (3 games), 28–32 hours untouched (4 games). The bots took mostly molecules; a player who saves for amino acids and proteins is faster.
+| A try | Chance | Price | Tries with a full store | Gives, in amino acids |
+|---|---|---|---|---|
+| Atom | 20% | 200 | 228 | 0.1 |
+| Molecule | 15% | 600 | 76 | 0.1 for each atom |
+| Amino acid | 10% | 1,000 | 45 | 1 |
+| Protein | 5% | 2,400 | 19 | 2–9 |
+| Organelle | 3% | 2,500 | 18 | 10 |
+
+**Check with the real rules** (bots, 2026-12-26): from the birth of the cell to everything for a copy — **12–16 hours** of active play (4 games), about 700 things did not get in. Untouched: 25–28 amino acids of 30 after 30 hours (2 games).
 
 ### Other cells
 | What | Value |

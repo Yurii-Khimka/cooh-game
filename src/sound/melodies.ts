@@ -54,6 +54,8 @@ function nameOf(news: News): MelodyName | null {
     case 'acidJoined':
     case 'proteinJoined':
       return 'peptideBond'
+    case 'refused':
+      return news.isBig ? 'left' : null
     case 'ate':
       return news.isBig ? 'latched' : 'spark'
     case 'caught':

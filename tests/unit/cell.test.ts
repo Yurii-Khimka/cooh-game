@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { AcidName } from '../../src/rules/acids'
 import { liveAway } from '../../src/rules/away'
 import { CELL, STRANGER } from '../../src/rules/balance'
-import { COPY_NEEDS, forecastFood, strengthOf } from '../../src/rules/cell'
+import { createAtom } from '../../src/rules/atoms'
+import { COPY_NEEDS, forecastFood, strengthOf, type Food } from '../../src/rules/cell'
 import { createOrganelle } from '../../src/rules/organelles'
 import { become, fit, playerStage, type News } from '../../src/rules/player'
 import { createRandom } from '../../src/rules/random'
@@ -61,40 +62,76 @@ describe('the birth of a cell', () => {
 })
 
 describe('a cell', () => {
-  it('takes in what the cursor points at', () => {
-    const { world, player, random } = setUp(true)
-    world.acids = [createAcid('alanine', 640 + player.radius + 40, 400)]
-    const before = player.energy
-    const news = play(world, 3, { x: 640 + player.radius + 40, y: 400 }, random)
-    expect(news).toContainEqual(expect.objectContaining({ type: 'ate', material: 10 }))
-    expect(world.acids).toHaveLength(0)
-    expect(player.cell?.copy).toBe(10)
-    expect(before - player.energy).toBeGreaterThan(5000)
+  /** An amino acid touches the membrane. */
+  function touch(seed: number, copy = 0) {
+    const all = setUp(true, seed)
+    if (all.player.cell) all.player.cell.copy = copy
+    const acid = createAcid('alanine', 640 + all.player.radius + 40, 400)
+    all.world.acids = [acid]
+    return { ...all, acid }
+  }
+
+  it('lets in only a part of what touches it, and the rest swims away', () => {
+    let taken = 0
+    for (let seed = 0; seed < 300; seed++) {
+      const { world, player, random, acid } = touch(seed)
+      const news = play(world, 4, { x: 640, y: 400 }, random)
+      if (news.some(({ type }) => type === 'ate')) {
+        taken += 1
+        expect(player.cell?.copy).toBe(10)
+        expect(world.acids).not.toContain(acid)
+      } else {
+        expect(news.some(({ type }) => type === 'refused')).toBe(true)
+        expect(Math.hypot(acid.x - player.x, acid.y - player.y)).toBeGreaterThan(player.radius)
+        expect(player.cell?.copy).toBe(0)
+      }
+      expect(player.energy).toBeLessThan(10000 - CELL.tries.acid.price + 50)
+    }
+    expect(taken / 300).toBeGreaterThan(0.04)
+    expect(taken / 300).toBeLessThan(0.18)
   })
 
-  it('does not take in what is only on the way', () => {
-    const { world, player, random } = setUp(true)
-    world.molecules = [createWaterMolecule('H₂O', 100, 640 + player.radius + 10, 400)]
-    play(world, 2, { x: 1100, y: 700 }, random)
-    expect(world.molecules).toHaveLength(1)
-    expect(player.cell?.copy).toBe(0)
+  it('holds a thing at the membrane before the answer', () => {
+    const { world, player, random, acid } = touch(1)
+    play(world, 0.8, { x: 640, y: 400 }, random)
+    expect(player.clinging.map(({ food }) => food)).toEqual([acid])
+    expect(Math.hypot(acid.x - player.x, acid.y - player.y)).toBeGreaterThan(
+      player.radius * 0.9 + acid.radius,
+    )
   })
 
-  it('needs energy, and big food is cheaper for its size', () => {
+  it('lets in the bigger things more rarely, and what it knows more often', () => {
     const { player } = setUp(true)
-    const protein = createVisitor({ type: 'protein', chain: ['glycine', 'serine'] }, 0, 0)
-    const acid = createAcid('glycine', 0, 0)
-    expect(forecastFood(player, protein)?.material).toBe(20)
-    expect(forecastFood(player, protein)?.price).toBeLessThan(2 * (forecastFood(player, acid)?.price ?? 0))
+    const chance = (food: Food) => forecastFood(player, food)?.chance ?? 0
+    const organelle = (name: AcidName) =>
+      createVisitor({ type: 'organelle', organelle: organelleOf(name) }, 0, 0)
+    const protein = createVisitor({ type: 'protein', chain: ['alanine', 'alanine'] }, 0, 0)
+    const all = [
+      createAtom('O', 0, 0),
+      createWaterMolecule('H₂O', 100, 0, 0),
+      createAcid('alanine', 0, 0),
+      protein,
+      organelle('alanine'),
+    ].map(chance)
+    expect(all).toEqual([0.2, 0.15, 0.1, 0.05, 0.03])
+    // The organelles of this cell are made of glycine, serine and valine.
+    expect(chance(createAcid('serine', 0, 0))).toBeCloseTo(0.15)
+    expect(chance(createVisitor({ type: 'protein', chain: ['alanine', 'serine'] }, 0, 0))).toBeCloseTo(0.0625)
+    expect(chance(organelle('serine'))).toBeCloseTo(0.045)
+  })
+
+  it('can try hundreds of atoms with a full store', () => {
+    expect(CELL.store / CELL.tries.atom.price).toBeGreaterThan(200)
+    const { player } = setUp(true)
     player.energy = 100
-    expect(forecastFood(player, acid)?.isEnough).toBe(false)
+    expect(forecastFood(player, createAcid('glycine', 0, 0))?.isEnough).toBe(false)
   })
 
   it('stops when everything for a copy is there', () => {
-    const { world, player, random } = setUp(true)
-    if (player.cell) player.cell.copy = COPY_NEEDS - 3
-    world.acids = [createAcid('alanine', 640 + player.radius + 40, 400)]
-    const news = play(world, 3, { x: 640 + player.radius + 40, y: 400 }, random)
+    const { world, player, random } = touch(1, COPY_NEEDS - 3)
+    play(world, 0.8, { x: 640, y: 400 }, random)
+    for (const cling of player.clinging) cling.chance = 1
+    const news = play(world, 4, { x: 640, y: 400 }, random)
     expect(player.cell?.copy).toBe(COPY_NEEDS)
     expect(news.filter(({ type }) => type === 'copyReady')).toHaveLength(1)
     expect(forecastFood(player, createAcid('serine', 0, 0))).toBeNull()

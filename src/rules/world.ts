@@ -58,6 +58,7 @@ export function createWorld(size: Size, random: Random): World {
     bonding: null,
     birth: null,
     cell: null,
+    clinging: [],
     caught: null,
     hook: null,
     defence: 0,

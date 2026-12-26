@@ -194,15 +194,21 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Means:** it replaces "three cells, each from one atom". Two divisions and four cells are the Planner's proposal, so the way to the organism stays about 60 hours. Cells in the space may join the player's cells with a small chance, or eat one of them if there are at least two. **Losing is never death.**
 **Details:** `discovering/02_STAGES.md`, `discovering/06_ENERGY_MATH.md` → *From cell to organism*
 
+### D-43 · Two paces: Normal and Real — `CONFIRMED` 2026-12-26, for the end of v0.1
+**Owner:** «Нормальний – це тиждень, а реальний – це місяць до першого організму. Але добре, це ми залишимо, ну, типу, в кінці додамо. Поки що давай з таким темпом робити, як зараз є.»
+
+---
+
 ### D-44 · Rules of the cell — `CONFIRMED` 2026-12-26
 **Owner:** «Так, роби клітину» (after five rules: birth, feeding, other cells, joining or losing cells only with division, Strength).
 **Means:** Strength is 10 for each different kind of organelle. It is only kept for now; fights come later. The numbers come from a simulation and wait for the owner's play test.
 **Details:** `discovering/03_MECHANICS.md` → *The cell*, *Other cells*
 
-### D-43 · Two paces: Normal and Real — `CONFIRMED` 2026-12-26, for the end of v0.1
-**Owner:** «Нормальний – це тиждень, а реальний – це місяць до першого організму. Але добре, це ми залишимо, ну, типу, в кінці додамо. Поки що давай з таким темпом робити, як зараз є.»
-
----
+### D-45 · The membrane lets in only a part — `CONFIRMED` 2026-12-26
+**Owner:** «клітина не може все жерти» · «своє приймається краще. Це мені дуже подобається»
+**Means:** everything that touches the cell holds on to the membrane, then dives in or swims away. The bigger it is, the smaller the chance. What the cell knows from its own organelles has a better chance. Tries are cheap.
+**Replaces:** the first version of 1.16, where the chosen food always got in.
+**Details:** `discovering/03_MECHANICS.md` → *The cell*
 
 ## Dropped
 

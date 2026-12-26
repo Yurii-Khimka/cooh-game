@@ -113,13 +113,15 @@ Amino acids in the prototype: glycine, alanine, serine, valine.
 ## The cell
 Three organelles pull together by themselves, and a membrane grows around them (7 seconds). The look is one of ten, random. Amino acids of an unfinished chain are not lost: they become the first material.
 
-**A cell takes in everything around it to make a copy of itself:** atoms, molecules, amino acids, proteins and organelles.
-1. The player points at food and swims to it. Only what the cursor points at is taken in, so small things on the way do not eat the energy that is saved for a big one.
-2. The cell pays energy, the food goes through the membrane and melts. What the player chose **always** holds: a cell is strong.
-3. The material is counted in amino acids; ten atoms are one amino acid. A copy needs as much as three organelles: 30.
-4. Bigger food is rarer, but cheaper for its size.
+**A cell tries everything around it to make a copy of itself:** atoms, molecules, amino acids, proteins and organelles. Like a living membrane, it lets in only a part.
+1. Everything that touches the membrane holds on to it for 1–2 seconds. Up to five things can hold on at once.
+2. Then it dives to the middle and melts, or it swims away.
+3. **The bigger it is, the smaller the chance, and the bigger the gain.** From an atom (20%) to a whole organelle (3%).
+4. A try is cheap and is not paid back: a full store is enough for hundreds of atoms.
+5. **The cell knows its own.** An amino acid that its organelles are mostly made of has a chance ½ bigger. A protein or an organelle gets this for the part that the cell knows.
+6. The material is counted in amino acids; ten atoms are one amino acid. A copy needs as much as three organelles: 30.
 
-Without the player the cell feeds itself more slowly: food comes closer and holds in 30% of the cases. While the game is closed it takes in at most 10 amino acids for each absence.
+Without the player the chances are the same, but there is a rest of 200–400 seconds after each try. While the game is closed the cell takes in at most 10 amino acids for each absence.
 
 When everything for a copy is there, the cell is ready to divide (1.27).
 

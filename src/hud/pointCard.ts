@@ -58,8 +58,8 @@ export class PointCard {
     setText(this.name, name)
     this.name.style.color = theme.joy.gold
     setText(this.gives, plan ? texts.foodPlan(asAcids(plan.material), plan.price) : texts.card.food.full)
-    setText(this.result, '')
-    setText(this.chance, '')
+    setText(this.result, plan?.isOwn ? texts.card.food.own : '')
+    setText(this.chance, plan ? texts.chance(plan.chance) : '')
     setText(this.note, !plan ? '' : plan.isEnough ? texts.card.food.how : texts.foodPoor(plan.price))
     this.place(cursor, screen)
   }

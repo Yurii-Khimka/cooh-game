@@ -5,8 +5,8 @@ _Date: 2026-12-26_
 All four steps of the plan.
 
 ## Decisions Made
-- **The cursor chooses the food.** In the first version the cell took in everything it touched. Bots then lived only on atoms, because these ate all the saved energy.
-- **What the player chooses always holds.** The risk is in the way to it and in the price, not in luck.
+- **The membrane lets in only a part** (D-45, after the owner's first look). The chances are the ones the owner approved. The prices are about 1.3–2 times higher than in the first sketch: with the sketch a copy took only 7–8 hours.
+- **The outline of a cell is part of the rules** (`cellShape.ts`), so things hold on to the membrane itself, also in a long or wavy cell.
 - **An organelle inside a narrow look moves closer to the middle**, so it never crosses the membrane.
 
 ## Known limits
@@ -14,9 +14,9 @@ All four steps of the plan.
 - In a small window the cell covers a big part of the screen, and its top can hide under the card of the copy.
 
 ## Checks
-- `npm run check` (125 unit tests) and `npm run test:browser` pass
-- Bots: about 14 hours of active play for one copy, 28–32 untouched
-- All ten looks, the birth, feeding, another cell; 1280, 900, 603 and 390 px wide
+- `npm run check` (126 unit tests) and `npm run test:browser` pass
+- Bots: 12–16 hours of active play for one copy, more than 30 untouched
+- All ten looks, the birth, holding on to the membrane, diving, swimming away, another cell; 1280, 900, 603 and 390 px wide
 - Not checked: Safari, Firefox, FPS on a real computer
 
 ## Owner's play test

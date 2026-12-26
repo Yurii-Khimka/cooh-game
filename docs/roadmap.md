@@ -44,7 +44,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [ ] **1.27 Division** (Developer) — 1 → 2 → 4 (D-42).
 - [~] **1.17 Cell fights with NPCs** — cancelled 2026-12-25 (D-20)
 - [ ] **1.24 Organism generator** (Developer) — seed, ten families, parameters.
-- [ ] **1.25 Collection** (Developer)
+- [ ] **1.25 Collection** (Developer) — the owner also wants to keep an unfinished creature, begin a new one and come back to the old one. *Q-14.*
 
 ### D. Release
 - [ ] **1.18 Sign-up and saving in the account** (Developer) — needs a server; the Planner chooses it (candidate: Supabase). Holds the collection and the hidden home sectors.

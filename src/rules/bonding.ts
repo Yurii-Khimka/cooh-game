@@ -1,7 +1,6 @@
 import type { Atoms } from './atoms'
 import { CALM, JOINING } from './balance'
 import { isCalmReady, restCalmly } from './calm'
-import type { Food } from './cell'
 import type { Body } from './motion'
 import { addEnergy, extendChain, fit, type News, type Player } from './player'
 import { between, type Random } from './random'
@@ -51,8 +50,6 @@ export function startBonding(
   return true
 }
 
-const isPartner = (one: Partner | Food): one is Partner => 'name' in one || 'brings' in one
-
 export function stepBonding(
   player: Player,
   water: { acids: Acid[]; visitors: Visitor[]; atoms: Atoms },
@@ -60,12 +57,9 @@ export function stepBonding(
   news: News[],
 ): void {
   const { bonding } = player
-  // A cell takes things in another way: see cell.ts.
-  if (!bonding || player.cell) return
-  const { partner } = bonding
-  if (!isPartner(partner)) return
+  if (!bonding) return
   const { spin, gap, shake, flyAway, rest } = BONDING
-  const { chance, spent, isCalm } = bonding
+  const { partner, chance, spent, isCalm } = bonding
   bonding.timeLeft -= STEP
   bonding.angle += spin * STEP
   const distance =

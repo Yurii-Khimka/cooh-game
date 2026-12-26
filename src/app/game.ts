@@ -21,6 +21,7 @@ import {
   fit,
   isAminoAcid,
   isBusy,
+  isHeld,
   SHELL_EXTRA,
   storeFor,
   type Attempt,
@@ -94,8 +95,6 @@ const DEAR: ReadonlySet<News['type']> = new Set([
 interface Target {
   target: Body
   chance: number
-  /** Shown in place of the chance. */
-  title?: string
   note: string
 }
 
@@ -510,12 +509,7 @@ export class Game {
     this.organellesView.update(player, time, seconds, this.shown, size, triedPlace)
     this.chainView.update(player, time, seconds, this.shown, triedPlace)
     this.showAim(between)
-    this.aimView.showWaiting(
-      texts.chance(trial?.chance ?? 0),
-      // A cell that takes in what the player chose never fails.
-      player.cell && trial?.chance === 1 ? null : triedPlace,
-      tried?.radius ?? 0,
-    )
+    this.aimView.showWaiting(texts.chance(trial?.chance ?? 0), triedPlace, tried?.radius ?? 0)
     this.joyView.update(seconds, size)
     this.whispers.update(seconds)
     this.hud.update(player, time, space.level)
@@ -592,6 +586,8 @@ export class Game {
       }
       case 'ate':
         return this.sayAbove(texts.ate(asAcids(news.material)), theme.whispers.good)
+      case 'refused':
+        return news.isBig ? this.whispers.say(texts.refused, news.x, news.y - 40, quiet) : undefined
       case 'foodTooDear':
         return this.whispers.say(texts.foodPoor(news.energy), news.x, news.y - 40, quiet)
       case 'copyReady':
@@ -744,8 +740,7 @@ export class Game {
       x: this.shown.x + (to.x - this.shown.x) * part,
       y: this.shown.y + (to.y - this.shown.y) * part,
     }
-    const title = aim.title ?? texts.chance(chance)
-    const line: Aim = { from, to, size: target.radius, chance, title, note }
+    const line: Aim = { from, to, size: target.radius, chance, title: texts.chance(chance), note }
     this.aimView.show(line, size.width)
   }
 
@@ -769,9 +764,9 @@ export class Game {
     const target = lead && this.foodAt(lead)
     const plan = target && forecastFood(player, target)
     if (!target || !plan) return null
-    const { material, price, isEnough } = plan
+    const { material, chance, price, isEnough } = plan
     const note = isEnough ? texts.foodPlan(asAcids(material), price) : texts.foodPoor(price)
-    return { target, chance: isEnough ? 1 : 0, title: titleOf(target), note }
+    return { target, chance, note }
   }
 
   private foodAt({ x, y }: { x: number; y: number }): Food | null {
@@ -779,7 +774,7 @@ export class Game {
     const here = [...visitors, ...acids, ...molecules].filter(({ away }) => away <= 0)
     const all: Food[] = [...atoms.list.filter(({ tied, held, pair }) => !tied && !held && !pair), ...here]
     const isNear = (food: Food): boolean =>
-      food !== player.bonding?.partner && Math.hypot(food.x - x, food.y - y) < food.radius + POINT_MARGIN
+      !isHeld(player, food) && Math.hypot(food.x - x, food.y - y) < food.radius + POINT_MARGIN
     return all.find(isNear) ?? null
   }
 
@@ -824,10 +819,10 @@ export class Game {
     const atom = atoms.list.find((candidate) => !candidate.tied && isNear(candidate))
     if (atom) return this.card.showAtom(atom, player, hover, size)
     const acid = acids.find(
-      (candidate) => candidate.away <= 0 && candidate !== player.bonding?.partner && isNear(candidate),
+      (candidate) => candidate.away <= 0 && !isHeld(player, candidate) && isNear(candidate),
     )
     if (acid) return this.card.showAcid(acid, player, hover, size)
-    const visitor = visitors.find((one) => one.away <= 0 && one !== player.bonding?.partner && isNear(one))
+    const visitor = visitors.find((one) => one.away <= 0 && !isHeld(player, one) && isNear(one))
     if (visitor) return this.card.showVisitor(visitor, player, hover, size)
     const molecule = molecules.find((one) => one.away <= 0 && one !== player.hook?.partner && isNear(one))
     if (molecule) return this.card.showMolecule(molecule, player, hover, size)

@@ -7,7 +7,16 @@ import { chanceOf } from './energy'
 import { knockOutPlan, stageOf } from './molecules'
 import { drawCloser, type Body, type Lead, type Size } from './motion'
 import { countOf } from './organelles'
-import { acidPrice, distanceTo, isBusy, isAminoAcid, looseAtom, type News, type Player } from './player'
+import {
+  acidPrice,
+  distanceTo,
+  isBusy,
+  isHeld,
+  isAminoAcid,
+  looseAtom,
+  type News,
+  type Player,
+} from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 
@@ -85,7 +94,7 @@ export function stepAcids(
   const plan = forecastAcid(player)
   const isDrawn = !lead && plan !== null && isCalmReady(player, plan.price)
   for (const acid of acids) {
-    if (player.bonding?.partner === acid) continue
+    if (isHeld(player, acid)) continue
     if (acid.away > 0) {
       acid.away -= STEP
       if (acid.away <= 0) swimIn(acid, size, random)

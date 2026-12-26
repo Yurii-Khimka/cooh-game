@@ -145,17 +145,24 @@ export const CELL = {
   strengthPerKind: 10,
   /** One amino acid is worth so many atoms of material. */
   atomsPerAcid: 10,
-  /** Energy for one atom of material. Big things are cheaper for their size. */
-  price: { atom: 900, molecule: 750, acid: 540, protein: 450, organelle: 380 },
-  /** The store holds the dearest food with this reserve. */
-  storeTimesPrice: 1.2,
-  /** The cursor chooses the food when it is this close to its edge. */
-  aim: 40,
+  /** The membrane lets in only a part of what touches it: the bigger, the more rarely. A try is cheap and is not paid back. */
+  tries: {
+    atom: { chance: 0.2, price: 200 },
+    molecule: { chance: 0.15, price: 600 },
+    acid: { chance: 0.1, price: 1000 },
+    protein: { chance: 0.05, price: 2400 },
+    organelle: { chance: 0.03, price: 2500 },
+  },
+  /** An amino acid that the cell knows from its own organelles is let in more often. */
+  own: 0.5,
+  store: 45600,
+  /** Things hold on to the membrane for so many seconds; no more of them at once. */
+  clings: { from: 1, to: 2, most: 5 },
   swallowSeconds: 1.8,
-  /** What came by itself stays with this chance; then so many seconds of rest. */
-  calmChance: 0.3,
-  calmRest: { from: 20, to: 50 },
-  /** The most amino acids of material in one absence. */
+  /** Without the player the chance is the same, but there is a rest after each try. */
+  calmRest: { from: 200, to: 400 },
+  /** While the game is closed: energy for one atom of material, and the most amino acids in one absence. */
+  awayPrice: 2500,
   awayMost: 10,
 } as const
 

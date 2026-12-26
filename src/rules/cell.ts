@@ -1,11 +1,13 @@
+import { ACIDS, type AcidName } from './acids'
 import type { Atom } from './atoms'
-import { CELL, CHAIN, JOINING, ORGANELLE } from './balance'
+import { CELL, CHAIN, ORGANELLE } from './balance'
 import { BONDING, letGo } from './bonding'
 import { isCalmReady, restCalmly } from './calm'
+import { cellEdge } from './cellShape'
 import { drawCloser, type Lead } from './motion'
-import type { Organelle } from './organelles'
-import { addEnergy, distanceTo, fit, isBusy, type News, type Player } from './player'
-import type { Random } from './random'
+import { ORGANELLE_OF, type Organelle } from './organelles'
+import { distanceTo, fit, isBusy, isHeld, type News, type Player } from './player'
+import { between, type Random } from './random'
 import { STEP } from './time'
 import type { Visitor } from './visitors'
 import type { Acid } from './waterAcids'
@@ -21,6 +23,16 @@ export interface Cell {
   look: number
   /** Material for the copy, in atoms: an amino acid counts as ten. */
   copy: number
+}
+
+/** Something at the membrane: it waits for the answer, or it is already let in. */
+export interface Cling {
+  food: Food
+  angle: number
+  timeLeft: number
+  chance: number
+  /** Null until it is let in; then how far from the middle it began to dive. */
+  from: number | null
 }
 
 export const CELL_LOOKS = 10
@@ -54,7 +66,7 @@ export function stepCellBirth(player: Player, random: Random, news: News[]): voi
   news.push({ type: 'cellBorn' })
 }
 
-export function typeOf(food: Food): keyof typeof CELL.price {
+export function typeOf(food: Food): keyof typeof CELL.tries {
   if ('molecule' in food) return 'molecule'
   if ('name' in food) return 'acid'
   return 'kind' in food ? 'atom' : food.brings.type
@@ -69,60 +81,98 @@ export function materialOf(food: Food): number {
   return CELL.atomsPerAcid * (brings.type === 'protein' ? brings.chain.length : CHAIN.length)
 }
 
-/** What it costs to take this in. Null when the copy needs nothing more. */
-export function forecastFood(
-  player: Player,
-  food: Food,
-): { material: number; price: number; isEnough: boolean } | null {
-  if (!player.cell || player.cell.copy >= COPY_NEEDS) return null
-  const material = materialOf(food)
-  const price = CELL.price[typeOf(food)] * material
-  return { material, price, isEnough: player.energy >= price }
+/** The amino acids that the cell knows: its organelles are made mostly of them. */
+export const ownAcids = ({ organelles }: Player): AcidName[] =>
+  ACIDS.filter((name) => organelles.some(({ kind }) => kind === ORGANELLE_OF[name]))
+
+/** Which part of the food the cell knows, from 0 to 1. */
+export function knownShare(player: Player, food: Food): number {
+  const names =
+    'name' in food
+      ? [food.name]
+      : !('brings' in food)
+        ? []
+        : food.brings.type === 'protein'
+          ? food.brings.chain
+          : food.brings.organelle.chain
+  if (names.length === 0) return 0
+  const own = ownAcids(player)
+  return names.filter((name) => own.includes(name)).length / names.length
 }
 
-/** The cell looks for food and takes it in. */
+export interface FoodPlan {
+  material: number
+  chance: number
+  price: number
+  isEnough: boolean
+  /** The cell knows at least a half of it. */
+  isOwn: boolean
+}
+
+/** What a try costs and gives. Null when the copy needs nothing more. */
+export function forecastFood(player: Player, food: Food): FoodPlan | null {
+  if (!player.cell || player.cell.copy >= COPY_NEEDS) return null
+  const { chance, price } = CELL.tries[typeOf(food)]
+  const known = knownShare(player, food)
+  return {
+    material: materialOf(food),
+    chance: chance * (1 + CELL.own * known),
+    price,
+    isEnough: player.energy >= price,
+    isOwn: known >= 0.5,
+  }
+}
+
+/** Everything that touches the membrane holds on to it. Some of it is let in. */
 export function stepFeeding(world: World, lead: Lead, random: Random): void {
   const { player, news } = world
   if (!player.cell) return
-  if (player.bonding) return swallow(world, random)
+  for (const cling of [...player.clinging]) stepCling(world, cling, random)
   if (isBusy(player)) return
   const led = lead !== null
-  const foods = lead ? foodOf(world).filter((food) => isChosen(food, lead)) : best(foodOf(world))
+  const foods = foodOf(world).filter((food) => food.rest <= 0 && !isHeld(player, food))
+  const drawn = led ? [] : best(foods)
   for (const food of foods) {
-    if (food.rest > 0) continue
     const plan = forecastFood(player, food)
     const isReady = plan !== null && plan.isEnough && (led || isCalmReady(player, plan.price))
     if (distanceTo(player, food) >= food.radius) {
-      if (isReady && !led) drawCloser(food, player)
+      if (isReady && drawn.includes(food)) drawCloser(food, player)
       continue
     }
-    if (!plan || !isReady) {
-      if (led && plan) news.push({ type: 'foodTooDear', x: food.x, y: food.y, energy: plan.price })
-      const angle = Math.atan2(food.y - player.y, food.x - player.x)
+    const angle = Math.atan2(food.y - player.y, food.x - player.x)
+    if (!plan || !isReady || !hasRoom(player, food, angle)) {
+      if (led && plan && !plan.isEnough) {
+        news.push({ type: 'foodTooDear', x: food.x, y: food.y, energy: plan.price })
+      }
       letGo(food, angle, BONDING.bounce.speed, BONDING.bounce.rest)
       continue
     }
     player.energy -= plan.price
+    if (!led) restCalmly(player, random, CELL.calmRest)
     if ('tied' in food) food.tied = true
-    const { x, y } = player
-    player.bonding = {
-      partner: food,
-      angle: Math.atan2(food.y - y, food.x - x),
-      timeLeft: CELL.swallowSeconds,
-      chance: led ? 1 : CELL.calmChance,
-      spent: plan.price,
-      isCalm: !led,
-      from: Math.hypot(food.x - x, food.y - y),
-    }
-    return
+    food.vx = food.vy = 0
+    player.clinging.push({
+      food,
+      angle,
+      timeLeft: between(CELL.clings, random),
+      chance: plan.chance,
+      from: null,
+    })
   }
 }
 
-/** The player takes in only what the cursor points at, so nothing small eats the energy saved for a big thing. */
-const isChosen = (food: Food, lead: { x: number; y: number }): boolean =>
-  Math.hypot(food.x - lead.x, food.y - lead.y) < food.radius + CELL.aim
+/** Two things never sit on the same place of the membrane. */
+function hasRoom({ clinging, radius }: Player, food: Food, angle: number): boolean {
+  return (
+    clinging.length < CELL.clings.most &&
+    clinging.every((other) => {
+      const apart = 2 * radius * Math.abs(Math.sin((other.angle - angle) / 2))
+      return other.from !== null || apart > (food.radius + other.food.radius) * 0.8
+    })
+  )
+}
 
-/** Without the player the cell saves energy for amino acids and proteins, and takes simpler things when there are none. */
+/** Without the player the cell looks for amino acids and proteins, then for simpler things. */
 function best(foods: Food[]): Food[] {
   const big = foods.filter((food) => ['acid', 'protein'].includes(typeOf(food)))
   if (big.length > 0) return big
@@ -141,39 +191,43 @@ function foodOf({ atoms, molecules, acids, visitors }: World): Food[] {
   ]
 }
 
-/** The food goes through the membrane to the middle and melts. */
-function swallow(world: World, random: Random): void {
+/** First it trembles at the membrane. Then it dives to the middle and melts, or swims away. */
+function stepCling(world: World, cling: Cling, random: Random): void {
   const { player, news } = world
-  const { bonding, cell } = player
-  if (!bonding || !cell) return
-  bonding.timeLeft -= STEP
-  const { partner, from = 0, angle, chance, spent, isCalm } = bonding
-  const left = Math.max(0, bonding.timeLeft / CELL.swallowSeconds)
-  partner.x = player.x + Math.cos(angle) * from * left
-  partner.y = player.y + Math.sin(angle) * from * left
-  partner.vx = partner.vy = 0
-  partner.scale = 0.15 + 0.85 * left
-  if (bonding.timeLeft > 0) return
+  const { cell } = player
+  const { food, angle } = cling
+  if (!cell) return
+  cling.timeLeft -= STEP
+  const { gap, shake, flyAway, rest } = BONDING
+  const atEdge = player.radius * cellEdge(cell.look, angle) + food.radius + gap
+  const left = Math.max(0, cling.timeLeft / CELL.swallowSeconds)
+  const distance =
+    cling.from === null ? atEdge + Math.sin(cling.timeLeft * shake.speed) * shake.size : cling.from * left
+  food.x = player.x + Math.cos(angle) * distance
+  food.y = player.y + Math.sin(angle) * distance
+  food.vx = food.vy = 0
+  if (cling.from !== null) food.scale = 0.15 + 0.85 * left
+  if (cling.timeLeft > 0) return
 
-  player.bonding = null
-  if (isCalm) restCalmly(player, random, CELL.calmRest)
-  if (random() < chance) {
-    const material = Math.min(materialOf(partner), COPY_NEEDS - cell.copy)
-    cell.copy += material
-    remove(world, partner)
-    news.push({ type: 'ate', x: partner.x, y: partner.y, material, isBig: !('kind' in partner) })
-    if (cell.copy >= COPY_NEEDS) news.push({ type: 'copyReady' })
+  if (cling.from === null && cell.copy < COPY_NEEDS && random() < cling.chance) {
+    cling.from = atEdge
+    cling.timeLeft = CELL.swallowSeconds
     return
   }
-  const returned = Math.round(spent * JOINING.returned)
-  addEnergy(player, returned)
-  partner.scale = 1
-  if ('tied' in partner) partner.tied = false
-  const distance = player.radius + partner.radius + BONDING.gap
-  partner.x = player.x + Math.cos(angle) * distance
-  partner.y = player.y + Math.sin(angle) * distance
-  letGo(partner, angle, BONDING.flyAway, BONDING.rest)
-  news.push({ type: 'failed', x: partner.x, y: partner.y, returned })
+  player.clinging = player.clinging.filter((one) => one !== cling)
+  const isBig = !('kind' in food)
+  if (cling.from === null) {
+    if ('tied' in food) food.tied = false
+    letGo(food, angle, flyAway, rest)
+    news.push({ type: 'refused', x: food.x, y: food.y, isBig })
+    return
+  }
+  const material = Math.min(materialOf(food), COPY_NEEDS - cell.copy)
+  cell.copy += material
+  remove(world, food)
+  if (material === 0) return
+  news.push({ type: 'ate', x: food.x, y: food.y, material, isBig })
+  if (cell.copy >= COPY_NEEDS) news.push({ type: 'copyReady' })
 }
 
 function remove(world: World, food: Food): void {
@@ -189,7 +243,7 @@ export function feedAlone(player: Player, energy: number): number {
   const { cell } = player
   if (!cell) return 0
   const material = Math.min(
-    Math.floor(energy / CELL.price.atom),
+    Math.floor(energy / CELL.awayPrice),
     CELL.awayMost * CELL.atomsPerAcid,
     COPY_NEEDS - cell.copy,
   )

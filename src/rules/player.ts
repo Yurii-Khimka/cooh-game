@@ -2,7 +2,8 @@ import { isAcidName, type AcidName } from './acids'
 import { createAtom, type Atom, type AtomKind, type Atoms } from './atoms'
 import { BALANCE, CELL, CHAIN, ORGANELLE } from './balance'
 import type { Partner, Plan } from './bonding'
-import type { Cell, Food } from './cell'
+import { cellEdge } from './cellShape'
+import type { Cell, Cling } from './cell'
 import type { Caught } from './strangers'
 import { BEAD_RADIUS, chainShape } from './chain'
 import { incomeOf, storeOf } from './energy'
@@ -42,13 +43,11 @@ export interface Attempt extends Tie {
 
 /** A try to add an amino acid to the chain. */
 export interface Bonding {
-  partner: Partner | Food
+  partner: Partner
   angle: number
   timeLeft: number
   chance: number
   spent: number
-  /** For a cell: how far from the middle the food was. */
-  from?: number
   /** True when the amino acid came by itself while the player was drifting. */
   isCalm: boolean
 }
@@ -65,6 +64,8 @@ export interface Player extends Body {
   /** Three organelles that become a cell now; `time` in seconds from the start. */
   birth: { look: number; time: number } | null
   cell: Cell | null
+  /** What holds on to the membrane of the cell now. */
+  clinging: Cling[]
   /** Another cell holds the player inside. */
   caught: Caught | null
   /** Seconds until the drifting player draws atoms and amino acids again. */
@@ -106,6 +107,7 @@ export type News =
   | { type: 'organelleBorn'; organelle: Organelle; count: number }
   | { type: 'cellBorn' }
   | { type: 'ate'; x: number; y: number; material: number; isBig: boolean }
+  | { type: 'refused'; x: number; y: number; isBig: boolean }
   | { type: 'foodTooDear'; x: number; y: number; energy: number }
   | { type: 'copyReady' }
   | { type: 'caught' }
@@ -128,6 +130,10 @@ export interface Joined {
 export function isBusy({ attempt, bonding, hook, caught, folding, birth }: Player): boolean {
   return Boolean(attempt ?? bonding ?? hook ?? caught ?? folding ?? birth)
 }
+
+/** True when the player holds this thing in a try. */
+export const isHeld = ({ bonding, clinging }: Player, one: object): boolean =>
+  bonding?.partner === one || clinging.some(({ food }) => food === one)
 
 /** Adds energy, but never more than the store can hold. Returns how much went in. */
 export function addEnergy(player: Player, energy: number): number {
@@ -180,8 +186,7 @@ export function acidPrice({ chain }: Player): number {
 export function storeFor(player: Player): number {
   if (!isAminoAcid(player)) return storeOf(player.molecule.atoms)
   const more = 1 + ORGANELLE.vacuole.store * countOf(player.organelles, 'vacuole')
-  const dearest = CELL.price.organelle * CELL.atomsPerAcid * CHAIN.length
-  if (player.cell) return Math.round(CELL.storeTimesPrice * dearest * more)
+  if (player.cell) return Math.round(CELL.store * more)
   return Math.round(CHAIN.storeTimesPrice * acidPrice(player) * more)
 }
 
@@ -207,6 +212,9 @@ export function sparkFor({ organelles }: Player): number {
 export function distanceTo(player: Player, { x, y }: { x: number; y: number }): number {
   const dx = x - player.x
   const dy = y - player.y
+  if (player.cell) {
+    return Math.hypot(dx, dy) - player.radius * cellEdge(player.cell.look, Math.atan2(dy, dx))
+  }
   if (player.chain.length < 2 || player.folding) return Math.hypot(dx, dy) - player.radius
   let least = Number.POSITIVE_INFINITY
   for (const place of chainShape(player.chain.length).places) {

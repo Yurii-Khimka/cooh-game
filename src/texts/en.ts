@@ -55,6 +55,7 @@ export const texts = {
   foodPoor: (energy: number) => `needs ${energy} energy`,
   ate: (material: string) => `+${material}`,
   strength: (strength: number) => `strength ${strength}`,
+  refused: 'not let in',
   copyReady: ['Everything for a copy', 'Your cell is almost ready to divide'],
   stranger: 'Another cell',
   caught: 'you are inside another cell',
@@ -167,7 +168,8 @@ export const texts = {
     },
     food: {
       full: 'You have everything for a copy',
-      how: 'Hold the mouse on it and swim to take it in',
+      how: 'Swim to it: the membrane lets in only a part',
+      own: 'Your cell knows it: a better chance',
     },
     stranger: {
       note: 'Big and slow: you can swim away',
@@ -198,7 +200,7 @@ export const texts = {
       'If you do nothing, your creature still grows by itself, only slower.',
       'The space grows up with you: atoms join into molecules, and these into amino acids and proteins.',
       'A full chain folds into an organelle. Its most common amino acid decides what it gives.',
-      'Three organelles become a cell. Point at food and swim to it: the cell takes it in to make a copy of itself.',
+      'Three organelles become a cell. What touches the membrane is let in or swims away: the bigger it is, the more rarely. The cell knows the amino acids of its own organelles better. It makes a copy of itself from all this.',
       'Another cell can take you in for a while and keep a little energy. It never takes an organelle.',
       'Energy grows while you are away. After a night the creature slowly grows too.',
     ],

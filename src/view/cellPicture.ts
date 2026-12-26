@@ -1,11 +1,10 @@
 import type { Texture } from 'pixi.js'
+import { cellEdge } from '../rules/cellShape'
 import { createRandom } from '../rules/random'
 import { drawTexture, withAlpha } from './bubble'
 import { theme } from './theme'
 
 type Point = readonly [x: number, y: number]
-/** How far the edge is at an angle, for a cell of radius 1. */
-type Edge = (angle: number) => number
 
 /** The glow, the rays and the threads reach this many radii. */
 const REACH = 1.9
@@ -26,7 +25,6 @@ interface Brush {
 
 interface Look {
   colours: readonly [string, string]
-  edge: Edge
   /** What stands behind the glass and what lies on it. */
   behind?: (brush: Brush) => void
   above?: (brush: Brush) => void
@@ -34,35 +32,20 @@ interface Look {
   inside?: { distance: number; size: number; inRow?: boolean }
 }
 
-const wave: Edge = (z) => 0.02 * Math.sin(2 * z) + 0.016 * Math.sin(3 * z) + 0.01 * Math.sin(5 * z)
-
-const oval =
-  (wide: number, high: number, square: number): Edge =>
-  (z) =>
-    ((Math.abs(Math.cos(z)) / wide) ** square + (Math.abs(Math.sin(z)) / high) ** square) ** (-1 / square)
-
-function honeycomb(z: number): number {
-  const sixth = FULL / 6
-  return Math.cos(Math.PI / 6) / Math.cos((((z % sixth) + sixth) % sixth) - Math.PI / 6)
-}
-
 /** Ten looks from the approved concept: docs/research/concepts-v1. The names are in 11_ORGANISMS.md. */
 const LOOKS: readonly Look[] = [
-  { colours: ['#8FE3F0', '#3FA99D'], edge: (z) => 1 + wave(z) * 1.4, above: paintSkin },
-  { colours: ['#9BE0B0', '#62D2F0'], edge: (z) => 0.86 * oval(1.1, 0.9, 2)(z) + wave(z), behind: paintCilia },
+  { colours: ['#8FE3F0', '#3FA99D'], above: paintSkin },
+  { colours: ['#9BE0B0', '#62D2F0'], behind: paintCilia },
   {
     colours: ['#B8A6F5', '#62D2F0'],
-    edge: (z) => 0.82 + 0.12 * Math.sin(3 * z) + 0.08 * Math.sin(5 * z + 1) + wave(z),
     above: paintSkin,
   },
   {
     colours: ['#62D2F0', '#A57BF0'],
-    edge: (z) => oval(1.3, 0.62, 4)(z) * 0.98 + wave(z) * 0.6,
     inside: { distance: 0.62, size: 0.225, inRow: true },
   },
   {
     colours: ['#F2B880', '#62D2F0'],
-    edge: (z) => 0.837 * honeycomb(z) + 0.08 + wave(z) * 0.6,
     above: ({ at, line, main }) => {
       for (let i = 0; i < 6; i++)
         line(at((i / 6) * FULL, 0.3), at((i / 6) * FULL, 0.93), 0.012, withAlpha(main, 0.28))
@@ -70,7 +53,6 @@ const LOOKS: readonly Look[] = [
   },
   {
     colours: ['#E9E4DA', '#B8A6F5'],
-    edge: (z) => 0.95 + wave(z) * 0.5,
     above: ({ ctx, outline, main, second }) => {
       for (let i = 1; i < 5; i++) {
         outline(1 - i * 0.17)
@@ -82,18 +64,15 @@ const LOOKS: readonly Look[] = [
   },
   {
     colours: ['#8FE3F0', '#A57BF0'],
-    edge: (z) => 0.74 + wave(z),
     behind: paintRays,
     inside: { distance: 0.4, size: 0.2 },
   },
   {
     colours: ['#F59AA3', '#B8A6F5'],
-    edge: (z) => 0.88 + 0.045 * Math.cos(18 * z) + wave(z),
     above: paintSkin,
   },
   {
     colours: ['#FFC56B', '#9BE0B0'],
-    edge: (z) => oval(1.12, 0.86, 2)(z) * 0.96 + wave(z) * 0.3,
     above: ({ at, line, main }) => {
       for (let i = 0; i < 28; i++)
         line(at((i / 28) * FULL, 0.72), at((i / 28) * FULL, 0.93), 0.01, withAlpha(main, 0.45))
@@ -101,7 +80,6 @@ const LOOKS: readonly Look[] = [
   },
   {
     colours: ['#A57BF0', '#8FE3F0'],
-    edge: (z) => 0.8 + 0.1 * Math.sin(z + Math.PI) + wave(z),
     behind: paintThreads,
     inside: { distance: 0.4, size: 0.2 },
   },
@@ -119,7 +97,7 @@ export function placesInCell(
     if (inRow) return { x: (i - 1) * distance, y: Math.sin(time * 0.4 + i * 2) * 0.05 }
     const angle = (i / 3) * FULL - 1.2 + time * 0.06
     // In a narrow place an organelle moves closer to the middle, so it never crosses the membrane.
-    const room = (LOOKS[look]?.edge(angle) ?? 1) - size - 0.08
+    const room = cellEdge(look, angle) - size - 0.08
     const far = Math.min(distance, room)
     return { x: Math.cos(angle) * far, y: Math.sin(angle) * far }
   })
@@ -135,7 +113,7 @@ export function drawCell(look: number): Texture {
     const style = LOOKS[look]
     if (!style) return
     const [main, second] = style.colours
-    const { edge } = style
+    const edge = (angle: number): number => cellEdge(look, angle)
     const brush: Brush = {
       ctx,
       main,
