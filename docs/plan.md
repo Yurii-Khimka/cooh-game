@@ -1,4 +1,6 @@
 # COOH — Current Plan
 _Updated: 2026-12-26_
 
-- 1.35 Better help — `docs/results/help.md`. Built; waits for the owner.
+No active tasks.
+
+**Next:** 1.28 Two paces, a week and a month (`docs/roadmap.md`, D-43).

@@ -14,3 +14,6 @@ _Date: 2026-12-26_
 - In the browser: all six stages, "Start again" with both answers, less movement
 - Widths 390, 1000, 1280 and 1920
 - Not checked: Safari, Firefox
+
+## Owner's play test
+- 2026-12-26: approved («Так, зливай»).
