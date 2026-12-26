@@ -40,6 +40,8 @@ export class OrganellesView extends Container {
     const all = folding ? [...organelles, folding.organelle] : organelles
     this.removeGone(all)
     this.alpha = first.alpha
+    // A creature that wakes up changes the alpha of all its views; what is hidden stays hidden.
+    this.visible = first.alpha > 0
     if (x < screen.width * 0.35) this.side = 1
     else if (x > screen.width * 0.65) this.side = -1
 

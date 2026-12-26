@@ -79,7 +79,10 @@ export const bodiesOf = (cell: Cell, organelles: readonly Organelle[]): CellBody
 ]
 
 /** The organelles of all cells. */
-export const allOrganelles = ({ organelles, cell }: Player): readonly Organelle[] =>
+export const allOrganelles = ({
+  organelles,
+  cell,
+}: Pick<Player, 'organelles' | 'cell'>): readonly Organelle[] =>
   cell ? [...organelles, ...cell.others.flatMap((other) => other.organelles)] : organelles
 
 /** Everything a cell can take in. */
@@ -151,7 +154,7 @@ export function knownShare(player: Player, food: Food): number {
 }
 
 /** The colour of the creature: its most common kind of organelle. */
-export const mainKindOf = (player: Player): OrganelleKind =>
+export const mainKindOf = (player: Pick<Player, 'organelles' | 'cell'>): OrganelleKind =>
   mainKinds(allOrganelles(player))[0] ?? 'mitochondrion'
 
 /** Which part of the food has the colour of the organism, from 0 to 1. */

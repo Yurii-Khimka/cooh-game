@@ -254,6 +254,17 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Not decided:** one diary for all creatures or one for each. For now each creature keeps its own. The owner wants to think about the interface of the diary separately.
 **Details:** `discovering/03_MECHANICS.md` → *Anabiosis*
 
+### D-53 · One button, one screen, a journal in place of the diary — `CONFIRMED` 2026-12-26
+**Owner:** «Дуже багато кнопок на екрані. І щоденника я не бачу сенсу на даний момент.» · «Мені подобається найпростіший цей варіант, де у тебе справа кружечок великий.» · «Усі істоти, мені подобається варіант 2В. І скролиться він може.» · «Журнал істоти, мені подобається 3А.»
+**Means:** seven buttons became one: the picture of the creature. Behind it are all creatures, a new game and the settings. Each creature has its own journal. A notice comes before a creature falls asleep.
+**Second choice, if one button is not clear enough:** two small buttons, creatures and a menu.
+**Answers:** Q-14: a journal for each creature.
+**Details:** `discovering/07_UI_UX.md` → *Your creatures*
+
+### D-54 · The time away is shown, not told — `CONFIRMED` 2026-12-26
+**Owner:** «Ми маємо показати йому той стан, в якому він залишив гру, і показуємо анімацію, як одну, а потім іншу. Щоб користувач не пропустив оцей момент дофаміну.»
+**Details:** `discovering/07_UI_UX.md` → *While you were away*
+
 ## Dropped
 
 ### X-01 · Viruses and immunity — dropped 2026-12-25 (start brief)

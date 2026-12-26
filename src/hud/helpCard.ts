@@ -48,7 +48,7 @@ export class HelpCard {
 
   /** `isWhole`: a finished organism goes into the collection, so only the diary begins again. */
   open(isWhole: boolean): void {
-    this.warning.textContent = isWhole ? texts.organismCard.kept : texts.startAgain.warning
+    this.warning.textContent = isWhole ? texts.startAgain.whole : texts.startAgain.warning
     this.dialog.showModal()
     this.show(false)
   }

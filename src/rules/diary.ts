@@ -9,6 +9,8 @@ export interface Diary {
 export interface Entry {
   title: string
   note: string
+  /** When it happened, as in Date.now(). The first diaries did not keep it. */
+  at?: number
 }
 
 /** Older news are forgotten. */
@@ -19,7 +21,8 @@ export function emptyDiary(): Diary {
 }
 
 export function writeDown(diary: Diary, entry: Entry, isNew: boolean): void {
-  diary.news.unshift({ title: entry.title, note: entry.note })
+  const { title, note, at } = entry
+  diary.news.unshift({ title, note, ...(at !== undefined && { at }) })
   diary.news.length = Math.min(diary.news.length, DIARY_LENGTH)
   diary.isNew ||= isNew
 }
@@ -30,8 +33,9 @@ export function readDiary(data: unknown): Diary {
   const { news, isNew } = data as Record<string, unknown>
   const isEntry = (value: unknown): value is Entry => {
     if (typeof value !== 'object' || value === null) return false
-    const { title, note } = value as Record<string, unknown>
-    return typeof title === 'string' && typeof note === 'string'
+    const { title, note, at } = value as Record<string, unknown>
+    const isTime = at === undefined || (typeof at === 'number' && Number.isFinite(at))
+    return typeof title === 'string' && typeof note === 'string' && isTime
   }
   return {
     news: Array.isArray(news) ? news.filter(isEntry).slice(0, DIARY_LENGTH) : [],

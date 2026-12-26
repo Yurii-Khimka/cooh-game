@@ -46,10 +46,10 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [x] **1.24 Organism** (Developer) — sixteen forms, colour from the organelles, name, new creature (D-47, D-49). Merged 2026-12-26.
 - [x] **1.29 The organism eats** (Developer) — food becomes energy, loved food, cells flee (D-50). Merged 2026-12-26.
 - [x] **1.30 Three kinds of music** (Developer) — space (now), sea, and calm eastern meditation (D-51). Merged 2026-12-26.
-- [ ] **1.31 Better help** (Game Designer → Developer) — the help card is one long list. The owner wants to work on its UX separately.
+- [x] **1.31–1.33 A simpler interface** (Game Designer → Developer) — few buttons in the game; one screen with cards of all creatures, also for a new game; a journal inside each creature in place of the diary (the owner sees no need for a diary); a notice that the present creature will fall asleep. D-53. Merged 2026-12-26.
+- [x] **1.34 What happened while you were away** (Developer) — first the creature as the player left it, then every join one after another, up to the big moment. The owner: «щоб користувач не пропустив оцей момент дофаміну». It can be skipped. Merged 2026-12-26.
+- [ ] **1.35 Better help** (Game Designer → Developer) — the help card is still one long list; the owner wants to work on its UX separately.
 - [x] **1.25 Collection and anabiosis** (Developer) — put a creature aside, begin a new one, come back to the old one (D-52). Merged 2026-12-26.
-- [ ] **1.32 Better diary** (Game Designer → Developer) — simple and handy, everything in sight. First a few pictures for the owner. Also: one diary for all creatures or one for each?
-- [ ] **1.33 Start screen** (Game Designer → Developer) — one screen with all organisms and other creatures of the player. From it the player goes on with any of them or begins a new game. The owner: «нам потрібен один екран, де ми бачимо усі свої організми і можемо почати з цього екрану гру будь-яким організмом або нову гру». First a few pictures for the owner; together with 1.31 and 1.32.
 
 ### D. Release
 - [ ] **1.18 Sign-up and saving in the account** (Developer) — needs a server; the Planner chooses it (candidate: Supabase). Holds the collection and the hidden home sectors.

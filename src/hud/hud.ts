@@ -6,14 +6,11 @@ import { lovesOf } from './loves'
 import type { Organism } from '../rules/organism'
 import type { Stage } from '../rules/molecules'
 import { incomeFor, isAminoAcid, playerStage, storeFor, type Player } from '../rules/player'
-import type { MusicChoice } from '../sound/tracks'
 import { texts } from '../texts/en'
 import { coloursOf } from '../view/creatureColours'
 import { theme } from '../view/theme'
 import { createButton } from './dialog'
 import { element, setText } from './dom'
-import { icons } from './icons'
-import { RoundButton } from './roundButton'
 
 /** How long the hint about steering stays, in seconds of play. The same as in the prototype. */
 const HINT_TIME = 40
@@ -22,16 +19,11 @@ const HINT_TIME = 40
 const STAGES: readonly Stage[] = ['atom', 'molecule', 'aminoAcid', 'organelle', 'cell', 'organism']
 
 interface Actions {
-  onPause: () => void
-  onSound: () => void
-  onMusic: () => void
-  onDiary: () => void
   onCreatures: () => void
-  onHelp: () => void
-  onOrganism: () => void
+  onJournal: () => void
 }
 
-/** Everything around the water: energy, stages, the goal and the buttons. */
+/** Everything around the water: energy, stages, the goal and one button: the player's own creature. */
 export class Hud {
   private readonly level = element('div', 'drop-level', element('i'), element('i'))
   private readonly amount = element('b')
@@ -43,21 +35,16 @@ export class Hud {
   private readonly openCard: HTMLButtonElement
   private readonly hint = element('p', 'hint glass')
   private readonly panel: HTMLElement
-  private readonly pause: RoundButton
-  private readonly sound: RoundButton
-  private readonly music: RoundButton
-  /** The name of the track, for a moment after a change. */
-  private readonly musicName = element('span', 'track glass')
-  private readonly diary: RoundButton
+  /** The picture of the creature. It opens the screen with all creatures and the settings. */
+  private readonly me = element('button', 'me glass')
+  /** Said under the button for a moment: the music or the sound changed with a key. */
+  private readonly said = element('span', 'said glass')
   private readonly steps: HTMLElement[]
   private readonly stageName = element('b')
   private shownPlayer = ''
   private shownLevel = -1
 
-  constructor(
-    parent: HTMLElement,
-    { onPause, onSound, onMusic, onDiary, onCreatures, onHelp, onOrganism }: Actions,
-  ) {
+  constructor(parent: HTMLElement, { onCreatures, onJournal }: Actions) {
     const drop = element('div', 'drop', this.level)
     drop.setAttribute('aria-hidden', 'true')
     const energy = element(
@@ -77,22 +64,17 @@ export class Hud {
     steps.append(...this.steps)
     const ladder = element('div', 'ladder', steps, this.stageName)
 
-    this.pause = new RoundButton('pause', onPause)
-    this.sound = new RoundButton('sound', onSound)
-    this.music = new RoundButton('music', onMusic)
-    this.musicName.setAttribute('role', 'status')
-    const music = element('div', 'music', this.music.node, this.musicName)
-    const buttons = element('div', 'buttons', this.pause.node, this.sound.node, music)
-    const fullScreen = createFullScreenButton()
-    if (fullScreen) buttons.append(fullScreen.node)
-    this.diary = new RoundButton('diary', onDiary)
-    const help = new RoundButton('help', onHelp)
-    help.show(icons.help, texts.help.name)
-    const creatures = new RoundButton('creatures', onCreatures)
-    creatures.show(icons.creatures, texts.creatures.name)
-    buttons.append(this.diary.node, creatures.node, help.node)
+    this.me.type = 'button'
+    this.me.dataset.button = 'creatures'
+    this.me.addEventListener('click', (event) => {
+      // A mouse click does not leave the focus here, so the space bar still means "pause".
+      if (event.detail > 0) this.me.blur()
+      onCreatures()
+    })
+    this.said.setAttribute('role', 'status')
+    const button = element('div', 'my', this.me, this.said)
 
-    this.openCard = createButton('gold', texts.organismCard.open, onOrganism)
+    this.openCard = createButton('gold', texts.openJournal, onJournal)
     this.openCard.hidden = true
     const goal = element(
       'div',
@@ -103,14 +85,13 @@ export class Hud {
       this.ways,
       this.openCard,
     )
-    this.panel = element('div', 'hud', energy, ladder, element('div', 'right', goal, buttons))
+    this.panel = element('div', 'hud', energy, ladder, element('div', 'right', goal, button))
     parent.append(this.panel, this.hint)
     this.showPause(false)
-    this.showDiary(false)
+    this.showNews(false)
   }
 
   showPause(paused: boolean): void {
-    this.pause.show(paused ? icons.play : icons.pause, paused ? texts.resume : texts.pause)
     this.hint.textContent = paused ? texts.paused : texts.steeringHint
     this.hint.classList.toggle('stays', paused)
   }
@@ -120,27 +101,24 @@ export class Hud {
     for (const part of [this.panel, this.hint]) part.classList.toggle('away', isHidden)
   }
 
-  /** A gold dot says that there is something new. */
-  showDiary(isNew: boolean): void {
-    const { name, hasNews } = texts.diary
-    this.diary.show(icons.diary, isNew ? hasNews : name)
-    this.diary.node.classList.toggle('has-news', isNew)
+  /** A gold dot says that there is something new in the journal. */
+  showNews(isNew: boolean): void {
+    const { name, hasNews } = texts.creatures
+    this.me.setAttribute('aria-label', isNew ? hasNews : name)
+    this.me.title = name
+    this.me.classList.toggle('has-news', isNew)
   }
 
-  showSound(on: boolean): void {
-    this.sound.show(on ? icons.soundOn : icons.soundOff, on ? texts.soundOff : texts.soundOn)
+  showMe(picture: Element): void {
+    this.me.replaceChildren(element('i', '', picture))
   }
 
-  /** `isNew`: the player has just chosen it, so its name is seen for a moment. */
-  showMusic(choice: MusicChoice, isNew = false): void {
-    const name = texts.music.names[choice ?? 'off']
-    this.music.show(choice ? icons.musicOn : icons.musicOff, texts.music.button(name))
-    if (!isNew) return
-    this.musicName.textContent = name
-    this.musicName.classList.remove('seen')
+  say(words: string): void {
+    this.said.textContent = words
+    this.said.classList.remove('seen')
     // The browser has to see the change, so the animation begins again.
-    void this.musicName.offsetWidth
-    this.musicName.classList.add('seen')
+    void this.said.offsetWidth
+    this.said.classList.add('seen')
   }
 
   /** `spaceLevel`: what has formed in the space, so the player knows which ways are open. */
@@ -297,25 +275,4 @@ function chainCapsule(chain: readonly AcidName[]): HTMLElement {
     capsule.append(slot)
   }
   return capsule
-}
-
-/** Hides the browser. Some browsers and pages do not allow it; then there is no button. */
-function createFullScreenButton(): RoundButton | null {
-  if (!document.fullscreenEnabled) return null
-  const button = new RoundButton('full-screen', () => {
-    const change = document.fullscreenElement
-      ? document.exitFullscreen()
-      : document.documentElement.requestFullscreen()
-    change.catch((error: unknown) => console.warn('Full screen is not possible', error))
-  })
-  const show = (): void => {
-    const on = document.fullscreenElement !== null
-    button.show(
-      on ? icons.leaveFullScreen : icons.enterFullScreen,
-      on ? texts.leaveFullScreen : texts.fullScreen,
-    )
-  }
-  document.addEventListener('fullscreenchange', show)
-  show()
-  return button
 }

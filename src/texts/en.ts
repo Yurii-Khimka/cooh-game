@@ -1,6 +1,11 @@
 import type { Lost } from '../rules/strangers'
 const capital = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1)
 
+const span = (hours: number): string => {
+  const [count, name] = hours < 24 ? [Math.floor(hours), 'hour'] : [Math.floor(hours / 24), 'day']
+  return `${count} ${name}${count > 1 ? 's' : ''}`
+}
+
 /** Every text the player can read. The game speaks English. */
 export const texts = {
   energy: 'Energy',
@@ -131,17 +136,7 @@ export const texts = {
   colourOf: (organelle: string) => `colour of the ${organelle.toLowerCase()}`,
   loves: (atom: string, acid: string) => `loves ${atom.toLowerCase()} and ${acid}`,
   lovesNote: 'Food of its colour gives twice as much energy',
-  organismCard: {
-    open: 'Name · new creature',
-    label: 'Your organism',
-    name: 'Name',
-    note: (family: string, kinds: string) => `${family} · ${kinds}`,
-    back: 'Back to the water',
-    newCreature: 'New creature',
-    question: 'Begin again from one atom?',
-    kept: 'This organism falls asleep. You find it among your creatures and can wake it up at any time.',
-    stay: 'Stay with it',
-  },
+  openJournal: 'Name · journal',
   families: {
     bean: 'Bean',
     flower: 'Flower',
@@ -187,10 +182,7 @@ export const texts = {
     ['Not every atom stays', 'If it lets go, half of the energy comes back'],
   ],
 
-  pause: 'Pause',
-  resume: 'Continue',
-  soundOn: 'Turn the sound on',
-  soundOff: 'Turn the sound off',
+  soundIs: { on: 'Sound on', off: 'Sound off' },
   music: {
     button: (name: string) => `Music: ${name}. Change it`,
     names: { space: 'Space', sea: 'Sea', garden: 'Quiet garden', off: 'No music' },
@@ -252,8 +244,9 @@ export const texts = {
       ['Space', 'pause'],
       ['M', 'music'],
       ['S', 'sound'],
-      ['D', 'diary'],
+      ['F', 'full screen'],
       ['Z', 'your creatures'],
+      ['D', 'journal'],
       ['H', 'help'],
     ],
     rules: [
@@ -279,43 +272,59 @@ export const texts = {
   },
   creatures: {
     name: 'Your creatures',
+    hasNews: 'Your creatures: something new',
     title: 'Your creatures',
-    inWater: 'in the water now',
+    all: 'All creatures',
+    inWater: 'playing now',
+    goOn: 'Play on',
+    newGame: 'New game',
+    newGameNote: 'begin from one atom',
+    rename: 'Name',
     energy: (energy: number) => `${energy} energy`,
-    sleep: 'Let it sleep, begin a new one',
     asleep:
-      'In anabiosis life almost stops. A sleeping cell or organism spends about 1% of its energy a day, and at a half it spends nothing more. It never dies.',
-    nobody:
-      'Nobody sleeps yet. A creature that you put aside waits here, and you can wake it up at any time.',
-    wake: 'Wake up',
-    wakeWho: (name: string) => `Wake up: ${name}`,
+      'In anabiosis life almost stops. It spends about 1% of its energy a day, and at a half nothing more. It never dies.',
+    wake: 'Wake up and play',
     organelles: (count: number) => `${count} organelles`,
-    since: (hours: number) => {
-      const [count, name] = hours < 24 ? [Math.floor(hours), 'hour'] : [Math.floor(hours / 24), 'day']
-      return count < 1 ? 'fell asleep just now' : `asleep for ${count} ${name}${count > 1 ? 's' : ''}`
-    },
+    since: (hours: number) => (hours < 1 ? 'fell asleep just now' : `asleep for ${span(hours)}`),
+    waited: (hours: number) => (hours < 1 ? 'waits since a moment ago' : `waits for ${span(hours)}`),
     still: 'life stands still',
+    sleeps: (name: string) => `${capital(name)} will fall asleep`,
+    waits: (name: string) => `${capital(name)} will wait here`,
+    sleepsNote:
+      'In anabiosis it spends about 1% of its energy a day and never dies. You can come back at any time.',
+    waitsNote: 'Nothing is lost. You can come back at any time.',
+    begin: 'Begin a new game',
+    play: (name: string) => `Play ${name}`,
+    stay: (name: string) => `Stay with ${name}`,
     fellAsleep: (name: string) => `${capital(name)} fell asleep`,
     fellAsleepNote: 'Look for it among your creatures',
     wokeUp: (name: string) => `${capital(name)} woke up`,
     spent: (energy: number) => `−${energy} energy in its sleep`,
     asBefore: 'Everything is as it was',
   },
-  diary: {
-    name: 'Diary',
-    hasNews: 'Diary: something new',
-    title: 'Diary',
-    count: (found: number) => `You have discovered ${found} ${found === 1 ? 'molecule' : 'molecules'}`,
-    empty: 'Every molecule you build for the first time gets a page here',
-    news: 'What happened',
+  journal: {
+    name: 'Journal',
+    empty: 'Nothing has happened yet. Everything is ahead',
+    molecules: (found: number) => `Discovered molecules · ${found}`,
+    day: (at: number, now: number) =>
+      new Date(at).toDateString() === new Date(now).toDateString()
+        ? 'today'
+        : new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
   },
   startAgain: {
+    whole: 'This organism falls asleep. You find it among your creatures and can wake it up at any time.',
     name: 'Start again',
     question: 'Start again from one atom?',
-    warning: 'Your molecule, energy and diary will be gone for good.',
+    warning: 'Your molecule, energy and journal will be gone for good.',
     keep: 'Keep playing',
   },
   welcomeBack: 'While you were away',
+  away: {
+    time: (hours: number) => `${span(hours)} in the water`,
+    before: 'You left it like this',
+    joined: (name: string) => `${name.toLowerCase()} joined`,
+    skip: 'Skip',
+  },
   grownAway: (energy: number) => `+${energy} energy`,
   ateAway: (material: string) => `+${material} amino acids for your copy`,
   joinedAway: (atoms: number, acids: number, now: string) => {
