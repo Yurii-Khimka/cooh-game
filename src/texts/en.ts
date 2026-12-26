@@ -48,7 +48,20 @@ export const texts = {
     ['The space grows up', 'Amino acids form around you, atom by atom'],
     ['The space grows up', 'Proteins form around you'],
     ['The space grows up', 'Organelles swim around you now'],
+    ['Another cell', 'It is big and slow, and it can take you in for a while'],
   ],
+
+  foodPlan: (material: string, price: number) => `+${material} for your copy · ${price} energy`,
+  foodPoor: (energy: number) => `needs ${energy} energy`,
+  ate: (material: string) => `+${material}`,
+  strength: (strength: number) => `strength ${strength}`,
+  refused: 'not let in',
+  copyReady: ['Everything for a copy', 'Your cell is almost ready to divide'],
+  stranger: 'Another cell',
+  caught: 'you are inside another cell',
+  released: 'The other cell let you go',
+  releasedNote: (energy: number, lost: 'acid' | 'material' | null) =>
+    `−${energy} energy${lost === 'acid' ? ' and one amino acid' : lost === 'material' ? ' and a little material' : ''}`,
 
   organelleBorn: (gives: string, acid: string) => `most ${acid} · ${gives}`,
 
@@ -74,6 +87,7 @@ export const texts = {
     molecule: ['Molecule', 'You are not alone any more'],
     aminoAcid: ['Amino acid', 'The first brick of life'],
     organelle: ['Organelle', 'Ten amino acids work as one'],
+    cell: ['Cell', 'Three organelles live in one body'],
   },
 
   spark: (energy: number) => `+${energy} spark`,
@@ -89,11 +103,18 @@ export const texts = {
     chloroplast: { name: 'Chloroplast', gives: '20% more from golden sparks' },
   },
   cellNote: (have: number, need: number) => `for a cell: ${have} of ${need} amino acids`,
-  cellReady: 'three organelles · next: cell',
+  cellReady: 'three organelles · a cell is being born',
+  copyNote: (have: string, need: number) => `for a copy: ${have} of ${need} amino acids`,
+  copyDone: 'next: division',
   cellSlots: (have: number, need: number, organelles: number) =>
     `Material for a cell: ${have} of ${need} amino acids, ${organelles} of 3 organelles`,
   /** The three ways to collect a cell. */
-  ways: { acid: 'amino acid +1', protein: 'protein +2 or more', organelle: 'organelle +10' },
+  ways: {
+    atom: 'atom +0.1',
+    acid: 'amino acid +1',
+    protein: 'protein +2 or more',
+    organelle: 'organelle +10',
+  },
   peptide: (length: number) => `Peptide × ${length}`,
   protein: 'Protein',
   nearest: (name: string, goal: string) => `${name} · nearest: ${goal}`,
@@ -137,13 +158,22 @@ export const texts = {
       gives: (organelle: string) => `If your chain has the most of it, it becomes a ${organelle}`,
       notYet: 'It pushes you away until you are an amino acid too',
       full: 'Your chain is complete',
-      done: 'Your three organelles are ready for a cell',
+      done: 'Your three organelles become a cell',
     },
     molecule: {
       power: (its: number, yours: number) => `Its energy ${its} · yours ${yours}`,
       meeting: 'You hold on to each other: energy comes, defence +1',
       absorb: 'If the bonds match, its atoms become yours',
       full: 'An amino acid takes only other amino acids',
+    },
+    food: {
+      full: 'You have everything for a copy',
+      how: 'Swim to it: the membrane lets in only a part',
+      own: 'Your cell knows it: a better chance',
+    },
+    stranger: {
+      note: 'Big and slow: you can swim away',
+      takes: 'It can take you in for a few seconds and keep a little energy',
     },
     visitor: {
       protein: 'The longer it is, the smaller the chance',
@@ -170,6 +200,8 @@ export const texts = {
       'If you do nothing, your creature still grows by itself, only slower.',
       'The space grows up with you: atoms join into molecules, and these into amino acids and proteins.',
       'A full chain folds into an organelle. Its most common amino acid decides what it gives.',
+      'Three organelles become a cell. What touches the membrane is let in or swims away: the bigger it is, the more rarely. The cell knows the amino acids of its own organelles better. It makes a copy of itself from all this.',
+      'Another cell can take you in for a while and keep a little energy. It never takes an organelle.',
       'Energy grows while you are away. After a night the creature slowly grows too.',
     ],
     back: 'Back to the water',
@@ -190,6 +222,7 @@ export const texts = {
   },
   welcomeBack: 'While you were away',
   grownAway: (energy: number) => `+${energy} energy`,
+  ateAway: (material: string) => `+${material} amino acids for your copy`,
   joinedAway: (atoms: number, acids: number, now: string) => {
     const count = (many: number, name: string): string =>
       many ? `${many} ${name}${many > 1 ? 's' : ''}` : ''

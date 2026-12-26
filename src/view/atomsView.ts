@@ -24,6 +24,7 @@ export class AtomsView extends Container {
         atom.fromX + (atom.x - atom.fromX) * between,
         atom.fromY + (atom.y - atom.fromY) * between,
       )
+      bubble.scale.set(atom.scale ?? 1)
     }
     for (const atom of atoms) {
       const from = this.shown.get(atom)

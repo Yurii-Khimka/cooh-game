@@ -15,6 +15,7 @@ The only place where open questions live. When the owner answers one:
 | Q-06 | **A sector with thousands of players.** How do we choose the 5–10 neighbours, and how do we show the rest? | Game Designer | v0.2 |
 | Q-07 | **What does carbon give?** The GDD says both "bigger energy store" and "defence". The prototype gives only the store. Recommendation: only the store. | Game Designer | molecule stage |
 | Q-12 | **The outline around the amino acid.** A softer, blurred outline instead of a clear frame? An experiment; the owner has not decided. | Game Designer | — |
+| Q-14 | **Many creatures.** The owner wants to keep a creature, begin a new one and come back to the old one. Proposal: a shelf; one creature lives at a time, the others sleep; the diary is one for all. Does a sleeping creature grow? How many places are there? | Game Designer | 1.25, 1.18 |
 
 ## Scope and technology
 | ID | Question | Who | Needed for |

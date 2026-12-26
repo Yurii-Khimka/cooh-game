@@ -1,13 +1,15 @@
 import { ACIDS, acidOf, type AcidName } from './acids'
 import { createAtom, WATER_LIFE, type Atom, type AtomKind, type Atoms } from './atoms'
-import { CHAIN, SPACE } from './balance'
+import { CHAIN, SPACE, STRANGER } from './balance'
 import { BONDING, letGo } from './bonding'
+import { randomLook } from './cell'
+import { createStranger, type Stranger } from './strangers'
 import { freeFit } from './calm'
 import { nearestGoal } from './goals'
 import { moleculeOf, reactionOf } from './molecules'
 import { drawCloser, type Body } from './motion'
 import { createOrganelle } from './organelles'
-import { isAminoAcid, type News, type Player } from './player'
+import { isHeld, isAminoAcid, type News, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 import { createVisitor, type Visitor } from './visitors'
@@ -17,14 +19,15 @@ import { createWaterMolecule, scatter, type WaterMolecule } from './waterMolecul
 /**
  * The space around the player lives by the same rules as the player: atoms become molecules, molecules grow into
  * amino acids, these make proteins, and a full protein folds into an organelle.
+ * Three organelles make a cell.
  * Source: discovering/03_MECHANICS.md → The space grows up.
  */
 export interface Space {
-  /** The highest thing that has formed: 0 atoms, 1 molecules, 2 amino acids, 3 proteins, 4 organelles. */
+  /** The highest thing that has formed: 0 atoms, 1 molecules, 2 amino acids, 3 proteins, 4 organelles, 5 cells. */
   level: number
 }
 
-export const TOP_LEVEL = 4
+export const TOP_LEVEL = 5
 
 export interface Inhabitants {
   player: Player
@@ -32,6 +35,7 @@ export interface Inhabitants {
   molecules: WaterMolecule[]
   acids: Acid[]
   visitors: Visitor[]
+  strangers: Stranger[]
   space: Space
 }
 
@@ -45,6 +49,7 @@ interface Grower extends Body {
 }
 
 export function levelOf(player: Player): number {
+  if (player.cell) return 5
   if (player.organelles.length > 0) return 4
   if (player.chain.length >= SPACE.proteinFrom) return 3
   if (isAminoAcid(player)) return 2
@@ -52,7 +57,7 @@ export function levelOf(player: Player): number {
 }
 
 export function stepSpace(all: Inhabitants, random: Random, news: News[]): void {
-  const { player, atoms, molecules, acids, visitors, space } = all
+  const { player, atoms, molecules, acids, visitors, strangers, space } = all
   const ahead = space.level - levelOf(player)
   atoms.most = SPACE.mostAtoms[space.level] ?? WATER_LIFE.most
   // A space that is behind the player hurries.
@@ -70,7 +75,8 @@ export function stepSpace(all: Inhabitants, random: Random, news: News[]): void 
   }
   for (const one of [...molecules]) {
     // Another molecule could take this one a moment ago.
-    if (player.hook?.partner === one || !molecules.includes(one) || !isReady(one, time)) continue
+    const isTaken = player.hook?.partner === one || isHeld(player, one)
+    if (isTaken || !molecules.includes(one) || !isReady(one, time)) continue
     const partner = nearestMolecule(one, all)
     if (partner && touches(one, partner)) {
       if (joinMolecules(one, partner, all)) tellGrowth(one, news)
@@ -85,7 +91,7 @@ export function stepSpace(all: Inhabitants, random: Random, news: News[]): void 
   }
   growValine(acids, player, time, random, news)
   for (const acid of [...acids]) {
-    const isFree = player.bonding?.partner !== acid && acids.includes(acid)
+    const isFree = !isHeld(player, acid) && acids.includes(acid)
     // Some amino acids always stay for the player.
     const hasRoom = countProteins(visitors) < SPACE.protein.most && acids.length >= SPACE.acid.keep + 1
     if (!isFree || !hasRoom || !may(3) || !isReady(acid, time)) continue
@@ -99,15 +105,31 @@ export function stepSpace(all: Inhabitants, random: Random, news: News[]): void 
     tellGrowth(protein, news)
   }
   for (const visitor of [...visitors]) {
-    if (visitor.brings.type !== 'protein' || player.bonding?.partner === visitor) continue
+    if (visitor.brings.type !== 'protein' || isHeld(player, visitor)) continue
     if (!isReady(visitor, time)) continue
     const { chain } = visitor.brings
     const isLast = chain.length >= CHAIN.length - 1
     const organelles = visitors.length - countProteins(visitors)
-    if (isLast && (!may(4) || organelles >= SPACE.organelle.most)) continue
+    const waiting = visitors.filter((one) => one.brings.type === 'organelle' && one.away > 0)
+    const isCell =
+      organelles >= SPACE.organelle.most &&
+      waiting.length === organelles &&
+      visitor.away > 0 &&
+      strangers.length < STRANGER.most &&
+      may(5)
+    if (isLast && (!may(4) || (organelles >= SPACE.organelle.most && !isCell))) continue
     const names = nextAcid(visitor, acids, player, random)
     if (!names) continue
     const longer = [...chain, ...names]
+    if (isLast && isCell) {
+      // The third organelle: outside the screen the three become a cell.
+      const three = waiting.flatMap(({ brings }) => (brings.type === 'organelle' ? [brings.organelle] : []))
+      three.push(createOrganelle(longer, random))
+      strangers.push(createStranger(randomLook(random), three, random))
+      for (const used of [visitor, ...waiting]) visitors.splice(visitors.indexOf(used), 1)
+      reach(5)
+      break
+    }
     const brings = isLast
       ? ({ type: 'organelle', organelle: createOrganelle(longer, random) } as const)
       : ({ type: 'protein', chain: longer } as const)
@@ -176,7 +198,11 @@ const nearestMolecule = (one: WaterMolecule, { molecules, player }: Inhabitants)
   const isNear = (other: WaterMolecule): boolean =>
     Math.hypot(other.x - one.x, other.y - one.y) < SPACE.moleculeReach
   const isFree = (other: WaterMolecule): boolean =>
-    other !== one && other.away <= 0 && other.rest <= 0 && player.hook?.partner !== other
+    other !== one &&
+    other.away <= 0 &&
+    other.rest <= 0 &&
+    player.hook?.partner !== other &&
+    !isHeld(player, other)
   return nearest(one, molecules, (other) => isFree(other) && isNear(other))
 }
 
@@ -209,7 +235,7 @@ function joinMolecules(one: WaterMolecule, other: WaterMolecule, { molecules, at
 /** Valine is alanine with two more carbons and four hydrogens (C₂H₄), so it grows from alanine. */
 function growValine(acids: Acid[], player: Player, time: number, random: Random, news: News[]): void {
   if (acids.some(({ name }) => name === 'valine')) return
-  const index = acids.findIndex((acid) => acid.name === 'alanine' && player.bonding?.partner !== acid)
+  const index = acids.findIndex((acid) => acid.name === 'alanine' && !isHeld(player, acid))
   const old = acids[index]
   if (!old || random() >= time / SPACE.valine) return
   const next = createAcid('valine', old.x, old.y)
@@ -259,7 +285,7 @@ function nextAcid(one: Grower, acids: Acid[], player: Player, random: Random): A
     return [ACIDS[Math.floor(random() * ACIDS.length)] ?? 'glycine']
   }
   if (acids.length <= SPACE.acid.keep) return null
-  const isFree = (acid: Acid): boolean => acid !== one && acid.away <= 0 && player.bonding?.partner !== acid
+  const isFree = (acid: Acid): boolean => acid !== one && acid.away <= 0 && !isHeld(player, acid)
   const acid = nearest(one, acids, isFree)
   if (!acid) return null
   if (!touches(one, acid)) {

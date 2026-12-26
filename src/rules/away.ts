@@ -1,5 +1,6 @@
 import { ACIDS, type AcidName } from './acids'
 import { WATER_LIFE, type AtomKind } from './atoms'
+import { feedAlone } from './cell'
 import { BALANCE, JOINING } from './balance'
 import { fitsCalmly } from './calm'
 import { chanceOf, priceOf } from './energy'
@@ -14,6 +15,8 @@ export interface AwayStory {
   /** Atoms that came, in order. */
   atoms: AtomKind[]
   acids: AcidName[]
+  /** New material of a cell, in atoms. */
+  material: number
   from: Molecule
 }
 
@@ -26,7 +29,7 @@ const KINDS = Object.keys(BALANCE.atomPrice) as AtomKind[]
  */
 export function liveAway(player: Player, awayMs: number, random: Random): AwayStory {
   const { share, most, least, pace } = BALANCE.away
-  const story: AwayStory = { energy: 0, atoms: [], acids: [], from: player.molecule }
+  const story: AwayStory = { energy: 0, atoms: [], acids: [], material: 0, from: player.molecule }
   const seconds = awayMs / 1000
   if (!(seconds >= least)) return story
   story.energy = addEnergy(player, incomeFor(player) * share * Math.min(most, seconds))
@@ -37,6 +40,11 @@ export function liveAway(player: Player, awayMs: number, random: Random): AwaySt
 /** `time`: seconds of play that this absence is worth. */
 function growAlone(player: Player, time: number, story: AwayStory, random: Random): void {
   const { sparks, findAtom, findAcid } = BALANCE.away
+  if (player.cell) {
+    // A cell eats what its income can pay, as slowly as on the calm way.
+    story.material = feedAlone(player, Math.max(0, time) * incomeFor(player))
+    return
+  }
   let left = time
   while (left > 0) {
     const isAcid = isAminoAcid(player)

@@ -24,6 +24,8 @@ export interface Body {
   vx: number
   vy: number
   radius: number
+  /** Drawn smaller while a cell takes it in. */
+  scale?: number
 }
 
 /** Where the player leads the entity, or null when the player lets it drift. */

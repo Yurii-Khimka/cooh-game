@@ -29,7 +29,7 @@ export class ChainView extends Container {
 
   /** `partner` is the place of the amino acid of a try, on the screen. */
   update(
-    { chain, organelles, folding }: Player,
+    { chain, organelles, folding, birth }: Player,
     time: number,
     seconds: number,
     { x, y }: Point,
@@ -45,6 +45,8 @@ export class ChainView extends Container {
     if (chain.join() !== this.shown) this.rebuild(chain, this.lastPartner)
     this.lastPartner = last ?? this.lastPartner
     this.position.set(x, y)
+    // An unfinished chain melts into the new cell.
+    this.alpha = birth ? Math.max(0, 1 - birth.time / 3) : 1
     // A full chain pulls itself together and melts into the organelle.
     const folded = folding ? Math.min(1, folding.time / ORGANELLE.foldSeconds) : 0
     const tight = 1 - 0.85 * folded * folded

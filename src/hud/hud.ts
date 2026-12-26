@@ -1,9 +1,11 @@
 import type { AcidName } from '../rules/acids'
-import { CHAIN, ORGANELLE } from '../rules/balance'
+import { CELL, CHAIN, ORGANELLE } from '../rules/balance'
+import { COPY_NEEDS, strengthOf, type Cell } from '../rules/cell'
 import { nearestGoal } from '../rules/goals'
 import type { Stage } from '../rules/molecules'
 import { incomeFor, isAminoAcid, playerStage, storeFor, type Player } from '../rules/player'
 import { texts } from '../texts/en'
+import { colourOfCell } from '../view/cellPicture'
 import { theme } from '../view/theme'
 import { element, setText } from './dom'
 import { icons } from './icons'
@@ -13,7 +15,7 @@ import { RoundButton } from './roundButton'
 const HINT_TIME = 40
 
 /** The stages that exist so far, in the order of the ladder. */
-const STAGES: readonly Stage[] = ['atom', 'molecule', 'aminoAcid', 'organelle']
+const STAGES: readonly Stage[] = ['atom', 'molecule', 'aminoAcid', 'organelle', 'cell']
 
 interface Actions {
   onPause: () => void
@@ -111,13 +113,14 @@ export class Hud {
     }
     this.hint.classList.toggle('gone', time > HINT_TIME)
 
-    const now = `${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence} ${spaceLevel}`
+    const now = `${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence} ${spaceLevel} ${player.cell?.copy ?? -1}`
     if (now === this.shownPlayer) return
     this.shownPlayer = now
     const income = texts.income(incomeFor(player))
     setText(this.income, player.defence > 0 ? `${income} · ${texts.defence(player.defence)}` : income)
     this.showStage(STAGES.indexOf(playerStage(player)))
-    if (isAminoAcid(player)) this.showCell(player, spaceLevel)
+    if (player.cell) this.showCopy(player, player.cell, spaceLevel)
+    else if (isAminoAcid(player)) this.showCell(player, spaceLevel)
     else this.showGoal(player)
   }
 
@@ -157,9 +160,33 @@ export class Hud {
     // An organelle joins only another organelle.
     const isOpen = [true, spaceLevel >= 3, spaceLevel >= 4 && organelles.length > 0]
     const { acid, protein, organelle } = texts.ways
-    this.ways.replaceChildren(
-      ...[acid, protein, organelle].map((words, i) => element('span', isOpen[i] ? 'open' : '', words)),
+    this.showWays([acid, protein, organelle], isOpen)
+  }
+
+  /** The scale of the copy: how much of the second cell is ready. */
+  private showCopy({ organelles }: Player, { look, copy }: Cell, spaceLevel: number): void {
+    const isReady = copy >= COPY_NEEDS
+    const [have, need] = [asAcids(copy), COPY_NEEDS / CELL.atomsPerAcid]
+    setText(this.goalName, `${texts.stages[4]} · ${texts.strength(strengthOf(organelles))}`)
+    setText(this.goalNote, isReady ? texts.copyDone : texts.copyNote(have, need))
+    this.slots.setAttribute('role', 'img')
+    this.slots.setAttribute('aria-label', texts.copyNote(have, need))
+    const third = COPY_NEEDS / ORGANELLE.most
+    this.slots.replaceChildren(
+      ...Array.from({ length: ORGANELLE.most }, (_, i) => {
+        const capsule = element('span', 'capsule part')
+        capsule.style.setProperty('--colour', colourOfCell(look))
+        capsule.style.setProperty('--part', `${Math.min(1, Math.max(0, copy / third - i)) * 100}%`)
+        return capsule
+      }),
     )
+    this.ways.hidden = isReady
+    const { atom, acid, protein, organelle } = texts.ways
+    this.showWays([atom, acid, protein, organelle], [true, true, spaceLevel >= 3, spaceLevel >= 4])
+  }
+
+  private showWays(ways: readonly string[], isOpen: readonly boolean[]): void {
+    this.ways.replaceChildren(...ways.map((words, i) => element('span', isOpen[i] ? 'open' : '', words)))
   }
 
   private showGoal({ molecule }: Player): void {
@@ -185,6 +212,9 @@ export class Hud {
     )
   }
 }
+
+/** Material is counted in atoms; the player sees amino acids. */
+export const asAcids = (atoms: number): string => `${Number((atoms / CELL.atomsPerAcid).toFixed(1))}`
 
 /** The organelle that grows now: a place for each of its ten amino acids. */
 function chainCapsule(chain: readonly AcidName[]): HTMLElement {

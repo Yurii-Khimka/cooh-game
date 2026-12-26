@@ -40,11 +40,11 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [x] **1.23 New interface, notifications and full screen** (Developer) — build 1.5 and 1.7 in this style at once. Built with 1.5: the drop, stages, goal, whispers, pause, full screen. Built with 1.6: bubbles and moments. The help button came with 1.7. The sound button came with 1.12. The diary came last.
 - [x] **1.15 Organelle** (Developer) — ten looks, random.
 - [x] **1.26 The space grows up** (Developer) — molecules, amino acids, proteins and organelles form step by step; three ways to a cell and the scale (D-41). Merged 2026-12-26.
-- [ ] **1.16 Cell** (Developer) — membrane, ten looks, random; absorbing; foreign cells in the space (D-42).
+- [x] **1.16 Cell** (Developer) — membrane, ten looks, random; absorbing; foreign cells in the space (D-42, D-44, D-45). Merged 2026-12-26.
 - [ ] **1.27 Division** (Developer) — 1 → 2 → 4 (D-42).
 - [~] **1.17 Cell fights with NPCs** — cancelled 2026-12-25 (D-20)
 - [ ] **1.24 Organism generator** (Developer) — seed, ten families, parameters.
-- [ ] **1.25 Collection** (Developer)
+- [ ] **1.25 Collection** (Developer) — the owner also wants to keep an unfinished creature, begin a new one and come back to the old one. *Q-14.*
 
 ### D. Release
 - [ ] **1.18 Sign-up and saving in the account** (Developer) — needs a server; the Planner chooses it (candidate: Supabase). Holds the collection and the hidden home sectors.

@@ -1,4 +1,6 @@
 import { isAcidName, type AcidName } from './acids'
+import { readCell, type Cell } from './cell'
+import { createStranger, readStrangers, type Stranger } from './strangers'
 import { CHAIN, ORGANELLE, SPACE, VISITORS } from './balance'
 import { MOLECULE_TABLE } from './moleculeTable'
 import { readOrganelles, type Organelle } from './organelles'
@@ -32,9 +34,14 @@ export interface Save {
   molecules: string[]
   visitors: Brings[]
   spaceLevel: number
+  cell: Cell | null
+  strangers: Pick<Stranger, 'look' | 'organelles'>[]
 }
 
-export function saveOf({ time, player, acids, molecules, visitors, space }: World, now: number): Save {
+export function saveOf(
+  { time, player, acids, molecules, visitors, strangers, space }: World,
+  now: number,
+): Save {
   const { attempt, bonding, latched, chain, organelles, energy, molecule, hasTried, defence, discovered } =
     player
   const visits = latched.reduce((sum, { calmTry }) => sum + (calmTry?.spent ?? 0), 0)
@@ -55,6 +62,8 @@ export function saveOf({ time, player, acids, molecules, visitors, space }: Worl
     molecules: molecules.map(({ molecule: { formula } }) => formula),
     visitors: visitors.map(({ brings }) => brings),
     spaceLevel: space.level,
+    cell: player.cell && { ...player.cell },
+    strangers: strangers.map(({ look, organelles: inside }) => ({ look, organelles: inside })),
   }
 }
 
@@ -76,6 +85,8 @@ export function readSave(data: unknown): Save | null {
     molecules,
     visitors,
     spaceLevel,
+    cell,
+    strangers,
   } = data as Record<string, unknown>
   const isAmount = (value: unknown): value is number =>
     typeof value === 'number' && Number.isFinite(value) && value >= 0
@@ -103,6 +114,8 @@ export function readSave(data: unknown): Save | null {
     molecules: Array.isArray(molecules) ? molecules.filter(isFormula).slice(0, SPACE.molecule.most) : [],
     visitors: readVisitors(visitors),
     spaceLevel: isAmount(spaceLevel) ? Math.min(TOP_LEVEL, Math.floor(spaceLevel)) : 0,
+    cell: finished.length === ORGANELLE.most ? readCell(cell) : null,
+    strangers: readStrangers(strangers),
   }
 }
 
@@ -119,6 +132,10 @@ export function restore(world: World, save: Save, random: Random): void {
     if (save.organelles.length > 0) player.chain = []
     player.organelles = [...save.organelles]
     for (const name of save.chain) extendChain(player, name)
+    if (save.cell) {
+      player.cell = { ...save.cell }
+      player.chain = []
+    }
     fit(player)
   }
   world.acids = save.acids.map((name) => distantAcid(name, random))
@@ -127,6 +144,7 @@ export function restore(world: World, save: Save, random: Random): void {
   player.defence = save.defence
   player.discovered = new Set(save.discovered)
   world.time = save.time
+  world.strangers = save.strangers.map(({ look, organelles }) => createStranger(look, organelles, random))
   world.space = { level: Math.max(save.spaceLevel, save.acids.length > 0 ? 2 : 0) }
   // Everything waits outside the screen and swims in little by little.
   world.molecules = save.molecules.map((formula) => {

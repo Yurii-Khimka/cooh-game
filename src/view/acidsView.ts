@@ -15,6 +15,7 @@ export class AcidsView extends Container {
         acid.fromX + (acid.x - acid.fromX) * between,
         acid.fromY + (acid.y - acid.fromY) * between,
       )
+      picture.scale.set(acid.scale ?? 1)
       picture.turn(time * 0.2)
     }
     if (this.shown.size > acids.length) this.removeGone(acids)

@@ -41,10 +41,10 @@ The space around the player lives by **the same rules and at about the same pace
 2. **Molecule + atom.** Every 6–14 minutes a molecule takes one more atom. Only real molecules: the same table as for the player.
 3. **Molecule + molecule.** When two of them are near, one takes only the atoms it needs for the nearest amino acid and has a place for. The rest fly to all sides.
 4. **Molecule → amino acid.** Only when the right atoms are together, one by one. Valine is too big for the table, so it grows from alanine.
-5. **Amino acids → protein → organelle.** Every 15–40 minutes a chain takes one more amino acid. With the tenth it folds into an organelle.
+5. **Amino acids → protein → organelle → cell.** Every 15–40 minutes a chain takes one more amino acid. With the tenth it folds into an organelle. The third organelle makes a cell: *Other cells*.
 6. A touch holds in half of the cases. Outside the screen everything goes on in the same way, unseen.
 
-**The level of the space.** The space is never more than one level ahead of the player, and when it is behind it grows twice as fast. Levels: atoms, molecules, amino acids, proteins (the player has 5 amino acids), organelles. Later: cells and organisms.
+**The level of the space.** The space is never more than one level ahead of the player, and when it is behind it grows twice as fast. Levels: atoms, molecules, amino acids, proteins (the player has 5 amino acids), organelles, cells. Later: organisms.
 
 **Simple things never vanish.** Atoms only become a little fewer, and two amino acids always stay for the player. The goal is a space with as many different things as possible.
 
@@ -110,6 +110,30 @@ To absorb a molecule is very hard: its atoms must match by their bonds.
 
 Amino acids in the prototype: glycine, alanine, serine, valine.
 
+## The cell
+Three organelles pull together by themselves, and a membrane grows around them (7 seconds). The look is one of ten, random. Amino acids of an unfinished chain are not lost: they become the first material.
+
+**A cell tries everything around it to make a copy of itself:** atoms, molecules, amino acids, proteins and organelles. Like a living membrane, it lets in only a part.
+1. Everything that touches the membrane holds on to it for 1–2 seconds. Up to five things can hold on at once.
+2. Then it dives to the middle and melts, or it swims away.
+3. **The bigger it is, the smaller the chance, and the bigger the gain.** From an atom (20%) to a whole organelle (3%).
+4. A try is cheap and is not paid back: a full store is enough for hundreds of atoms.
+5. **The cell knows its own.** An amino acid that its organelles are mostly made of has a chance ½ bigger. A protein or an organelle gets this for the part that the cell knows.
+6. The material is counted in amino acids; ten atoms are one amino acid. A copy needs as much as three organelles: 30.
+
+Without the player the chances are the same, but there is a rest of 200–400 seconds after each try. While the game is closed the cell takes in at most 10 amino acids for each absence.
+
+When everything for a copy is there, the cell is ready to divide (1.27).
+
+## Other cells
+When the space has three organelles, they become a cell too. There is at most one, and it comes and goes.
+
+- It is big and slow. When it notices the player it turns slowly; a player who steers is always faster.
+- A touch ends inside in half of the cases. It holds the player for 3.5–6 seconds, then lets go.
+- It keeps a part of the energy. **Defence makes this part smaller.** One time in four it also keeps the last amino acid of the chain, or a little material.
+- **It never takes a finished organelle, and it never ends the game.**
+- A cell that joins the player's cells or eats one of them comes with division (1.27), when the player has at least two.
+
 ## Pause
 The world stops. Pointing at anything shows its price, the chance and what it gives.
 
@@ -130,7 +154,7 @@ The whole game stands on one set of parameters. A stage never brings a new syste
 | Defence | Molecule | smaller losses in a fight and when absorbed | C, experience of being absorbed |
 | Mutability | Molecule | how often mutations and surprises happen | N |
 | Regeneration | Organelle | how much energy you make yourself | special organelles |
-| Strength | Cell | attack in a fight | the build of the cell |
+| Strength | Cell | attack in a fight | how different the three organelles are: 10 for each kind |
 | Evasion | Organism | chance to avoid a hit | body shape |
 
 ### What atoms do at the first stage

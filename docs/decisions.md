@@ -199,6 +199,17 @@ The look of the organelle, cell and organism; the interface and notifications; t
 
 ---
 
+### D-44 · Rules of the cell — `CONFIRMED` 2026-12-26
+**Owner:** «Так, роби клітину» (after five rules: birth, feeding, other cells, joining or losing cells only with division, Strength).
+**Means:** Strength is 10 for each different kind of organelle. It is only kept for now; fights come later. The numbers come from a simulation and wait for the owner's play test.
+**Details:** `discovering/03_MECHANICS.md` → *The cell*, *Other cells*
+
+### D-45 · The membrane lets in only a part — `CONFIRMED` 2026-12-26
+**Owner:** «клітина не може все жерти» · «своє приймається краще. Це мені дуже подобається»
+**Means:** everything that touches the cell holds on to the membrane, then dives in or swims away. The bigger it is, the smaller the chance. What the cell knows from its own organelles has a better chance. Tries are cheap.
+**Replaces:** the first version of 1.16, where the chosen food always got in.
+**Details:** `discovering/03_MECHANICS.md` → *The cell*
+
 ## Dropped
 
 ### X-01 · Viruses and immunity — dropped 2026-12-25 (start brief)

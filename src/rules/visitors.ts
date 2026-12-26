@@ -6,7 +6,7 @@ import { chainShape } from './chain'
 import { chanceOf } from './energy'
 import { drawCloser, isOutside, swimIn, type Body, type Lead, type Size } from './motion'
 import { ORGANELLE_RADIUS, readOrganelles, type Organelle } from './organelles'
-import { distanceTo, type News, type Player } from './player'
+import { distanceTo, isBusy, isHeld, type News, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 import { forecastAcid } from './waterAcids'
@@ -73,7 +73,7 @@ export function stepVisitors(
   news: News[],
 ): void {
   for (const visitor of [...visitors]) {
-    if (player.bonding?.partner === visitor) continue
+    if (isHeld(player, visitor)) continue
     if (visitor.away > 0) {
       visitor.away -= STEP
       if (visitor.away <= 0) swimIn(visitor, size, VISITORS.speed, random)
@@ -109,7 +109,7 @@ function meet(
   news: News[],
 ): void {
   // One thing at a time: the answer of a try comes first.
-  if (player.attempt || player.bonding || player.hook) return
+  if (isBusy(player) || player.cell) return
   if (typeof plan === 'object' && startBonding(player, visitor, plan, led, random)) return
   if (led) news.push({ type: 'visitorPassed', visitor, plan })
   const angle = Math.atan2(visitor.y - player.y, visitor.x - player.x)

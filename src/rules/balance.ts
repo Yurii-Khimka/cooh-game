@@ -106,7 +106,7 @@ export const SPACE = {
   /** A chain of this length counts as a protein. */
   proteinFrom: 5,
   /** The most atoms on the screen at each level: simple things become fewer, but never go away. */
-  mostAtoms: [6, 6, 6, 5, 5],
+  mostAtoms: [6, 6, 6, 5, 5, 5],
   /** A space that is behind the player grows this many times faster. */
   hurry: 2,
   /** This share of the pairs of atoms stays together. */
@@ -133,4 +133,58 @@ export const VISITORS = {
   protein: { share: 1.2, mostShare: 0.6, away: { from: 180, to: 480 } },
   /** Rare, and rarely fits. */
   organelle: { share: 0.1, away: { from: 600, to: 1500 }, leaves: 0.1 },
+} as const
+
+/** The cell. Source: 06_ENERGY_MATH.md → The cell. */
+export const CELL = {
+  radius: 140,
+  /** From three organelles to a cell, in seconds. */
+  birthSeconds: 7,
+  /** Energy per second, on top of the organelles. */
+  income: 1,
+  strengthPerKind: 10,
+  /** One amino acid is worth so many atoms of material. */
+  atomsPerAcid: 10,
+  /** The membrane lets in only a part of what touches it: the bigger, the more rarely. A try is cheap and is not paid back. */
+  tries: {
+    atom: { chance: 0.2, price: 200 },
+    molecule: { chance: 0.15, price: 600 },
+    acid: { chance: 0.1, price: 1000 },
+    protein: { chance: 0.05, price: 2400 },
+    organelle: { chance: 0.03, price: 2500 },
+  },
+  /** An amino acid that the cell knows from its own organelles is let in more often. */
+  own: 0.5,
+  store: 45600,
+  /** Things hold on to the membrane for so many seconds; no more of them at once. */
+  clings: { from: 1, to: 2, most: 5 },
+  swallowSeconds: 1.8,
+  /** Without the player the chance is the same, but there is a rest after each try. */
+  calmRest: { from: 200, to: 400 },
+  /** While the game is closed: energy for one atom of material, and the most amino acids in one absence. */
+  awayPrice: 2500,
+  awayMost: 10,
+} as const
+
+/** Other cells in the space. Source: 06_ENERGY_MATH.md → Other cells. */
+export const STRANGER = {
+  most: 1,
+  radius: 170,
+  speed: { from: 14, to: 22 },
+  /** It notices the player from this distance, turns slowly and is slower than a player who steers. */
+  sees: 330,
+  pull: 6,
+  topSpeed: 30,
+  /** Seconds outside the screen; one time in some it leaves for good. */
+  away: { from: 420, to: 1080 },
+  leaves: 0.15,
+  swallows: 0.5,
+  holds: { from: 3.5, to: 6 },
+  /** Seconds in which it does not touch the player again. */
+  rest: 90,
+  partingSpeed: 100,
+  /** The most it takes: a share of the energy, but not more than so many seconds of income. */
+  takes: { share: 0.2, mostSeconds: 300, halfDefence: 40, material: 5 },
+  /** How often it also takes an amino acid of the chain or some material. */
+  takesPart: 0.25,
 } as const

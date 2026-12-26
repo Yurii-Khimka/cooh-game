@@ -9,6 +9,8 @@ import { isAminoAcid, type Player } from '../rules/player'
 import { enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
 import { canAbsorb, powerOf, type WaterMolecule } from '../rules/waterMolecules'
 import { forecastVisitor, takenFrom, type Visitor } from '../rules/visitors'
+import { asAcids } from './hud'
+import { forecastFood, type Food } from '../rules/cell'
 import { texts } from '../texts/en'
 import { theme } from '../view/theme'
 import { element, setText } from './dom'
@@ -48,6 +50,29 @@ export class PointCard {
 
   hide(): void {
     if (!this.node.hidden) this.node.hidden = true
+  }
+
+  /** Everything in the space is food for a cell. */
+  showFood(food: Food, name: string, player: Player, cursor: Point, screen: Size): void {
+    const plan = forecastFood(player, food)
+    setText(this.name, name)
+    this.name.style.color = theme.joy.gold
+    setText(this.gives, plan ? texts.foodPlan(asAcids(plan.material), plan.price) : texts.card.food.full)
+    setText(this.result, plan?.isOwn ? texts.card.food.own : '')
+    setText(this.chance, plan ? texts.chance(plan.chance) : '')
+    setText(this.note, !plan ? '' : plan.isEnough ? texts.card.food.how : texts.foodPoor(plan.price))
+    this.place(cursor, screen)
+  }
+
+  showStranger(cursor: Point, screen: Size): void {
+    const { note, takes } = texts.card.stranger
+    setText(this.name, texts.stranger)
+    this.name.style.color = theme.meeting.colour
+    setText(this.gives, takes)
+    setText(this.result, '')
+    setText(this.chance, '')
+    setText(this.note, note)
+    this.place(cursor, screen)
   }
 
   showAcid({ name }: Acid, player: Player, cursor: Point, screen: Size): void {

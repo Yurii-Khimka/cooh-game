@@ -2,6 +2,7 @@ import { createAtom, createAtoms, stepAtoms, type AtomKind, type Atoms } from '.
 import { BALANCE, CALM, MEETING } from './balance'
 import { stepBonding } from './bonding'
 import { moodOf } from './calm'
+import { stepCellBirth, stepFeeding } from './cell'
 import { stepFolding } from './folding'
 import { stepJoining } from './joining'
 import { moleculeOf, reactionOf } from './molecules'
@@ -10,6 +11,7 @@ import { addEnergy, incomeFor, SINGLE_ATOM_RADIUS, sparkFor, type News, type Pla
 import type { Random } from './random'
 import { createSparks, stepSparks, type Sparks } from './sparks'
 import { STEP } from './time'
+import { stepStrangers, type Stranger } from './strangers'
 import { stepVisitors, type Visitor } from './visitors'
 import { stepAcids, type Acid } from './waterAcids'
 import { stepSpace, type Space } from './space'
@@ -34,6 +36,7 @@ export interface World {
   acids: Acid[]
   molecules: WaterMolecule[]
   visitors: Visitor[]
+  strangers: Stranger[]
   space: Space
   sparks: Sparks
   /** Income that is not shown to the player yet. */
@@ -53,6 +56,10 @@ export function createWorld(size: Size, random: Random): World {
     calmRest: 0,
     meetRest: MEETING.rest.first,
     bonding: null,
+    birth: null,
+    cell: null,
+    clinging: [],
+    caught: null,
     hook: null,
     defence: 0,
     energy: BALANCE.energyAtStart,
@@ -76,6 +83,7 @@ export function createWorld(size: Size, random: Random): World {
     acids: [],
     molecules: [],
     visitors: [],
+    strangers: [],
     space: { level: 0 },
     sparks: createSparks(),
     quietIncome: 0,
@@ -86,7 +94,7 @@ export function createWorld(size: Size, random: Random): World {
 
 export function stepWorld(world: World, lead: Lead, random: Random): void {
   world.time += STEP
-  const { player, atoms, acids, molecules, visitors, sparks, size, news } = world
+  const { player, atoms, acids, molecules, visitors, strangers, sparks, size, news } = world
   player.meetRest = Math.max(0, player.meetRest - STEP)
   // While the player steers, the calm way is closed.
   player.calmRest = Math.max(lead ? CALM.afterSteering : 0, player.calmRest - STEP)
@@ -95,9 +103,12 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   for (const acid of acids) remember(acid)
   for (const molecule of molecules) remember(molecule)
   for (const visitor of visitors) remember(visitor)
+  for (const stranger of strangers) remember(stranger)
   for (const spark of sparks.list) remember(spark)
 
-  stepPlayer(player, lead, size, random)
+  // Inside another cell nobody can steer.
+  if (!player.caught) stepPlayer(player, lead, size, random)
+  stepStrangers(strangers, player, size, random, news)
   for (const { x, y, kinds } of stepAtoms(atoms, player, moodOf(player, lead), size, random)) {
     news.push({ type: 'pair', x, y, kinds })
   }
@@ -108,6 +119,8 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   stepVisitors(visitors, player, lead, size, random, news)
   stepBonding(player, world, random, news)
   stepFolding(player, random, news)
+  stepCellBirth(player, random, news)
+  stepFeeding(world, lead, random)
   stepMolecules(molecules, player, atoms, size, random, news)
   // The player may have grown right at the edge.
   keepInside(player, size)

@@ -1,0 +1,263 @@
+import { ACIDS, type AcidName } from './acids'
+import type { Atom } from './atoms'
+import { CELL, CHAIN, ORGANELLE } from './balance'
+import { BONDING, letGo } from './bonding'
+import { isCalmReady, restCalmly } from './calm'
+import { cellEdge } from './cellShape'
+import { drawCloser, type Lead } from './motion'
+import { ORGANELLE_OF, type Organelle } from './organelles'
+import { distanceTo, fit, isBusy, isHeld, type News, type Player } from './player'
+import { between, type Random } from './random'
+import { STEP } from './time'
+import type { Visitor } from './visitors'
+import type { Acid } from './waterAcids'
+import type { WaterMolecule } from './waterMolecules'
+import type { World } from './world'
+
+/**
+ * The cell: three organelles in one membrane. It takes in everything around it to make a copy of itself.
+ * Source: discovering/03_MECHANICS.md → The cell.
+ */
+export interface Cell {
+  /** From 0 to 9. A look changes no numbers. */
+  look: number
+  /** Material for the copy, in atoms: an amino acid counts as ten. */
+  copy: number
+}
+
+/** Something at the membrane: it waits for the answer, or it is already let in. */
+export interface Cling {
+  food: Food
+  angle: number
+  timeLeft: number
+  chance: number
+  /** Null until it is let in; then how far from the middle it began to dive. */
+  from: number | null
+}
+
+export const CELL_LOOKS = 10
+/** So much material makes a copy, in atoms: three organelles of ten amino acids. */
+export const COPY_NEEDS = ORGANELLE.most * CHAIN.length * CELL.atomsPerAcid
+
+/** Everything a cell can take in. */
+export type Food = Atom | WaterMolecule | Acid | Visitor
+
+export const randomLook = (random: Random): number => Math.floor(random() * CELL_LOOKS)
+
+/** The more different the organelles, the stronger the cell. */
+export const strengthOf = (organelles: readonly Organelle[]): number =>
+  CELL.strengthPerKind * new Set(organelles.map(({ kind }) => kind)).size
+
+/** Three organelles pull together and a membrane grows around them. */
+export function stepCellBirth(player: Player, random: Random, news: News[]): void {
+  if (player.cell || player.organelles.length < ORGANELLE.most) return
+  if (!player.birth) {
+    if (isBusy(player)) return
+    player.birth = { look: randomLook(random), time: 0 }
+  }
+  player.birth.time += STEP
+  if (player.birth.time < CELL.birthSeconds) return
+  // Amino acids of a chain that was not finished are not lost: they are the first material.
+  const copy = Math.min(COPY_NEEDS, player.chain.length * CELL.atomsPerAcid)
+  player.cell = { look: player.birth.look, copy }
+  player.birth = null
+  player.chain = []
+  fit(player)
+  news.push({ type: 'cellBorn' })
+}
+
+export function typeOf(food: Food): keyof typeof CELL.tries {
+  if ('molecule' in food) return 'molecule'
+  if ('name' in food) return 'acid'
+  return 'kind' in food ? 'atom' : food.brings.type
+}
+
+/** How much material it gives, in atoms. */
+export function materialOf(food: Food): number {
+  if ('molecule' in food) return food.molecule.atoms.length
+  if ('name' in food) return CELL.atomsPerAcid
+  if ('kind' in food) return 1
+  const { brings } = food
+  return CELL.atomsPerAcid * (brings.type === 'protein' ? brings.chain.length : CHAIN.length)
+}
+
+/** The amino acids that the cell knows: its organelles are made mostly of them. */
+export const ownAcids = ({ organelles }: Player): AcidName[] =>
+  ACIDS.filter((name) => organelles.some(({ kind }) => kind === ORGANELLE_OF[name]))
+
+/** Which part of the food the cell knows, from 0 to 1. */
+export function knownShare(player: Player, food: Food): number {
+  const names =
+    'name' in food
+      ? [food.name]
+      : !('brings' in food)
+        ? []
+        : food.brings.type === 'protein'
+          ? food.brings.chain
+          : food.brings.organelle.chain
+  if (names.length === 0) return 0
+  const own = ownAcids(player)
+  return names.filter((name) => own.includes(name)).length / names.length
+}
+
+export interface FoodPlan {
+  material: number
+  chance: number
+  price: number
+  isEnough: boolean
+  /** The cell knows at least a half of it. */
+  isOwn: boolean
+}
+
+/** What a try costs and gives. Null when the copy needs nothing more. */
+export function forecastFood(player: Player, food: Food): FoodPlan | null {
+  if (!player.cell || player.cell.copy >= COPY_NEEDS) return null
+  const { chance, price } = CELL.tries[typeOf(food)]
+  const known = knownShare(player, food)
+  return {
+    material: materialOf(food),
+    chance: chance * (1 + CELL.own * known),
+    price,
+    isEnough: player.energy >= price,
+    isOwn: known >= 0.5,
+  }
+}
+
+/** Everything that touches the membrane holds on to it. Some of it is let in. */
+export function stepFeeding(world: World, lead: Lead, random: Random): void {
+  const { player, news } = world
+  if (!player.cell) return
+  for (const cling of [...player.clinging]) stepCling(world, cling, random)
+  if (isBusy(player)) return
+  const led = lead !== null
+  const foods = foodOf(world).filter((food) => food.rest <= 0 && !isHeld(player, food))
+  const drawn = led ? [] : best(foods)
+  for (const food of foods) {
+    const plan = forecastFood(player, food)
+    const isReady = plan !== null && plan.isEnough && (led || isCalmReady(player, plan.price))
+    if (distanceTo(player, food) >= food.radius) {
+      if (isReady && drawn.includes(food)) drawCloser(food, player)
+      continue
+    }
+    const angle = Math.atan2(food.y - player.y, food.x - player.x)
+    if (!plan || !isReady || !hasRoom(player, food, angle)) {
+      if (led && plan && !plan.isEnough) {
+        news.push({ type: 'foodTooDear', x: food.x, y: food.y, energy: plan.price })
+      }
+      letGo(food, angle, BONDING.bounce.speed, BONDING.bounce.rest)
+      continue
+    }
+    player.energy -= plan.price
+    if (!led) restCalmly(player, random, CELL.calmRest)
+    if ('tied' in food) food.tied = true
+    food.vx = food.vy = 0
+    player.clinging.push({
+      food,
+      angle,
+      timeLeft: between(CELL.clings, random),
+      chance: plan.chance,
+      from: null,
+    })
+  }
+}
+
+/** Two things never sit on the same place of the membrane. */
+function hasRoom({ clinging, radius }: Player, food: Food, angle: number): boolean {
+  return (
+    clinging.length < CELL.clings.most &&
+    clinging.every((other) => {
+      const apart = 2 * radius * Math.abs(Math.sin((other.angle - angle) / 2))
+      return other.from !== null || apart > (food.radius + other.food.radius) * 0.8
+    })
+  )
+}
+
+/** Without the player the cell looks for amino acids and proteins, then for simpler things. */
+function best(foods: Food[]): Food[] {
+  const big = foods.filter((food) => ['acid', 'protein'].includes(typeOf(food)))
+  if (big.length > 0) return big
+  const molecules = foods.filter((food) => typeOf(food) === 'molecule')
+  return molecules.length > 0 ? molecules : foods
+}
+
+/** What is on the screen and free. */
+function foodOf({ atoms, molecules, acids, visitors }: World): Food[] {
+  const isHere = ({ away }: { away: number }): boolean => away <= 0
+  return [
+    ...atoms.list.filter((atom) => !atom.pair && !atom.held && !atom.tied),
+    ...molecules.filter(isHere),
+    ...acids.filter(isHere),
+    ...visitors.filter(isHere),
+  ]
+}
+
+/** First it trembles at the membrane. Then it dives to the middle and melts, or swims away. */
+function stepCling(world: World, cling: Cling, random: Random): void {
+  const { player, news } = world
+  const { cell } = player
+  const { food, angle } = cling
+  if (!cell) return
+  cling.timeLeft -= STEP
+  const { gap, shake, flyAway, rest } = BONDING
+  const atEdge = player.radius * cellEdge(cell.look, angle) + food.radius + gap
+  const left = Math.max(0, cling.timeLeft / CELL.swallowSeconds)
+  const distance =
+    cling.from === null ? atEdge + Math.sin(cling.timeLeft * shake.speed) * shake.size : cling.from * left
+  food.x = player.x + Math.cos(angle) * distance
+  food.y = player.y + Math.sin(angle) * distance
+  food.vx = food.vy = 0
+  if (cling.from !== null) food.scale = 0.15 + 0.85 * left
+  if (cling.timeLeft > 0) return
+
+  if (cling.from === null && cell.copy < COPY_NEEDS && random() < cling.chance) {
+    cling.from = atEdge
+    cling.timeLeft = CELL.swallowSeconds
+    return
+  }
+  player.clinging = player.clinging.filter((one) => one !== cling)
+  const isBig = !('kind' in food)
+  if (cling.from === null) {
+    if ('tied' in food) food.tied = false
+    letGo(food, angle, flyAway, rest)
+    news.push({ type: 'refused', x: food.x, y: food.y, isBig })
+    return
+  }
+  const material = Math.min(materialOf(food), COPY_NEEDS - cell.copy)
+  cell.copy += material
+  remove(world, food)
+  if (material === 0) return
+  news.push({ type: 'ate', x: food.x, y: food.y, material, isBig })
+  if (cell.copy >= COPY_NEEDS) news.push({ type: 'copyReady' })
+}
+
+function remove(world: World, food: Food): void {
+  const without = <T>(list: readonly T[]): T[] => list.filter((one) => one !== food)
+  world.atoms.list = without(world.atoms.list)
+  world.molecules = without(world.molecules)
+  world.acids = without(world.acids)
+  world.visitors = without(world.visitors)
+}
+
+/** Slow life of the cell while the game is closed. Returns the new material. */
+export function feedAlone(player: Player, energy: number): number {
+  const { cell } = player
+  if (!cell) return 0
+  const material = Math.min(
+    Math.floor(energy / CELL.awayPrice),
+    CELL.awayMost * CELL.atomsPerAcid,
+    COPY_NEEDS - cell.copy,
+  )
+  cell.copy += material
+  return material
+}
+
+/** Checks data that comes from outside. */
+export function readCell(data: unknown): Cell | null {
+  if (typeof data !== 'object' || data === null) return null
+  const { look, copy } = data as Record<string, unknown>
+  if (!isLook(look) || typeof copy !== 'number' || !(copy >= 0)) return null
+  return { look, copy: Math.min(COPY_NEEDS, Math.floor(copy)) }
+}
+
+export const isLook = (look: unknown): look is number =>
+  Number.isInteger(look) && Number(look) >= 0 && Number(look) < CELL_LOOKS

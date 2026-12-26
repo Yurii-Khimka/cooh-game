@@ -1,8 +1,9 @@
 import { Container, Sprite } from 'pixi.js'
-import { ORGANELLE } from '../rules/balance'
+import { CELL, ORGANELLE } from '../rules/balance'
 import type { Size } from '../rules/motion'
 import { clusterShape, ORGANELLE_RADIUS, type Organelle } from '../rules/organelles'
 import type { Player } from '../rules/player'
+import { placesInCell } from './cellPicture'
 import { drawOrganelle } from './organellePicture'
 import { theme } from './theme'
 
@@ -20,6 +21,8 @@ export class OrganellesView extends Container {
   private readonly shown = new Map<Organelle, Shown>()
   /** The side of the chain where the organelles swim: they go away from the edge of the screen. */
   private side = -1
+  /** Inside a cell the organelles are smaller. */
+  private size = 1
   /** Where the last thing of a try was, from the middle of the player: an organelle that joined slides in from there. */
   private lastPartner: Point | null = null
 
@@ -32,17 +35,24 @@ export class OrganellesView extends Container {
     screen: Size,
     partner: Point | null,
   ): void {
-    const { organelles, folding, chain } = player
+    const { organelles, folding, chain, cell, birth, radius } = player
     const all = folding ? [...organelles, folding.organelle] : organelles
     this.removeGone(all)
     if (x < screen.width * 0.35) this.side = 1
     else if (x > screen.width * 0.65) this.side = -1
 
     const settle = 1 - Math.exp(-seconds / theme.organelle.settleTime)
+    const inCell = cell ?? birth
+    const cellRadius = cell ? radius : CELL.radius
+    const inside = inCell && placesInCell(inCell.look, time)
+    const size = inside ? (inside.size * cellRadius) / ORGANELLE_RADIUS : 1
+    this.size += (size - this.size) * settle
     const isBeside = chain.length > 0
-    const places = isBeside
-      ? this.placesBeside(organelles.length, player.radius)
-      : clusterShape(organelles.length).places
+    const places = inside
+      ? inside.places.map((place) => ({ x: place.x * cellRadius, y: place.y * cellRadius }))
+      : isBeside
+        ? this.placesBeside(organelles.length, player.radius)
+        : clusterShape(organelles.length).places
     all.forEach((organelle, i) => {
       const isNew = organelle === folding?.organelle
       const goal = (isNew ? null : places[i]) ?? { x: 0, y: 0 }
@@ -51,15 +61,16 @@ export class OrganellesView extends Container {
       one.y += (goal.y - one.y) * settle
       const { sprite } = one
       sprite.position.set(
-        inside(x + one.x, ORGANELLE_RADIUS, screen.width),
-        inside(y + one.y, ORGANELLE_RADIUS, screen.height),
+        keepIn(x + one.x, ORGANELLE_RADIUS, screen.width),
+        keepIn(y + one.y, ORGANELLE_RADIUS, screen.height),
       )
       // It breathes and sways a little.
       const { sway, breath } = theme.organelle
       sprite.rotation = Math.sin(time * sway.speed + i * 2) * sway.angle
       const swell = Math.sin(time * breath.speed + i) * breath.size
       const grown = isNew ? growth(folding?.time ?? 0) : 1
-      sprite.scale.set((0.35 + 0.65 * grown) * (1 + swell), (0.35 + 0.65 * grown) * (1 - swell))
+      const scale = (0.35 + 0.65 * grown) * this.size
+      sprite.scale.set(scale * (1 + swell), scale * (1 - swell))
       sprite.alpha = grown
     })
     this.lastPartner = partner && { x: partner.x - x, y: partner.y - y }
@@ -68,7 +79,7 @@ export class OrganellesView extends Container {
   /** The finished organelle under a point of the screen. */
   at({ x, y }: Point): Organelle | null {
     for (const [organelle, { sprite }] of this.shown) {
-      const isHere = Math.hypot(sprite.x - x, sprite.y - y) < ORGANELLE_RADIUS
+      const isHere = Math.hypot(sprite.x - x, sprite.y - y) < ORGANELLE_RADIUS * this.size
       if (isHere && sprite.alpha === 1) return organelle
     }
     return null
@@ -107,6 +118,6 @@ function growth(time: number): number {
   return part * part * (3 - 2 * part)
 }
 
-function inside(value: number, margin: number, size: number): number {
+function keepIn(value: number, margin: number, size: number): number {
   return Math.max(margin, Math.min(size - margin, value))
 }

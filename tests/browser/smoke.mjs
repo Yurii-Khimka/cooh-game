@@ -85,9 +85,9 @@ async function checkOrganelles() {
   })
   await page.reload()
   await page.waitForSelector('#game[data-ready] canvas')
-  // The third chain is full, so it folds by itself.
-  const done = page.locator('.goal', { hasText: 'three organelles' })
-  await done.waitFor({ timeout: 40_000 }).catch(() => problems.push('Organelles: the chain did not fold'))
+  // The third chain is full, so it folds by itself, and the three organelles become a cell.
+  const done = page.locator('.goal', { hasText: 'strength' })
+  await done.waitFor({ timeout: 100_000 }).catch(() => problems.push('Organelles: the cell was not born'))
   await shoot(page, 'organelles')
   await page.close()
 }

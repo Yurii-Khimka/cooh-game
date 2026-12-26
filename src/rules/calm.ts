@@ -3,7 +3,7 @@ import { BALANCE, CALM } from './balance'
 import { priceOf } from './energy'
 import { reactionOf, type Molecule } from './molecules'
 import type { Lead } from './motion'
-import { storeFor, type Player } from './player'
+import { isBusy, storeFor, type Player } from './player'
 import { between, type Random } from './random'
 
 /**
@@ -24,14 +24,15 @@ export function freeFit(molecule: Molecule, kind: AtomKind): boolean {
 
 /** The calm way is open when there is enough energy for this price and the player has not steered or tried anything for a while. */
 export function isCalmReady(player: Player, price: number): boolean {
-  const { calmRest, attempt, bonding, latched, hook } = player
-  if (calmRest > 0 || attempt || bonding || hook || latched.length > 0) return false
+  if (player.calmRest > 0 || isBusy(player) || player.latched.length > 0) return false
   return player.energy >= Math.min(storeFor(player) - 1, price * CALM.enoughEnergy)
 }
 
 /** How free atoms take the player now. A drifting player scares only the atoms that have no place. */
 export function moodOf(player: Player, lead: Lead): (kind: AtomKind) => Mood {
   if (lead) return () => 'hunted'
+  // A resting cell scares nobody.
+  if (player.cell) return () => 'calm'
   return (kind) =>
     !fitsCalmly(player, kind)
       ? 'afraid'
@@ -41,6 +42,10 @@ export function moodOf(player: Player, lead: Lead): (kind: AtomKind) => Mood {
 }
 
 /** After each answer the player draws nothing for a while. */
-export function restCalmly(player: Player, random: Random): void {
-  player.calmRest = between(CALM.rest, random)
+export function restCalmly(
+  player: Player,
+  random: Random,
+  rest: { from: number; to: number } = CALM.rest,
+): void {
+  player.calmRest = between(rest, random)
 }
