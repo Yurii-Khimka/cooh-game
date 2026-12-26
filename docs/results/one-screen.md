@@ -19,3 +19,7 @@ _Date: 2026-12-26_
 - In the browser: 42 creatures with scrolling, a new name, waking up, Escape on every level, a week away
 - Widths 390, 1000, 1100 and 1280
 - Not checked: Safari, Firefox
+
+## Owner's play test
+- 2026-12-26: asked for the keys next to the settings. Done.
+- 2026-12-26: approved («Так, зливай»).
