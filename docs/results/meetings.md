@@ -17,3 +17,6 @@ _2026-12-26. Decision: D-75._
 - Real frame rate on a real graphics card.
 - How it feels in a real long game: is a guest too often in the way?
 - The help card says nothing about guests yet.
+
+## Owner's answer
+2026-12-26: «Так, зливай»
