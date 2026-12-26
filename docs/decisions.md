@@ -265,6 +265,13 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Owner:** «Ми маємо показати йому той стан, в якому він залишив гру, і показуємо анімацію, як одну, а потім іншу. Щоб користувач не пропустив оцей момент дофаміну.»
 **Details:** `discovering/07_UI_UX.md` → *While you were away*
 
+### D-55 · The help shows pictures of the player's stage — `CONFIRMED` 2026-12-26
+**Owner:** «Давай варіант А, але перебери з нього спочатку нову гру. Вона має бути на іншому екрані, це просто довідка.»
+**Means:** three small moving pictures for each stage in place of 17 rules. "Start again" left the help and is now in the journal of the present creature.
+**Not chosen:** notes on top of the live game; a story with one big picture at a time.
+**Left out of the help:** the creature grows by itself, the space grows up, what decides the form of an organism.
+**Details:** `discovering/07_UI_UX.md` → *Help*
+
 ## Dropped
 
 ### X-01 · Viruses and immunity — dropped 2026-12-25 (start brief)

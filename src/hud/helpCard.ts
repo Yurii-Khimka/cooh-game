@@ -1,65 +1,70 @@
 import { texts } from '../texts/en'
-import { createButton, createDialog } from './dialog'
-import { element } from './dom'
+import { createButton } from './dialog'
+import { element, setText } from './dom'
+import { SCENES } from './helpScenes'
 
-/** The rules of the game and "Start again". While it is open, the world waits. */
+/**
+ * How life grows: three small moving pictures for each stage. It opens at the stage of the player.
+ * While it is open, the world waits. Source: discovering/07_UI_UX.md → Help.
+ */
 export class HelpCard {
-  private readonly dialog: HTMLDialogElement
-  private readonly rules: HTMLElement
-  private readonly question: HTMLElement
-  private readonly warning = element('p')
+  private readonly dialog = element('dialog', 'help')
+  private readonly back = createButton('quiet', '', () => this.dialog.close())
+  private readonly stages: HTMLButtonElement[]
+  private readonly tips = element('div', 'tips')
 
-  constructor(parent: HTMLElement, onStartAgain: () => void) {
-    const { help, startAgain } = texts
-    this.dialog = createDialog(parent, 'help', help.name)
-    const back = createButton('gold', help.back, () => this.dialog.close())
-    const ask = createButton('quiet', startAgain.name, () => this.show(true))
-    this.rules = element(
-      'div',
-      '',
-      element('h2', '', help.title),
-      element(
-        'p',
-        'keys',
-        ...help.keys.map(([key, does]) => element('span', '', element('kbd', '', key), ` ${does}`)),
-      ),
-      element('ul', '', ...help.rules.map((rule) => element('li', '', rule))),
-      element('div', 'choice', back, ask),
-    )
-
-    const keep = createButton('gold', startAgain.keep, () => this.show(false))
-    const reset = createButton('quiet', startAgain.name, () => {
-      this.dialog.close()
-      onStartAgain()
+  constructor(parent: HTMLElement) {
+    const { help, stages } = texts
+    this.dialog.setAttribute('aria-label', help.name)
+    this.stages = stages.map((name, i) => {
+      const button = element('button', '', element('i'), name)
+      button.type = 'button'
+      button.addEventListener('click', () => this.show(i))
+      return button
     })
-    this.question = element(
-      'div',
-      '',
-      element('h2', '', startAgain.question),
-      this.warning,
-      element('div', 'choice', keep, reset),
+    const keys = help.keys.map(([key, does]) => element('span', '', element('kbd', '', key), ` ${does}`))
+    this.dialog.append(
+      element('header', '', element('h2', '', help.title), this.back),
+      element('nav', '', ...this.stages),
+      this.tips,
+      element('p', 'keys', ...keys),
     )
-    this.dialog.append(this.rules, this.question)
+    // Nothing moves and nothing is kept while nobody looks.
+    this.dialog.addEventListener('close', () => this.tips.replaceChildren())
+    parent.append(this.dialog)
   }
 
   get isOpen(): boolean {
     return this.dialog.open
   }
 
-  /** `isWhole`: a finished organism goes into the collection, so only the diary begins again. */
-  open(isWhole: boolean): void {
-    this.warning.textContent = isWhole ? texts.startAgain.whole : texts.startAgain.warning
+  /** `now`: the stage of the player. `back`: where the button leads. */
+  open(now: number, back: string): void {
+    setText(this.back, back)
+    this.stages.forEach((button, i) => {
+      button.classList.toggle('done', i < now)
+      button.classList.toggle('now', i === now)
+    })
     this.dialog.showModal()
-    this.show(false)
+    this.show(now)
+    this.back.focus()
   }
 
-  private show(question: boolean): void {
-    this.rules.hidden = question
-    this.question.hidden = !question
-    // The safe answer always has the focus.
-    const part = question ? this.question : this.rules
-    part.querySelector('button')?.focus({ preventScroll: true })
-    // The list is long; the player reads it from the start.
-    this.dialog.scrollTop = 0
+  private show(stage: number): void {
+    this.stages.forEach((button, i) => button.setAttribute('aria-pressed', `${i === stage}`))
+    const words = texts.help.stages[stage] ?? []
+    const tips = (SCENES[stage] ?? []).map((scene, i) => {
+      const [title = '', note = ''] = words[i] ?? []
+      const picture = element('div', 'scene', ...scene())
+      picture.setAttribute('aria-hidden', 'true')
+      return element(
+        'section',
+        '',
+        picture,
+        element('div', '', element('b', '', title), element('p', '', note)),
+      )
+    })
+    this.tips.replaceChildren(...tips)
+    this.tips.scrollTop = 0
   }
 }

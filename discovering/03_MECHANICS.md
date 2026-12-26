@@ -183,7 +183,7 @@ The player can put a creature aside, begin a new one, and come back to the old o
 - Atoms, molecules, amino acids and organelles do not live yet. They simply wait and spend nothing.
 - It wakes up exactly as it was, only with a little less energy. Its diary, the space and the cells around it are kept with it.
 - One creature is in the water at a time. When another one wakes up, the present one falls asleep. Every new game is kept, also when it is still one atom.
-- "Start again" does not put a creature to sleep, it clears it. Only a finished organism falls asleep then: it is never deleted.
+- "Start again" does not put a creature to sleep, it clears it. An organism has no "Start again": it is never deleted, and a new game lets it sleep.
 
 ## Entity parameters
 The whole game stands on one set of parameters. A stage never brings a new system; it opens one or two new parameters. The player watches only 5–6 numbers.

@@ -3,4 +3,4 @@ _Updated: 2026-12-26_
 
 No active tasks.
 
-**Next:** 1.35 Better help (`docs/roadmap.md`): pictures for the owner first.
+**Next:** 1.28 Two paces, a week and a month (`docs/roadmap.md`, D-43).
