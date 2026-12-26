@@ -2,25 +2,23 @@ import { Container, Sprite } from 'pixi.js'
 import { ORGANISM } from '../rules/balance'
 import { glowOf, type Guest } from '../rules/guests'
 import type { Player } from '../rules/player'
-import { createBubble, drawTexture, withAlpha } from './bubble'
+import { drawTexture, withAlpha } from './bubble'
 import { FarView } from './farView'
 import type { Spot } from './geometry'
+import { LightBridge } from './lightBridge'
 import { theme } from './theme'
 
 /** Another organism that wants the light. Its glow shows how much energy it has. */
 export class GuestView extends Container {
   private readonly body = new FarView()
   private readonly glow = createGlow()
-  /** They go from one to the other while the two hold each other. */
-  private readonly sparks = Array.from({ length: theme.guest.sparks }, () =>
-    createBubble({ radius: 4, colour: theme.guest.glow, glow: 0.8 }),
-  )
+  private readonly rays = new LightBridge()
   private strength = 0
   private hold = 0
 
   constructor() {
     super()
-    this.addChild(this.glow, this.body, ...this.sparks)
+    this.addChild(this.glow, this.rays, this.body)
   }
 
   /** `shown`: where the player is drawn now. Returns where the guest is drawn. */
@@ -48,16 +46,7 @@ export class GuestView extends Container {
     this.glow.position.set(x, y)
     this.glow.alpha = this.strength * (1 + 0.08 * Math.sin(time * 1.2))
     this.glow.scale.set(guest.size * (1 + 0.03 * Math.sin(time * 0.9)))
-    this.sparks.forEach((spark, i) => {
-      spark.visible = this.hold > 0.02
-      const part = (time * 0.35 + i / this.sparks.length) % 1
-      // Half of them go there, half come back: nobody knows yet who is stronger.
-      const way = i % 2 ? part : 1 - part
-      const [dx, dy] = [x - shown.x, y - shown.y]
-      const side = Math.sin(part * Math.PI) * 0.22 * Math.sin(i * 2.4)
-      spark.position.set(shown.x + dx * way - dy * side, shown.y + dy * way + dx * side)
-      spark.alpha = this.hold * Math.sin(part * Math.PI)
-    })
+    this.rays.update(shown, { x, y }, this.hold, time)
     return { x, y }
   }
 }
