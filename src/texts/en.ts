@@ -323,8 +323,8 @@ export const texts = {
   door: {
     title: 'Choose a creature',
     others: 'Show others',
-    note: 'It begins to live at once. The present creature falls asleep and waits for you.',
-    born: (name: string) => `${capital(name)} begins to live`,
+    note: 'Your present creature turns into it, and the game goes on.',
+    born: (name: string) => `You are ${name} now`,
     bornNote: 'You opened the secret door',
   },
   journal: {

@@ -289,7 +289,16 @@ The look of the organelle, cell and organism; the interface and notifications; t
 
 ### D-59 · The secret door — `CONFIRMED` 2026-12-26
 **Owner:** «потрібен якийсь код, завдяки яким ти обираєш етап, як у довідці, наприклад, і обираєш саме вигляд сутності на цьому етапі.» «код має бути досить непередбачуваним»
-**Means:** one code opens a page with stages and forms, in place of a code for each stage (D-56). The Planner's proposal: the present creature falls asleep and is never lost; the public project keeps only a print of the code.
+**Means:** one code opens a page with stages and forms, in place of a code for each stage (D-56). The Planner's proposal: the present creature falls asleep and is never lost (replaced by D-61); the public project keeps only a print of the code.
+**Details:** `discovering/03_MECHANICS.md` → *The secret door*
+
+### D-60 · The water behind the secret door has the level of the creature — `CONFIRMED` 2026-12-26
+**Owner:** «якщо я ввів чит код, то потрібно додати відповідні рівні сутностей у воді»
+**Details:** `discovering/03_MECHANICS.md` → *The secret door*
+
+### D-61 · The secret door works inside the present game — `CONFIRMED` 2026-12-26
+**Owner:** «треба щоб він з'являвся у нинішній грі. Якщо я захочу нову гру я створю нову і введу чит там»
+**Means:** the present creature turns into the chosen one and is not put to sleep, also when it is an organism.
 **Details:** `discovering/03_MECHANICS.md` → *The secret door*
 
 ## Dropped

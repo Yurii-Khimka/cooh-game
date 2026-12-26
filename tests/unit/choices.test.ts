@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SecretCode, isSecretCode } from '../../src/app/secretCode'
 import { choicesOf } from '../../src/rules/choices'
+import { fillWater } from '../../src/rules/fullWater'
 import { familyOf } from '../../src/rules/organism'
 import { playerStage } from '../../src/rules/player'
 import { createRandom } from '../../src/rules/random'
@@ -49,6 +50,39 @@ describe('the choice of a creature', () => {
       for (let i = 0; i < 2 / STEP; i++) stepWorld(world, null, random)
       expect(playerStage(world.player)).toBe(stage)
       expect(readSave(saveOf(world, 5))?.organism).toEqual(save.organism)
+    }
+  })
+
+  it.each([
+    ['atom', 0, 0, [0, 0, 0, 0, 0]],
+    ['molecule', 1, 1, [3, 0, 0, 0, 0]],
+    ['amino acid', 2, 2, [3, 3, 0, 0, 0]],
+    ['organelle', 3, 4, [3, 3, 2, 2, 0]],
+    ['cell', 4, 5, [3, 3, 2, 2, 1]],
+    ['organism', 5, 5, [3, 3, 2, 2, 1]],
+  ] as const)('brings its own water to %s', (_, stage, level, counts) => {
+    for (let seed = 0; seed < 10; seed++) {
+      const random = createRandom(seed)
+      const [save] = choicesOf(stage, random, 5)
+      if (!save) throw new Error('No creature')
+      const world = createWorld({ width: 1280, height: 800 }, random)
+      restore(world, save, random)
+      fillWater(world, random)
+      const { molecules, acids, visitors, strangers, space } = world
+      const count = (type: string) => visitors.filter(({ brings }) => brings.type === type).length
+      const now = [molecules.length, acids.length, count('protein'), count('organelle'), strangers.length]
+      expect(now).toEqual(counts)
+      expect(space.level).toBe(level)
+      const all = [...molecules, ...acids, ...visitors, ...strangers]
+      const seen = new Set<object>()
+      for (let i = 0; i < 25 / STEP; i++) {
+        stepWorld(world, null, random)
+        for (const one of all) if (one.away <= 0) seen.add(one)
+      }
+      expect(seen.size).toBe(all.length)
+      const kept = saveOf(world, 5)
+      const { molecules: formulas, visitors: brought, strangers: cells } = kept
+      expect(readSave(kept)).toMatchObject({ molecules: formulas, visitors: brought, strangers: cells })
     }
   })
 

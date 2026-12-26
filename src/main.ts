@@ -29,8 +29,9 @@ async function main(parent: HTMLElement): Promise<void> {
   // A test build for the owner: T plays ten times faster, G jumps ahead, L calls molecules, O makes an organelle, W is a week away,
   // I starts a new game from the first minute, K changes the form of the organism.
   if (import.meta.env.DEV || import.meta.env.VITE_PLAY_TEST) {
-    window.addEventListener('keydown', ({ code, repeat, target }) => {
-      if (target instanceof HTMLInputElement) return
+    window.addEventListener('keydown', ({ code, repeat, shiftKey, target }) => {
+      // With Shift the letters are only for the secret code.
+      if (shiftKey || target instanceof HTMLInputElement) return
       if (code === 'KeyT' && !repeat) game.toggleFastPlay()
       if (code === 'KeyG' && !repeat) game.skipAhead()
       if (code === 'KeyL' && !repeat) game.callMolecules()

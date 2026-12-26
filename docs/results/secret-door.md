@@ -18,3 +18,10 @@ _Date: 2026-12-26_
 
 ## Owner's answer
 - 2026-12-26: approved («Так, зливай»).
+
+## Added after the merge (D-60)
+- The water gets everything that belongs to the level of the chosen creature. It swims in during 25 seconds.
+
+## Changed after the owner's test (D-61)
+- The present creature turns into the chosen one; before, it fell asleep and a new game began.
+- 2026-12-26: D-60 and D-61 approved («Так, зливай»).
