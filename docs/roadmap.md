@@ -73,3 +73,9 @@ The Planner takes these when a task needs them.
 - **B-2 Design of the organelle stage, then the cell, then the organism** (Game Designer) — the look is in 1.22, the types of organelle are in D-38. Left: the cell and the organism.
 - **B-3 Energy balance table** (Game Designer) — *Q-03.* The way to the first cell is calculated (`discovering/06_ENERGY_MATH.md`, D-18). Left: fights and sectors.
 - **B-4 Softer outline of the amino acid** (Game Designer) — a blurred shape in place of the clear frame. An experiment, the owner has not decided. *Q-12.*
+- **B-5 The life of an organism: branches of growth** (Game Designer, for v0.2) — an idea of the owner from 2026-12-26, **nothing here is decided**. «Щоб організм – це був продовження гри. Більш цікаве продовження гри.»
+  - The player goes on with the finished organism: it collects energy, eats cells and proteins, and makes its parameters stronger.
+  - Three or four branches: attack, defence, adaptation, maybe mutation. Each has its own steps, for example +10 Strength against organisms of one colour.
+  - Colour comes from what the creature is made of: first the cell gets it from its proteins and organelles, then the organism from its cells.
+  - A way to infect another organism, so it loses energy or gives it to the attacker. *Against X-01 (no viruses): the owner must decide before anybody builds it.*
+  - To check: branches make organisms stronger, but now every organism has 100 points together and none is simply better (`discovering/11_ORGANISMS.md`).
