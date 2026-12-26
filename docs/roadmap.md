@@ -66,7 +66,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 No server is needed (D-67).
 - [x] **2.0 The big world** (Game Designer → Developer) — D-70. Merged 2026-12-26.
 - [x] **2.1 Rules and look of evolution** (Game Designer) — `docs/plans/evolution.md`, D-68, D-71. Approved 2026-12-26.
-- [ ] **2.1a More kinds of amino acids** (Game Designer → Developer) — asked by the owner 2026-12-26.
+- [ ] **2.1a More kinds of amino acids, and one size for everything big** (Game Designer → Developer) — D-72, D-73. Done 2026-12-26, waits for the owner.
 - [ ] **2.2 Evolution in the game** (Developer) — D-68.
 - [ ] **2.3 Meetings with other organisms, led by the game** (Game Designer → Developer) — Q-15.
 

@@ -12,7 +12,7 @@ Six stages. Each one opens something new.
 | 6 | Organism | a unique form, the collection; later fights | Evasion |
 
 ## Organelles
-The amino acid that the chain has most of decides the organelle. If several have the same number, luck decides. The names are from real biology; the link with the amino acid is invented for the game.
+The **family** that the chain has most of decides the organelle. If several have the same number, luck decides. The names are from real biology; the link with the amino acid is invented for the game.
 
 | Most in the chain | Organelle | What it gives |
 |---|---|---|
@@ -22,6 +22,18 @@ The amino acid that the chain has most of decides the organelle. If several have
 | valine | Chloroplast | more energy from big sparks |
 
 The numbers: `06_ENERGY_MATH.md` → *Organelles*. The look is random and does not depend on the kind: `11_ORGANISMS.md`.
+
+### Amino acids
+There are 18 kinds: all of life's twenty that are made of C, H, N and O (D-73). The other two need sulphur. Each belongs to one family, has a shade of its colour and leads to its organelle. All rules count families. The four families come equally often.
+
+| Family | Members |
+|---|---|
+| glycine, blue | glycine, aspartic acid, glutamic acid, glutamine, proline |
+| alanine, orange | alanine, lysine, arginine, histidine |
+| serine, violet | serine, threonine, asparagine, tyrosine |
+| valine, green | valine, leucine, isoleucine, phenylalanine, tryptophan |
+
+The families are made for the game. The molecules inside the balls are real.
 
 What each parameter does: `03_MECHANICS.md` → *Entity parameters*.
 

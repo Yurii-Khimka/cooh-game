@@ -1,11 +1,11 @@
-import { ACIDS, acidOf, type AcidName } from './acids'
+import { anyAcid, acidOf, type AcidName } from './acids'
 import { createAtom, WATER_LIFE, type Atom, type AtomKind, type Atoms } from './atoms'
 import { CHAIN, FAR, SPACE, STRANGER } from './balance'
 import { BONDING, letGo } from './bonding'
 import { randomLook } from './cell'
 import { createStranger, type Stranger } from './strangers'
 import { freeFit } from './calm'
-import { anyAcid, anyMolecule, anyOrganelle, anyProtein, comes } from './far'
+import { anyMolecule, anyProtein, comes, anyOrganelle } from './far'
 import { nearestGoal } from './goals'
 import { moleculeOf, reactionOf } from './molecules'
 import { drawCloser, type Body } from './motion'
@@ -318,7 +318,7 @@ function growMolecule(
 function nextAcid(one: Grower, acids: Acid[], player: Player, random: Random): AcidName[] | null {
   if (one.away > 0) {
     one.growIn = between(SPACE.protein.step, random)
-    return [ACIDS[Math.floor(random() * ACIDS.length)] ?? 'glycine']
+    return [anyAcid(random)]
   }
   if (acids.length <= SPACE.acid.keep) return null
   const isFree = (acid: Acid): boolean => acid !== one && acid.away <= 0 && !isHeld(player, acid)

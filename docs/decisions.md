@@ -348,6 +348,14 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Owner:** «Мені подобаються щупальця дуже сильно. Віки подобаються, але якщо вони знаходяться не на ніжках, а на самому тілі. Віяла мені не дуже подобаються» · «внутрішнє світіння, намисто і бульбашка запасу – це мені нормально» · «захисний шар я би не робив подвійне … додавав товщину» · «Лусочки взагалі не подобаються. Хмаринка зерен – це прикольно … особливо до кульок.»
 **Means:** feelers, cilia only on the body, a necklace, a light inside, bubbles, one shell that gets thicker, a cloud of grains (always for the balls). Fans and scales are out. Long tendrils are a new proposal and wait for the owner.
 
+### D-72 · Everything big is as big as an organism — `CONFIRMED` 2026-12-26
+**Owner:** «організм виходить менше, виглядає, ніж 4 клітини. Треба зробити, їх хоча б одного розміру. Тобто загалом розмір максимальних компонентів має бути приблизно як організм. Щоб ним було зручно по екрану пересувати.»
+**Means:** chains, groups of organelles and cells are now about 90–100 pixels in radius. The organism stays as it is. Numbers: `06_ENERGY_MATH.md` → *How big the player is*.
+
+### D-73 · Eighteen amino acids — `CONFIRMED` 2026-12-26
+**Owner:** «додай більше амінокислот»
+**Means:** 14 new real ones, in four families. A family leads to one organelle, so the balance stays the same. `02_STAGES.md` → *Amino acids*. The families are the Game Designer's proposal.
+
 ## Dropped
 
 ### X-04 · The map with sectors — dropped 2026-12-26 (D-67)

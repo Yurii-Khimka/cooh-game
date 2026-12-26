@@ -1,4 +1,5 @@
-import { ACIDS, type AcidName } from './acids'
+import { anyOrganelle } from './far'
+import { ACID_FAMILIES, acidFrom } from './acids'
 import { CHAIN, ORGANELLE, ORGANISM, STRANGER } from './balance'
 import { mainKindOf, randomLook, type Cell } from './cell'
 import { MOST_CELLS } from './cellShape'
@@ -41,10 +42,13 @@ export function createStranger(look: number, organelles: readonly Organelle[], r
 export function createPrey(player: Player, random: Random): Stranger {
   const own = mainKindOf(player)
   const isOwn = random() < ORGANISM.prey.ownColour
-  const acids = ACIDS.filter((name) => (ORGANELLE_OF[name] === own) === isOwn)
-  const main = acids[Math.floor(random() * acids.length)] ?? pick(random)
+  const families = ACID_FAMILIES.filter((family) => (ORGANELLE_OF[family] === own) === isOwn)
+  const family = families[Math.floor(random() * families.length)] ?? 'glycine'
   const three = Array.from({ length: ORGANELLE.most }, () =>
-    createOrganelle(new Array<AcidName>(CHAIN.length).fill(main), random),
+    createOrganelle(
+      Array.from({ length: CHAIN.length }, () => acidFrom(family, random)),
+      random,
+    ),
   )
   const one = createStranger(randomLook(random), three, random)
   one.radius = ORGANISM.prey.radius
@@ -54,17 +58,9 @@ export function createPrey(player: Player, random: Random): Stranger {
 
 /** A cell from far away, with three organelles of any kind. */
 function distantStranger(random: Random): Stranger {
-  const three = Array.from({ length: ORGANELLE.most }, () => {
-    const main = pick(random)
-    return createOrganelle(
-      Array.from({ length: CHAIN.length }, () => (random() < 0.6 ? main : pick(random))),
-      random,
-    )
-  })
+  const three = Array.from({ length: ORGANELLE.most }, () => anyOrganelle(random))
   return createStranger(randomLook(random), three, random)
 }
-
-const pick = (random: Random): AcidName => ACIDS[Math.floor(random() * ACIDS.length)] ?? 'glycine'
 
 export function stepStrangers(
   strangers: Stranger[],

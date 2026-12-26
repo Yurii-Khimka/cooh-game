@@ -1,4 +1,4 @@
-import { ACIDS, type AcidName } from './acids'
+import { anyAcid, type AcidName } from './acids'
 import { WATER_LIFE, type AtomKind } from './atoms'
 import { feedAlone } from './cell'
 import { BALANCE, JOINING } from './balance'
@@ -76,7 +76,7 @@ function tryAtom(player: Player, story: AwayStory, random: Random): void {
 function tryAcid(player: Player, story: AwayStory, random: Random): void {
   const plan = forecastAcid(player)
   if (!plan || !holds(player, plan.price, plan.chance, random)) return
-  const name = ACIDS[Math.floor(random() * ACIDS.length)] ?? 'glycine'
+  const name = anyAcid(random)
   extendChain(player, name)
   story.acids.push(name)
 }

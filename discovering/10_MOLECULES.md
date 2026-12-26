@@ -17,7 +17,7 @@ _The chemistry comes from general knowledge and needs one check against a chemis
 | Alanine | 3 7 1 2 | 5% |
 | Serine | 3 7 1 3 | 62% |
 
-Life uses 20 amino acids. The other 17 do not fit: cysteine needs sulphur, which the game does not have, and the rest are bigger (valine is already 19 atoms). Each big one adds many molecules to the table and more hours to the first stage. The player still meets them: **they swim in the water and join the chain.** Valine grows there from alanine (D-41). New ones can be added later without changing the rules.
+Life uses 20 amino acids. The other 17 do not fit: cysteine and methionine need sulphur, which the game does not have, and the rest are bigger (valine is already 19 atoms). Each big one adds many molecules to the table and more hours to the first stage. The player still meets them: **they swim in the water and join the chain.** Valine grows there from alanine (D-41). All that need no sulphur swim in the water: `02_STAGES.md` → *Amino acids*.
 
 What the player reaches depends on steering. The card shows the **nearest** amino acid and the atoms it needs.
 

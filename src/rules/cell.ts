@@ -5,7 +5,7 @@ import { BONDING, letGo } from './bonding'
 import { isCalmReady, restCalmly } from './calm'
 import { LAYOUTS, MOST_CELLS, type CellPlace, type Layout } from './cellShape'
 import { drawCloser, type Lead } from './motion'
-import { ORGANELLE_OF, readOrganelles, type Organelle, type OrganelleKind } from './organelles'
+import { kindOfAcid, readOrganelles, type Organelle, type OrganelleKind } from './organelles'
 import { LOVED_ATOM, mainKinds } from './organism'
 import {
   bodyOfCreature,
@@ -135,7 +135,7 @@ export function materialOf(food: Food): number {
 /** The amino acids that the cell knows: its organelles are made mostly of them. */
 export function ownAcids(player: Player): AcidName[] {
   const organelles = allOrganelles(player)
-  return ACIDS.filter((name) => organelles.some(({ kind }) => kind === ORGANELLE_OF[name]))
+  return ACIDS.filter((name) => organelles.some(({ kind }) => kind === kindOfAcid(name)))
 }
 
 /** Which part of the food the cell knows, from 0 to 1. */
@@ -163,7 +163,7 @@ export function lovedShare(player: Player, food: Food): number {
   const share = <T>(all: readonly T[], isLoved: (one: T) => boolean): number =>
     all.filter(isLoved).length / all.length
   const isAtom = (atom: AtomKind): boolean => atom === LOVED_ATOM[kind]
-  const isAcid = (name: AcidName): boolean => ORGANELLE_OF[name] === kind
+  const isAcid = (name: AcidName): boolean => kindOfAcid(name) === kind
   if ('molecule' in food) return share(food.molecule.atoms, isAtom)
   if ('name' in food) return share([food.name], isAcid)
   if ('kind' in food) return share([food.kind], isAtom)

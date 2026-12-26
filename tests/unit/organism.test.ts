@@ -158,7 +158,7 @@ describe('the food of an organism', () => {
     const world = grown()
     const fed: News[] = []
     for (let i = 0; i < 60; i++) {
-      world.atoms.list = [createAtom('O', world.player.x, world.player.y - 100)]
+      world.atoms.list = [createAtom('O', world.player.x, world.player.y - 60)]
       for (let step = 0; step < 5 / STEP; step++) {
         stepWorld(world, { x: 500, y: 350 }, random)
         fed.push(...world.news.splice(0).filter(({ type }) => type === 'fed'))

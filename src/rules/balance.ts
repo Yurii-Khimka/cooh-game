@@ -33,6 +33,8 @@ export const BALANCE = {
 
 /** The chain of amino acids. Source: 06_ENERGY_MATH.md → Balance for v0.1. */
 export const CHAIN = {
+  /** How far the coil of the player reaches, in pixels: a little more with each amino acid. */
+  size: { from: 90, perAcid: 1 },
   /** So many amino acids make a protein. */
   length: 10,
   joinPrice: 3600,
@@ -149,8 +151,8 @@ export const FAR = {
   size: { from: 0.8, to: 1.2 },
   /** An amino acid and a protein are as big as in the water; `cellUnit` is the radius of a usual single cell. */
   acidRadius: 58,
-  proteinScale: 0.6,
-  cellUnit: 110,
+  proteinScale: 0.5,
+  cellUnit: 90,
   /** What the player's level should already have around it comes from far away, on average after so many seconds. */
   arrives: { molecule: 60, acid: 90, protein: 600, organelle: 900 },
   /** After a break things swim in one by one, in seconds. */
@@ -266,7 +268,7 @@ export const RARE = {
 /** Other cells in the space. Source: 06_ENERGY_MATH.md → Other cells. */
 export const STRANGER = {
   most: 1,
-  radius: 170,
+  radius: 110,
   speed: { from: 14, to: 22 },
   /** It notices the player from this distance, turns slowly and is slower than a player who steers. */
   sees: 330,

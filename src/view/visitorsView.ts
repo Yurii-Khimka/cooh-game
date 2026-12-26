@@ -54,7 +54,7 @@ export class ProteinPicture extends Container {
       const previous = places[i - 1]
       if (!previous) return
       const bond = createBond(theme.chain.bond)
-      stretchBetweenEdges(bond, previous, place)
+      stretchBetweenEdges(bond, previous, place, BEAD_RADIUS)
       this.coil.addChild(bond)
     })
     chain.forEach((name, i) => {

@@ -13,7 +13,7 @@ import { Intro } from '../hud/intro'
 import { Notices, type Bubble } from '../hud/notices'
 import { PointCard, visitorNeeds, visitorPlan } from '../hud/pointCard'
 import { emptyDiary, writeDown } from '../rules/diary'
-import { ACIDS, type AcidName } from '../rules/acids'
+import { ACID_FAMILIES, anyAcid, type AcidName } from '../rules/acids'
 import type { Atom } from '../rules/atoms'
 import { CHAIN, DOOR, ORGANELLE } from '../rules/balance'
 import { priceOf } from '../rules/energy'
@@ -42,7 +42,7 @@ import { allOrganelles, copyNeeds, forecastFood, randomLook, strengthOf, type Fo
 import { coloursOf } from '../view/creatureColours'
 import { OrganismView } from '../view/organismView'
 import { FAMILIES } from '../rules/organism'
-import { createOrganelle, ORGANELLE_OF, type Organelle } from '../rules/organelles'
+import { createOrganelle, type Organelle, ORGANELLE_OF, familyOfKind } from '../rules/organelles'
 import { isRare } from '../rules/path'
 import { createRandom } from '../rules/random'
 import { restore, saveOf, type Save } from '../rules/save'
@@ -321,7 +321,7 @@ export class Game {
     const { player } = this.world
     if (player.organelles.length >= ORGANELLE.most) return
     while (player.chain.length < CHAIN.length) {
-      extendChain(player, ACIDS[Math.floor(this.random() * ACIDS.length)] ?? 'glycine')
+      extendChain(player, anyAcid(this.random))
     }
   }
 
@@ -332,7 +332,7 @@ export class Game {
     if (player.cell) player.cell.copy = copyNeeds(player.cell)
     if (player.folding || player.cell) return
     while (player.organelles.length < ORGANELLE.most) {
-      const acid = ACIDS[player.organelles.length] ?? 'glycine'
+      const acid = ACID_FAMILIES[player.organelles.length] ?? 'glycine'
       player.organelles.push(createOrganelle(new Array<AcidName>(CHAIN.length).fill(acid), this.random))
     }
     player.chain = []
@@ -396,7 +396,8 @@ export class Game {
     space.level = 4
     // Another kind than the player has, so it can fit.
     const acid =
-      ACIDS.find((name) => !player.organelles.some(({ kind }) => kind === ORGANELLE_OF[name])) ?? 'glycine'
+      ACID_FAMILIES.find((family) => !player.organelles.some(({ kind }) => kind === ORGANELLE_OF[family])) ??
+      'glycine'
     const organelle = createOrganelle(new Array<AcidName>(CHAIN.length).fill(acid), this.random)
     visitors.push(
       createVisitor(
@@ -1098,12 +1099,11 @@ export class Game {
     const [title, note] = texts.newStage.organelle
     this.announce(title, note)
     const { name, gives } = texts.organelles[kind]
-    const acid = ACIDS.find((candidate) => ORGANELLE_OF[candidate] === kind) ?? 'glycine'
     this.report({
       sign: name.charAt(0),
       colour,
       title: name,
-      note: texts.organelleBorn(gives, texts.aminoAcids[acid]),
+      note: texts.organelleBorn(gives, texts.aminoAcids[familyOfKind(kind)]),
     })
   }
 

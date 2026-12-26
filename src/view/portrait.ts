@@ -94,11 +94,11 @@ export function paintCells(
 }
 
 function paintOrganelles(ctx: CanvasRenderingContext2D, organelles: readonly Organelle[]): void {
-  const { places, reach } = clusterShape(organelles.length)
+  const { places, reach, scale: size } = clusterShape(organelles.length)
   const scale = 1 / Math.max(reach, ORGANELLE_RADIUS * 1.4)
   organelles.forEach((organelle, i) => {
     const { image, reach: glow } = organellePicture(organelle)
-    const half = ORGANELLE_RADIUS * glow * scale
+    const half = ORGANELLE_RADIUS * size * glow * scale
     const { x, y } = places[i] ?? { x: 0, y: 0 }
     ctx.drawImage(image, x * scale - half, y * scale - half, half * 2, half * 2)
   })

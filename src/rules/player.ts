@@ -7,7 +7,7 @@ import { bodyOf, type CreatureBody, type Layout } from './cellShape'
 import type { Division } from './division'
 import type { Cell, Cling } from './cell'
 import type { Caught, Lost } from './strangers'
-import { BEAD_RADIUS, chainShape } from './chain'
+import { playerChain } from './chain'
 import { incomeOf, storeOf } from './energy'
 import { moleculeOf, stageOf, type Molecule, type Stage } from './molecules'
 import type { Body } from './motion'
@@ -192,8 +192,8 @@ export function fit(player: Player): void {
     return
   }
   if (organelles.length > 0) {
-    player.radius = chain.length > 0 ? chainShape(chain.length).reach : clusterShape(organelles.length).reach
-  } else player.radius = chain.length > 1 ? chainShape(chain.length).reach : radiusOf(molecule)
+    player.radius = chain.length > 0 ? playerChain(chain.length).reach : clusterShape(organelles.length).reach
+  } else player.radius = chain.length > 1 ? playerChain(chain.length).reach : radiusOf(molecule)
 }
 
 /** From the first amino acid on, the player joins only with amino acids. */
@@ -249,10 +249,9 @@ export function distanceTo(player: Player, { x, y }: { x: number; y: number }): 
   }
   if (player.chain.length < 2 || player.folding) return Math.hypot(dx, dy) - player.radius
   let least = Number.POSITIVE_INFINITY
-  for (const place of chainShape(player.chain.length).places) {
-    least = Math.min(least, Math.hypot(dx - place.x, dy - place.y))
-  }
-  return least - BEAD_RADIUS
+  const { places, bead } = playerChain(player.chain.length)
+  for (const place of places) least = Math.min(least, Math.hypot(dx - place.x, dy - place.y))
+  return least - bead
 }
 
 /** The player loses an atom; it swims away on the other side of `angle`. */

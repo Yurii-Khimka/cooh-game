@@ -212,6 +212,20 @@ Molecules stay on the screen 97% of the time, so they are still the main thing. 
 
 **The way to an organism is as long as before.** Bots that play an hour a day, days to the first organism: 30.3 before (6 games, 27–34), 28.7 now (8 games, 25–39). A quarter of an hour a day: 46.8 before, 48.3 with the first numbers of this change (6 games each). Cells come more often now, so one touch does less: see *Other cells*.
 
+### How big the player is
+Radius in pixels. From the first cell on, everything is about as big as an organism (D-72).
+
+| What | Now | Before |
+|---|---|---|
+| A chain of 2–10 amino acids | 86–100 | 86–194 |
+| Two or three organelles | 90 | 133–143 |
+| Organelles next to a chain | 38 each | 64 each |
+| One to four cells | 79–103 | 111–161 |
+| An organism | 90 | 90 |
+| Another cell that follows the player | 110 | 170 |
+
+**Pace** (bots, an hour a day, 6 games): 29.0 days to the first organism, 28.7 before this change.
+
 ### The cell
 | What | Value |
 |---|---|

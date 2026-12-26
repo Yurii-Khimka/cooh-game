@@ -1,3 +1,5 @@
+import { CHAIN } from './balance'
+
 /** An amino acid of the chain is a ball of this size. */
 export const BEAD_RADIUS = 40
 /** Between the middles of two neighbours, and between two turns of the coil. */
@@ -49,4 +51,31 @@ function coil(length: number): ChainShape {
   }
   const moved = places.map(({ x, y }) => ({ x: x - middle.x, y: y - middle.y }))
   return { places: moved, reach: Math.max(...moved.map(({ x, y }) => Math.hypot(x, y))) + BEAD_RADIUS }
+}
+
+export interface PlayerChain extends ChainShape {
+  /** How big the coil is, compared with the full one. */
+  scale: number
+  /** The radius of one ball. */
+  bead: number
+}
+
+const fitted = new Map<number, PlayerChain>()
+
+/** The chain of the player. A long one is drawn smaller, so it is never much bigger than an organism. */
+export function playerChain(length: number): PlayerChain {
+  let chain = fitted.get(length)
+  if (!chain) {
+    const { places, reach } = chainShape(length)
+    const { from, perAcid } = CHAIN.size
+    const scale = Math.min(1, (from + perAcid * length) / reach)
+    chain = {
+      places: places.map(({ x, y }) => ({ x: x * scale, y: y * scale })),
+      reach: reach * scale,
+      scale,
+      bead: BEAD_RADIUS * scale,
+    }
+    fitted.set(length, chain)
+  }
+  return chain
 }

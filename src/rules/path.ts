@@ -1,4 +1,4 @@
-import type { AcidName } from './acids'
+import { familyOfAcid, type AcidFamily, type AcidName } from './acids'
 import type { AtomKind } from './atoms'
 import { BALANCE, RARE } from './balance'
 import type { Organelle } from './organelles'
@@ -78,17 +78,20 @@ export interface Life {
   time: number
 }
 
+/** The rules count families, so a chain of one colour is a pure chain. */
+const inFamilies = (chain: readonly AcidName[]): AcidFamily[] => chain.map(familyOfAcid)
 const longestRow = (chain: readonly AcidName[]): number => {
   let [longest, row] = [0, 0]
-  chain.forEach((name, i) => {
-    row = name === chain[i - 1] ? row + 1 : 1
+  const all = inFamilies(chain)
+  all.forEach((family, i) => {
+    row = family === all[i - 1] ? row + 1 : 1
     longest = Math.max(longest, row)
   })
   return longest
 }
 const kindsOf = (organelles: readonly Organelle[]): number => new Set(organelles.map(({ kind }) => kind)).size
 const mostEqual = (chain: readonly AcidName[]): number =>
-  Math.max(...chain.map((name) => chain.filter((other) => other === name).length))
+  Math.max(...inFamilies(chain).map((family, _, all) => all.filter((other) => other === family).length))
 
 const SPARK_EVERY = (BALANCE.spark.every.from + BALANCE.spark.every.to) / 2
 const share = (part: number, whole: number): number => (whole > 0 ? part / whole : 0)
@@ -102,14 +105,14 @@ const WAYS: Record<RareFamily, (life: Life) => boolean> = {
   bells: ({ path }) => path.caught >= ways.caught,
   spiral: ({ own }) => own.some(({ chain }) => longestRow(chain) >= ways.row),
   diatom: ({ path }) => TASTES.every((taste) => path.tastes.includes(taste)),
-  crystal: ({ own }) => own.some(({ chain }) => new Set(chain).size === 1),
+  crystal: ({ own }) => own.some(({ chain }) => new Set(inFamilies(chain)).size === 1),
   wanderer: ({ path }) => share(path.steered, path.lived) >= ways.steered,
   aurora: ({ organelles }) =>
     kindsOf(organelles) === 1 && organelles.every(({ chain }) => mostEqual(chain) >= ways.pure),
   lantern: ({ discovered }) => discovered >= ways.discovered,
   lotus: ({ path }) => share(path.full, path.lived) >= ways.full,
   galaxy: ({ hasGuest }) => hasGuest,
-  knot: ({ own }) => own.every(({ chain }) => chain[0] === chain.at(-1)),
+  knot: ({ own }) => own.every(({ chain }) => inFamilies(chain)[0] === inFamilies(chain).at(-1)),
   shell: ({ organelles }) => kindsOf(organelles) === 4,
   veil: ({ path }) => path.lived > 0 && path.steered / path.lived <= ways.drifted,
   coral: ({ path }) => share(path.bigEaten, path.eaten) >= ways.bigFood,

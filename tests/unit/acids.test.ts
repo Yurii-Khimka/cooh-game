@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { ACIDS, shapeOfAcid } from '../../src/rules/acids'
-import { BEAD_RADIUS, chainShape } from '../../src/rules/chain'
+import {
+  ACID_FAMILIES,
+  ACIDS,
+  anyAcid,
+  familyOfAcid,
+  shapeOfAcid,
+  type AcidName,
+} from '../../src/rules/acids'
+import { CHAIN, ORGANISM } from '../../src/rules/balance'
+import { BEAD_RADIUS, chainShape, playerChain } from '../../src/rules/chain'
 import { knockOutPlan, moleculeOf } from '../../src/rules/molecules'
 import { MOLECULE_TABLE } from '../../src/rules/moleculeTable'
 import { acidPrice, become, extendChain, incomeFor, storeFor } from '../../src/rules/player'
@@ -53,7 +61,49 @@ describe('the shape of the chain', () => {
   })
 
   it('knows the real shape of each amino acid', () => {
-    expect(ACIDS.map((name) => shapeOfAcid(name).atoms.length)).toEqual([10, 13, 14, 19])
+    const atomsOf = (name: AcidName): string => {
+      const all = shapeOfAcid(name).atoms.map(({ kind }) => kind)
+      return (['C', 'H', 'N', 'O'] as const).map((kind) => all.filter((one) => one === kind).length).join(' ')
+    }
+    // C, H, N, O of the real ones.
+    expect(Object.fromEntries(ACIDS.map((name) => [name, atomsOf(name)]))).toEqual({
+      glycine: '2 5 1 2',
+      asparticAcid: '4 7 1 4',
+      glutamicAcid: '5 9 1 4',
+      glutamine: '5 10 2 3',
+      proline: '5 9 1 2',
+      alanine: '3 7 1 2',
+      lysine: '6 14 2 2',
+      arginine: '6 14 4 2',
+      histidine: '6 9 3 2',
+      serine: '3 7 1 3',
+      threonine: '4 9 1 3',
+      asparagine: '4 8 2 3',
+      tyrosine: '9 11 1 3',
+      valine: '5 11 1 2',
+      leucine: '6 13 1 2',
+      isoleucine: '6 13 1 2',
+      phenylalanine: '9 11 1 2',
+      tryptophan: '11 12 2 2',
+    })
+  })
+
+  it('all four families come equally often, and each member of a family too', () => {
+    const random = createRandom(7)
+    const all = Array.from({ length: 8000 }, () => anyAcid(random))
+    for (const family of ACID_FAMILIES) {
+      expect(all.filter((name) => familyOfAcid(name) === family).length / all.length).toBeCloseTo(0.25, 1)
+    }
+    expect(new Set(all).size).toBe(ACIDS.length)
+  })
+
+  it('keeps a long chain of the player about as big as an organism', () => {
+    for (let length = 1; length <= CHAIN.length; length++) {
+      const { reach, places, bead } = playerChain(length)
+      expect(reach).toBeLessThanOrEqual(ORGANISM.radius * 1.12)
+      expect(places.length).toBe(length)
+      expect(bead).toBeGreaterThan(20)
+    }
   })
 })
 
@@ -162,7 +212,7 @@ describe('amino acids in the water', () => {
     const next = createWorld(water, createRandom(2))
     restore(next, save, createRandom(3))
     expect(next.player.chain).toEqual(['serine', 'serine', 'serine', 'serine'])
-    expect(next.player.radius).toBe(chainShape(4).reach)
+    expect(next.player.radius).toBe(playerChain(4).reach)
     expect(next.acids.map(({ name }) => name)).toEqual(['valine'])
     expect(next.acids[0]?.away).toBeGreaterThan(0)
   })

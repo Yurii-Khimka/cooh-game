@@ -50,7 +50,27 @@ export const theme = {
   /** Three soft ribbons that bring energy from the source to the player. */
   stream: { colour: '#96E6F0', count: 3 },
   paleMolecules: { colour: '#9FD8E6', count: 12 },
-  acids: { glycine: '#8FE3F0', alanine: '#F2B880', serine: '#B8A6F5', valine: '#9BE0B0' },
+  /** Shades of one colour for each family. */
+  acids: {
+    glycine: '#8FE3F0',
+    asparticAcid: '#62CDEB',
+    glutamicAcid: '#79BDF2',
+    glutamine: '#A6E9EE',
+    proline: '#5FC4D6',
+    alanine: '#F2B880',
+    lysine: '#F6A06C',
+    arginine: '#F3CB7E',
+    histidine: '#EE9C86',
+    serine: '#B8A6F5',
+    threonine: '#A08DF0',
+    asparagine: '#CDB2F6',
+    tyrosine: '#C79BEA',
+    valine: '#9BE0B0',
+    leucine: '#7FD69F',
+    isoleucine: '#B4E5A2',
+    phenylalanine: '#72D3B4',
+    tryptophan: '#8CCB8A',
+  },
   acid: {
     glow: 0.3,
     bond: 'rgba(169, 240, 245, 0.7)',

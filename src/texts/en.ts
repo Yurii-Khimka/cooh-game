@@ -99,7 +99,7 @@ export const texts = {
   allCells: 'Everything for an organism is here',
   cellJoined: 'Another cell joined you',
 
-  organelleBorn: (gives: string, acid: string) => `most ${acid} · ${gives}`,
+  organelleBorn: (gives: string, acid: string) => `mostly the ${acid} family · ${gives}`,
 
   hooked: (name: string) => `you hold on to ${name}`,
   parted: {
@@ -132,7 +132,26 @@ export const texts = {
   stagesLabel: 'Stages of life',
   stages: ['Atom', 'Molecule', 'Amino acid', 'Organelle', 'Cell', 'Organism'],
   atoms: { H: 'Hydrogen', O: 'Oxygen', C: 'Carbon', N: 'Nitrogen' },
-  aminoAcids: { glycine: 'glycine', alanine: 'alanine', serine: 'serine', valine: 'valine' },
+  aminoAcids: {
+    glycine: 'glycine',
+    asparticAcid: 'aspartic acid',
+    glutamicAcid: 'glutamic acid',
+    glutamine: 'glutamine',
+    proline: 'proline',
+    alanine: 'alanine',
+    lysine: 'lysine',
+    arginine: 'arginine',
+    histidine: 'histidine',
+    serine: 'serine',
+    threonine: 'threonine',
+    asparagine: 'asparagine',
+    tyrosine: 'tyrosine',
+    valine: 'valine',
+    leucine: 'leucine',
+    isoleucine: 'isoleucine',
+    phenylalanine: 'phenylalanine',
+    tryptophan: 'tryptophan',
+  },
   organelles: {
     mitochondrion: { name: 'Mitochondrion', gives: '+0.2 energy per second' },
     vacuole: { name: 'Vacuole', gives: '10% more room for energy' },
@@ -145,7 +164,7 @@ export const texts = {
   copyDone: 'dividing now',
   allCellsNote: 'an organism is being born',
   colourOf: (organelle: string) => `colour of the ${organelle.toLowerCase()}`,
-  loves: (atom: string, acid: string) => `loves ${atom.toLowerCase()} and ${acid}`,
+  loves: (atom: string, acid: string) => `loves ${atom.toLowerCase()} and the ${acid} family`,
   lovesNote: 'Food of its colour gives twice as much energy',
   openJournal: 'Name · journal',
   families: {
@@ -286,7 +305,7 @@ export const texts = {
     },
     organelle: {
       always: 'Gives +0.5 energy per second',
-      from: (acid: string) => `Most of its chain is ${acid}`,
+      from: (acid: string) => `Most of its chain is the ${acid} family`,
     },
     halfBack: 'If it lets go, half of the energy comes back',
   },

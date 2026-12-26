@@ -120,7 +120,7 @@ To absorb a molecule is very hard: its atoms must match by their bonds.
 - **The player is not an amino acid yet:** it pushes the player away. If the player **steered** into it, it may also knock out one atom (10%). A drifting player only gets the push. *(Prototype: 25%, always. It closed the way to the amino acid: D-36.)*
 - **The player is an amino acid:** they can join by a peptide bond. It is a try with a chance, like joining an atom (2–3.5 s, *prototype*).
 
-Amino acids in the prototype: glycine, alanine, serine, valine.
+Amino acids in the prototype: glycine, alanine, serine, valine. Now there are 18: `02_STAGES.md` → *Amino acids*.
 
 ## The cell
 Three organelles pull together by themselves, and a membrane grows around them (7 seconds). The look is one of ten, random. Amino acids of an unfinished chain are not lost: they become the first material.

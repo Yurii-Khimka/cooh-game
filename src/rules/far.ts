@@ -1,4 +1,4 @@
-import { ACIDS, type AcidName } from './acids'
+import { acidFrom, anyAcid, anyFamily, type AcidName } from './acids'
 import { CHAIN, FAR, ORGANELLE, ORGANISM } from './balance'
 import { randomLayout, randomLook, type Cell, type CellBody } from './cell'
 import { bodyOf, GROUP_UNIT, MOST_CELLS } from './cellShape'
@@ -21,17 +21,15 @@ const pick = <T>(all: readonly T[], random: Random): T | undefined => all[Math.f
 const times = <T>(count: number, make: (i: number) => T): T[] =>
   Array.from({ length: count }, (_, i) => make(i))
 
-export const anyAcid = (random: Random): AcidName => pick(ACIDS, random) ?? 'glycine'
-
 /** Any protein that is not full yet. */
 export const anyProtein = (random: Random): AcidName[] =>
   times(Math.floor(between({ from: 2, to: CHAIN.length }, random)), () => anyAcid(random))
 
-/** One amino acid is more common in it, so all four kinds come equally often. */
+/** One amino acid is more common in it, so all four kinds of organelles come equally often. */
 export function anyOrganelle(random: Random): Organelle {
-  const main = anyAcid(random)
+  const main = anyFamily(random)
   return createOrganelle(
-    times(CHAIN.length, () => (random() < 0.6 ? main : anyAcid(random))),
+    times(CHAIN.length, () => (random() < 0.6 ? acidFrom(main, random) : anyAcid(random))),
     random,
   )
 }

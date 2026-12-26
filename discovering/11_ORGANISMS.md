@@ -62,9 +62,9 @@ Sixteen forms that few players will have (D-64). They are a reason to grow one m
 | Bells | What sways does not break | other cells caught it 15 times |
 | Spiral thread | They stood in one row | the same amino acid 7 times one after another in one protein |
 | Diatom | A pattern of everything around | the cell ate every kind of food: all four atoms, a molecule, an amino acid, a protein, an organelle |
-| Crystal | Ten equal sides | a protein of ten equal amino acids |
+| Crystal | Ten equal sides | a protein of ten amino acids of one family |
 | Wanderer | Always on the way | the player steered 80% of its life as a cell |
-| Aurora | One colour remembers all the others | all organelles of one kind, and in each chain at least 6 of 10 amino acids are the same |
+| Aurora | One colour remembers all the others | all organelles of one kind, and in each chain at least 6 of 10 amino acids are of one family |
 | Lantern | Who has seen much gives light | 20 different stable molecules in one creature |
 | Lotus | It opens when there is strength enough | half of its life as a cell with a full store of energy |
 | Galaxy | Strangers become its own | another cell joined |

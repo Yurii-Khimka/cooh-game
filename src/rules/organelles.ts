@@ -1,4 +1,5 @@
-import { ACIDS, type AcidName } from './acids'
+import { ACID_FAMILIES, familyOfAcid, isAcidName, type AcidFamily, type AcidName } from './acids'
+import { ORGANISM } from './balance'
 import type { Random } from './random'
 
 /** Source: discovering/02_STAGES.md → Organelles. */
@@ -7,9 +8,15 @@ export const ORGANELLE_OF = {
   alanine: 'vacuole',
   serine: 'ribosome',
   valine: 'chloroplast',
-} as const satisfies Record<AcidName, string>
+} as const satisfies Record<AcidFamily, string>
 
-export type OrganelleKind = (typeof ORGANELLE_OF)[AcidName]
+export type OrganelleKind = (typeof ORGANELLE_OF)[AcidFamily]
+
+/** The organelle that this amino acid leads to. */
+export const kindOfAcid = (name: AcidName): OrganelleKind => ORGANELLE_OF[familyOfAcid(name)]
+/** The family that leads to this organelle. */
+export const familyOfKind = (kind: OrganelleKind): AcidFamily =>
+  ACID_FAMILIES.find((family) => ORGANELLE_OF[family] === kind) ?? 'glycine'
 
 /** Ten looks, chosen at random. A look changes no numbers. Source: discovering/11_ORGANISMS.md. */
 export const ORGANELLE_LOOKS = 10
@@ -28,11 +35,11 @@ export function createOrganelle(chain: readonly AcidName[], random: Random): Org
   return { kind: ORGANELLE_OF[main], look: Math.floor(random() * ORGANELLE_LOOKS), chain: [...chain] }
 }
 
-/** The amino acid that the chain has most of. If several have the same number, luck decides. */
-function mostCommon(chain: readonly AcidName[], random: Random): AcidName {
-  const count = (name: AcidName): number => chain.filter((acid) => acid === name).length
-  const most = Math.max(...ACIDS.map(count))
-  const best = ACIDS.filter((name) => count(name) === most)
+/** The family that the chain has most of. If several have the same number, luck decides. */
+function mostCommon(chain: readonly AcidName[], random: Random): AcidFamily {
+  const count = (family: AcidFamily): number => chain.filter((name) => familyOfAcid(name) === family).length
+  const most = Math.max(...ACID_FAMILIES.map(count))
+  const best = ACID_FAMILIES.filter((family) => count(family) === most)
   return best[Math.floor(random() * best.length)] ?? 'glycine'
 }
 
@@ -41,19 +48,24 @@ export function countOf(organelles: readonly Organelle[], kind: OrganelleKind): 
 }
 
 const GAP = 10
+/** Several organelles together, and those next to a chain, are smaller: the whole player stays easy to steer. */
+export const BESIDE = 0.6
 
 /** Where the finished organelles stand around the middle of the player, and how far they reach. */
 export function clusterShape(count: number): {
   places: readonly { x: number; y: number }[]
   reach: number
+  /** How big one organelle is in it. */
+  scale: number
 } {
-  if (count <= 1) return { places: [{ x: 0, y: 0 }], reach: ORGANELLE_RADIUS }
+  if (count <= 1) return { places: [{ x: 0, y: 0 }], reach: ORGANELLE_RADIUS, scale: 1 }
   const distance = (ORGANELLE_RADIUS + GAP / 2) / Math.sin(Math.PI / count)
+  const scale = ORGANISM.radius / (distance + ORGANELLE_RADIUS)
   const places = Array.from({ length: count }, (_, i) => {
     const angle = (i / count) * Math.PI * 2 - Math.PI * 0.4
-    return { x: Math.cos(angle) * distance, y: Math.sin(angle) * distance }
+    return { x: Math.cos(angle) * distance * scale, y: Math.sin(angle) * distance * scale }
   })
-  return { places, reach: distance + ORGANELLE_RADIUS }
+  return { places, reach: ORGANISM.radius, scale }
 }
 
 /** Checks data that comes from outside. What is not good is left out. */
@@ -68,7 +80,7 @@ export function readOrganelles(data: unknown, most: number): Organelle[] {
       Number(look) < ORGANELLE_LOOKS &&
       Array.isArray(chain) &&
       chain.length > 0 &&
-      chain.every((name) => ACIDS.some((acid) => acid === name))
+      chain.every(isAcidName)
     )
   }
   return Array.isArray(data) ? data.filter(isGood).slice(0, most) : []

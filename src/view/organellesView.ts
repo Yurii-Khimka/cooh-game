@@ -1,7 +1,7 @@
 import { Container, Sprite } from 'pixi.js'
 import { ORGANELLE } from '../rules/balance'
 import type { Size } from '../rules/motion'
-import { clusterShape, ORGANELLE_RADIUS, type Organelle } from '../rules/organelles'
+import { BESIDE, clusterShape, ORGANELLE_RADIUS, type Organelle } from '../rules/organelles'
 import type { Player } from '../rules/player'
 import { placesInCell } from './cellPicture'
 import { drawOrganelle } from './organellePicture'
@@ -51,9 +51,10 @@ export class OrganellesView extends Container {
     const inCell = cell ?? birth
     const cellRadius = first.radius
     const inside = inCell && placesInCell(first.look, time)
-    const size = inside ? (inside.size * cellRadius) / ORGANELLE_RADIUS : 1
-    this.size += (size - this.size) * settle
     const isBeside = chain.length > 0
+    const cluster = clusterShape(organelles.length)
+    const size = inside ? (inside.size * cellRadius) / ORGANELLE_RADIUS : isBeside ? BESIDE : cluster.scale
+    this.size += (size - this.size) * settle
     const places = inside
       ? inside.places.map((place) => ({
           x: first.x + place.x * cellRadius,
@@ -61,7 +62,7 @@ export class OrganellesView extends Container {
         }))
       : isBeside
         ? this.placesBeside(organelles.length, player.radius)
-        : clusterShape(organelles.length).places
+        : cluster.places
     all.forEach((organelle, i) => {
       const isNew = organelle === folding?.organelle
       const goal = (isNew ? null : places[i]) ?? { x: 0, y: 0 }
@@ -70,8 +71,8 @@ export class OrganellesView extends Container {
       one.y += (goal.y - one.y) * settle
       const { sprite } = one
       sprite.position.set(
-        keepIn(x + one.x, ORGANELLE_RADIUS, screen.width),
-        keepIn(y + one.y, ORGANELLE_RADIUS, screen.height),
+        keepIn(x + one.x, ORGANELLE_RADIUS * this.size, screen.width),
+        keepIn(y + one.y, ORGANELLE_RADIUS * this.size, screen.height),
       )
       // It breathes and sways a little.
       const { sway, breath } = theme.organelle
@@ -96,9 +97,10 @@ export class OrganellesView extends Container {
   }
 
   private placesBeside(count: number, chainRadius: number): Point[] {
-    const distance = chainRadius + ORGANELLE_RADIUS + theme.organelle.gap
+    const radius = ORGANELLE_RADIUS * BESIDE
+    const distance = chainRadius + radius + theme.organelle.gap
     // Two neighbours never lie on each other.
-    const step = 2 * Math.asin(Math.min(1, (ORGANELLE_RADIUS + 6) / distance))
+    const step = 2 * Math.asin(Math.min(1, (radius + 6) / distance))
     return Array.from({ length: count }, (_, i) => {
       const angle = (i - (count - 1) / 2) * step
       return { x: this.side * Math.cos(angle) * distance, y: Math.sin(angle) * distance }
