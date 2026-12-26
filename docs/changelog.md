@@ -4,7 +4,7 @@
 ## 2026-12-26 — feat(organism): one energy, mutations by chance
 
 - Energy is not kept apart any more. With enough of it an organism can mutate at any moment, also while the game is closed.
-- Luck chooses the way. What the mutations gave and the chance in an hour stand under the energy; the card of the organism is small again. A hunt and a visit to a guest cost a little energy.
+- Luck chooses the way. Three small signs in the card show what the mutations gave; an explanation and the chance in an hour are seen under the mouse. A hunt and a visit to a guest cost a little energy.
 
 ## 2026-12-26 — feat(organism): meetings with other organisms
 

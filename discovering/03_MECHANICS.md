@@ -58,7 +58,7 @@ An organism mutates little by little, without an end (D-68, D-74, D-76). It happ
 5. It also happens while the game is closed. The player sees such mutations one by one after coming back.
 6. Luck chooses one of three ways. The player chooses nothing and presses nothing.
 
-**What else takes energy:** to hunt a cell, to go to a guest or to push it. Food and defence are free. The energy that is left is the strength against guests. What the mutations gave and the chance now stand in two quiet lines under the energy; the card of the organism stays small.
+**What else takes energy:** to hunt a cell, to go to a guest or to push it. Food and defence are free. The energy that is left is the strength against guests. The card of the organism stays small: three signs show what the mutations gave. Under the mouse each one explains itself and tells the chance of the next mutation.
 
 | Way | What it gives | Drawings (luck chooses one, later it grows) |
 |---|---|---|

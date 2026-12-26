@@ -3,7 +3,7 @@ import { CELL, CHAIN, ORGANELLE } from '../rules/balance'
 import { copyNeeds, allOrganelles, strengthOf, type Cell } from '../rules/cell'
 import { nearestGoal } from '../rules/goals'
 import { lovesOf } from './loves'
-import { chanceInHour, changesOf, WAYS } from '../rules/evolution'
+import { changesOf } from '../rules/evolution'
 import type { Organism } from '../rules/organism'
 import type { Stage } from '../rules/molecules'
 import { incomeFor, isAminoAcid, playerStage, storeFor, type Player } from '../rules/player'
@@ -12,6 +12,7 @@ import { coloursOf } from '../view/creatureColours'
 import { theme } from '../view/theme'
 import { createButton } from './dialog'
 import { element, setText } from './dom'
+import { Gains } from './gains'
 
 /** How long the hint about steering stays, in seconds of play. The same as in the prototype. */
 const HINT_TIME = 40
@@ -33,9 +34,7 @@ export class Hud {
   private readonly goalNote = element('span')
   private readonly slots = element('div', 'slots')
   private readonly ways = element('div', 'ways')
-  /** What the mutations gave, and the chance of the next one. */
-  private readonly gains = element('small', 'gains')
-  private readonly chance = element('small')
+  private readonly gains = new Gains()
   private readonly openCard: HTMLButtonElement
   private readonly hint = element('p', 'hint glass')
   private readonly panel: HTMLElement
@@ -55,15 +54,7 @@ export class Hud {
       'div',
       'energy',
       drop,
-      element(
-        'div',
-        '',
-        element('span', '', texts.energy),
-        this.amount,
-        this.income,
-        this.gains,
-        this.chance,
-      ),
+      element('div', '', element('span', '', texts.energy), this.amount, this.income),
     )
 
     const steps = element('ol')
@@ -94,6 +85,7 @@ export class Hud {
       this.goalName,
       this.goalNote,
       this.slots,
+      this.gains.root,
       this.ways,
       this.openCard,
     )
@@ -146,7 +138,7 @@ export class Hud {
       this.level.style.transform = `translateY(${100 - level}%)`
     }
     this.hint.classList.toggle('gone', time > HINT_TIME)
-    this.showMutations(player)
+    this.gains.update(player)
 
     const now = `${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence} ${spaceLevel} ${player.cell?.copy ?? -1} ${player.cell?.others.length ?? 0} ${player.organism?.name ?? ''} ${player.organism ? changesOf(player.organism.evolution) : ''} ${taken}`
     if (now === this.shownPlayer) return
@@ -156,20 +148,11 @@ export class Hud {
     else setText(this.income, player.defence > 0 ? `${income} · ${texts.defence(player.defence)}` : income)
     this.showStage(STAGES.indexOf(playerStage(player)))
     this.openCard.hidden = !player.organism
+    this.slots.hidden = false
     if (player.organism) this.showOrganism(player, player.organism)
     else if (player.cell) this.showCopy(player, player.cell, spaceLevel)
     else if (isAminoAcid(player)) this.showCell(player, spaceLevel)
     else this.showGoal(player)
-  }
-
-  /** Two quiet lines under the energy, only for an organism. */
-  private showMutations(player: Player): void {
-    const { gains, chance } = texts.evolution
-    const all = WAYS.map((way) => ({ way, gain: player.organism?.evolution.ways[way].gain ?? 0 }))
-    const words = all.filter(({ gain }) => gain > 0).map(({ way, gain }) => gains[way](gain))
-    setText(this.gains, words.join(' · '))
-    const part = chanceInHour(player)
-    setText(this.chance, part > 0 ? chance(Math.max(1, Math.round(part * 100))) : '')
   }
 
   private showStage(now: number): void {
@@ -244,20 +227,12 @@ export class Hud {
     this.showWays([atom, acid, protein, organelle], [true, true, spaceLevel >= 3, spaceLevel >= 4])
   }
 
-  /** The finished organism: its name and the colours of its four cells. */
+  /** The finished organism: its name and what it loves. Its mutations are shown by `gains`. */
   private showOrganism(player: Player, { name }: Organism): void {
-    const all = [player.organelles, ...(player.cell?.others ?? []).map(({ organelles }) => organelles)]
     setText(this.goalName, name)
     setText(this.goalNote, lovesOf(player))
-    this.slots.setAttribute('role', 'img')
-    this.slots.setAttribute('aria-label', texts.cellCount(all.length))
-    this.slots.replaceChildren(
-      ...all.map((organelles) => {
-        const capsule = element('span', 'capsule full')
-        capsule.style.setProperty('--colour', coloursOf(organelles)[0])
-        return capsule
-      }),
-    )
+    this.slots.replaceChildren()
+    this.slots.hidden = true
     this.ways.hidden = true
   }
 

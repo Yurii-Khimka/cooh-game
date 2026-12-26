@@ -104,21 +104,6 @@ em {
   font-size: 13px;
 }
 
-.energy small {
-  display: block;
-  margin-top: 2px;
-  color: #9dbbc8;
-  font-size: 12px;
-}
-
-.energy .gains {
-  color: #9ff0e4;
-}
-
-.energy small:empty {
-  display: none;
-}
-
 .drop {
   position: relative;
   flex: none;
@@ -231,6 +216,7 @@ em {
 }
 
 .goal {
+  position: relative;
   padding: 9px 18px 11px;
   border-radius: 26px;
   white-space: nowrap;
@@ -275,6 +261,86 @@ em {
 .slots i.full {
   background: radial-gradient(circle at 32% 28%, #fff, var(--colour) 55%);
   opacity: 1;
+}
+
+/* What the mutations of an organism gave. */
+.gains {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.gains[hidden],
+.slots[hidden] {
+  display: none;
+}
+
+.gain {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border: 1px solid rgb(159 240 228 / 35%);
+  border-radius: 12px;
+  color: #9ff0e4;
+  pointer-events: auto;
+}
+
+.gain:hover,
+.gain:focus-visible {
+  border-color: #9ff0e4;
+  outline: none;
+}
+
+.gain > b {
+  font: inherit;
+  font-size: 13px;
+}
+
+.gain svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.gain .tip {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  display: grid;
+  gap: 3px;
+  padding: 11px 18px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: rgb(9 38 56 / 96%);
+  color: #c6dae2;
+  font-size: 13px;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.gain:hover .tip,
+.gain:focus-visible .tip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.gain .tip strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+.gain .tip em {
+  color: #ffd58f;
+  font-style: normal;
 }
 
 .slots .capsule {

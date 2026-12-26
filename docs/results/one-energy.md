@@ -4,7 +4,7 @@ _2026-12-26. Decision: D-76._
 
 ## Done
 - `src/rules/evolution.ts`: the chance, the price out of the store, mutations while the game is closed.
-- No choice of a way: luck decides. The card is small again, as before evolution; two lines under the energy show what the mutations gave and the chance now.
+- No choice of a way: luck decides. The card is small again, as before evolution; three small signs in place of the four cells show what the mutations gave. Under the mouse each one explains itself and tells the chance now.
 - A hunt, a try and a push cost a little energy.
 - Older saves: mutations stay; energy that was kept apart, if it was enough, becomes one mutation.
 

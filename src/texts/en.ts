@@ -7,8 +7,6 @@ const span = (hours: number): string => {
 }
 
 /** Every text the player can read. The game speaks English. */
-const percent = (part: number): string => `${Math.round(part * 100)}%`
-
 export const texts = {
   energy: 'Energy',
   income: (perSecond: number) => `+${Number(perSecond.toFixed(2))} per second`,
@@ -80,13 +78,15 @@ export const texts = {
   copyReady: ['Everything for a copy', 'It begins to divide'],
   stranger: 'Another cell',
   evolution: {
-    /** Under the energy. */
-    gains: {
-      collect: (gain: number) => `speed +${percent(gain)}`,
-      hold: (gain: number) => `store +${percent(gain)}`,
-      keep: (gain: number) => `protection +${percent(gain)}`,
+    /** Three signs in the card. The words are seen under the mouse. */
+    names: { collect: 'Speed', hold: 'Store', keep: 'Protection' },
+    about: {
+      collect: 'It collects more energy from everything.',
+      hold: 'More energy fits in. A fuller store is stronger against guests.',
+      keep: 'It loses less energy to cells of another colour and in anabiosis.',
     },
-    chance: (chance: number) => `chance to mutate · ${chance}% an hour`,
+    chance: (chance: number) => `Chance of the next mutation: ${chance}% an hour`,
+    needs: (price: number) => `The next mutation is possible from ${price} energy`,
     spent: (energy: number) => ` · −${energy} energy`,
     marks: {
       feelers: 'Feelers',
