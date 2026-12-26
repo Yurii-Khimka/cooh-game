@@ -3,6 +3,7 @@ import { SecretCode, isSecretCode } from '../../src/app/secretCode'
 import { choicesOf } from '../../src/rules/choices'
 import { fillWater } from '../../src/rules/fullWater'
 import { familyOf } from '../../src/rules/organism'
+import { isRare } from '../../src/rules/path'
 import { playerStage } from '../../src/rules/player'
 import { createRandom } from '../../src/rules/random'
 import { readSave, restore, saveOf } from '../../src/rules/save'
@@ -41,7 +42,7 @@ describe('the choice of a creature', () => {
   it.each(STAGES.map((stage, level) => [stage, level] as const))('gives every %s alive', (stage, level) => {
     const random = createRandom(3)
     const saves = choicesOf(level, random, 5)
-    expect(saves).toHaveLength([3, saves.length, 4, 40, 10, 16][level] ?? 0)
+    expect(saves).toHaveLength([3, saves.length, 4, 40, 10, 32][level] ?? 0)
     for (const save of saves) {
       expect(readSave(save)).toEqual(save)
       const world = createWorld({ width: 1280, height: 800 }, random)
@@ -90,6 +91,8 @@ describe('the choice of a creature', () => {
     const random = createRandom(8)
     for (const { cell, organism } of choicesOf(5, random, 0)) {
       if (!cell || !organism) throw new Error('No organism')
+      // Luck can bring a rare form to any cells.
+      if (isRare(organism.family)) continue
       const forms = Array.from({ length: 200 }, () => familyOf(cell, random))
       expect(forms).toContain(organism.family)
     }

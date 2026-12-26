@@ -309,6 +309,11 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Owner:** «все що пов'язано з базою і сервером - це пізніше»
 **Means:** sign-up, saving in an account and the donate button wait. The server is not chosen. Progress stays in the browser of the player. The Planner's advice for that time: Supabase, optional sign-in with Google.
 
+### D-64 · Sixteen very rare organisms — `CONFIRMED` 2026-12-26
+**Owner:** «Рідкісні організми» · «а давай зробимо щось типу тихоходок і інших мікроорганізмів» · «Як вони з'являються: три способи - варіант В» · «Усі перші малюнки»
+**Means:** luck (1 in 25) and an own way of each form (1 in 4). Dark shapes with clues in *Your creatures*. Some of them look like real small life, always without eyes; the word "virus" stays out of the game (X-01). The clues and the exact ways are the Planner's proposal.
+**Details:** `discovering/11_ORGANISMS.md` → *Very rare organisms*
+
 ## Dropped
 
 ### X-01 · Viruses and immunity — dropped 2026-12-25 (start brief)

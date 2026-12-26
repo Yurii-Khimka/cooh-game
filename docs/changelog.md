@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — feat(organism): sixteen very rare organisms
+
+- Water bear, wheel, trumpet, bells, spiral thread, diatom, crystal, wanderer, aurora, lantern, lotus, galaxy, knot, shell, veil, coral.
+- They come by luck or by a way of growing. *Your creatures* shows their dark shapes and a clue for each.
+
 ## 2026-12-26 — feat(door): a chosen creature begins with 20% of its energy
 
 ## 2026-12-26 — fix(door): the chosen creature lives in the present game

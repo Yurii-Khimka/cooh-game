@@ -76,6 +76,7 @@ There is **one button in the water: a round picture of the player's own creature
 - **Before another creature or a new game begins, a notice** shows who falls asleep and who comes instead. The player can stay with the present one.
 - A player who has sleeping creatures sees this screen first, when the game opens.
 - A gold dot on the button means something new in the journal.
+- **Under all creatures are the very rare organisms** (D-64): sixteen dark shapes, each with a clue. A shape gets its light and its name when the player has this organism. How many are found stands in the title. Rules: `11_ORGANISMS.md` → *Very rare organisms*.
 
 - **"Start again" is in the journal of the present creature**, under "Play on". It clears the creature for good, so it asks first, and the safe answer has the focus. An organism does not have this button: it is never deleted, and "New game" lets it sleep.
 

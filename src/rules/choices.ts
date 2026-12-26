@@ -5,7 +5,8 @@ import { MOST_CELLS } from './cellShape'
 import { MOLECULE_TABLE } from './moleculeTable'
 import { moleculeOf, stageOf, type Stage } from './molecules'
 import { createOrganelle, ORGANELLE_LOOKS, type Organelle } from './organelles'
-import { bodyFor, createOrganism, FAMILIES, type Family } from './organism'
+import { bodyFor, createOrganism, familyOf, FAMILIES, type Family } from './organism'
+import { newPath } from './path'
 import type { Random } from './random'
 import { VERSION, type Save } from './save'
 import { FIRST_ATOMS } from './world'
@@ -39,6 +40,7 @@ export function choicesOf(level: number, random: Random, now: number): Save[] {
     cell: null,
     strangers: [],
     organism: null,
+    path: newPath(),
     ...parts,
   })
   const ofStage = (stage: Stage): Save[] =>
@@ -83,7 +85,11 @@ function organismOf(family: Family, random: Random, creature: (parts: Partial<Sa
     return isGuest ? { look, organelles: threeOf(random), isGuest } : { look, organelles: [...organelles] }
   })
   const cell = { look, layout, copy: 0, others }
-  return creature({ organelles, cell, organism: { ...createOrganism(cell, random), family } })
+  return creature({
+    organelles,
+    cell,
+    organism: { ...createOrganism(familyOf(cell, random), random), family },
+  })
 }
 
 const pick = <T>(all: readonly [T, ...T[]], random: Random): T =>

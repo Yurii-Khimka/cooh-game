@@ -185,6 +185,10 @@ async function checkDiary() {
   const dot = async () => (await button.getAttribute('aria-label')) === 'Your creatures: something new'
   if (!(await dot())) problems.push('Diary: no sign of something new')
   await button.click()
+  const rare = [await page.locator('.rare li').count(), await page.locator('.rare .found').count()]
+  if (`${rare}` !== '16,0') problems.push(`Rare organisms: ${rare}, not 16 and none found`)
+  await page.locator('.rare li').last().scrollIntoViewIfNeeded()
+  await shoot(page, 'rare')
   await page.click('.sea .now button')
   const [pages, news] = [
     await page.locator('.pages li').count(),

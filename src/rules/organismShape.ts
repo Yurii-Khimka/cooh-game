@@ -19,6 +19,22 @@ const SIZES: Record<Family, readonly [wide: number, high: number]> = {
   dandelion: [0.95, 0.95],
   slipper: [1.05, 0.65],
   starlet: [0.9, 0.9],
+  waterBear: [0.98, 0.55],
+  wheel: [0.55, 0.95],
+  trumpet: [0.55, 0.95],
+  bells: [0.9, 0.85],
+  spiral: [1.15, 0.5],
+  diatom: [0.92, 0.92],
+  crystal: [0.92, 0.92],
+  wanderer: [0.7, 0.92],
+  aurora: [0.74, 0.98],
+  lantern: [0.98, 0.98],
+  lotus: [1, 1],
+  galaxy: [1, 0.72],
+  knot: [0.9, 0.9],
+  shell: [0.95, 0.9],
+  veil: [1.12, 0.65],
+  coral: [0.98, 0.98],
 }
 
 const ellipse =

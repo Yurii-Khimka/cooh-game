@@ -325,10 +325,23 @@ function stepCling(world: World, cling: Cling, random: Random): void {
   }
   const material = Math.min(materialOf(food), copyNeeds(cell) - cell.copy)
   cell.copy += material
+  tasted(player, food)
   remove(world, food)
   if (material === 0) return
   news.push({ type: 'ate', x: food.x, y: food.y, material, isBig })
   if (cell.copy >= copyNeeds(cell)) news.push({ type: 'copyReady' })
+}
+
+/** The path of the creature remembers what it ate. */
+function tasted(player: Player, food: Food): void {
+  const { path } = player
+  const type = typeOf(food)
+  const taste = 'kind' in food ? food.kind : type === 'atom' ? null : type
+  if (taste && !path.tastes.includes(taste)) path.tastes.push(taste)
+  const material = materialOf(food)
+  path.eaten += material
+  path.ownEaten += material * lovedShare(player, food)
+  if (type !== 'atom' && type !== 'molecule') path.bigEaten += material
 }
 
 function remove(world: World, food: Food): void {

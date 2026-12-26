@@ -31,6 +31,10 @@ export const wake = (save: Save, now: number): Save => ({
   ...save,
   energy: save.energy * leftAfter(save, now),
   savedAt: now,
+  // Only a living creature is in anabiosis; a molecule simply waits.
+  path: isAlive(save)
+    ? { ...save.path, slept: Math.max(save.path.slept, sleptFor(save, now) / DAY) }
+    : save.path,
 })
 
 /** The whole chain of amino acids. A save leaves out the first one when the molecule brings it. */

@@ -38,7 +38,7 @@ describe('anabiosis', () => {
 
   it('changes nothing else', () => {
     const save = cell()
-    expect(wake(save, DAY)).toEqual({ ...save, energy: 990, savedAt: DAY })
+    expect(wake(save, DAY)).toEqual({ ...save, energy: 990, savedAt: DAY, path: { ...save.path, slept: 1 } })
   })
 
   it('knows the first amino acid of a chain', () => {

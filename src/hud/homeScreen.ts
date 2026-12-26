@@ -3,11 +3,12 @@ import type { Diary } from '../rules/diary'
 import { allOrganelles, strengthOf } from '../rules/cell'
 import { moleculeOf } from '../rules/molecules'
 import { cleanName, LONGEST_NAME, mainKinds } from '../rules/organism'
+import { isRare, RARE_FAMILIES, type RareFamily } from '../rules/path'
 import type { Save } from '../rules/save'
 import { chainOf, isAlive, isStill, leftAfter, sleptFor, type Sleeper } from '../rules/sleep'
 import type { MusicChoice } from '../sound/tracks'
 import { texts } from '../texts/en'
-import { drawPortrait } from '../view/portrait'
+import { drawPortrait, drawSilhouette } from '../view/portrait'
 import { createButton } from './dialog'
 import { element, setText } from './dom'
 import { icons } from './icons'
@@ -38,7 +39,7 @@ export interface Creatures {
   now: number
 }
 
-const PICTURE = { sea: 132, now: 230, journal: 260, notice: 120 } as const
+const PICTURE = { sea: 132, now: 230, journal: 260, notice: 120, rare: 112 } as const
 
 /**
  * The one screen for everything outside the water: all creatures, a new game, their journals and the settings.
@@ -146,9 +147,34 @@ export class HomeScreen {
       element('li', 'new', fresh),
       // The newest sleeper first.
       ...[...sleepers].reverse().map((one) => this.createTile(one, PICTURE.sea, sleepOf(one.save, now))),
+      this.createRare([awake, ...sleepers]),
     )
     this.sea.scrollTop = 0
     this.back.focus()
+  }
+
+  /** All very rare forms: a dark shape and a clue, or the organism that the player has. */
+  private createRare(all: readonly Sleeper[]): HTMLElement {
+    const { title, note, found, unknown, clues } = texts.rare
+    const owned = new Map(all.map(({ save }) => [save.organism?.family, save]))
+    const forms = RARE_FAMILIES.map((family) => {
+      const save = owned.get(family)
+      const place = element('span', 'place')
+      this.pictures.add(place, () =>
+        save ? pictureOf(save, false, PICTURE.rare) : drawnShape(family, PICTURE.rare),
+      )
+      const name = element('b', '', save ? texts.families[family] : clues[family])
+      if (!save) place.setAttribute('aria-label', unknown)
+      return element('li', save ? 'found' : '', place, name)
+    })
+    const count = RARE_FAMILIES.filter((family) => owned.has(family)).length
+    return element(
+      'li',
+      'rare',
+      element('h3', '', `${title} · ${found(count, RARE_FAMILIES.length)}`),
+      element('p', '', note),
+      element('ul', '', ...forms),
+    )
   }
 
   private createTile(one: Sleeper, size: number, note: string): HTMLElement {
@@ -389,6 +415,13 @@ export function pictureOf(save: Save, isAsleep: boolean, size: number): Element 
   return picture
 }
 
+function drawnShape(family: RareFamily, size: number): Element {
+  const picture = drawSilhouette(family, size)
+  picture.classList.add('portrait')
+  picture.style.setProperty('--size', `${size}px`)
+  return picture
+}
+
 /** The name of an organism, or what the creature is. */
 export function nameOf(save: Save): string {
   const { organism, cell, organelles } = save
@@ -415,7 +448,11 @@ export function levelOf(save: Save): number {
 /** The kind of the creature, in small words. */
 function whatIs(save: Save): string {
   const { organism, cell, organelles, formula } = save
-  if (organism) return `${texts.stages[5]} · ${texts.families[organism.family].toLowerCase()}`
+  if (organism) {
+    const { family } = organism
+    const kind = `${texts.stages[5]} · ${texts.families[family].toLowerCase()}`
+    return isRare(family) ? `${kind} · ${texts.rare.word}` : kind
+  }
   if (cell) return `${texts.stages[4]} · ${texts.strength(strengthOf(allOrganelles(save)))}`
   if (organelles.length > 0) return `${texts.stages[3]}`
   return chainOf(save).length > 0 ? `${texts.stages[2]}` : formula

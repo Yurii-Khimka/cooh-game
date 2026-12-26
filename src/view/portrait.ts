@@ -5,6 +5,7 @@ import type { Cell } from '../rules/cell'
 import { bodiesOf } from '../rules/cell'
 import { clusterShape, ORGANELLE_RADIUS, type Organelle } from '../rules/organelles'
 import { chainOf } from '../rules/sleep'
+import type { RareFamily } from '../rules/path'
 import type { Save } from '../rules/save'
 import { withAlpha } from './bubble'
 import { coloursOf } from './creatureColours'
@@ -43,6 +44,25 @@ export function drawPortrait(save: Save, isAsleep: boolean, size: number): HTMLC
   else paintChain(ctx, chainOf(save))
   ctx.restore()
   if (isAsleep) paintShell(ctx, coloursOf(organelles)[0])
+  return canvas
+}
+
+/** The dark shape of a rare form that the player does not have yet. */
+export function drawSilhouette(family: RareFamily, size: number): HTMLCanvasElement {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size * SHARPNESS
+  canvas.setAttribute('aria-hidden', 'true')
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return canvas
+  const unit = (size * SHARPNESS) / 2 / REACH
+  ctx.setTransform(unit, 0, 0, unit, canvas.width / 2, canvas.height / 2)
+  ctx.lineCap = ctx.lineJoin = 'round'
+  const { main, deep } = theme.rare.shadow
+  createPainter(family, theme.rare.seed)(ctx, { main, deep, mothers: [deep, deep, deep, deep] }, 2)
+  // Everything becomes one dark colour; only its light and shade stay a little.
+  ctx.globalCompositeOperation = 'source-atop'
+  ctx.fillStyle = theme.rare.shadow.cover
+  ctx.fillRect(-REACH, -REACH, REACH * 2, REACH * 2)
   return canvas
 }
 

@@ -998,6 +998,59 @@ em {
   margin: 12px;
 }
 
+/* The very rare forms: under all creatures, over the whole width. */
+.sea li.rare {
+  display: block;
+  grid-column: 1 / -1;
+  margin-top: 40px;
+  translate: none;
+}
+
+.rare h3 {
+  margin: 0;
+  font: var(--name);
+  font-size: 18px;
+}
+
+.rare p {
+  margin: 6px 0 22px;
+  color: var(--muted);
+}
+
+.rare ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 22px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sea .rare li {
+  align-content: start;
+  justify-items: center;
+  translate: none;
+}
+
+.sea .rare .place {
+  min-height: 112px;
+}
+
+.sea .rare b {
+  margin-top: 8px;
+  max-width: 17ch;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 13px;
+  font-family: inherit;
+  text-wrap: balance;
+}
+
+.sea .rare .found b {
+  color: var(--ink);
+  font: var(--name);
+}
+
 /* Behind the secret code: every creature of a stage. */
 .door header h2 {
   flex: 1;

@@ -10,6 +10,7 @@ _Last updated: 2026-12-25_
 - Live: https://yurii-khimka.github.io/cooh-game/ (GitHub Pages, updates after every merge that changes the game)
 
 ## Completed
+- [2026-12-26] Very rare organisms — sixteen forms, luck and ways, dark shapes with clues
 - [2026-12-26] Organism — four cells become one body with a name; new creature
 - [2026-12-26] Division — 1 → 2 → 4 cells, other cells join or keep one
 - [2026-12-26] The cell — birth, ten looks, feeding for a copy, other cells, Strength
