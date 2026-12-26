@@ -70,7 +70,12 @@ async function checkOrganelles() {
       { kind: 'vacuole', look: 6, chain: full },
       { kind: 'chloroplast', look: 9, chain: full },
     ]
-    const all = { ...save, hasTried: true, discovered: [], chain: full, organelles, acids: [] }
+    const space = {
+      visitors: [{ type: 'protein', chain: ['serine', 'valine'] }],
+      molecules: ['H₂O'],
+      spaceLevel: 4,
+    }
+    const all = { ...save, ...space, hasTried: true, discovered: [], chain: full, organelles, acids: [] }
     sessionStorage.setItem('test-save', JSON.stringify(all))
   })
   await page.addInitScript(() => {
@@ -81,7 +86,7 @@ async function checkOrganelles() {
   await page.reload()
   await page.waitForSelector('#game[data-ready] canvas')
   // The third chain is full, so it folds by itself.
-  const done = page.locator('.goal', { hasText: 'organelles 3 of 3' })
+  const done = page.locator('.goal', { hasText: 'three organelles' })
   await done.waitFor({ timeout: 40_000 }).catch(() => problems.push('Organelles: the chain did not fold'))
   await shoot(page, 'organelles')
   await page.close()

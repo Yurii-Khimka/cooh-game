@@ -20,7 +20,7 @@ export const MELODIES = {
   knockedOut: { notes: [200, 150], seconds: 0.4, volume: 0.06 },
   failed: { notes: [180, 140], seconds: 0.3, volume: 0.05 },
   hooked: { notes: [330, 262], seconds: 0.5, volume: 0.05 },
-  acidBorn: { notes: [392, 523, 659], seconds: 0.6, volume: 0.05 },
+  grew: { notes: [392, 523, 659], seconds: 0.6, volume: 0.05 },
   latched: { notes: [523, 659], seconds: 0.3, volume: 0.05 },
   left: { notes: [392, 330], seconds: 0.35, volume: 0.04 },
   spark: { notes: [880, 1320], seconds: 0.3, volume: 0.05 },
@@ -47,15 +47,18 @@ function nameOf(news: News): MelodyName | null {
     case 'joined':
       return stageOf(news.to) === stageOf(news.from) ? 'joined' : 'newStage'
     case 'organelleBorn':
+    case 'organelleJoined':
       return 'newStage'
     case 'acidJoined':
+    case 'proteinJoined':
       return 'peptideBond'
+    case 'spaceGrew':
+      return 'grew'
     case 'pushed':
       return news.out ? 'knockedOut' : null
     case 'absorbed':
     case 'failed':
     case 'hooked':
-    case 'acidBorn':
     case 'latched':
     case 'left':
     case 'spark':

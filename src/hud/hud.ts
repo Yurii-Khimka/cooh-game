@@ -1,3 +1,4 @@
+import type { AcidName } from '../rules/acids'
 import { CHAIN, ORGANELLE } from '../rules/balance'
 import { nearestGoal } from '../rules/goals'
 import type { Stage } from '../rules/molecules'
@@ -29,6 +30,7 @@ export class Hud {
   private readonly goalName = element('b')
   private readonly goalNote = element('span')
   private readonly slots = element('div', 'slots')
+  private readonly ways = element('div', 'ways')
   private readonly hint = element('p', 'hint glass')
   private readonly panel: HTMLElement
   private readonly pause: RoundButton
@@ -69,7 +71,7 @@ export class Hud {
     help.show(icons.help, texts.help.name)
     buttons.append(this.diary.node, help.node)
 
-    const goal = element('div', 'goal glass', this.goalName, this.goalNote, this.slots)
+    const goal = element('div', 'goal glass', this.goalName, this.goalNote, this.slots, this.ways)
     this.panel = element('div', 'hud', energy, ladder, element('div', 'right', goal, buttons))
     parent.append(this.panel, this.hint)
     this.showPause(false)
@@ -98,7 +100,8 @@ export class Hud {
     this.sound.show(on ? icons.soundOn : icons.soundOff, on ? texts.soundOff : texts.soundOn)
   }
 
-  update(player: Player, time: number): void {
+  /** `spaceLevel`: what has formed in the space, so the player knows which ways are open. */
+  update(player: Player, time: number, spaceLevel: number): void {
     const store = storeFor(player)
     setText(this.amount, `${Math.floor(player.energy)} / ${store}`)
     const level = Math.min(100, Math.round((player.energy / store) * 200) / 2)
@@ -108,13 +111,13 @@ export class Hud {
     }
     this.hint.classList.toggle('gone', time > HINT_TIME)
 
-    const now = `${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence}`
+    const now = `${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence} ${spaceLevel}`
     if (now === this.shownPlayer) return
     this.shownPlayer = now
     const income = texts.income(incomeFor(player))
     setText(this.income, player.defence > 0 ? `${income} · ${texts.defence(player.defence)}` : income)
     this.showStage(STAGES.indexOf(playerStage(player)))
-    if (isAminoAcid(player)) this.showChain(player)
+    if (isAminoAcid(player)) this.showCell(player, spaceLevel)
     else this.showGoal(player)
   }
 
@@ -127,40 +130,40 @@ export class Hud {
     })
   }
 
-  private showChain({ chain, organelles }: Player): void {
+  /** The scale of the cell: three capsules, each one is an organelle of ten amino acids. */
+  private showCell({ chain, organelles }: Player, spaceLevel: number): void {
     const { length } = chain
     const [first = 'glycine'] = chain
     const last = organelles.at(-1)
     const name =
       length === CHAIN.length ? texts.protein : length > 1 ? texts.peptide(length) : texts.aminoAcids[first]
     setText(this.goalName, last && length === 0 ? texts.organelles[last.kind].name : name)
-    const note = last
-      ? texts.organelleNote(organelles.length, ORGANELLE.most, length, CHAIN.length)
-      : texts.chainNote(length, CHAIN.length)
-    setText(this.goalNote, note)
+    const need = ORGANELLE.most * CHAIN.length
+    const isReady = organelles.length === ORGANELLE.most
+    const have = Math.min(need, organelles.length * CHAIN.length + length)
+    setText(this.goalNote, isReady ? texts.cellReady : texts.cellNote(have, need))
     this.slots.setAttribute('role', 'img')
-    this.slots.setAttribute('aria-label', last ? note : texts.chainSlots(length, CHAIN.length))
-    const group = element('span')
-    for (let i = 0; i < CHAIN.length; i++) {
-      const acid = chain[i]
-      const slot = element('i', acid ? 'full' : '')
-      slot.style.setProperty('--colour', theme.acids[acid ?? 'glycine'])
-      group.append(slot)
-    }
-    if (!last) return this.slots.replaceChildren(group)
-    const finished = element('span', 'big')
-    for (let i = 0; i < ORGANELLE.most; i++) {
-      const organelle = organelles[i]
-      const slot = element('i', organelle ? 'full' : '')
-      slot.style.setProperty('--colour', theme.organelle.kinds[organelle?.kind ?? 'mitochondrion'])
-      finished.append(slot)
-    }
-    // After the last organelle there is no new chain.
-    if (organelles.length === ORGANELLE.most) this.slots.replaceChildren(finished)
-    else this.slots.replaceChildren(finished, group)
+    this.slots.setAttribute('aria-label', texts.cellSlots(have, need, organelles.length))
+    this.slots.replaceChildren(
+      ...Array.from({ length: ORGANELLE.most }, (_, i) => {
+        const organelle = organelles[i]
+        if (!organelle) return i === organelles.length ? chainCapsule(chain) : element('span', 'capsule')
+        const capsule = element('span', 'capsule full')
+        capsule.style.setProperty('--colour', theme.organelle.kinds[organelle.kind])
+        return capsule
+      }),
+    )
+    this.ways.hidden = isReady
+    // An organelle joins only another organelle.
+    const isOpen = [true, spaceLevel >= 3, spaceLevel >= 4 && organelles.length > 0]
+    const { acid, protein, organelle } = texts.ways
+    this.ways.replaceChildren(
+      ...[acid, protein, organelle].map((words, i) => element('span', isOpen[i] ? 'open' : '', words)),
+    )
   }
 
   private showGoal({ molecule }: Player): void {
+    this.ways.hidden = true
     const goal = nearestGoal(molecule.atoms)
     const [first = 'O'] = molecule.atoms
     const alone = molecule.atoms.length === 1
@@ -181,6 +184,18 @@ export class Hud {
       }),
     )
   }
+}
+
+/** The organelle that grows now: a place for each of its ten amino acids. */
+function chainCapsule(chain: readonly AcidName[]): HTMLElement {
+  const capsule = element('span', 'capsule now')
+  for (let i = 0; i < CHAIN.length; i++) {
+    const acid = chain[i]
+    const slot = element('i', acid ? 'full' : '')
+    slot.style.setProperty('--colour', theme.acids[acid ?? 'glycine'])
+    capsule.append(slot)
+  }
+  return capsule
 }
 
 /** Hides the browser. Some browsers and pages do not allow it; then there is no button. */

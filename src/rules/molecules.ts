@@ -62,12 +62,6 @@ export function knockOutPlan(molecule: Molecule, luck: number): { result: string
   return plans[Math.floor(luck * plans.length)] ?? null
 }
 
-/** Stable molecules of 3 to 5 atoms: these swim in the water, as in the prototype. */
-export const SMALL_MOLECULES: readonly string[] = Object.keys(MOLECULE_TABLE).filter((formula) => {
-  const { stable, atoms } = moleculeOf(formula)
-  return stable && atoms.length >= 3 && atoms.length <= 5
-})
-
 export type Stage = 'atom' | 'molecule' | 'aminoAcid' | 'organelle'
 
 export function stageOf({ name, atoms }: Molecule): Exclude<Stage, 'organelle'> {

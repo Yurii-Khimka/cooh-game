@@ -138,20 +138,18 @@ describe('a try to join the chain', () => {
 })
 
 describe('amino acids in the water', () => {
-  it('are born rarely, at most three, and come back from outside', () => {
+  it('are at most three, and come back from outside', () => {
     const random = createRandom(5)
     const world = createWorld(water, random)
-    let born = 0
+    world.acids = (['glycine', 'alanine', 'serine'] as const).map((name) => createAcid(name, 640, 100))
     let most = 0
     let longestAway = 0
     for (let i = 0; i < 2 * 3600 * 60; i++) {
       stepWorld(world, null, random)
-      for (const { type } of world.news) if (type === 'acidBorn') born += 1
       world.news.length = 0
       most = Math.max(most, world.acids.length)
       for (const { away } of world.acids) longestAway = Math.max(longestAway, away)
     }
-    expect(born).toBe(3)
     expect(most).toBe(ACID_LIFE.most)
     expect(longestAway).toBeGreaterThan(15)
     expect(longestAway).toBeLessThanOrEqual(55)

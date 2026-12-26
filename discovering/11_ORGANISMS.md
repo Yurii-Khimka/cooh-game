@@ -10,7 +10,7 @@ Living example: `docs/research/concepts-v1/index.html` (the owner's copy: https:
 - **Unique from the first one**, already in v0.1.
 
 ## The loop
-1. One atom → … → cell. **Three cells** make an organism.
+1. One atom → … → cell. The cell divides until **four cells** make an organism (D-42).
 2. The organism is born: a big quiet moment, a name, its parameters.
 3. It goes into the collection.
 4. The player starts again from one atom. The collection stays.
@@ -21,7 +21,7 @@ Living example: `docs/research/concepts-v1/index.html` (the owner's copy: https:
 - **One number, the seed, makes the whole organism.** The same seed always gives the same look, so the database keeps only the seed and the version of the generator. A new generator never changes old organisms.
 - Ten families of form: **drop, flower, cloud, veil, star, ring, spiral, chain, coral, shell**. Inside a family the seed changes: number of lobes, stretch, twist, inner layers, threads, light dots, colours, slow turning.
 - Colours come only from the prototype's palette, in ten pairs.
-- Always inside: **three glowing cores** — the three cells it is made of. Never two: two look like eyes.
+- Always inside: **glowing cores** — the cells it is made of. Never two: two look like eyes. The approved concept shows three; how four look is decided in 1.24.
 - It is made of the same liquid glass as the atoms: light at the top left, bright edge, soft glow.
 
 ### Organelle

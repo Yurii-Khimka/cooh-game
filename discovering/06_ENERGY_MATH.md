@@ -76,9 +76,9 @@ From r = 0.6 the hydrogen bonus is added. The final chance is always between 0.5
 - A temporary bond stays only if r ≥ 0.6, with 35% of the normal chance.
 
 ### Molecules in the water
-Energy of a molecule: 150–500 at random, + 0.4 for every second of play. For a meeting, the player's power is `energy + 40 × defence`.
+Energy of a molecule: 150–500 at random, + 0.4 for every second of its life. For a meeting, the player's power is `energy + 40 × defence`.
 
-After 3 minutes of play a new one comes with a chance of 0.2% a second: about one every 8 minutes. A molecule can give atoms for free, so more of them would make the way to the amino acid too short. Measured with the real game rules, a bot that catches half of the sparks, 31–38 games each:
+The first meeting comes after 3 minutes of play, then there are 5–11 minutes between two meetings, however many molecules swim around. A molecule can give atoms for free, so more of them would make the way to the amino acid too short. Measured with the real game rules, a bot that catches half of the sparks, 31–38 games each:
 
 | Molecules | Hours to the first amino acid |
 |---|---|
@@ -152,8 +152,28 @@ The rules: `03_MECHANICS.md` → *While the game is closed*. The model: half of 
 
 _Calculated 2026-12-26 with the rules of the game, 1,500 runs for each number. A player who plays every day gets to the first cell sooner than the table above says; check it in 1.19._
 
+### The space grows up
+| What | Value |
+|---|---|
+| A pair of atoms stays together | 50% |
+| A molecule takes one more atom | every 6–14 minutes |
+| A chain takes one more amino acid | every 15–40 minutes |
+| A touch holds | 50%; after a failure 40 seconds of rest |
+| The space is behind the player | everything is 2 times faster |
+| Protein joins the player | price of one amino acid; normal chance × 1.2 / its length, at most × 0.6 |
+| Organelle joins the player | 1,800 energy; normal chance × 0.1 |
+
+**Check with the real rules** (bots, 2026-12-26; hours of play without a break):
+
+| | First amino acid | First organelle | Three organelles |
+|---|---|---|---|
+| Active play, 11 games | about 2 | 7–12 | **about 19** (15–30) |
+| Not touched, 4 games | 1.5–3.5 | 20–31 | 34–50 |
+
+In these games the space had its first amino acid after 1–1.5 hours, its first protein after about 3.5 and its first organelle after about 7. On the screen there were on average 5 atoms, 2–3 molecules, 1–2 amino acids and sometimes a protein or an organelle.
+
 ### From cell to organism
-Three cells make an organism. Each new cell starts from one atom and costs the same, so an organism takes about **60 hours, or 20 days at 3 hours a day**: about four organisms in three months.
+The first cell copies itself (D-42). *Proposed numbers, to be checked with a simulation when 1.16 is built:* one cell becomes two for the material of 3 organelles, two become four for the material of 6. Four cells make an organism. Together it is about **60 hours, or 20 days at 3 hours a day**.
 
 ### Why not keep the prototype's numbers
 With 3 organelles they also give a typical player about 24 hours. But a player who catches no sparks needs 57 hours, almost four times more than one who catches them all (15.7). Income that grows with the creature makes the gap smaller (two times) and suits a calm game: you get stronger, not only quicker.

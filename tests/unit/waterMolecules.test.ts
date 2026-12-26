@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { nearestGoal } from '../../src/rules/goals'
-import { moleculeOf, reactionOf, SMALL_MOLECULES, stageOf } from '../../src/rules/molecules'
+import { reactionOf, stageOf } from '../../src/rules/molecules'
 import { become, storeFor, type News } from '../../src/rules/player'
 import { createRandom } from '../../src/rules/random'
 import { readSave, restore, saveOf } from '../../src/rules/save'
@@ -15,7 +15,7 @@ function meet(formula: string, seed: number, its = 'H₂O', energy = 100000) {
   const world = createWorld(water, random)
   const { player } = world
   become(player, formula)
-  Object.assign(player, { x: 640, y: 400, vx: 0, vy: 0, energy: 300, hasTried: true })
+  Object.assign(player, { x: 640, y: 400, vx: 0, vy: 0, energy: 300, hasTried: true, meetRest: 0 })
   world.molecules = [createWaterMolecule(its, energy, 640 + player.radius + 10, 400)]
   world.atoms = { list: [], nextArrival: Number.POSITIVE_INFINITY }
   world.sparks.nextBig = Number.POSITIVE_INFINITY
@@ -101,30 +101,6 @@ describe('a meeting with a molecule', () => {
     expect(next.player.defence).toBe(4)
     expect(next.player.hook).toBeNull()
   })
-})
-
-describe('molecules in the water', () => {
-  it('are small, real and stable', () => {
-    expect(SMALL_MOLECULES).toContain('H₂O')
-    expect(SMALL_MOLECULES).toContain('CO₂')
-    for (const formula of SMALL_MOLECULES) expect(moleculeOf(formula).stable).toBe(true)
-  })
-
-  it('come after three minutes, at most two', () => {
-    const random = createRandom(8)
-    const world = createWorld(water, random)
-    let first = 0
-    let most = 0
-    for (let i = 0; i < 3600 * 60; i++) {
-      stepWorld(world, null, random)
-      world.news.length = 0
-      if (first === 0 && world.molecules.length > 0) first = world.time
-      most = Math.max(most, world.molecules.length)
-    }
-    expect(first).toBeGreaterThan(180)
-    expect(most).toBeGreaterThan(0)
-    expect(most).toBeLessThanOrEqual(2)
-  }, 20000)
 })
 
 describe('the way to the amino acid', () => {

@@ -9,6 +9,7 @@ If this document and the prototype disagree about the look, the prototype wins. 
 - The screen is an aquarium. As little interface as possible.
 - Details appear only on pause or when the player points at something.
 - Progress to the goal is always visible, so the player knows what to look for.
+- **The scale of the cell** (from the first amino acid): three capsules, each is one organelle. The one in work shows its ten places. Under it are the three ways: amino acid, protein, organelle. A way that is not open yet is pale.
 - Hints live in the water, next to the thing they explain.
 
 ## Always on the screen

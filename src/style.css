@@ -243,11 +243,6 @@ em {
   gap: 4px;
 }
 
-.slots .big i {
-  width: 15px;
-  height: 15px;
-}
-
 .slots {
   align-items: center;
   gap: 9px;
@@ -264,6 +259,56 @@ em {
 
 .slots i.full {
   background: radial-gradient(circle at 32% 28%, #fff, var(--colour) 55%);
+  opacity: 1;
+}
+
+.slots .capsule {
+  --colour: rgb(255 255 255 / 45%);
+
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 20px;
+  border: 1px solid var(--colour);
+  border-radius: 10px;
+}
+
+.slots .capsule.now {
+  width: auto;
+  padding: 0 6px;
+  gap: 3px;
+}
+
+.slots .capsule.now i {
+  width: 9px;
+  height: 9px;
+}
+
+.slots .capsule.full {
+  background: radial-gradient(ellipse at 32% 28%, #fff, var(--colour) 60%);
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 7px;
+  font-size: 12px;
+}
+
+.ways[hidden] {
+  display: none;
+}
+
+/* A way that is not open yet. */
+.ways span {
+  color: var(--muted);
+  opacity: 0.55;
+}
+
+.ways .open {
+  color: inherit;
   opacity: 1;
 }
 
@@ -817,7 +862,8 @@ em {
     text-align: center;
   }
 
-  .slots {
+  .slots,
+  .ways {
     justify-content: center;
   }
 }

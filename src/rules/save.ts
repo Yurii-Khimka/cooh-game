@@ -1,10 +1,13 @@
 import { isAcidName, type AcidName } from './acids'
-import { CHAIN, ORGANELLE } from './balance'
+import { CHAIN, ORGANELLE, SPACE, VISITORS } from './balance'
 import { MOLECULE_TABLE } from './moleculeTable'
 import { readOrganelles, type Organelle } from './organelles'
 import { become, extendChain, fit } from './player'
-import type { Random } from './random'
+import { between, type Random } from './random'
 import { ACID_LIFE, distantAcid } from './waterAcids'
+import { TOP_LEVEL } from './space'
+import { createVisitor, readBrings, type Brings } from './visitors'
+import { createWaterMolecule, MOLECULE_LIFE } from './waterMolecules'
 import type { World } from './world'
 
 const VERSION = 1
@@ -25,9 +28,13 @@ export interface Save {
   organelles: Organelle[]
   /** Amino acids in the water: they are rare, so they wait for the player. */
   acids: AcidName[]
+  /** Molecules, proteins and organelles of the space. They come back from outside the screen. */
+  molecules: string[]
+  visitors: Brings[]
+  spaceLevel: number
 }
 
-export function saveOf({ time, player, acids }: World, now: number): Save {
+export function saveOf({ time, player, acids, molecules, visitors, space }: World, now: number): Save {
   const { attempt, bonding, latched, chain, organelles, energy, molecule, hasTried, defence, discovered } =
     player
   const visits = latched.reduce((sum, { calmTry }) => sum + (calmTry?.spent ?? 0), 0)
@@ -45,14 +52,31 @@ export function saveOf({ time, player, acids }: World, now: number): Save {
     chain: organelles.length > 0 ? [...chain] : chain.slice(1),
     organelles: [...organelles],
     acids: acids.map(({ name }) => name),
+    molecules: molecules.map(({ molecule: { formula } }) => formula),
+    visitors: visitors.map(({ brings }) => brings),
+    spaceLevel: space.level,
   }
 }
 
 /** Checks data that comes from outside. Returns null if it is not a good save. */
 export function readSave(data: unknown): Save | null {
   if (typeof data !== 'object' || data === null) return null
-  const { version, savedAt, time, formula, energy, hasTried, defence, discovered, chain, acids, organelles } =
-    data as Record<string, unknown>
+  const {
+    version,
+    savedAt,
+    time,
+    formula,
+    energy,
+    hasTried,
+    defence,
+    discovered,
+    chain,
+    acids,
+    organelles,
+    molecules,
+    visitors,
+    spaceLevel,
+  } = data as Record<string, unknown>
   const isAmount = (value: unknown): value is number =>
     typeof value === 'number' && Number.isFinite(value) && value >= 0
   const isFormula = (value: unknown): value is string =>
@@ -76,7 +100,15 @@ export function readSave(data: unknown): Save | null {
     chain: names(chain, finished.length > 0 ? CHAIN.length : CHAIN.length - 1),
     organelles: finished,
     acids: names(acids, ACID_LIFE.most),
+    molecules: Array.isArray(molecules) ? molecules.filter(isFormula).slice(0, SPACE.molecule.most) : [],
+    visitors: readVisitors(visitors),
+    spaceLevel: isAmount(spaceLevel) ? Math.min(TOP_LEVEL, Math.floor(spaceLevel)) : 0,
   }
+}
+
+function readVisitors(data: unknown): Brings[] {
+  const all = Array.isArray(data) ? data.map(readBrings) : []
+  return all.filter((one) => one !== null).slice(0, SPACE.protein.most + SPACE.organelle.most)
 }
 
 /** Puts a save into a new world. */
@@ -95,4 +127,18 @@ export function restore(world: World, save: Save, random: Random): void {
   player.defence = save.defence
   player.discovered = new Set(save.discovered)
   world.time = save.time
+  world.space = { level: Math.max(save.spaceLevel, save.acids.length > 0 ? 2 : 0) }
+  // Everything waits outside the screen and swims in little by little.
+  world.molecules = save.molecules.map((formula) => {
+    const one = createWaterMolecule(formula, between(SPACE.molecule.energy, random), 0, 0)
+    one.away = between(MOLECULE_LIFE.away, random)
+    one.growIn = between(SPACE.molecule.step, random)
+    return one
+  })
+  world.visitors = save.visitors.map((brings) => {
+    const one = createVisitor(brings, 0, 0)
+    one.away = between(VISITORS[brings.type].away, random)
+    one.growIn = between(SPACE.protein.step, random)
+    return one
+  })
 }

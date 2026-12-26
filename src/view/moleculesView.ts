@@ -22,6 +22,7 @@ export class MoleculesView extends Container {
         picture = this.addChild(new MoleculePicture(one.molecule))
         this.shown.set(one, picture)
       }
+      picture.visible = one.away <= 0
       picture.position.set(
         one.fromX + (one.x - one.fromX) * between,
         one.fromY + (one.y - one.fromY) * between,

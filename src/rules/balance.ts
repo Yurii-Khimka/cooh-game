@@ -52,10 +52,10 @@ export const ORGANELLE = {
 
 /** Meetings with molecules. Source: 06_ENERGY_MATH.md → Molecules in the water. */
 export const MEETING = {
-  /** Seconds of play before the first one; then a new one comes about every 8 minutes. */
-  arrival: { first: 180, perSecond: 0.002 },
-  /** Energy of a molecule; it grows with every second of play. */
-  energy: { least: 150, spread: 350, growth: 0.4 },
+  /** Seconds of play before the first meeting, and between two meetings. */
+  rest: { first: 180, from: 300, to: 660 },
+  /** The energy of a molecule grows with every second of play. */
+  growth: 0.4,
   powerPerDefence: 40,
   absorb: { chance: 0.1, energy: 0.3 },
   /** Energy per second while the two hold each other. */
@@ -99,4 +99,38 @@ export const CALM = {
   reach: 320,
   pull: 15,
   topSpeed: 50,
+} as const
+
+/** The space around the player grows up too. Source: 06_ENERGY_MATH.md → The space grows up. */
+export const SPACE = {
+  /** A chain of this length counts as a protein. */
+  proteinFrom: 5,
+  /** The most atoms on the screen at each level: simple things become fewer, but never go away. */
+  mostAtoms: [6, 6, 6, 5, 5],
+  /** A space that is behind the player grows this many times faster. */
+  hurry: 2,
+  /** This share of the pairs of atoms stays together. */
+  pairStays: 0.5,
+  /** The chance that something holds after a touch; then seconds until the next try. */
+  holds: 0.5,
+  afterFailure: 40,
+  /** `most`: in the whole space. `step`: seconds between two joins, about as slow as the player. */
+  molecule: { most: 6, step: { from: 360, to: 840 }, energy: { from: 150, to: 500 } },
+  /** Two ready molecules see each other this far, in pixels. */
+  moleculeReach: 260,
+  /** An alanine becomes a valine after about so many seconds. */
+  valine: 1800,
+  /** `keep`: so many amino acids always stay for the player. */
+  acid: { most: 3, keep: 2 },
+  protein: { most: 2, step: { from: 900, to: 2400 } },
+  organelle: { most: 2 },
+} as const
+
+/** Proteins and organelles that join the player. */
+export const VISITORS = {
+  speed: { from: 18, to: 28 },
+  /** All its amino acids for the price of one. The longer it is, the smaller the chance. */
+  protein: { share: 1.2, mostShare: 0.6, away: { from: 180, to: 480 } },
+  /** Rare, and rarely fits. */
+  organelle: { share: 0.1, away: { from: 600, to: 1500 }, leaves: 0.1 },
 } as const

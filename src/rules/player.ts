@@ -1,13 +1,15 @@
 import { isAcidName, type AcidName } from './acids'
 import { createAtom, type Atom, type AtomKind, type Atoms } from './atoms'
 import { BALANCE, CHAIN, ORGANELLE } from './balance'
+import type { Partner, Plan } from './bonding'
 import { BEAD_RADIUS, chainShape } from './chain'
 import { incomeOf, storeOf } from './energy'
 import { moleculeOf, stageOf, type Molecule, type Stage } from './molecules'
 import type { Body } from './motion'
 import { clusterShape, countOf, type Organelle } from './organelles'
+import type { NoFit, Visitor } from './visitors'
 import type { Acid } from './waterAcids'
-import type { Hook } from './waterMolecules'
+import type { Hook, WaterMolecule } from './waterMolecules'
 
 /** The shell of glass is this much bigger than the body that touches things. */
 export const SHELL_EXTRA = 16
@@ -38,7 +40,7 @@ export interface Attempt extends Tie {
 
 /** A try to add an amino acid to the chain. */
 export interface Bonding {
-  acid: Acid
+  partner: Partner
   angle: number
   timeLeft: number
   chance: number
@@ -58,6 +60,8 @@ export interface Player extends Body {
   bonding: Bonding | null
   /** Seconds until the drifting player draws atoms and amino acids again. */
   calmRest: number
+  /** Seconds until the player can meet a molecule again. */
+  meetRest: number
   /** A molecule from the water that holds the player for a while. */
   hook: Hook | null
   energy: number
@@ -82,10 +86,14 @@ export type News =
   | { type: 'noPlace'; x: number; y: number; kind: AtomKind }
   | { type: 'failed'; x: number; y: number; returned: number }
   | Joined
-  | { type: 'acidBorn'; x: number; y: number; name: AcidName }
   | { type: 'acidTooDear'; x: number; y: number; energy: number }
   | { type: 'pushed'; x: number; y: number; name: AcidName; out: AtomKind | null }
   | { type: 'acidJoined'; name: AcidName; length: number }
+  | { type: 'proteinJoined'; count: number; length: number }
+  | { type: 'organelleJoined'; organelle: Organelle; count: number }
+  | { type: 'visitorPassed'; visitor: Visitor; plan: Plan | NoFit }
+  | { type: 'spaceGrew'; level: number }
+  | { type: 'grewNearby'; one: WaterMolecule | Acid | Visitor }
   | { type: 'organelleBorn'; organelle: Organelle; count: number }
   | { type: 'hooked'; x: number; y: number; molecule: Molecule }
   | { type: 'absorbed'; molecule: Molecule; atoms: number; energy: number }

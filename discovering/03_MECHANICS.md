@@ -26,13 +26,38 @@ Feel values *(prototype, at 60 FPS)*:
 An open aquarium. Things live in the water; they are not made for the player.
 
 - Atoms, molecules and amino acids **swim off the screen and come back. They never bounce off the edges.**
-- Few at a time: up to 6 atoms, 2 molecules, 3 amino acids *(prototype)*.
+- Few at a time: up to 6 atoms and 3 amino acids *(prototype)*, 6 molecules, 2 proteins, 2 organelles. Most of the big ones are outside the screen at any moment.
 - How often each atom appears *(prototype weights)*: H 40, O 30, C 18, N 12.
 - Atoms swim away from a player who hunts them. A player who only drifts scares just the atoms that have no place.
 - Atoms join each other in pairs, spin together for 4–12 s and break apart *(prototype)*.
-- **Amino acids sometimes form in the water by themselves.** It is rare. *(Prototype: a bonded pair has a chance of 1 in 400 every second.)* An amino acid that leaves the screen comes back after 15–55 s *(prototype)*.
+- What leaves the screen comes back later. Only an organelle sometimes swims off for good (1 time in 10), so another one can form.
 
-> Different from the prototype: there, atoms and molecules that leave the screen are deleted. Only amino acids come back.
+> Different from the prototype: there, atoms and molecules that leave the screen are deleted, and an amino acid is born from a pair of atoms at once.
+
+## The space grows up
+The space around the player lives by **the same rules and at about the same pace as the player** (D-41). Nothing is born ready-made.
+
+1. **Atoms → molecule.** Half of the pairs of atoms do not part: they are the first two atoms of a molecule.
+2. **Molecule + atom.** Every 6–14 minutes a molecule takes one more atom. Only real molecules: the same table as for the player.
+3. **Molecule + molecule.** When two of them are near, one takes only the atoms it needs for the nearest amino acid and has a place for. The rest fly to all sides.
+4. **Molecule → amino acid.** Only when the right atoms are together, one by one. Valine is too big for the table, so it grows from alanine.
+5. **Amino acids → protein → organelle.** Every 15–40 minutes a chain takes one more amino acid. With the tenth it folds into an organelle.
+6. A touch holds in half of the cases. Outside the screen everything goes on in the same way, unseen.
+
+**The level of the space.** The space is never more than one level ahead of the player, and when it is behind it grows twice as fast. Levels: atoms, molecules, amino acids, proteins (the player has 5 amino acids), organelles. Later: cells and organisms.
+
+**Simple things never vanish.** Atoms only become a little fewer, and two amino acids always stay for the player. The goal is a space with as many different things as possible.
+
+## Ways to collect a cell
+A cell needs three organelles. The scale in the interface shows how much is collected and the three ways:
+
+| Way | What it gives | How often |
+|---|---|---|
+| Amino acid | +1 to the chain | the usual way |
+| Protein | all its amino acids at once, for the price of one; the longer it is, the smaller the chance | sometimes |
+| Organelle | a whole organelle | rare. Two of the same kind never fit; another kind fits rarely. The player needs an organelle of their own first |
+
+What does not hold swims on. Numbers: `06_ENERGY_MATH.md` → *The space grows up*.
 
 ## Real molecules only
 The player builds **only real compounds** — H₂O, CO₂, NH₃, CH₄, glycine and so on — not random sets of atoms. The list and the exact rules are in `10_MOLECULES.md`.
@@ -55,7 +80,7 @@ The feeling: first "nice!", then "not so easy", and when a bond really holds —
 The creature also grows when the player does nothing, only slower. Active play makes it faster.
 
 - It begins when the player has 1.4 of the price (or a full store) and has not steered for 20 seconds. So nobody takes the energy a player saves for a try.
-- Atoms that are needed, or amino acids for the chain, slowly come closer by themselves.
+- Atoms that are needed, or amino acids, proteins and organelles for the chain, slowly come closer by themselves.
 - What touches the player starts the same try with the same price, but with a quarter of the normal chance. If it fails, half of the energy comes back.
 - Then the player rests for 1–2 minutes.
 - An atom takes a free place. It pushes another atom out only when the molecule has no free place, so the calm way never ends.
@@ -75,8 +100,8 @@ To absorb a molecule is very hard: its atoms must match by their bonds.
 - **Absorb** *(prototype)*: only when the player has more energy, and then a 10% chance. The player takes the atoms they need and part of its energy; the rest scatter.
 - **Usually** the two hook together for 3–7 s *(prototype)*, share energy and part. The player gets **+1 defence**.
 - **A molecule never just disappears.** It swims on, gives the player one atom (30%), or falls apart into atoms (20%) *(prototype)*.
-- Molecules in the water are real too: stable ones of 3 to 5 atoms from `10_MOLECULES.md`. A molecule gives an atom only if the rest is still in the table.
-- The first one can come after 3 minutes of play; then about one every 8 minutes: `06_ENERGY_MATH.md`.
+- Molecules in the water are real too; they grew there: *The space grows up*. A molecule gives an atom only if the rest is still in the table.
+- The first meeting can happen after 3 minutes of play; then the player holds on to a molecule at most once in 5–11 minutes. Between that they bounce off softly: `06_ENERGY_MATH.md`.
 - The player who is an amino acid already does not hook to molecules; they bounce off softly.
 
 ## Meeting an amino acid

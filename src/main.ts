@@ -21,6 +21,7 @@ async function main(parent: HTMLElement): Promise<void> {
       if (code === 'KeyG' && !repeat) game.skipAhead()
       if (code === 'KeyM' && !repeat) game.callMolecules()
       if (code === 'KeyO' && !repeat) game.fillChain()
+      if (code === 'KeyP' && !repeat) game.callVisitors()
       if (code === 'KeyW' && !repeat) game.skipWeek()
       if (code === 'KeyI' && !repeat) game.replayIntro()
     })

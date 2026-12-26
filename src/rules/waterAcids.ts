@@ -1,21 +1,13 @@
-import { ACIDS, type AcidName } from './acids'
-import type { Atom, Atoms } from './atoms'
-import { CALM, CHAIN, JOINING, ORGANELLE } from './balance'
-import { isCalmReady, restCalmly } from './calm'
+import type { AcidName } from './acids'
+import type { Atoms } from './atoms'
+import { CHAIN, JOINING, ORGANELLE } from './balance'
+import { BONDING, letGo, startBonding, type Plan } from './bonding'
+import { isCalmReady } from './calm'
 import { chanceOf } from './energy'
 import { knockOutPlan, stageOf } from './molecules'
 import { drawCloser, type Body, type Lead, type Size } from './motion'
 import { countOf } from './organelles'
-import {
-  acidPrice,
-  addEnergy,
-  distanceTo,
-  extendChain,
-  isAminoAcid,
-  looseAtom,
-  type News,
-  type Player,
-} from './player'
+import { acidPrice, distanceTo, isAminoAcid, looseAtom, type News, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 
@@ -23,11 +15,6 @@ import { STEP } from './time'
 export const ACID_LIFE = {
   most: 3,
   radius: 58,
-  /** A pair of atoms becomes an amino acid this often, per second. */
-  birth: 1 / 400,
-  /** Births happen only this far from the edges, where the player can see them. */
-  birthMargin: 80,
-  birthSpeed: 30,
   exitMargin: 130,
   entryMargin: 70,
   /** Seconds outside the screen. */
@@ -35,16 +22,6 @@ export const ACID_LIFE = {
   speed: { from: 12, to: 22 },
   /** A meeting with a player who is not an amino acid yet. */
   push: { player: 170, acid: 25, rest: 2.5, knockOut: 0.1 },
-  /** A try to join the chain. */
-  attempt: {
-    lasts: { from: 2, to: 3.5 },
-    spin: 1.5,
-    gap: 6,
-    shake: { size: 2, speed: 20 },
-    flyAway: 60,
-    rest: 4,
-  },
-  bounce: { speed: 40, rest: 2 },
 } as const
 
 export interface Acid extends Body {
@@ -53,10 +30,24 @@ export interface Acid extends Body {
   away: number
   /** Seconds until it can touch the player again. */
   rest: number
+  /** Seconds until it can begin a protein. */
+  growIn: number
 }
 
 export function createAcid(name: AcidName, x: number, y: number): Acid {
-  return { name, x, y, fromX: x, fromY: y, vx: 0, vy: 0, radius: ACID_LIFE.radius, away: 0, rest: 0 }
+  return {
+    name,
+    x,
+    y,
+    fromX: x,
+    fromY: y,
+    vx: 0,
+    vy: 0,
+    radius: ACID_LIFE.radius,
+    away: 0,
+    rest: 0,
+    growIn: 0,
+  }
 }
 
 /** An amino acid that is outside now and will swim in. */
@@ -68,7 +59,7 @@ export function distantAcid(name: AcidName, random: Random): Acid {
 export const enoughFor = (price: number): number => Math.ceil(price * JOINING.enoughEnergy)
 
 /** What a try to add one more amino acid costs, and its chance. Null when the chain takes no more. */
-export function forecastAcid(player: Player): { chance: number; price: number; isEnough: boolean } | null {
+export function forecastAcid(player: Player): Plan | null {
   const { chain, organelles } = player
   if (!isAminoAcid(player) || chain.length >= CHAIN.length || organelles.length >= ORGANELLE.most) return null
   const price = acidPrice(player)
@@ -91,11 +82,10 @@ export function stepAcids(
   random: Random,
   news: News[],
 ): void {
-  if (acids.length < ACID_LIFE.most) giveBirth(acids, water, size, random, news)
   const plan = forecastAcid(player)
   const isDrawn = !lead && plan !== null && isCalmReady(player, plan.price)
   for (const acid of acids) {
-    if (player.bonding?.acid === acid) continue
+    if (player.bonding?.partner === acid) continue
     if (acid.away > 0) {
       acid.away -= STEP
       if (acid.away <= 0) swimIn(acid, size, random)
@@ -109,27 +99,6 @@ export function stepAcids(
     else if (acid.rest === 0 && distanceTo(player, acid) < acid.radius) {
       meet(acid, player, water, lead !== null, random, news)
     }
-  }
-  stepBonding(acids, player, random, news)
-}
-
-/** Rarely, a pair of atoms in the water becomes an amino acid by itself. */
-function giveBirth(acids: Acid[], water: Atoms, size: Size, random: Random, news: News[]): void {
-  const { birth, birthMargin: margin, birthSpeed } = ACID_LIFE
-  const isSeen = ({ x, y }: Atom): boolean =>
-    x > margin && x < size.width - margin && y > margin && y < size.height - margin
-  for (const atom of water.list) {
-    if (!atom.pair || random() >= birth * STEP || !isSeen(atom)) continue
-    const { partner } = atom.pair
-    water.list = water.list.filter((other) => other !== atom && other !== partner)
-    const name = ACIDS[Math.floor(random() * ACIDS.length)] ?? 'glycine'
-    const acid = createAcid(name, (atom.x + partner.x) / 2, (atom.y + partner.y) / 2)
-    acid.vx = (random() - 0.5) * birthSpeed
-    acid.vy = (random() - 0.5) * birthSpeed
-    acid.rest = 3
-    acids.push(acid)
-    news.push({ type: 'acidBorn', x: acid.x, y: acid.y, name })
-    return
   }
 }
 
@@ -163,25 +132,11 @@ function meet(acid: Acid, player: Player, water: Atoms, led: boolean, random: Ra
   if (stageOf(player.molecule) !== 'aminoAcid') return pushAway(acid, player, water, angle, led, random, news)
 
   const plan = forecastAcid(player)
-  const comesByItself = !led && plan !== null && isCalmReady(player, plan.price)
-  if (plan?.isEnough && (led || comesByItself)) {
-    const spent = Math.min(player.energy, plan.price)
-    player.energy -= spent
-    const timeLeft = between(ACID_LIFE.attempt.lasts, random)
-    player.bonding = {
-      acid,
-      angle,
-      timeLeft,
-      chance: plan.chance * (led ? 1 : CALM.share),
-      spent,
-      isCalm: !led,
-    }
-    return
-  }
+  if (plan && startBonding(player, acid, plan, led, random)) return
   if (plan && !plan.isEnough) {
     news.push({ type: 'acidTooDear', x: acid.x, y: acid.y, energy: enoughFor(plan.price) })
   }
-  letGo(acid, angle, ACID_LIFE.bounce.speed, ACID_LIFE.bounce.rest)
+  letGo(acid, angle, BONDING.bounce.speed, BONDING.bounce.rest)
 }
 
 function pushAway(
@@ -200,36 +155,4 @@ function pushAway(
   const plan = led && random() < push.knockOut ? knockOutPlan(player.molecule, random()) : null
   if (plan) looseAtom(player, water, plan.result, plan.out, angle)
   news.push({ type: 'pushed', x: acid.x, y: acid.y, name: acid.name, out: plan?.out ?? null })
-}
-
-function stepBonding(acids: Acid[], player: Player, random: Random, news: News[]): void {
-  const { bonding } = player
-  if (!bonding) return
-  const { spin, gap, shake, flyAway, rest } = ACID_LIFE.attempt
-  const { acid, chance, spent, isCalm } = bonding
-  bonding.timeLeft -= STEP
-  bonding.angle += spin * STEP
-  const distance = player.radius + acid.radius + gap + Math.sin(bonding.timeLeft * shake.speed) * shake.size
-  acid.x = player.x + Math.cos(bonding.angle) * distance
-  acid.y = player.y + Math.sin(bonding.angle) * distance
-  if (bonding.timeLeft > 0) return
-
-  player.bonding = null
-  if (isCalm) restCalmly(player, random)
-  if (random() < chance) {
-    acids.splice(acids.indexOf(acid), 1)
-    extendChain(player, acid.name)
-    news.push({ type: 'acidJoined', name: acid.name, length: player.chain.length })
-    return
-  }
-  const returned = Math.round(spent * JOINING.returned)
-  addEnergy(player, returned)
-  letGo(acid, bonding.angle, flyAway, rest)
-  news.push({ type: 'failed', x: acid.x, y: acid.y, returned })
-}
-
-function letGo(acid: Acid, angle: number, speed: number, rest: number): void {
-  acid.vx = Math.cos(angle) * speed
-  acid.vy = Math.sin(angle) * speed
-  acid.rest = rest
 }
