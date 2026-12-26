@@ -20,9 +20,18 @@ export class OrganellesView extends Container {
   private readonly shown = new Map<Organelle, Shown>()
   /** The side of the chain where the organelles swim: they go away from the edge of the screen. */
   private side = -1
+  /** Where the last thing of a try was, from the middle of the player: an organelle that joined slides in from there. */
+  private lastPartner: Point | null = null
 
   /** `x` and `y`: the middle of the player on the screen. */
-  update(player: Player, time: number, seconds: number, { x, y }: Point, screen: Size): void {
+  update(
+    player: Player,
+    time: number,
+    seconds: number,
+    { x, y }: Point,
+    screen: Size,
+    partner: Point | null,
+  ): void {
     const { organelles, folding, chain } = player
     const all = folding ? [...organelles, folding.organelle] : organelles
     this.removeGone(all)
@@ -37,7 +46,7 @@ export class OrganellesView extends Container {
     all.forEach((organelle, i) => {
       const isNew = organelle === folding?.organelle
       const goal = (isNew ? null : places[i]) ?? { x: 0, y: 0 }
-      const one = this.shown.get(organelle) ?? this.add(organelle, goal)
+      const one = this.shown.get(organelle) ?? this.add(organelle, isNew ? goal : (this.lastPartner ?? goal))
       one.x += (goal.x - one.x) * settle
       one.y += (goal.y - one.y) * settle
       const { sprite } = one
@@ -53,6 +62,7 @@ export class OrganellesView extends Container {
       sprite.scale.set((0.35 + 0.65 * grown) * (1 + swell), (0.35 + 0.65 * grown) * (1 - swell))
       sprite.alpha = grown
     })
+    this.lastPartner = partner && { x: partner.x - x, y: partner.y - y }
   }
 
   /** The finished organelle under a point of the screen. */

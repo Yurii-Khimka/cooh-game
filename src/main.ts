@@ -13,7 +13,7 @@ async function main(parent: HTMLElement): Promise<void> {
   const game = await Game.start(parent, seed)
   parent.dataset.ready = 'true'
 
-  // A test build for the owner: F plays ten times faster, G jumps ahead, M calls molecules, O makes an organelle,
+  // A test build for the owner: F plays ten times faster, G jumps ahead, M calls molecules, O makes an organelle, W is a week away,
   // I starts a new game from the first minute.
   if (import.meta.env.DEV || import.meta.env.VITE_PLAY_TEST) {
     window.addEventListener('keydown', ({ code, repeat }) => {
@@ -21,6 +21,8 @@ async function main(parent: HTMLElement): Promise<void> {
       if (code === 'KeyG' && !repeat) game.skipAhead()
       if (code === 'KeyM' && !repeat) game.callMolecules()
       if (code === 'KeyO' && !repeat) game.fillChain()
+      if (code === 'KeyP' && !repeat) game.callVisitors()
+      if (code === 'KeyW' && !repeat) game.skipWeek()
       if (code === 'KeyI' && !repeat) game.replayIntro()
     })
     Object.assign(window, { cooh: game })

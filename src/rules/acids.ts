@@ -22,3 +22,7 @@ export function shapeOfAcid(name: AcidName): Shape {
 }
 
 export const isAcidName = (value: unknown): value is AcidName => ACIDS.some((name) => name === value)
+
+/** The amino acid with this formula, or null. */
+export const acidOf = (formula: string): AcidName | null =>
+  ACIDS.find((name) => name !== 'valine' && FORMULAS[name] === formula) ?? null

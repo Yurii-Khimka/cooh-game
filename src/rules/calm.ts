@@ -1,7 +1,7 @@
 import type { AtomKind, Mood } from './atoms'
 import { BALANCE, CALM } from './balance'
 import { priceOf } from './energy'
-import { reactionOf } from './molecules'
+import { reactionOf, type Molecule } from './molecules'
 import type { Lead } from './motion'
 import { storeFor, type Player } from './player'
 import { between, type Random } from './random'
@@ -14,7 +14,9 @@ import { between, type Random } from './random'
 const KINDS = Object.keys(BALANCE.atomPrice) as AtomKind[]
 
 /** An atom that came by itself takes a free place. It pushes another atom out only when no place is free. */
-export function fitsCalmly({ molecule }: Player, kind: AtomKind): boolean {
+export const fitsCalmly = ({ molecule }: Player, kind: AtomKind): boolean => freeFit(molecule, kind)
+
+export function freeFit(molecule: Molecule, kind: AtomKind): boolean {
   const reaction = reactionOf(molecule, kind)
   if (!reaction) return false
   return reaction.out === null || !KINDS.some((other) => reactionOf(molecule, other)?.out === null)

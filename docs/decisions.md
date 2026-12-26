@@ -175,8 +175,27 @@ The look of the organelle, cell and organism; the interface and notifications; t
 ### D-39 · The creature also grows when the player does nothing — `CONFIRMED` 2026-12-25
 **Owner:** «якщо користувач не чіпає гру, то там так само відбувається процес, просто набагато повільніше.» «Там сповільнення має бути, мабуть, в 2-3 рази щонайменше.»
 **Why:** atoms swam away from a resting player even more strongly than from a hunting one. About one untouched game in seven never reached the amino acid.
-**Means:** a calm way: 2–3 times slower than play. The owner approved the numbers («Так, зливай і роби»). Growth while the game is closed is still only energy; the owner decides about it separately (Q-13).
+**Means:** a calm way: 2–3 times slower than play. The owner approved the numbers («Так, зливай і роби»). Growth while the game is closed: D-40.
 **Details:** `discovering/03_MECHANICS.md` → *The calm way*, `discovering/06_ENERGY_MATH.md` → *The calm way*
+
+### D-40 · The creature lives on while the game is closed — `CONFIRMED` 2026-12-26
+**Owner:** «він може, умовно, прийти через тиждень, у нього вже буде якийсь процес.» «Так, зливай і роби» (after the proposal: a day is about an hour of play, a week about one organelle, never more than one, big changes wait).
+**Means:** Q-13 is closed.
+**Details:** `discovering/03_MECHANICS.md` → *While the game is closed*
+
+### D-41 · The space grows up with the player — `CONFIRMED` 2026-12-26
+**Owner:** «чим вище в мене рівень, тим вищий рівень навколишнього середовища.» «Правильні атоми об'єднуються, не які попало» «вони можуть взяти тільки найнеобхідніші матеріали… все інше по сторонам розлітається. Коротше, максимальна реальність.»
+**Why:** an amino acid was born from any two atoms at once, and there were almost no molecules.
+**Means:** the space builds everything step by step, by the table of real molecules and at about the player's pace. Proteins and organelles swim in it and can join the player; an organelle does it rarely, and two of a kind never. A scale shows the three ways to a cell. The numbers come from a simulation; the owner approved them («Так, зливай»).
+**Details:** `discovering/03_MECHANICS.md` → *The space grows up*, *Ways to collect a cell*
+
+### D-42 · The cell copies itself — `CONFIRMED` 2026-12-26, numbers `PROPOSED`
+**Owner:** the cell takes in atoms, molecules, amino acids, proteins and organelles to copy itself and divides several times, until the first organism.
+**Means:** it replaces "three cells, each from one atom". Two divisions and four cells are the Planner's proposal, so the way to the organism stays about 60 hours. Cells in the space may join the player's cells with a small chance, or eat one of them if there are at least two. **Losing is never death.**
+**Details:** `discovering/02_STAGES.md`, `discovering/06_ENERGY_MATH.md` → *From cell to organism*
+
+### D-43 · Two paces: Normal and Real — `CONFIRMED` 2026-12-26, for the end of v0.1
+**Owner:** «Нормальний – це тиждень, а реальний – це місяць до першого організму. Але добре, це ми залишимо, ну, типу, в кінці додамо. Поки що давай з таким темпом робити, як зараз є.»
 
 ---
 

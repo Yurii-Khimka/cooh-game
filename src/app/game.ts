@@ -4,12 +4,13 @@ import { HelpCard } from '../hud/helpCard'
 import { Hud } from '../hud/hud'
 import { Intro } from '../hud/intro'
 import { Notices, type Bubble } from '../hud/notices'
-import { PointCard } from '../hud/pointCard'
+import { PointCard, visitorNeeds, visitorPlan } from '../hud/pointCard'
 import { emptyDiary, writeDown } from '../rules/diary'
 import { ACIDS, type AcidName } from '../rules/acids'
 import type { Atom } from '../rules/atoms'
 import { CHAIN, ORGANELLE } from '../rules/balance'
 import { priceOf } from '../rules/energy'
+import { isLongAway, liveAway, type AwayStory } from '../rules/away'
 import { forecast } from '../rules/joining'
 import { stageOf } from '../rules/molecules'
 import type { Body, Lead } from '../rules/motion'
@@ -25,12 +26,13 @@ import {
   type Joined,
   type News,
 } from '../rules/player'
-import { ORGANELLE_OF, type Organelle } from '../rules/organelles'
+import { createOrganelle, ORGANELLE_OF, type Organelle } from '../rules/organelles'
 import { createRandom } from '../rules/random'
-import { growWhileAway, restore, saveOf, type Save } from '../rules/save'
+import { restore, saveOf, type Save } from '../rules/save'
 import { STEP, StepClock, toSeconds } from '../rules/time'
+import { createVisitor, forecastVisitor, type Visitor } from '../rules/visitors'
 import { createAcid, enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
-import { createWaterMolecule } from '../rules/waterMolecules'
+import { createWaterMolecule, type WaterMolecule } from '../rules/waterMolecules'
 import {
   createWorld,
   bringFirstAtom,
@@ -54,6 +56,7 @@ import { OrganellesView } from '../view/organellesView'
 import { PlayerView } from '../view/playerView'
 import { SparksView } from '../view/sparksView'
 import { theme } from '../view/theme'
+import { VisitorsView } from '../view/visitorsView'
 import { Water } from '../view/water/water'
 import { Whispers } from '../view/whispers'
 import { Pointer } from './pointer'
@@ -67,6 +70,16 @@ const SAVE_EVERY = 5000
 
 /** The cursor is over an atom when it is this close to its edge. */
 const POINT_MARGIN = 12
+
+/** News that is saved at once. */
+const DEAR: ReadonlySet<News['type']> = new Set([
+  'joined',
+  'acidJoined',
+  'proteinJoined',
+  'organelleBorn',
+  'organelleJoined',
+  'parted',
+])
 
 /** Something the player can try to join. */
 interface Target {
@@ -87,6 +100,7 @@ export class Game {
   private readonly atomsView = new AtomsView()
   private readonly acidsView = new AcidsView()
   private readonly moleculesView = new MoleculesView()
+  private readonly visitorsView = new VisitorsView()
   private readonly playerView = new PlayerView()
   private readonly organellesView = new OrganellesView()
   private readonly chainView = new ChainView()
@@ -139,6 +153,7 @@ export class Game {
       this.atomsView,
       this.moleculesView,
       this.acidsView,
+      this.visitorsView,
       this.playerView,
       this.organellesView,
       this.chainView,
@@ -221,6 +236,13 @@ export class Game {
     }
   }
 
+  /** As if the player comes back after a week. Not for players. */
+  skipWeek(): void {
+    this.endIntro()
+    storage.write(saveOf(this.world, Date.now() - 7 * 24 * 3600_000))
+    this.comeBack()
+  }
+
   /** A new game from the first minute. Not for players. */
   replayIntro(): void {
     if (this.intro) return
@@ -228,11 +250,30 @@ export class Game {
     this.meetNewPlayer()
   }
 
+  /** A protein and an organelle in the water. Not for players. */
+  callVisitors(): void {
+    this.endIntro()
+    const { player, visitors, space, size } = this.world
+    if (visitors.length > 0) return
+    space.level = 4
+    // Another kind than the player has, so it can fit.
+    const acid =
+      ACIDS.find((name) => !player.organelles.some(({ kind }) => kind === ORGANELLE_OF[name])) ?? 'glycine'
+    const organelle = createOrganelle(new Array<AcidName>(CHAIN.length).fill(acid), this.random)
+    visitors.push(
+      createVisitor(
+        { type: 'protein', chain: ['alanine', 'serine', 'glycine'] },
+        size.width * 0.75,
+        size.height * 0.3,
+      ),
+      createVisitor({ type: 'organelle', organelle }, size.width * 0.75, size.height * 0.7),
+    )
+  }
+
   /** Two molecules near the player. Not for players. */
   callMolecules(): void {
     this.endIntro()
     const { player, molecules, size } = this.world
-    if (molecules.length > 0) return
     molecules.push(
       createWaterMolecule('H₂O', 200, player.x + (player.x < size.width / 2 ? 260 : -260), player.y),
       createWaterMolecule('CO₂', 900, size.width / 2, size.height * 0.8),
@@ -259,25 +300,47 @@ export class Game {
     }
   }
 
-  /** Continues from the save, and adds the energy for the time away. */
+  /** Continues from the save, and lives through the time away. */
   private comeBack(): void {
     const save = storage.read()
+    const away = Date.now() - (save?.savedAt ?? this.savedAt)
     // At the start, or when the game went on in another tab.
     if (save && save.savedAt !== this.savedAt) this.load(save)
-    const grown = Math.floor(growWhileAway(this.world, Date.now() - this.savedAt))
-    if (grown >= 1) {
-      const colour = theme.whispers.spark
-      this.notices.bubble({ sign: '+', colour, title: texts.welcomeBack, note: texts.grownAway(grown) })
-    }
+    // After a long time the water is new, and no try is in the middle.
+    else if (isLongAway(away)) this.renew(saveOf(this.world, this.savedAt))
+    this.tellAway(liveAway(this.world.player, away, this.random))
     this.save()
   }
 
+  private tellAway({ energy, atoms, acids, from }: AwayStory): void {
+    const { player } = this.world
+    const title = texts.welcomeBack
+    if (atoms.length + acids.length === 0) {
+      const grown = Math.floor(energy)
+      if (grown < 1) return
+      this.notices.bubble({ sign: '+', colour: theme.whispers.spark, title, note: texts.grownAway(grown) })
+      return
+    }
+    const now =
+      player.chain.length > 0 ? texts.chainPart(player.chain.length, CHAIN.length) : player.molecule.formula
+    const note = texts.joinedAway(atoms.length, acids.length, now)
+    this.report({ sign: '+', colour: theme.whispers.good, title, note })
+    const stage = stageOf(player.molecule)
+    if (stage === stageOf(from)) return
+    const [name, words] = texts.newStage[stage]
+    this.announce(name, words)
+  }
+
   private load(save: Save): void {
-    this.world = createWorld(this.world.size, this.random)
-    restore(this.world, save, this.random)
+    this.renew(save)
     this.savedAt = save.savedAt
     this.diary = storage.readDiary()
     this.hud.showDiary(this.diary.isNew)
+  }
+
+  private renew(save: Save): void {
+    this.world = createWorld(this.world.size, this.random)
+    restore(this.world, save, this.random)
   }
 
   private save(): void {
@@ -368,7 +431,7 @@ export class Game {
     const between = this.clock.advance(seconds * this.speed, () =>
       stepWorld(this.world, this.lead, this.random),
     )
-    const { player, atoms, acids, molecules, sparks, size, news } = this.world
+    const { player, atoms, acids, molecules, visitors, space, sparks, size, news } = this.world
     const time = this.world.time + (between - 1) * STEP
     Object.assign(this.shown, placeBetween(player, between))
 
@@ -378,20 +441,14 @@ export class Game {
     this.intro?.update(seconds)
     this.darkness.update(this.intro?.isDark ?? false, seconds, this.shown.x, this.shown.y)
     // A new part is dear: it is saved at once, not only when the page closes.
-    if (
-      news.some(
-        ({ type }) =>
-          type === 'joined' || type === 'acidJoined' || type === 'organelleBorn' || type === 'parted',
-      )
-    )
-      this.save()
+    if (news.some(({ type }) => DEAR.has(type))) this.save()
     news.length = 0
 
     const isReady = isAminoAcid(player)
       ? (forecastAcid(player)?.isEnough ?? false)
       : player.energy >= priceOf('H', player.molecule.atoms)
     const trial = player.attempt ?? player.bonding
-    const tried = player.attempt?.atom ?? player.bonding?.acid ?? null
+    const tried = player.attempt?.atom ?? player.bonding?.partner ?? null
     const triedPlace = tried && placeBetween(tried, between)
     this.water.update(time, seconds, this.shown, size)
     this.sparksView.update(sparks.list, between)
@@ -400,13 +457,14 @@ export class Game {
     const partner = triedPlace ?? (player.hook && placeBetween(player.hook.partner, between))
     this.playerView.update(player, time, seconds, this.shown, isReady, partner)
     this.acidsView.update(acids, between, time)
-    this.organellesView.update(player, time, seconds, this.shown, size)
+    this.visitorsView.update(visitors, between, time)
+    this.organellesView.update(player, time, seconds, this.shown, size, triedPlace)
     this.chainView.update(player, time, seconds, this.shown, triedPlace)
     this.showAim(between)
     this.aimView.showWaiting(texts.chance(trial?.chance ?? 0), triedPlace, tried?.radius ?? 0)
     this.joyView.update(seconds, size)
     this.whispers.update(seconds)
-    this.hud.update(player, time)
+    this.hud.update(player, time, space.level)
     this.showCard()
     this.sinceSave += elapsedMs
     if (this.sinceSave > SAVE_EVERY) this.save()
@@ -445,13 +503,22 @@ export class Game {
         const isFull = stageOf(this.world.player.molecule) === 'aminoAcid'
         return this.whispers.say(isFull ? texts.full : texts.noPlace(news.kind), news.x, news.y - 26, quiet)
       }
-      case 'acidBorn':
-        return this.whispers.say(
-          texts.acidBorn(texts.aminoAcids[news.name]),
-          news.x,
-          news.y - 78,
-          theme.joy.gold,
-        )
+      case 'grewNearby':
+        return this.whispers.say(nameOf(news.one), news.one.x, news.one.y - news.one.radius - 20, pair)
+      case 'spaceGrew': {
+        const [title = '', note = ''] = texts.spaceGrew[news.level] ?? []
+        return this.report({ sign: '…', colour: theme.whispers.spark, title, note })
+      }
+      case 'visitorPassed': {
+        const { visitor, plan } = news
+        const words =
+          typeof plan === 'object' ? texts.acidPoor(visitorNeeds(visitor, plan.price)) : texts.noFit[plan]
+        return this.whispers.say(words, visitor.x, visitor.y - visitor.radius - 14, quiet)
+      }
+      case 'proteinJoined':
+        return this.tellProteinJoined(news.count, news.length)
+      case 'organelleJoined':
+        return this.tellOrganelleJoined(news.organelle, news.count)
       case 'acidTooDear':
         return this.whispers.say(texts.acidPoor(news.energy), news.x, news.y - 72, quiet)
       case 'pushed': {
@@ -540,9 +607,26 @@ export class Game {
       title: texts.peptideBond,
       note: texts.acidJoined(texts.aminoAcids[acid], length, CHAIN.length),
     })
-    if (!isWhole) return
-    const [title, note] = texts.proteinReady
-    this.announce(title, note)
+    if (isWhole) this.announce(...texts.proteinReady)
+  }
+
+  private tellProteinJoined(count: number, length: number): void {
+    const { x, y } = this.shown
+    const isWhole = length === CHAIN.length
+    const colour = theme.joy.gold
+    this.joyView.celebrate(x, y, colour, isWhole)
+    const note = texts.proteinJoined(count, length, CHAIN.length)
+    this.report({ sign: `${length}`, colour, title: texts.proteinTitle, note })
+    if (isWhole) this.announce(...texts.proteinReady)
+  }
+
+  private tellOrganelleJoined({ kind }: Organelle, count: number): void {
+    const { x, y } = this.shown
+    const colour = theme.organelle.kinds[kind]
+    this.joyView.celebrate(x, y, colour, true)
+    const { name, gives } = texts.organelles[kind]
+    const note = texts.organelleCount(gives, count, ORGANELLE.most)
+    this.announce(texts.organelleJoined(name), note)
   }
 
   private tellOrganelle({ kind }: Organelle): void {
@@ -568,10 +652,10 @@ export class Game {
 
   /** The dotted line to the nearest thing that can join, while the player steers. */
   private showAim(between: number): void {
-    const { player, atoms, acids, size } = this.world
+    const { player, atoms, size } = this.world
     if (!this.pointer.lead || player.attempt || player.bonding || player.hook)
       return this.aimView.show(null, size.width)
-    const aim = isAminoAcid(player) ? this.aimAtAcid(acids) : this.aimAtAtom(atoms.list)
+    const aim = isAminoAcid(player) ? this.aimAtBig() : this.aimAtAtom(atoms.list)
     if (!aim) return this.aimView.show(null, size.width)
     const { target, chance, note } = aim
     const to = placeBetween(target, between)
@@ -601,13 +685,21 @@ export class Game {
     return { target, chance, note }
   }
 
-  private aimAtAcid(acids: readonly Acid[]): Target | null {
-    const target = this.nearest(acids.filter(({ away }) => away <= 0))
-    const plan = target && forecastAcid(this.world.player)
-    if (!target || !plan) return null
+  /** An amino acid, a protein or an organelle. */
+  private aimAtBig(): Target | null {
+    const { player, acids, visitors } = this.world
+    const target = this.nearest([...acids, ...visitors].filter(({ away }) => away <= 0))
+    if (!target) return null
+    const isAcid = 'name' in target
+    const plan = isAcid ? forecastAcid(player) : forecastVisitor(player, target)
+    if (typeof plan === 'string') return { target, chance: 0, note: texts.noFit[plan] }
+    if (!plan) return null
     const { chance, price, isEnough } = plan
-    const note = isEnough ? texts.acidPlan(price) : texts.acidPoor(enoughFor(price))
-    return { target, chance: isEnough ? chance : 0, note }
+    if (isEnough) {
+      return { target, chance, note: isAcid ? texts.acidPlan(price) : visitorPlan(target, player, price) }
+    }
+    const needs = isAcid ? enoughFor(price) : visitorNeeds(target, price)
+    return { target, chance: 0, note: texts.acidPoor(needs) }
   }
 
   private nearest<T extends Body>(list: readonly T[]): T | null {
@@ -623,17 +715,19 @@ export class Game {
   /** The card of the thing under the free cursor. */
   private showCard(): void {
     const { hover } = this.pointer
-    const { atoms, acids, molecules, player, size } = this.world
+    const { atoms, acids, molecules, visitors, player, size } = this.world
     if (!hover || this.isReading) return this.card.hide()
     const isNear = ({ x, y, radius }: Body): boolean =>
       Math.hypot(x - hover.x, y - hover.y) < radius + POINT_MARGIN
     const atom = atoms.list.find((candidate) => !candidate.tied && isNear(candidate))
     if (atom) return this.card.showAtom(atom, player, hover, size)
     const acid = acids.find(
-      (candidate) => candidate.away <= 0 && candidate !== player.bonding?.acid && isNear(candidate),
+      (candidate) => candidate.away <= 0 && candidate !== player.bonding?.partner && isNear(candidate),
     )
     if (acid) return this.card.showAcid(acid, player, hover, size)
-    const molecule = molecules.find((one) => one !== player.hook?.partner && isNear(one))
+    const visitor = visitors.find((one) => one.away <= 0 && one !== player.bonding?.partner && isNear(one))
+    if (visitor) return this.card.showVisitor(visitor, player, hover, size)
+    const molecule = molecules.find((one) => one.away <= 0 && one !== player.hook?.partner && isNear(one))
     if (molecule) return this.card.showMolecule(molecule, player, hover, size)
     const organelle = this.organellesView.at(hover)
     if (organelle) this.card.showOrganelle(organelle, hover, size)
@@ -649,4 +743,12 @@ export class Game {
 
 function placeBetween({ x, y, fromX, fromY }: Body, between: number): { x: number; y: number } {
   return { x: fromX + (x - fromX) * between, y: fromY + (y - fromY) * between }
+}
+
+function nameOf(one: WaterMolecule | Acid | Visitor): string {
+  if ('molecule' in one) return one.molecule.formula
+  if ('name' in one) return texts.formed(texts.aminoAcids[one.name])
+  const { brings } = one
+  if (brings.type === 'protein') return texts.proteinOf(brings.chain.length)
+  return texts.formed(texts.organelles[brings.organelle.kind].name.toLowerCase())
 }

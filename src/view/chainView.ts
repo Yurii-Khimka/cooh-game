@@ -95,7 +95,7 @@ export class ChainView extends Container {
 }
 
 /** The line shows only between the balls, not over them. */
-function stretchBetweenEdges(bond: Sprite, from: Point, to: Point): void {
+export function stretchBetweenEdges(bond: Sprite, from: Point, to: Point): void {
   const distance = Math.hypot(to.x - from.x, to.y - from.y)
   bond.visible = distance > BEAD_RADIUS * 2
   if (!bond.visible) return

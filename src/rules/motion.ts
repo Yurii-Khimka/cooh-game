@@ -1,5 +1,5 @@
 import { CALM } from './balance'
-import type { Random } from './random'
+import { between, type Random } from './random'
 import { STEP } from './time'
 
 /** Feel values from the prototype, for one step of 1/60 s. Source: discovering/03_MECHANICS.md → Control. */
@@ -90,4 +90,28 @@ export function drawCloser(body: Body, player: Body): void {
   if (speed <= CALM.topSpeed) return
   body.vx *= CALM.topSpeed / speed
   body.vy *= CALM.topSpeed / speed
+}
+
+/** Puts a body just outside the screen. It heads for the middle, but not exactly. */
+export function swimIn(body: Body, size: Size, speed: { from: number; to: number }, random: Random): void {
+  const { width, height } = size
+  const { radius } = body
+  const side = Math.floor(random() * 4)
+  const along = 0.15 + random() * 0.7
+  body.x = side === 0 ? -radius : side === 1 ? width + radius : along * width
+  body.y = side === 2 ? -radius : side === 3 ? height + radius : along * height
+  body.fromX = body.x
+  body.fromY = body.y
+  const angle = Math.atan2(
+    height / 2 - body.y + (random() - 0.5) * height * 0.6,
+    width / 2 - body.x + (random() - 0.5) * width * 0.6,
+  )
+  const pace = between(speed, random)
+  body.vx = Math.cos(angle) * pace
+  body.vy = Math.sin(angle) * pace
+}
+
+export function isOutside({ x, y, radius }: Body, { width, height }: Size): boolean {
+  const margin = radius + 20
+  return x < -margin || x > width + margin || y < -margin || y > height + margin
 }

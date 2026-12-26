@@ -62,6 +62,8 @@ export type Mood = 'hunted' | 'drawn' | 'calm' | 'afraid'
 export interface Atoms {
   list: Atom[]
   nextArrival: number
+  /** The most atoms now; fewer when the water has grown up. */
+  most?: number
 }
 
 export function createAtoms(size: Size, player: Body, random: Random): Atoms {
@@ -97,7 +99,7 @@ export function stepAtoms(
   random: Random,
 ): readonly NewPair[] {
   atoms.nextArrival -= STEP
-  if (atoms.nextArrival <= 0 && atoms.list.length < WATER_LIFE.most) {
+  if (atoms.nextArrival <= 0 && atoms.list.length < (atoms.most ?? WATER_LIFE.most)) {
     atoms.list.push(arrive(size, random))
     atoms.nextArrival = between(WATER_LIFE.arrival, random)
   }

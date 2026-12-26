@@ -1,0 +1,94 @@
+import { ACIDS, type AcidName } from './acids'
+import { WATER_LIFE, type AtomKind } from './atoms'
+import { BALANCE, JOINING } from './balance'
+import { fitsCalmly } from './calm'
+import { chanceOf, priceOf } from './energy'
+import { reactionOf, type Molecule } from './molecules'
+import { addEnergy, become, extendChain, incomeFor, isAminoAcid, storeFor, type Player } from './player'
+import type { Random } from './random'
+import { forecastAcid } from './waterAcids'
+
+/** What happened to the creature while the game was closed. */
+export interface AwayStory {
+  energy: number
+  /** Atoms that came, in order. */
+  atoms: AtomKind[]
+  acids: AcidName[]
+  from: Molecule
+}
+
+const KINDS = Object.keys(BALANCE.atomPrice) as AtomKind[]
+
+/**
+ * First the energy grows, as long as a night. After that the creature lives on slowly without the player.
+ * It stops at a full chain: the birth of an organelle waits until the player can see it.
+ * The player must be free: no try and no bond. Source: discovering/03_MECHANICS.md → While the game is closed.
+ */
+export function liveAway(player: Player, awayMs: number, random: Random): AwayStory {
+  const { share, most, least, pace } = BALANCE.away
+  const story: AwayStory = { energy: 0, atoms: [], acids: [], from: player.molecule }
+  const seconds = awayMs / 1000
+  if (!(seconds >= least)) return story
+  story.energy = addEnergy(player, incomeFor(player) * share * Math.min(most, seconds))
+  if (player.hasTried) growAlone(player, (seconds - most) / pace, story, random)
+  return story
+}
+
+/** `time`: seconds of play that this absence is worth. */
+function growAlone(player: Player, time: number, story: AwayStory, random: Random): void {
+  const { sparks, findAtom, findAcid } = BALANCE.away
+  let left = time
+  while (left > 0) {
+    const isAcid = isAminoAcid(player)
+    if (isAcid && !forecastAcid(player)) return
+    const income = incomeFor(player) + sparks
+    const wait = Math.max(0, storeFor(player) - player.energy) / income + (isAcid ? findAcid : findAtom)
+    addEnergy(player, income * Math.min(left, wait))
+    left -= wait
+    if (left < 0) return
+    if (isAcid) tryAcid(player, story, random)
+    else tryAtom(player, story, random)
+  }
+}
+
+function tryAtom(player: Player, story: AwayStory, random: Random): void {
+  const kind = pickKind(player, random)
+  const reaction = reactionOf(player.molecule, kind)
+  if (!reaction) return
+  const { atoms } = player.molecule
+  const price = priceOf(kind, atoms)
+  if (!holds(player, price, chanceOf(player.energy, price, atoms), random)) return
+  become(player, reaction.result)
+  if (player.molecule.stable) player.discovered.add(player.molecule.formula)
+  story.atoms.push(kind)
+}
+
+function tryAcid(player: Player, story: AwayStory, random: Random): void {
+  const plan = forecastAcid(player)
+  if (!plan || !holds(player, plan.price, plan.chance, random)) return
+  const name = ACIDS[Math.floor(random() * ACIDS.length)] ?? 'glycine'
+  extendChain(player, name)
+  story.acids.push(name)
+}
+
+/** The same try as in play: half of the energy comes back when it fails. */
+function holds(player: Player, price: number, chance: number, random: Random): boolean {
+  const spent = Math.min(player.energy, price)
+  const isJoined = random() < chance
+  player.energy -= isJoined ? spent : spent * (1 - JOINING.returned)
+  return isJoined
+}
+
+/** Atoms come as often as in the water. */
+function pickKind(player: Player, random: Random): AtomKind {
+  const fitting = KINDS.filter((kind) => fitsCalmly(player, kind))
+  let roll = random() * fitting.reduce((sum, kind) => sum + WATER_LIFE.weights[kind], 0)
+  for (const kind of fitting) {
+    roll -= WATER_LIFE.weights[kind]
+    if (roll < 0) return kind
+  }
+  return fitting[0] ?? 'H'
+}
+
+/** Whether the absence was long enough for more than energy. */
+export const isLongAway = (awayMs: number): boolean => awayMs / 1000 > BALANCE.away.most

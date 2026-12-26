@@ -18,13 +18,37 @@ export const texts = {
 
   acidPlan: (price: number) => `joins your chain · ${price} energy`,
   acidPoor: (energy: number) => `needs at least ${energy} energy`,
-  acidBorn: (name: string) => `an amino acid was born: ${name}`,
   pushed: (name: string) => `${name} pushed you away`,
   knockedOut: (name: string, kind: string) => `${name} knocked out ${kind}`,
   peptideBond: 'A peptide bond',
   acidJoined: (name: string, length: number, all: number) =>
     `${name} joined your chain · ${length} of ${all}`,
   proteinReady: ['Protein', 'Ten amino acids hold together'],
+
+  proteinOf: (length: number) => `protein × ${length}`,
+  proteinPlan: (count: number, price: number) =>
+    `${count} amino ${count === 1 ? 'acid' : 'acids'} at once · ${price} energy`,
+  proteinJoined: (count: number, length: number, all: number) =>
+    `+${count} amino ${count === 1 ? 'acid' : 'acids'} · ${length} of ${all}`,
+  proteinTitle: 'A protein joined you',
+  organellePlan: (price: number) => `a whole organelle · ${price} energy`,
+  organelleJoined: (name: string) => `${name} joined you`,
+  organelleCount: (gives: string, count: number, all: number) => `${gives} · organelles ${count} of ${all}`,
+  /** Why something does not join. */
+  noFit: {
+    notYet: 'not yet: grow a little more',
+    sameKind: 'two of a kind do not fit',
+    full: 'no more room for it',
+  },
+  /** Something new formed in the space around the player. */
+  formed: (name: string) => `${name} formed`,
+  spaceGrew: [
+    ['', ''],
+    ['The space grows up', 'Atoms around you join into molecules'],
+    ['The space grows up', 'Amino acids form around you, atom by atom'],
+    ['The space grows up', 'Proteins form around you'],
+    ['The space grows up', 'Organelles swim around you now'],
+  ],
 
   organelleBorn: (gives: string, acid: string) => `most ${acid} · ${gives}`,
 
@@ -64,14 +88,14 @@ export const texts = {
     ribosome: { name: 'Ribosome', gives: '+4% to every chance' },
     chloroplast: { name: 'Chloroplast', gives: '20% more from golden sparks' },
   },
-  organelleNote: (count: number, all: number, length: number, most: number) =>
-    count === all
-      ? `organelles ${count} of ${all} · next: cell`
-      : `organelles ${count} of ${all} · amino acids ${length} of ${most}`,
+  cellNote: (have: number, need: number) => `for a cell: ${have} of ${need} amino acids`,
+  cellReady: 'three organelles · next: cell',
+  cellSlots: (have: number, need: number, organelles: number) =>
+    `Material for a cell: ${have} of ${need} amino acids, ${organelles} of 3 organelles`,
+  /** The three ways to collect a cell. */
+  ways: { acid: 'amino acid +1', protein: 'protein +2 or more', organelle: 'organelle +10' },
   peptide: (length: number) => `Peptide × ${length}`,
   protein: 'Protein',
-  chainNote: (length: number, all: number) => `amino acids ${length} of ${all} · next: organelle`,
-  chainSlots: (length: number, all: number) => `Amino acids ${length} of ${all}`,
   nearest: (name: string, goal: string) => `${name} · nearest: ${goal}`,
   collected: (atom: string, have: number, need: number) => `${atom} ${have} of ${need}`,
 
@@ -121,6 +145,10 @@ export const texts = {
       absorb: 'If the bonds match, its atoms become yours',
       full: 'An amino acid takes only other amino acids',
     },
+    visitor: {
+      protein: 'The longer it is, the smaller the chance',
+      organelle: 'It rarely fits another organelle',
+    },
     organelle: {
       always: 'Gives +0.5 energy per second',
       from: (acid: string) => `Most of its chain is ${acid}`,
@@ -140,8 +168,9 @@ export const texts = {
       'A molecule can hold you for a while. It gives energy and defence.',
       'Become an amino acid, then join ten of them into a chain.',
       'If you do nothing, your creature still grows by itself, only slower.',
+      'The space grows up with you: atoms join into molecules, and these into amino acids and proteins.',
       'A full chain folds into an organelle. Its most common amino acid decides what it gives.',
-      'Energy grows a little even while you are away.',
+      'Energy grows while you are away. After a night the creature slowly grows too.',
     ],
     back: 'Back to the water',
   },
@@ -161,6 +190,13 @@ export const texts = {
   },
   welcomeBack: 'While you were away',
   grownAway: (energy: number) => `+${energy} energy`,
+  joinedAway: (atoms: number, acids: number, now: string) => {
+    const count = (many: number, name: string): string =>
+      many ? `${many} ${name}${many > 1 ? 's' : ''}` : ''
+    const all = [count(atoms, 'atom'), count(acids, 'amino acid')].filter(Boolean).join(', ')
+    return `${all} joined · ${now}`
+  },
+  chainPart: (length: number, all: number) => `${length} of ${all}`,
   notSaved: 'Progress is not saved here',
   notSavedWhy: 'This browser window does not keep data',
 

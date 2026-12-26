@@ -8,6 +8,7 @@ import { ORGANELLE_OF, type Organelle } from '../rules/organelles'
 import { isAminoAcid, type Player } from '../rules/player'
 import { enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
 import { canAbsorb, powerOf, type WaterMolecule } from '../rules/waterMolecules'
+import { forecastVisitor, takenFrom, type Visitor } from '../rules/visitors'
 import { texts } from '../texts/en'
 import { theme } from '../view/theme'
 import { element, setText } from './dom'
@@ -77,12 +78,36 @@ export class PointCard {
     this.place(cursor, screen)
   }
 
+  showVisitor(visitor: Visitor, player: Player, cursor: Point, screen: Size): void {
+    const { brings } = visitor
+    const plan = forecastVisitor(player, visitor)
+    if (brings.type === 'protein') {
+      setText(this.name, texts.proteinOf(brings.chain.length))
+      this.name.style.color = theme.joy.gold
+      setText(this.gives, texts.card.visitor.protein)
+    } else {
+      const { name, gives } = texts.organelles[brings.organelle.kind]
+      setText(this.name, name)
+      this.name.style.color = theme.organelle.kinds[brings.organelle.kind]
+      setText(this.gives, `${gives}. ${texts.card.visitor.organelle}`)
+    }
+    const isPlan = typeof plan === 'object'
+    setText(this.result, isPlan ? visitorPlan(visitor, player, plan.price) : texts.noFit[plan])
+    setText(this.chance, isPlan && plan.isEnough ? texts.chance(plan.chance) : '')
+    const poor = isPlan && !plan.isEnough
+    setText(
+      this.note,
+      !isPlan ? '' : poor ? texts.acidPoor(visitorNeeds(visitor, plan.price)) : texts.card.halfBack,
+    )
+    this.place(cursor, screen)
+  }
+
   showMolecule(one: WaterMolecule, player: Player, cursor: Point, screen: Size): void {
     const words = texts.card.molecule
     const { name, formula } = one.molecule
     setText(this.name, `${name} · ${formula}`)
     this.name.style.color = theme.meeting.colour
-    setText(this.gives, words.power(one.energy, Math.floor(powerOf(player))))
+    setText(this.gives, words.power(Math.floor(one.energy), Math.floor(powerOf(player))))
     const isFull = isAminoAcid(player)
     const absorbs = !isFull && canAbsorb(player, one)
     setText(this.result, isFull ? words.full : words.meeting)
@@ -122,6 +147,16 @@ export class PointCard {
     this.node.style.transform = `translate(${Math.max(8, x)}px, ${Math.max(8, y)}px)`
   }
 }
+
+/** What the player gets for the price. */
+export function visitorPlan({ brings }: Visitor, player: Player, price: number): string {
+  if (brings.type === 'organelle') return texts.organellePlan(price)
+  return texts.proteinPlan(takenFrom(brings.chain, player).length, price)
+}
+
+/** The least energy for a try. */
+export const visitorNeeds = ({ brings }: Visitor, price: number): number =>
+  brings.type === 'organelle' ? price : enoughFor(price)
 
 function noteFor(atom: Atom, player: Player, price: number): string {
   const { inPair, first, hopeless, halfBack } = texts.card

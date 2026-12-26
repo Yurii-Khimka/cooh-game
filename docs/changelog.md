@@ -1,6 +1,16 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — feat(space): the space grows up with the player
+
+- Atoms join into molecules, molecules grow atom by atom or take what they need from each other, and only so amino acids appear. Then come proteins and organelles.
+- Three ways to a cell: amino acids, proteins, and rarely a whole organelle. A scale shows them.
+
+## 2026-12-26 — feat(away): the creature lives on while the game is closed
+
+- After the first 8 hours the creature slowly grows without the player: a day is worth about an hour of play, a week about one organelle.
+- A message tells what happened. The birth of an organelle waits for the player.
+
 ## 2026-12-25 — feat(calm): the creature grows by itself
 
 - When the player does nothing, atoms and amino acids slowly come closer and sometimes stay. It is 2–3 times slower than play.
