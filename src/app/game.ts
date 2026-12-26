@@ -14,7 +14,7 @@ import { PointCard, visitorNeeds, visitorPlan } from '../hud/pointCard'
 import { emptyDiary, writeDown } from '../rules/diary'
 import { ACIDS, type AcidName } from '../rules/acids'
 import type { Atom } from '../rules/atoms'
-import { CHAIN, ORGANELLE } from '../rules/balance'
+import { CHAIN, DOOR, ORGANELLE } from '../rules/balance'
 import { priceOf } from '../rules/energy'
 import { isLongAway, liveAway, type AwayStory } from '../rules/away'
 import { forecast } from '../rules/joining'
@@ -718,7 +718,7 @@ export class Game {
       discovered: [...new Set([...old.discovered, ...save.discovered])],
     })
     const { player } = this.world
-    player.energy = storeFor(player)
+    player.energy = Math.round(storeFor(player) * DOOR.energy)
     fillWater(this.world, this.random)
     this.save()
     this.sound.play('wokeUp')

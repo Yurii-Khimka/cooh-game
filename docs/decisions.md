@@ -301,6 +301,14 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Means:** the present creature turns into the chosen one and is not put to sleep, also when it is an organism.
 **Details:** `discovering/03_MECHANICS.md` → *The secret door*
 
+### D-62 · A creature from the secret door begins with 20% of energy — `CONFIRMED` 2026-12-26
+**Owner:** «коли я читом додав собі організм чи іншу сутність його енергія має накопичуватись з 20%»
+**Details:** `discovering/03_MECHANICS.md` → *The secret door*
+
+### D-63 · Everything with a database and a server comes later — `CONFIRMED` 2026-12-26
+**Owner:** «все що пов'язано з базою і сервером - це пізніше»
+**Means:** sign-up, saving in an account and the donate button wait. The server is not chosen. Progress stays in the browser of the player. The Planner's advice for that time: Supabase, optional sign-in with Google.
+
 ## Dropped
 
 ### X-01 · Viruses and immunity — dropped 2026-12-25 (start brief)
