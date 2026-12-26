@@ -1,4 +1,4 @@
-import { ACIDS, type AcidName } from './acids'
+import { anyAcid, type AcidName } from './acids'
 import { CHAIN, ORGANELLE, SPACE, STRANGER } from './balance'
 import { randomLook } from './cell'
 import { MOLECULE_TABLE } from './moleculeTable'
@@ -34,7 +34,7 @@ export function fillWater(world: World, random: Random): void {
   const level = levelOf(player)
   world.space = { level }
   const pick = <T>(all: readonly T[]): T | undefined => all[Math.floor(random() * all.length)]
-  const randomChain = (length: number): AcidName[] => times(length, () => pick(ACIDS) ?? 'glycine')
+  const randomChain = (length: number): AcidName[] => times(length, () => anyAcid(random))
   const randomOrganelle = (): Organelle => createOrganelle(randomChain(CHAIN.length), random)
 
   const formulas = Object.keys(MOLECULE_TABLE).filter((formula) => {

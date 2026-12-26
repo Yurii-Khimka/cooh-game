@@ -3,6 +3,7 @@ import type { AtomKind } from '../rules/atoms'
 import type { CellBody } from '../rules/cell'
 import { moleculeOf } from '../rules/molecules'
 import type { Organelle, OrganelleKind } from '../rules/organelles'
+import { noEvolution } from '../rules/evolution'
 import type { Organism } from '../rules/organism'
 import { newPath } from '../rules/path'
 import type { Save } from '../rules/save'
@@ -94,7 +95,7 @@ const ORGANELLES = {
 }
 const OWN = [ORGANELLES.energy, ORGANELLES.room, ORGANELLES.chance]
 const FOREIGN = [ORGANELLES.sparks, made('chloroplast', 1, 'valine'), made('chloroplast', 2, 'valine')]
-const JELLYFISH: Organism = { family: 'jellyfish', seed: 7, version: 1, name: '' }
+const JELLYFISH: Organism = { family: 'jellyfish', seed: 7, version: 1, name: '', evolution: noEvolution() }
 
 function creature(
   x: number,

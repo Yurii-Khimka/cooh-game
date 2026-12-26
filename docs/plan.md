@@ -1,6 +1,6 @@
 # COOH — Current Plan
 _Updated: 2026-12-26_
 
-**Active:** more kinds of amino acids, then 2.2 evolution in the game (`docs/plans/evolution.md`).
+No active tasks.
 
-**Next:** 2.3 meetings with other organisms.
+**Next:** 2.3 meetings with other organisms (Q-15).

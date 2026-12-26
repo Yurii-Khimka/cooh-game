@@ -1,13 +1,14 @@
-import { ACIDS, type AcidName } from './acids'
+import { acidFrom, anyAcid, anyFamily, type AcidName } from './acids'
 import { CHAIN, FAR, ORGANELLE, ORGANISM } from './balance'
 import { randomLayout, randomLook, type Cell, type CellBody } from './cell'
 import { bodyOf, GROUP_UNIT, MOST_CELLS } from './cellShape'
+import { change } from './evolution'
 import { chainShape } from './chain'
 import { MOLECULE_TABLE } from './moleculeTable'
 import { moleculeOf, stageOf } from './molecules'
 import { isOutside, swimIn, type Body, type Size } from './motion'
 import { createOrganelle, ORGANELLE_RADIUS, type Organelle } from './organelles'
-import { bodyFor, createOrganism, FAMILIES, type Organism } from './organism'
+import { bodyFor, createOrganism, FAMILIES, isBall, type Organism } from './organism'
 import { distanceTo, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
@@ -21,17 +22,15 @@ const pick = <T>(all: readonly T[], random: Random): T | undefined => all[Math.f
 const times = <T>(count: number, make: (i: number) => T): T[] =>
   Array.from({ length: count }, (_, i) => make(i))
 
-export const anyAcid = (random: Random): AcidName => pick(ACIDS, random) ?? 'glycine'
-
 /** Any protein that is not full yet. */
 export const anyProtein = (random: Random): AcidName[] =>
   times(Math.floor(between({ from: 2, to: CHAIN.length }, random)), () => anyAcid(random))
 
-/** One amino acid is more common in it, so all four kinds come equally often. */
+/** One amino acid is more common in it, so all four kinds of organelles come equally often. */
 export function anyOrganelle(random: Random): Organelle {
-  const main = anyAcid(random)
+  const main = anyFamily(random)
   return createOrganelle(
-    times(CHAIN.length, () => (random() < 0.6 ? main : anyAcid(random))),
+    times(CHAIN.length, () => (random() < 0.6 ? acidFrom(main, random) : anyAcid(random))),
     random,
   )
 }
@@ -121,6 +120,9 @@ function kindOf(type: Kind['type'], random: Random): Kind {
       const { cell, organelles } = cellsOf(MOST_CELLS, random)
       const { look, layout } = bodyFor(family, random)
       const organism = createOrganism(family, random)
+      // It has lived for a while already.
+      const changes = Math.floor(random() * FAR.changes)
+      for (let i = 0; i < changes; i++) change(organism.evolution, isBall(family), random)
       return { type, organism, cell: { ...cell, look, layout }, organelles }
     }
   }

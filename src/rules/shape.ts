@@ -92,6 +92,52 @@ export function buildShape(text: string): Shape {
   return { atoms, bonds, reach: moveToMiddle(atoms) }
 }
 
+/** Reads atoms as `C 0 1, N 1 1` and bonds as `0-1 1=2`, and adds the hydrogens in the free places. */
+export function buildDrawn(atomText: string, bondText: string): Shape {
+  const heavy = atomText.split(', ').map((one) => {
+    const [kind = 'C', x = '0', y = '0'] = one.split(' ')
+    return { kind: kind as AtomKind, x: Number(x) * BOND_LENGTH, y: Number(y) * BOND_LENGTH }
+  })
+  const bonds: ShapeBond[] = bondText.split(' ').map((one) => {
+    const [from = '0', to = '0'] = one.split(/[-=]/)
+    return { from: Number(from), to: Number(to), order: one.includes('=') ? 2 : 1 }
+  })
+  const atoms: ShapeAtom[] = heavy.map(({ kind, x, y }) => ({
+    kind,
+    x,
+    y,
+    radius: ATOM_RADIUS[kind] * SIZE_IN_MOLECULE.other,
+    free: 0,
+  }))
+  heavy.forEach(({ kind, x, y }, i) => {
+    const mine = bonds.filter(({ from, to }) => from === i || to === i)
+    const missing = VALENCE[kind] - mine.reduce((sum, { order }) => sum + order, 0)
+    const taken = mine
+      .map(({ from, to }) => atoms[from === i ? to : from])
+      .map((other) => Math.atan2((other?.y ?? 0) - y, (other?.x ?? 0) - x))
+      .sort((a, b) => a - b)
+    // They share the widest gap between the neighbours.
+    let [start, gap] = [0, 0]
+    taken.forEach((angle, k) => {
+      const wide = (taken[k + 1] ?? (taken[0] ?? 0) + Math.PI * 2) - angle
+      if (wide > gap) [start, gap] = [angle, wide]
+    })
+    for (let k = 1; k <= missing; k++) {
+      const angle = start + (gap * k) / (missing + 1)
+      bonds.push({ from: i, to: atoms.length, order: 1 })
+      atoms.push({
+        kind: 'H',
+        x: x + Math.cos(angle) * BOND_LENGTH,
+        y: y + Math.sin(angle) * BOND_LENGTH,
+        radius: ATOM_RADIUS.H * SIZE_IN_MOLECULE.hydrogen,
+        free: 0,
+      })
+    }
+  })
+  relax(atoms, bonds)
+  return { atoms, bonds, reach: moveToMiddle(atoms) }
+}
+
 /** Puts the atoms one after another, with the usual angles between the bonds. */
 function place(atoms: ShapeAtom[], neighbours: readonly number[][]): void {
   const heavyNeighbours = (i: number): number =>

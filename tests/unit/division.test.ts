@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { AcidName } from '../../src/rules/acids'
-import { CELL } from '../../src/rules/balance'
+import { familyOfAcid, type AcidName } from '../../src/rules/acids'
+import { CELL, ORGANISM } from '../../src/rules/balance'
 import {
   allOrganelles,
   type CellBody,
@@ -99,11 +99,11 @@ describe('division', () => {
     for (const layout of LAYOUTS) {
       for (let count = 1; count <= MOST_CELLS; count++) {
         const { player } = setUp(count, 1, 0, layout)
-        expect(player.radius).toBeLessThanOrEqual(195)
+        expect(player.radius).toBeLessThanOrEqual(ORGANISM.radius * 1.2)
         const { places, edge, reach } = bodyOf(0, layout, count)
         expect(places).toHaveLength(count)
         for (const { x, y } of places) {
-          expect(distanceTo(player, { x: 640 + x, y: 400 + y })).toBeLessThan(-30)
+          expect(distanceTo(player, { x: 640 + x, y: 400 + y })).toBeLessThan(-20)
         }
         // Nothing of the outline is further out than the radius that the screen keeps free.
         for (let z = 0; z < 6.3; z += 0.1) {
@@ -136,16 +136,16 @@ describe('another cell and a creature of some cells', () => {
   it('joins now and then, but never one cell alone and never a creature of four', () => {
     const joined = [1, 2, 4].map((count) => {
       let times = 0
-      for (let seed = 0; seed < 150; seed++) {
+      for (let seed = 0; seed < 200; seed++) {
         const { world, random } = meet(count, seed)
-        if (play(world, 2, random).some(({ type }) => type === 'cellJoined')) times += 1
+        if (play(world, 6, random).some(({ type }) => type === 'cellJoined')) times += 1
       }
       return times
     })
     expect(joined[0]).toBe(0)
     expect(joined[2]).toBe(0)
-    expect(joined[1]).toBeGreaterThan(3)
-    expect(joined[1]).toBeLessThan(30)
+    expect(joined[1]).toBeGreaterThan(2)
+    expect(joined[1]).toBeLessThan(20)
   })
 
   it('comes from far away about once in two hours, and only to a player with a cell', () => {
@@ -169,11 +169,11 @@ describe('another cell and a creature of some cells', () => {
 
   it('brings its own organelles, so the creature knows more', () => {
     const { world, player, one } = meet(2, 1)
-    expect(ownAcids(player)).toEqual(['glycine'])
+    expect(new Set(ownAcids(player).map(familyOfAcid))).toEqual(new Set(['glycine']))
     joinPlayer(one, world.strangers, player, world.news)
     expect(world.strangers).toHaveLength(0)
     expect(player.cell?.others).toHaveLength(2)
-    expect(ownAcids(player)).toEqual(['glycine', 'serine'])
+    expect(new Set(ownAcids(player).map(familyOfAcid))).toEqual(new Set(['glycine', 'serine']))
   })
 
   it('can keep one cell of two or three, but never the last one', () => {

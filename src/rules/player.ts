@@ -7,7 +7,8 @@ import { bodyOf, type CreatureBody, type Layout } from './cellShape'
 import type { Division } from './division'
 import type { Cell, Cling } from './cell'
 import type { Caught, Lost } from './strangers'
-import { BEAD_RADIUS, chainShape } from './chain'
+import { strengthOfWay, type Mark, type Way } from './evolution'
+import { playerChain } from './chain'
 import { incomeOf, storeOf } from './energy'
 import { moleculeOf, stageOf, type Molecule, type Stage } from './molecules'
 import type { Body } from './motion'
@@ -75,6 +76,8 @@ export interface Player extends Body {
   /** Four cells that become an organism now; `time` in seconds from the start. */
   rising: { organism: Organism; time: number } | null
   organism: Organism | null
+  /** Seconds until the next change of the organism can come. */
+  changeRest: number
   /** Another cell holds the player inside. */
   caught: Caught | null
   /** Seconds until the drifting player draws atoms and amino acids again. */
@@ -119,9 +122,10 @@ export type News =
   | { type: 'cellBorn' }
   | { type: 'divided'; count: number }
   | { type: 'organismBorn'; name: string }
+  | { type: 'changed'; way: Way; gain: number; mark: Mark; isFirst: boolean }
   | { type: 'cellJoined'; organelles: readonly Organelle[]; count: number }
   | { type: 'ate'; x: number; y: number; material: number; isBig: boolean }
-  | { type: 'fed'; x: number; y: number; energy: number; isBig: boolean; isLoved: boolean }
+  | { type: 'fed'; x: number; y: number; energy: number; extra: number; isBig: boolean; isLoved: boolean }
   | { type: 'ateCell'; energy: number; isOwn: boolean }
   | { type: 'refused'; x: number; y: number; isBig: boolean }
   | { type: 'foodTooDear'; x: number; y: number; energy: number }
@@ -164,6 +168,8 @@ export const bodyOfCreature = ({ organism }: Player, cell: Cell): CreatureBody =
 export function addEnergy(player: Player, energy: number): number {
   const before = player.energy
   player.energy = Math.min(Math.max(before, storeFor(player)), before + energy)
+  // What has no place in the store of an organism feeds its evolution.
+  if (player.organism) player.organism.evolution.stored += before + energy - player.energy
   return player.energy - before
 }
 
@@ -192,8 +198,8 @@ export function fit(player: Player): void {
     return
   }
   if (organelles.length > 0) {
-    player.radius = chain.length > 0 ? chainShape(chain.length).reach : clusterShape(organelles.length).reach
-  } else player.radius = chain.length > 1 ? chainShape(chain.length).reach : radiusOf(molecule)
+    player.radius = chain.length > 0 ? playerChain(chain.length).reach : clusterShape(organelles.length).reach
+  } else player.radius = chain.length > 1 ? playerChain(chain.length).reach : radiusOf(molecule)
 }
 
 /** From the first amino acid on, the player joins only with amino acids. */
@@ -216,19 +222,21 @@ export function acidPrice({ chain }: Player): number {
 export function storeFor(player: Player): number {
   if (!isAminoAcid(player)) return storeOf(player.molecule.atoms)
   const more = 1 + ORGANELLE.vacuole.store * countOf(player.organelles, 'vacuole')
-  if (player.cell) return Math.round(CELL.store * more)
+  if (player.cell) return Math.round(CELL.store * more * strengthOfWay(player, 'hold'))
   return Math.round(CHAIN.storeTimesPrice * acidPrice(player) * more)
 }
 
 /** Energy the player gets by itself, per second. */
-export function incomeFor({ molecule, chain, organelles, cell }: Player): number {
+export function incomeFor(player: Player): number {
+  const { molecule, chain, organelles, cell } = player
   const { income, mitochondrion } = ORGANELLE
   return (
-    incomeOf(molecule.atoms) +
-    CHAIN.incomePerAcid * chain.length +
-    income * organelles.length +
-    (cell ? CELL.income * (1 + cell.others.length) : 0) +
-    mitochondrion.income * countOf(organelles, 'mitochondrion')
+    strengthOfWay(player, 'collect') *
+    (incomeOf(molecule.atoms) +
+      CHAIN.incomePerAcid * chain.length +
+      income * organelles.length +
+      (cell ? CELL.income * (1 + cell.others.length) : 0) +
+      mitochondrion.income * countOf(organelles, 'mitochondrion'))
   )
 }
 
@@ -249,10 +257,9 @@ export function distanceTo(player: Player, { x, y }: { x: number; y: number }): 
   }
   if (player.chain.length < 2 || player.folding) return Math.hypot(dx, dy) - player.radius
   let least = Number.POSITIVE_INFINITY
-  for (const place of chainShape(player.chain.length).places) {
-    least = Math.min(least, Math.hypot(dx - place.x, dy - place.y))
-  }
-  return least - BEAD_RADIUS
+  const { places, bead } = playerChain(player.chain.length)
+  for (const place of places) least = Math.min(least, Math.hypot(dx - place.x, dy - place.y))
+  return least - bead
 }
 
 /** The player loses an atom; it swims away on the other side of `angle`. */

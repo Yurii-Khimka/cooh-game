@@ -7,6 +7,7 @@ import { LAYOUTS, type Layout } from '../../src/rules/cellShape'
 import { cleanName, FAMILIES, familyOf, mainKinds, readOrganism, type Family } from '../../src/rules/organism'
 import { createOrganelle, type Organelle } from '../../src/rules/organelles'
 import { become, fit, incomeFor, playerStage, type News, storeFor } from '../../src/rules/player'
+import { noEvolution } from '../../src/rules/evolution'
 import { createRandom } from '../../src/rules/random'
 import { readSave, restore, saveOf } from '../../src/rules/save'
 import { createPrey, isOfColour, type Stranger } from '../../src/rules/strangers'
@@ -84,7 +85,7 @@ describe('the save', () => {
 
   it('leaves out an organism without its four cells, and bad data', () => {
     const world = creature(2)
-    world.player.organism = { family: 'bean', seed: 1, version: 1, name: 'Lara' }
+    world.player.organism = { family: 'bean', seed: 1, version: 1, name: 'Lara', evolution: noEvolution() }
     expect(readSave(JSON.parse(JSON.stringify(saveOf(world, 1))))?.organism).toBeNull()
     expect(readOrganism({ family: 'bean', seed: -1, version: 1, name: 'Lara' })).toBeNull()
     expect(readOrganism({ family: 'bean', seed: 1, version: 1, name: '  ' })).toBeNull()
@@ -158,7 +159,7 @@ describe('the food of an organism', () => {
     const world = grown()
     const fed: News[] = []
     for (let i = 0; i < 60; i++) {
-      world.atoms.list = [createAtom('O', world.player.x, world.player.y - 100)]
+      world.atoms.list = [createAtom('O', world.player.x, world.player.y - 60)]
       for (let step = 0; step < 5 / STEP; step++) {
         stepWorld(world, { x: 500, y: 350 }, random)
         fed.push(...world.news.splice(0).filter(({ type }) => type === 'fed'))

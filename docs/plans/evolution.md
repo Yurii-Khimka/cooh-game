@@ -1,5 +1,5 @@
 # Plan — evolution of an organism
-_2026-12-26. A proposal of the Game Designer; the numbers and the drawings wait for the owner. Decided: D-68._
+_2026-12-26. Built: the rules now live in `discovering/03_MECHANICS.md` → *Evolution*. This plan is the history. D-68, D-71, D-74._
 
 ## Rules
 1. **Extra energy feeds a mutation.** When the store is full, energy is not lost any more: it collects for the next mutation. No button.
@@ -19,7 +19,7 @@ Luck chooses one drawing for each way at its first mutation; later ones make it 
 
 | Way | Drawings |
 |---|---|
-| Collect faster | feelers, cilia, long tendrils (new, waits for the owner) |
+| Collect faster | feelers, cilia, long tendrils |
 | Hold more | a necklace of gold, a light inside, bubbles |
 | Lose less | one clear shell that gets thicker, a cloud of grains (the balls always have the cloud) |
 

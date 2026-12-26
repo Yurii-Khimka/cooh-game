@@ -320,7 +320,7 @@ async function checkSaving() {
     return page
   }
   const read = async (page) => ({
-    formula: await page.locator('.goal b').textContent(),
+    formula: await page.locator('.goal > b').textContent(),
     energy: Number.parseInt(await page.locator('.energy b').textContent()),
   })
   // Energy grows a little while a slow machine loads the page.

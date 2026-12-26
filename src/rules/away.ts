@@ -1,9 +1,10 @@
-import { ACIDS, type AcidName } from './acids'
+import { anyAcid, type AcidName } from './acids'
 import { WATER_LIFE, type AtomKind } from './atoms'
 import { feedAlone } from './cell'
 import { BALANCE, JOINING } from './balance'
 import { fitsCalmly } from './calm'
 import { chanceOf, priceOf } from './energy'
+import { strengthOfWay } from './evolution'
 import { reactionOf, type Molecule } from './molecules'
 import { addEnergy, become, extendChain, incomeFor, isAminoAcid, storeFor, type Player } from './player'
 import type { Random } from './random'
@@ -32,7 +33,10 @@ export function liveAway(player: Player, awayMs: number, random: Random): AwaySt
   const story: AwayStory = { energy: 0, atoms: [], acids: [], material: 0, from: player.molecule }
   const seconds = awayMs / 1000
   if (!(seconds >= least)) return story
-  story.energy = addEnergy(player, incomeFor(player) * share * Math.min(most, seconds))
+  story.energy = addEnergy(
+    player,
+    incomeFor(player) * share * Math.min(most * strengthOfWay(player, 'hold'), seconds),
+  )
   // The first join waits for the player. A molecule that grew by itself lives on, even if nobody ever steered it.
   if (player.hasTried || player.molecule.atoms.length > 1)
     growAlone(player, (seconds - most) / pace, story, random)
@@ -76,7 +80,7 @@ function tryAtom(player: Player, story: AwayStory, random: Random): void {
 function tryAcid(player: Player, story: AwayStory, random: Random): void {
   const plan = forecastAcid(player)
   if (!plan || !holds(player, plan.price, plan.chance, random)) return
-  const name = ACIDS[Math.floor(random() * ACIDS.length)] ?? 'glycine'
+  const name = anyAcid(random)
   extendChain(player, name)
   story.acids.push(name)
 }

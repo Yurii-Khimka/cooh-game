@@ -11,7 +11,8 @@ import { withAlpha } from './bubble'
 import { coloursOf } from './creatureColours'
 import { FULL } from './geometry'
 import { paintBall, paintGlow } from './glass'
-import { createPainter } from './organismPicture'
+import { createEvolvedPainter } from './evolutionMarks'
+import { createPainter, PAINTER_REACH } from './organismPicture'
 import { organismColours } from './organismView'
 import { theme } from './theme'
 import { organellePicture, paintTissue } from './tissuePicture'
@@ -38,7 +39,11 @@ export function drawPortrait(save: Save, isAsleep: boolean, size: number): HTMLC
   if (isAsleep) ctx.scale(ASLEEP, ASLEEP)
   const { organism, cell, organelles } = save
   if (organism && cell) {
-    createPainter(organism.family, organism.seed)(ctx, organismColours(cell, organelles), 2)
+    const colours = organismColours(cell, organelles)
+    const { paint, reach } = createEvolvedPainter(organism, colours)
+    // Long feelers fit in the picture too.
+    ctx.scale(PAINTER_REACH / reach, PAINTER_REACH / reach)
+    paint(ctx, colours, 2)
   } else if (cell) paintCells(ctx, cell, organelles)
   else if (organelles.length > 0) paintOrganelles(ctx, organelles)
   else paintChain(ctx, chainOf(save))
@@ -94,11 +99,11 @@ export function paintCells(
 }
 
 function paintOrganelles(ctx: CanvasRenderingContext2D, organelles: readonly Organelle[]): void {
-  const { places, reach } = clusterShape(organelles.length)
+  const { places, reach, scale: size } = clusterShape(organelles.length)
   const scale = 1 / Math.max(reach, ORGANELLE_RADIUS * 1.4)
   organelles.forEach((organelle, i) => {
     const { image, reach: glow } = organellePicture(organelle)
-    const half = ORGANELLE_RADIUS * glow * scale
+    const half = ORGANELLE_RADIUS * size * glow * scale
     const { x, y } = places[i] ?? { x: 0, y: 0 }
     ctx.drawImage(image, x * scale - half, y * scale - half, half * 2, half * 2)
   })

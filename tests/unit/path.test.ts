@@ -7,6 +7,7 @@ import { FAMILIES, readOrganism } from '../../src/rules/organism'
 import { isRare, newPath, RARE_FAMILIES, rareFormOf, readPath, TASTES, waysOf } from '../../src/rules/path'
 import type { Life, Path, RareFamily } from '../../src/rules/path'
 import { become, fit } from '../../src/rules/player'
+import { noEvolution } from '../../src/rules/evolution'
 import { createRandom } from '../../src/rules/random'
 import { readSave, restore, saveOf } from '../../src/rules/save'
 import { wake } from '../../src/rules/sleep'
@@ -81,7 +82,7 @@ describe('the way to a rare form', () => {
   it('rare forms are a group of their own', () => {
     expect(FAMILIES.rare).toEqual(RARE_FAMILIES)
     expect(isRare('bean')).toBe(false)
-    const one = { family: 'aurora', seed: 3, version: 1, name: 'Lara' }
+    const one = { family: 'aurora', seed: 3, version: 1, name: 'Lara', evolution: noEvolution() }
     expect(readOrganism(one)).toEqual(one)
   })
 })

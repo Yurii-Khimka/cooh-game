@@ -188,7 +188,7 @@ describe('another cell', () => {
     for (let seed = 0; seed < 60; seed++) {
       const { world, player, random } = meet(seed)
       if (player.cell) player.cell.copy = 50
-      const news = play(world, 10, null, random)
+      const news = play(world, 14, null, random)
       const released = news.find((item) => item.type === 'released')
       if (!news.some(({ type }) => type === 'caught')) continue
       caught += 1
@@ -198,8 +198,8 @@ describe('another cell', () => {
       expect(player.cell?.copy).toBeGreaterThanOrEqual(50 - STRANGER.takes.material)
       expect(player.energy).toBeGreaterThan(7000)
     }
-    expect(caught / 60).toBeGreaterThan(0.3)
-    expect(caught / 60).toBeLessThan(0.7)
+    expect(caught / 60).toBeGreaterThan(0.15)
+    expect(caught / 60).toBeLessThan(0.5)
   })
 
   it('takes less from a player with more defence, and never much', () => {

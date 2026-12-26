@@ -1,3 +1,5 @@
+import { ORGANISM } from './balance'
+
 /** How far the edge of a cell of radius 1 is at an angle. */
 export type Edge = (angle: number) => number
 
@@ -58,8 +60,8 @@ const group = (
   places: places.map(([x, y]) => ({ x, y })),
 })
 
-/** One unit of the shapes below, in pixels. */
-export const GROUP_UNIT = 140
+/** One unit of the shapes below, in pixels: cells are as big as an organism (D-72). */
+export const GROUP_UNIT = ORGANISM.radius
 /** The clear shell of an embryo stands so far from its cells. */
 export const SHELL = 0.1
 
@@ -85,7 +87,7 @@ export const GROUPS: Record<Layout, readonly [GroupShape, GroupShape, GroupShape
   ],
 }
 export const MOST_CELLS = GROUPS.brick.length
-const ONE_RADIUS = 140
+const ONE_RADIUS = ORGANISM.radius
 
 /** The outline of a group, for its unit of 1. */
 export const groupEdge =

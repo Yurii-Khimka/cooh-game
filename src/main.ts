@@ -26,7 +26,7 @@ async function main(parent: HTMLElement): Promise<void> {
   parent.dataset.ready = 'true'
   keepForOffline()
 
-  // A test build for the owner: T plays ten times faster, G jumps ahead, L calls molecules, O makes an organelle, W is a week away, Y calls a traveller,
+  // A test build for the owner: T plays ten times faster, G jumps ahead, L calls molecules, O makes an organelle, W is a week away, Y calls a traveller, E changes the organism,
   // I starts a new game from the first minute, K changes the form of the organism.
   if (import.meta.env.DEV || import.meta.env.VITE_PLAY_TEST) {
     window.addEventListener('keydown', ({ code, repeat, shiftKey, target }) => {
@@ -38,6 +38,7 @@ async function main(parent: HTMLElement): Promise<void> {
       if (code === 'KeyO' && !repeat) game.fillChain()
       if (code === 'KeyP' && !repeat) game.callVisitors()
       if (code === 'KeyY' && !repeat) game.callTraveller()
+      if (code === 'KeyE' && !repeat) game.evolve()
       if (code === 'KeyC' && !repeat) game.makeCell()
       if (code === 'KeyJ' && !repeat) game.joinStranger()
       if (code === 'KeyK' && !repeat) game.nextForm()

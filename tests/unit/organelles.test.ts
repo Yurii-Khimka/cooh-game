@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AcidName } from '../../src/rules/acids'
-import { ORGANELLE } from '../../src/rules/balance'
+import { ORGANELLE, ORGANISM } from '../../src/rules/balance'
 import {
   clusterShape,
   createOrganelle,
@@ -148,10 +148,11 @@ describe('a golden spark', () => {
 describe('the place of the organelles', () => {
   it('keeps them apart', () => {
     for (const count of [2, 3]) {
-      const { places } = clusterShape(count)
+      const { places, scale, reach } = clusterShape(count)
+      expect(reach).toBe(ORGANISM.radius)
       const [a, b] = places
       if (!a || !b) throw new Error('No places')
-      expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(ORGANELLE_RADIUS * 2)
+      expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(ORGANELLE_RADIUS * scale * 2)
     }
   })
 })

@@ -4,7 +4,8 @@ import { stepBonding } from './bonding'
 import { moodOf } from './calm'
 import { stepCellBirth, stepFeeding } from './cell'
 import { stepDivision } from './division'
-import { stepOrganism } from './organism'
+import { stepEvolution } from './evolution'
+import { isBall, stepOrganism } from './organism'
 import { newPath } from './path'
 import { stepFar, type FarWorld } from './far'
 import { stepFolding } from './folding'
@@ -75,6 +76,7 @@ export function createWorld(size: Size, random: Random): World {
     division: null,
     rising: null,
     organism: null,
+    changeRest: 6,
     caught: null,
     hook: null,
     defence: 0,
@@ -149,6 +151,7 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   stepFeeding(world, lead, random)
   stepDivision(player, news)
   stepOrganism(player, world.time, random, news)
+  stepEvolution(player, isBall(player.organism?.family), random, news)
   stepMolecules(molecules, player, atoms, size, random, news)
   // The player may have grown right at the edge.
   keepInside(player, size)

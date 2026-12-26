@@ -108,6 +108,7 @@ Fonts: **Unbounded** (names, numbers, atom letters) and **Inter** (everything el
 | Carbon | `#F0A35A` |
 | Nitrogen | `#A57BF0` |
 | Glycine / alanine / serine / valine | `#8FE3F0` / `#F2B880` / `#B8A6F5` / `#9BE0B0` |
+| The other amino acids | shades of their family: `src/view/theme.ts` → `acids` |
 
 All other values (sizes, glows, line widths, timings): read them from the prototype.
 

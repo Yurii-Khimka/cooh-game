@@ -190,6 +190,21 @@ _Calculated 2026-12-26 with the rules of the game, 1,500 runs for each number. A
 
 In these games the space had its first amino acid after 1–1.5 hours, its first protein after about 3.5 and its first organelle after about 7. On the screen there were on average 5 atoms, 2–3 molecules, 1–2 amino acids and sometimes a protein or an organelle.
 
+### Evolution
+| What | Value |
+|---|---|
+| Energy for change number n | 60,000 × n^1.5 |
+| One change | 3–7% |
+| Between two ready changes | 12 s |
+| An organism that swims by has changed | 0–11 times |
+
+**Check with the real rules** (bots, 2026-12-26; 4 games, the rest of the day the game is closed):
+
+| Changes after | A week | A month | Two months |
+|---|---|---|---|
+| A quarter of an hour a day | 3 | 6 | 9 |
+| An hour a day | 3 | not reached by the bots; calculated 7 | – |
+
 ### The big world
 | What | Value |
 |---|---|
@@ -211,6 +226,20 @@ In these games the space had its first amino acid after 1–1.5 hours, its first
 Molecules stay on the screen 97% of the time, so they are still the main thing. An amino acid now also sees proteins (31%), organelles (12%), cells (5%) and organisms (3%); before it saw only proteins (17%).
 
 **The way to an organism is as long as before.** Bots that play an hour a day, days to the first organism: 30.3 before (6 games, 27–34), 28.7 now (8 games, 25–39). A quarter of an hour a day: 46.8 before, 48.3 with the first numbers of this change (6 games each). Cells come more often now, so one touch does less: see *Other cells*.
+
+### How big the player is
+Radius in pixels. From the first cell on, everything is about as big as an organism (D-72).
+
+| What | Now | Before |
+|---|---|---|
+| A chain of 2–10 amino acids | 86–100 | 86–194 |
+| Two or three organelles | 90 | 133–143 |
+| Organelles next to a chain | 38 each | 64 each |
+| One to four cells | 79–103 | 111–161 |
+| An organism | 90 | 90 |
+| Another cell that follows the player | 110 | 170 |
+
+**Pace** (bots, an hour a day, 6 games): 29.0 days to the first organism, 28.7 before this change.
 
 ### The cell
 | What | Value |

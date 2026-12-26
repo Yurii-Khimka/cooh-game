@@ -1,4 +1,4 @@
-import { ACIDS, type AcidName } from './acids'
+import { ACID_FAMILIES, acidFrom, anyAcid, anyFamily, type AcidFamily } from './acids'
 import { CHAIN, ORGANELLE } from './balance'
 import { CELL_LOOKS, randomLayout, type CellBody } from './cell'
 import { MOST_CELLS } from './cellShape'
@@ -55,11 +55,11 @@ export function choicesOf(level: number, random: Random, now: number): Save[] {
       // One more amino acid, and the protein folds.
       return [
         ...ofStage('aminoAcid'),
-        creature({ chain: range(CHAIN.length - 2).map(() => pick(ACIDS, random)) }),
+        creature({ chain: range(CHAIN.length - 2).map(() => anyAcid(random)) }),
       ]
     case 'organelle':
-      return ACIDS.flatMap((acid) =>
-        range(ORGANELLE_LOOKS).map((look) => creature({ organelles: [organelleOf(acid, look, random)] })),
+      return ACID_FAMILIES.flatMap((family) =>
+        range(ORGANELLE_LOOKS).map((look) => creature({ organelles: [organelleOf(family, look, random)] })),
       )
     case 'cell':
       return range(CELL_LOOKS).map((look) =>
@@ -92,16 +92,13 @@ function organismOf(family: Family, random: Random, creature: (parts: Partial<Sa
   })
 }
 
-const pick = <T>(all: readonly [T, ...T[]], random: Random): T =>
-  all[Math.floor(random() * all.length)] ?? all[0]
-
-/** Most of its protein is one amino acid: this one decides the kind. */
-function organelleOf(acid: AcidName, look: number, random: Random): Organelle {
-  const chain = range(CHAIN.length).map((i) => (i % 3 === 2 ? pick(ACIDS, random) : acid))
+/** Most of its protein is one family: this one decides the kind. */
+function organelleOf(family: AcidFamily, look: number, random: Random): Organelle {
+  const chain = range(CHAIN.length).map((i) => (i % 3 === 2 ? anyAcid(random) : acidFrom(family, random)))
   return { ...createOrganelle(chain, random), look }
 }
 
 const threeOf = (random: Random): Organelle[] =>
   range(ORGANELLE.most).map(() =>
-    organelleOf(pick(ACIDS, random), Math.floor(random() * ORGANELLE_LOOKS), random),
+    organelleOf(anyFamily(random), Math.floor(random() * ORGANELLE_LOOKS), random),
   )

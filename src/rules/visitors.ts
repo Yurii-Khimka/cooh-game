@@ -28,7 +28,7 @@ export interface Visitor extends Body {
 }
 
 /** In the water a protein is smaller than the player's own chain. */
-export const PROTEIN_SCALE = 0.6
+export const PROTEIN_SCALE = 0.5
 
 export function createVisitor(brings: Brings, x: number, y: number): Visitor {
   const radius =

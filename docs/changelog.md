@@ -1,6 +1,17 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — feat(organism): evolution
+
+- Energy that has no place in the store feeds the next change of an organism.
+- Three ways, eight drawings on all 32 forms; the player may choose the way in the card.
+- Organisms that swim by have their own changes too.
+
+## 2026-12-26 — feat(rules): eighteen amino acids, one size for everything big
+
+- 14 new real amino acids in four families, each with its own shade and molecule.
+- Long chains, groups of organelles and cells are as big as an organism, so they are easy to steer.
+
 ## 2026-12-26 — feat(world): the big world
 
 - Travellers swim by: amino acids, proteins, organelles, one to four cells and whole organisms, also far ahead of the player.

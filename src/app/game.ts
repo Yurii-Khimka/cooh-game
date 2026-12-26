@@ -13,7 +13,7 @@ import { Intro } from '../hud/intro'
 import { Notices, type Bubble } from '../hud/notices'
 import { PointCard, visitorNeeds, visitorPlan } from '../hud/pointCard'
 import { emptyDiary, writeDown } from '../rules/diary'
-import { ACIDS, type AcidName } from '../rules/acids'
+import { ACID_FAMILIES, anyAcid, type AcidName } from '../rules/acids'
 import type { Atom } from '../rules/atoms'
 import { CHAIN, DOOR, ORGANELLE } from '../rules/balance'
 import { priceOf } from '../rules/energy'
@@ -40,14 +40,16 @@ import { MOST_CELLS } from '../rules/cellShape'
 import { createPrey, createStranger, isOfColour, joinPlayer, type Stranger } from '../rules/strangers'
 import { allOrganelles, copyNeeds, forecastFood, randomLook, strengthOf, type Food } from '../rules/cell'
 import { coloursOf } from '../view/creatureColours'
+import { looksOf } from '../view/evolutionMarks'
 import { OrganismView } from '../view/organismView'
 import { FAMILIES } from '../rules/organism'
-import { createOrganelle, ORGANELLE_OF, type Organelle } from '../rules/organelles'
+import { createOrganelle, type Organelle, ORGANELLE_OF, familyOfKind } from '../rules/organelles'
 import { isRare } from '../rules/path'
 import { createRandom } from '../rules/random'
 import { restore, saveOf, type Save } from '../rules/save'
 import { chainOf, wake, type Sleeper } from '../rules/sleep'
 import { STEP, StepClock, toSeconds } from '../rules/time'
+import { changePrice, type Way } from '../rules/evolution'
 import { createTraveller } from '../rules/far'
 import { createVisitor, forecastVisitor, type Visitor } from '../rules/visitors'
 import { createAcid, enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
@@ -105,6 +107,7 @@ const DEAR: ReadonlySet<News['type']> = new Set([
   'divided',
   'cellJoined',
   'organismBorn',
+  'changed',
   'copyReady',
   'released',
   'parted',
@@ -204,6 +207,7 @@ export class Game {
     this.hud = new Hud(parent, {
       onCreatures: () => this.openHome(),
       onJournal: () => this.openHome(true),
+      onWay: (way) => this.chooseWay(way),
     })
     this.hud.showNews(this.diary.isNew)
     this.notices = new Notices(parent)
@@ -321,7 +325,7 @@ export class Game {
     const { player } = this.world
     if (player.organelles.length >= ORGANELLE.most) return
     while (player.chain.length < CHAIN.length) {
-      extendChain(player, ACIDS[Math.floor(this.random() * ACIDS.length)] ?? 'glycine')
+      extendChain(player, anyAcid(this.random))
     }
   }
 
@@ -332,7 +336,7 @@ export class Game {
     if (player.cell) player.cell.copy = copyNeeds(player.cell)
     if (player.folding || player.cell) return
     while (player.organelles.length < ORGANELLE.most) {
-      const acid = ACIDS[player.organelles.length] ?? 'glycine'
+      const acid = ACID_FAMILIES[player.organelles.length] ?? 'glycine'
       player.organelles.push(createOrganelle(new Array<AcidName>(CHAIN.length).fill(acid), this.random))
     }
     player.chain = []
@@ -363,6 +367,22 @@ export class Game {
     if (!one) return
     if (one.x < 0) Object.assign(one, { x: player.x + 300, y: player.y })
     joinPlayer(one, strangers, player, news)
+  }
+
+  /** The player wants the organism to grow this way; the same choice again leaves it to luck. */
+  private chooseWay(way: Way): void {
+    const evolution = this.world.player.organism?.evolution
+    if (!evolution) return
+    evolution.chosen = evolution.chosen === way ? null : way
+    this.save()
+  }
+
+  /** The next change comes at once. Not for players. */
+  evolve(): void {
+    const { player } = this.world
+    if (!player.organism) return
+    player.organism.evolution.stored += changePrice(player.organism.evolution)
+    player.changeRest = 0
   }
 
   /** The organism takes the next form. Not for players. */
@@ -396,7 +416,8 @@ export class Game {
     space.level = 4
     // Another kind than the player has, so it can fit.
     const acid =
-      ACIDS.find((name) => !player.organelles.some(({ kind }) => kind === ORGANELLE_OF[name])) ?? 'glycine'
+      ACID_FAMILIES.find((family) => !player.organelles.some(({ kind }) => kind === ORGANELLE_OF[family])) ??
+      'glycine'
     const organelle = createOrganelle(new Array<AcidName>(CHAIN.length).fill(acid), this.random)
     visitors.push(
       createVisitor(
@@ -672,6 +693,7 @@ export class Game {
       cell?.others.length,
       organism?.family,
       organism?.seed,
+      organism && looksOf(organism.evolution),
     ].join()
     if (now === this.drawnMe) return
     this.drawnMe = now
@@ -970,8 +992,10 @@ export class Game {
         return this.sayAbove(texts.ate(asAcids(news.material)), theme.whispers.good)
       case 'fed': {
         const colour = news.isLoved ? theme.whispers.spark : theme.whispers.good
-        return this.sayAbove(texts.fed(news.energy, news.isLoved), colour)
+        return this.sayAbove(texts.fed(news.energy, news.extra, news.isLoved), colour)
       }
+      case 'changed':
+        return this.tellChange(news)
       case 'ateCell':
         return this.tellAteCell(news.energy, news.isOwn)
       case 'refused':
@@ -1098,13 +1122,23 @@ export class Game {
     const [title, note] = texts.newStage.organelle
     this.announce(title, note)
     const { name, gives } = texts.organelles[kind]
-    const acid = ACIDS.find((candidate) => ORGANELLE_OF[candidate] === kind) ?? 'glycine'
     this.report({
       sign: name.charAt(0),
       colour,
       title: name,
-      note: texts.organelleBorn(gives, texts.aminoAcids[acid]),
+      note: texts.organelleBorn(gives, texts.aminoAcids[familyOfKind(kind)]),
     })
+  }
+
+  private tellChange({ way, gain, mark, isFirst }: News & { type: 'changed' }): void {
+    const { marks, first, more, gives } = texts.evolution
+    const { x, y } = this.shown
+    this.joyView.celebrate(x, y, isFirst ? theme.joy.gold : this.colour, isFirst)
+    this.sound.play(isFirst ? 'newStage' : 'joined')
+    const title = isFirst ? first(marks[mark]) : more(marks[mark])
+    const note = gives[way](`${(gain * 100).toFixed(1)}%`)
+    if (isFirst) this.announce(title, note)
+    this.report({ sign: '✦', colour: theme.joy.gold, title, note })
   }
 
   private tellAteCell(energy: number, isOwn: boolean): void {
