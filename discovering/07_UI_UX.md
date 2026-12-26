@@ -84,7 +84,7 @@ There is **one button in the water: a round picture of the player's own creature
 **Pictures, not a list of rules** (D-55). The help only explains; nothing in it changes the game.
 
 - It opens at the stage where the player is: three small moving pictures, each with a name and a short note.
-- The six stages are at the top, and the player can look at any of them. The present one is gold.
+- The six stages are at the top, and the player can look at any of them. The present one is gold. After them comes *Evolution*: mutations, food and guests.
 - The keys are in one row at the bottom.
 - The pictures use the same atoms, molecules, organelles and creatures as the game.
 - When the browser asks for less movement, the pictures stand still and show the result.

@@ -1343,6 +1343,17 @@ em {
   animation: joined 4s infinite;
 }
 
+.scene .glow {
+  background: radial-gradient(circle, rgb(255 213 143 / 55%), transparent 68%);
+  animation: glow 4s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from {
+    opacity: 0.45;
+  }
+}
+
 .scene .empty {
   border: 2px dashed var(--edge);
   color: var(--gold);
@@ -1915,7 +1926,7 @@ em {
 
 @media (prefers-reduced-motion: reduce) {
   .sea .place,
-  .scene :is(.go, .join, .appear, .vanish, .bob, .fill, .ring) {
+  .scene :is(.go, .join, .appear, .vanish, .bob, .fill, .ring, .glow) {
     animation: none;
   }
 

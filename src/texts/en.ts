@@ -385,7 +385,9 @@ export const texts = {
       ['D', 'journal'],
       ['H', 'help'],
     ],
-    /** Three for each stage; the pictures are in hud/helpScenes.ts. */
+    /** The last page, after the stages. */
+    evolution: 'Evolution',
+    /** Three for each stage and for evolution; the pictures are in hud/helpScenes.ts. */
     stages: [
       [
         ['Lead it', 'Hold the mouse to swim. Let go to drift.'],
@@ -416,9 +418,26 @@ export const texts = {
         ['Other cells', 'One can take you in for a while. Later it may join you, or keep one of yours.'],
       ],
       [
-        ['It loves its colour', 'It gives twice as much. With enough energy it can mutate by itself.'],
+        [
+          'It loves its colour',
+          'Food of its colour gives twice as much energy. Point at food to see what it feeds.',
+        ],
         ['Catch a cell', 'It flees, so steer right at it. Your colour gives energy, another takes some.'],
         ['Let it sleep', 'Begin a new life at any time. The old one waits in its shell and never dies.'],
+      ],
+      [
+        [
+          'It mutates by itself',
+          'It needs energy and luck. A full store gives the best chance, also while you are away.',
+        ],
+        [
+          'Food turns the luck',
+          'Each atom pulls the next mutation its way. It is a chance, never a promise.',
+        ],
+        [
+          'Guests come for light',
+          'The more energy you have, the better you hold your place. Push away one of your colour.',
+        ],
       ],
     ],
     back: 'Back to the water',
