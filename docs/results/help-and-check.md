@@ -10,3 +10,6 @@ _2026-12-26. Decision: D-78._
 ## Checked
 - The offer: the game does not stop, a press opens the page with the name selected, without a press it leaves. 1440 and 390 px, and with less motion.
 - `npm run check` and the browser test.
+
+## Owner's answer
+«Все зливав» (2026-12-26), an answer to the question whether to merge.
