@@ -63,8 +63,8 @@ export const texts = {
   strength: (strength: number) => `strength ${strength}`,
   refused: 'not let in',
   fedPlan: (energy: number) => `+${energy} energy · a try is free`,
-  fed: (energy: number, extra: number, isLoved: boolean) =>
-    energy === 0 ? `+${extra} for its next change` : `+${energy}${isLoved ? ' · it loves this' : ''}`,
+  fed: (energy: number, isLoved: boolean) =>
+    energy === 0 ? 'full of energy' : `+${energy}${isLoved ? ' · it loves this' : ''}`,
   prey: {
     own: 'A cell of your colour',
     other: 'A cell of another colour',
@@ -78,9 +78,13 @@ export const texts = {
   copyReady: ['Everything for a copy', 'It begins to divide'],
   stranger: 'Another cell',
   evolution: {
-    next: 'Energy for the next change',
-    choose: 'Choose where it grows next',
-    isChosen: 'It grows here. Click again to leave it to luck',
+    needs: (price: number) => `It can mutate from ${price} energy`,
+    canChange: (chance: number) => `It can mutate at any moment · ${chance}% an hour`,
+    isFull: (chance: number) => `Full: the best chance to mutate · ${chance}% an hour`,
+    choose: 'If you like, the next mutation goes here. Without it luck decides',
+    isChosen: 'The next mutation goes here. Click again to leave it to luck',
+    isNext: 'next',
+    spent: (energy: number) => ` · −${energy} energy`,
     ways: { collect: 'Collect faster', hold: 'Hold more', keep: 'Lose less' },
     total: (gain: number) => `+${Math.round(gain * 100)}%`,
     marks: {
@@ -97,7 +101,7 @@ export const texts = {
     more: (mark: string) => `${mark}: more of it`,
     gives: {
       collect: (part: string) => `It collects energy ${part} faster`,
-      hold: (part: string) => `It holds ${part} more energy, and collects longer while you are away`,
+      hold: (part: string) => `It holds ${part} more energy`,
       keep: (part: string) => `It keeps its energy ${part} better`,
     },
   },
@@ -116,8 +120,8 @@ export const texts = {
     leaves: 'It swims away',
     holds: 'who has more energy?',
     gave: 'You held your place',
-    gaveNote: (energy: number, extra: number) =>
-      energy > 0 ? `The other organism left you ${energy} energy` : `+${extra} for your next change`,
+    gaveNote: (energy: number) =>
+      energy > 0 ? `The other organism left you ${energy} energy` : 'You are full of energy already',
     took: 'It was stronger',
     tookNote: (energy: number) => `−${energy} energy. It stays for a while and takes half of the light`,
     still: 'It is still stronger',
@@ -126,6 +130,7 @@ export const texts = {
     left: 'It swam on',
     leftNote: 'All the light is yours again',
     shared: 'half of the light',
+    costs: (energy: number) => ` · ${energy} energy`,
   },
   traveller: {
     names: {
@@ -403,7 +408,7 @@ export const texts = {
         ['Other cells', 'One can take you in for a while. Later it may join you, or keep one of yours.'],
       ],
       [
-        ['It loves its colour', 'It gives twice as much. Energy that does not fit in feeds its next change.'],
+        ['It loves its colour', 'It gives twice as much. With enough energy it can mutate by itself.'],
         ['Catch a cell', 'It flees, so steer right at it. Your colour gives energy, another takes some.'],
         ['Let it sleep', 'Begin a new life at any time. The old one waits in its shell and never dies.'],
       ],

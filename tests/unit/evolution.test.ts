@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { EVOLUTION } from '../../src/rules/balance'
 import { choicesOf } from '../../src/rules/choices'
-import { change, changePrice, changesOf, noEvolution, readEvolution, WAYS } from '../../src/rules/evolution'
-import { addEnergy, incomeFor, storeFor } from '../../src/rules/player'
+import { liveAway } from '../../src/rules/away'
+import {
+  change,
+  changesOf,
+  mutationRate,
+  noEvolution,
+  readEvolution,
+  stepEvolution,
+  WAYS,
+} from '../../src/rules/evolution'
+import { addEnergy, incomeFor, storeFor, type News } from '../../src/rules/player'
 import { createRandom } from '../../src/rules/random'
 import { readSave, restore, saveOf } from '../../src/rules/save'
 import { leftAfter } from '../../src/rules/sleep'
@@ -22,14 +31,20 @@ function organism(seed = 1) {
 }
 
 describe('evolution', () => {
-  it('eats only the energy that has no place in the store', () => {
-    const { player, evolution } = organism()
-    player.energy = 0
-    expect(addEnergy(player, 1000)).toBe(1000)
-    expect(evolution.stored).toBe(0)
+  it('has one energy: nothing is kept apart, and enough of it gives a chance', () => {
+    const { player } = organism()
+    const rates = [0, EVOLUTION.price - 1, EVOLUTION.price, 35000, storeFor(player)].map((energy) => {
+      player.energy = energy
+      return mutationRate(player)
+    })
+    expect(rates.slice(0, 2)).toEqual([0, 0])
+    expect(rates[2]).toBeGreaterThan(0)
+    expect(rates[3]).toBeGreaterThan(rates[2] ?? 0)
+    // A full store: ten times more than with just enough.
+    expect((rates[4] ?? 0) / (rates[2] ?? 1)).toBeCloseTo(10)
     player.energy = storeFor(player) - 100
     expect(addEnergy(player, 1000)).toBe(100)
-    expect(evolution.stored).toBeCloseTo(900)
+    expect(player.energy).toBe(storeFor(player))
   })
 
   it('goes the way that the player chose, and by luck without a choice', () => {
@@ -56,23 +71,53 @@ describe('evolution', () => {
     expect(evolution.ways.keep.mark).toBe('cloud')
   })
 
-  it('costs more each time, and several ready changes come one by one', () => {
+  it('happens by itself and takes its price out of the store', () => {
+    const { player, random, evolution } = organism()
+    const news: News[] = []
+    for (let i = 0; i < 20 * 3600 * 60 && news.length === 0; i++) {
+      player.energy = storeFor(player)
+      stepEvolution(player, false, random, news)
+    }
+    expect(news).toMatchObject([{ type: 'changed', energy: EVOLUTION.price }])
+    expect(player.energy).toBe(storeFor(player) - EVOLUTION.price)
+    expect(changesOf(evolution)).toBe(1)
+  })
+
+  it('each one makes the next more rare', () => {
+    const { player, evolution, random } = organism()
+    player.energy = storeFor(player)
+    const first = mutationRate(player)
+    for (let i = 0; i < 4; i++) change(evolution, false, random)
+    player.energy = storeFor(player)
+    expect(mutationRate(player)).toBeLessThan(first / 5)
+  })
+
+  it('goes on while the game is closed, and the player sees the mutations one by one', () => {
+    let all = 0
+    for (let seed = 1; seed <= 60; seed++) {
+      const { player, evolution, random } = organism(seed)
+      liveAway(player, DAY, random)
+      all += evolution.waiting
+      expect(player.energy).toBeLessThanOrEqual(storeFor(player))
+      expect(changesOf(evolution)).toBe(0)
+    }
+    expect(all / 60).toBeGreaterThan(0.7)
+    expect(all / 60).toBeLessThan(2.5)
+
     const { world, random, evolution } = organism()
-    const first = changePrice(evolution)
-    expect(first).toBe(EVOLUTION.price)
-    evolution.stored = first * 4
+    evolution.waiting = 2
     const changes = (seconds: number): number => {
       let count = 0
       for (let i = 0; i < seconds * 60; i++) {
+        world.player.energy = 0
         stepWorld(world, null, random)
         count += world.news.splice(0).filter(({ type }) => type === 'changed').length
       }
       return count
     }
     expect(changes(8)).toBe(1)
-    expect(changePrice(evolution)).toBeGreaterThan(first * 2)
     expect(changes(14)).toBe(1)
-    expect(changesOf(evolution)).toBe(2)
+    expect(changes(14)).toBe(0)
   })
 
   it('really helps in each way', () => {
@@ -89,12 +134,12 @@ describe('evolution', () => {
     const { world, evolution, random } = organism()
     evolution.chosen = 'hold'
     change(evolution, false, random)
-    evolution.stored = 1234
+    evolution.waiting = 3
     const save = saveOf(world, 5)
     expect(readSave(JSON.parse(JSON.stringify(save)))?.organism?.evolution).toEqual(evolution)
     // The save does not change together with the game.
-    evolution.stored = 0
-    expect(save.organism?.evolution.stored).toBe(1234)
+    evolution.waiting = 0
+    expect(save.organism?.evolution.waiting).toBe(3)
     const old = JSON.parse(JSON.stringify(save)) as { organism: Record<string, unknown> }
     delete old.organism.evolution
     expect(readSave(old)?.organism?.evolution).toEqual(noEvolution())
@@ -102,12 +147,14 @@ describe('evolution', () => {
 
   it('leaves out what is broken', () => {
     const bad = {
-      stored: -5,
+      waiting: -5,
       chosen: 'fly',
       ways: { hold: { count: 2, gain: 99, mark: 'beads' }, keep: { count: 1.5 } },
     }
     const read = readEvolution(bad)
-    expect(read.stored).toBe(0)
+    expect(read.waiting).toBe(0)
+    // Energy that an older save kept apart becomes a mutation.
+    expect(readEvolution({ stored: 50000 }).waiting).toBe(1)
     expect(read.chosen).toBeNull()
     expect(read.ways.hold.gain).toBeCloseTo(0.14)
     expect(read.ways.keep.count).toBe(0)

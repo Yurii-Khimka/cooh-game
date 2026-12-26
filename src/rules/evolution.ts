@@ -1,10 +1,10 @@
 import { EVOLUTION } from './balance'
-import type { News, Player } from './player'
+import { storeFor, type News, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 
 /**
- * An organism changes little by little, without an end: energy that has no place in the store feeds the next change.
+ * An organism changes little by little, without an end. It happens by itself: enough energy gives a chance, a full store the biggest one.
  * Source: discovering/03_MECHANICS.md → Evolution.
  */
 export const WAYS = ['collect', 'hold', 'keep'] as const
@@ -27,8 +27,8 @@ export interface Growth {
 }
 
 export interface Evolution {
-  /** Energy for the next change. */
-  stored: number
+  /** Mutations that came while the game was closed: the player sees them one by one. */
+  waiting: number
   /** What the player wants. Null: luck decides. */
   chosen: Way | null
   ways: Record<Way, Growth>
@@ -36,21 +36,42 @@ export interface Evolution {
 
 const nothing = (): Growth => ({ count: 0, gain: 0, mark: null })
 export const noEvolution = (): Evolution => ({
-  stored: 0,
+  waiting: 0,
   chosen: null,
   ways: { collect: nothing(), hold: nothing(), keep: nothing() },
 })
-export const copyOf = ({ stored, chosen, ways }: Evolution): Evolution => ({
-  stored,
+export const copyOf = ({ waiting, chosen, ways }: Evolution): Evolution => ({
+  waiting,
   chosen,
   ways: { collect: { ...ways.collect }, hold: { ...ways.hold }, keep: { ...ways.keep } },
 })
 
 export const changesOf = ({ ways }: Evolution): number => WAYS.reduce((sum, way) => sum + ways[way].count, 0)
 
-/** What the next change costs: each one more than the last. */
-export const changePrice = (evolution: Evolution): number =>
-  Math.round(EVOLUTION.price * (changesOf(evolution) + 1) ** EVOLUTION.power)
+/**
+ * The chance of a mutation in one hour of play, as a rate. There is none without enough energy;
+ * the fuller the store, the bigger the chance, and with a full one it is the biggest.
+ */
+export function mutationRate(player: Player): number {
+  const { organism, energy } = player
+  const { price, wait, least } = EVOLUTION
+  if (!organism || energy < price) return 0
+  const { evolution } = organism
+  const part = Math.min(1, (energy - price) / Math.max(1, storeFor(player) - price))
+  const hours = wait.first + wait.more * (changesOf(evolution) + evolution.waiting)
+  return (least + (1 - least) * part ** 2) / hours
+}
+
+/** The same as a chance from 0 to 1. */
+export const chanceInHour = (player: Player): number => 1 - Math.exp(-mutationRate(player))
+
+/** Luck decides, and the energy is spent. `seconds`: the time that has passed. */
+export function mutates(player: Player, seconds: number, random: Random): boolean {
+  const rate = mutationRate(player)
+  if (rate === 0 || random() >= 1 - Math.exp((-rate * seconds) / 3600)) return false
+  player.energy -= EVOLUTION.price
+  return true
+}
 
 /** 1 and more: how much better the organism is in this. */
 export const strengthOfWay = ({ organism }: Pick<Player, 'organism'>, way: Way): number =>
@@ -83,21 +104,24 @@ export function stepEvolution(player: Player, isBall: boolean, random: Random, n
   // After a long absence several changes are ready: the player sees them one by one.
   player.changeRest = Math.max(0, player.changeRest - STEP)
   const { evolution } = organism
-  const price = changePrice(evolution)
-  if (player.changeRest > 0 || evolution.stored < price) return
-  evolution.stored -= price
+  const isOld = evolution.waiting > 0
+  if (player.changeRest > 0 || !(isOld || mutates(player, STEP, random))) return
+  if (isOld) evolution.waiting -= 1
   player.changeRest = EVOLUTION.rest
-  news.push({ type: 'changed', ...change(evolution, isBall, random) })
+  const energy = isOld ? 0 : EVOLUTION.price
+  news.push({ type: 'changed', energy, ...change(evolution, isBall, random) })
 }
 
 /** Checks data that comes from outside. An organism from an older save has not changed yet. */
 export function readEvolution(data: unknown): Evolution {
   const result = noEvolution()
   if (typeof data !== 'object' || data === null) return result
-  const { stored, chosen, ways } = data as Record<string, unknown>
+  const { waiting, stored, chosen, ways } = data as Record<string, unknown>
   const isAmount = (value: unknown): value is number =>
     typeof value === 'number' && Number.isFinite(value) && value >= 0
-  if (isAmount(stored)) result.stored = stored
+  if (isAmount(waiting) && Number.isInteger(waiting)) result.waiting = waiting
+  // In older saves energy for the next change was kept apart: it is not lost.
+  else if (isAmount(stored) && stored >= EVOLUTION.price) result.waiting = 1
   result.chosen = WAYS.find((way) => way === chosen) ?? null
   const all = (typeof ways === 'object' && ways !== null ? ways : {}) as Record<string, unknown>
   for (const way of WAYS) {

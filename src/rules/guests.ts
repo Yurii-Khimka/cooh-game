@@ -4,7 +4,16 @@ import { changesOf, strengthOfWay } from './evolution'
 import { createTraveller, type Traveller } from './far'
 import { isOutside, keepInside, swimIn, type Lead, type Size } from './motion'
 import { mainKinds } from './organism'
-import { addEnergy, distanceTo, incomeFor, isBusy, storeFor, type News, type Player } from './player'
+import {
+  addEnergy,
+  distanceTo,
+  incomeFor,
+  isBusy,
+  priceOfWill,
+  storeFor,
+  type News,
+  type Player,
+} from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 
@@ -129,11 +138,14 @@ function meet(one: Guest, player: Player, lead: Lead, size: Size, random: Random
   if (gap < 0) {
     // In peace only the player pushes, and only on purpose.
     if (one.isOwn && lead) {
+      player.energy -= priceOfWill(player, GUEST.costs)
       news.push({ type: 'guestLeft', isPushed: true })
       leave(one, player)
       return
     }
     if (!one.isOwn && one.rest === 0 && (one.mood === 'comes' || lead) && !isBusy(player)) {
+      // To defend is free.
+      if (lead) player.energy -= priceOfWill(player, GUEST.costs)
       one.stayLeft = one.timeLeft
       one.mood = 'holds'
       one.timeLeft = between(GUEST.holds, random)
@@ -176,9 +188,8 @@ function decide(one: Guest, player: Player, random: Random, news: News[]): void 
     // Energy comes only from the first meeting: a second try just gives the light back.
     if (one.hasWon) news.push({ type: 'guestLeft', isPushed: true })
     else {
-      const all = income * GUEST.gives
-      const energy = addEnergy(player, all)
-      news.push({ type: 'guestGave', energy: Math.round(energy), extra: Math.round(all - energy) })
+      const energy = addEnergy(player, income * GUEST.gives)
+      news.push({ type: 'guestGave', energy: Math.round(energy) })
     }
     leave(one, player)
     return

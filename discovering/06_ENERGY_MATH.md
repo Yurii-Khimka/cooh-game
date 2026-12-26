@@ -193,17 +193,22 @@ In these games the space had its first amino acid after 1–1.5 hours, its first
 ### Evolution
 | What | Value |
 |---|---|
-| Energy for change number n | 60,000 × n^1.5 |
-| One change | 3–7% |
-| Between two ready changes | 12 s |
+| A mutation spends | 22,800 energy, a half of the usual store; with less there is no chance |
+| With a full store it comes on average after | 1.5 hours the first time, and 2.5 hours more after each one |
+| With just enough energy | a tenth of that chance; it grows with the square of what is above the price |
+| One mutation | 3–7% |
+| Between two mutations after a break | 12 s |
 | An organism that swims by has changed | 0–11 times |
 
-**Check with the real rules** (bots, 2026-12-26; 4 games, the rest of the day the game is closed):
+The time while the game is closed counts as a half, for at most 8 hours in a row, like all energy.
 
-| Changes after | A week | A month | Two months |
-|---|---|---|---|
-| A quarter of an hour a day | 3 | 6 | 9 |
-| An hour a day | 3 | not reached by the bots; calculated 7 | – |
+**Check with the real rules of energy and luck** (2026-12-26, 40 lives each; food is a constant from the measured hours; on average, and from the least to the most):
+
+| Mutations after | A day | A week | A month | 3 months | A year |
+|---|---|---|---|---|---|
+| A quarter of an hour a day | 1.0 (0–2) | 4.2 (2–7) | 9.2 (4–12) | 17 | 34 |
+| An hour a day | 1.3 (0–3) | 4.6 (3–8) | 10 (6–14) | 18 | 38 |
+| Open for 8 hours a day, nobody steers | 2.4 (1–4) | 7.7 (4–11) | 17 (12–21) | 29 | 58 |
 
 ### Meetings
 | What | Value |
@@ -215,6 +220,7 @@ In these games the space had its first amino acid after 1–1.5 hours, its first
 | The guest takes at once | 4 min of income, never more than 10% of the energy; *Lose less* makes it smaller |
 | It stays | 2–4 min and takes half of the income; *Lose less* makes it smaller |
 | A new try | after 30 s |
+| To go to a guest by one's own will, a try or a push | 1 min of income; defence is free |
 | Light holds the two together | 4–6 s, they almost touch |
 | Speed of a guest | 36 px/s at most (a player who steers: about 104) |
 
@@ -226,7 +232,7 @@ In these games the space had its first amino acid after 1–1.5 hours, its first
 | Without steering, full store (3 games) | 26,800 | 27,700 |
 | Active, the store at 40% (2 games) | 36,000 | 33,500 |
 
-The first two differences are smaller than the difference between two games.
+The first two differences are smaller than the difference between two games. This was before a try had a price (D-76): it takes 3–7 minutes of income in an hour from a player who goes to every guest.
 
 ### The big world
 | What | Value |
@@ -319,6 +325,7 @@ Untouched it is more than two times slower.
 | Rest after a try without the player | 20–40 s |
 | A new cell comes | about once in 5 minutes (D-70); half of them have the organism's colour |
 | A cell flees at | 50 px/s at most (a player who steers: about 104) |
+| A hunt costs | 30 s of income; a crash without steering is free |
 | A crash without steering | the two come closer at 45 px/s or faster |
 | A cell of its own colour gives | 5–15 min of income |
 | A cell of another colour takes | 1–4 min of income, never more than 20% of the energy |

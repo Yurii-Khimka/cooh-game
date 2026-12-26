@@ -7,7 +7,7 @@ import { isOutside, swimIn, type Body, type Lead, type Size } from './motion'
 import { mainKinds } from './organism'
 import { strengthOfWay } from './evolution'
 import { createOrganelle, ORGANELLE_OF, type Organelle } from './organelles'
-import { addEnergy, distanceTo, fit, incomeFor, isBusy, type News, type Player } from './player'
+import { addEnergy, distanceTo, fit, incomeFor, isBusy, priceOfWill, type News, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 
@@ -129,7 +129,9 @@ function meetOrganism(one: Stranger, player: Player, lead: Lead): void {
   const touches = distanceTo(player, one) < one.radius
   if (touches && one.rest === 0) {
     const closing = (player.vx - one.vx) * nx + (player.vy - one.vy) * ny
-    if (isHunted(one, player, lead) || closing >= prey.crash) {
+    const isHunt = isHunted(one, player, lead)
+    if (isHunt || closing >= prey.crash) {
+      if (isHunt) player.energy -= priceOfWill(player, prey.costs)
       one.eaten = prey.swallowSeconds
       return
     }

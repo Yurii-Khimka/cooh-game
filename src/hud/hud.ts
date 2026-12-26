@@ -138,7 +138,7 @@ export class Hud {
       this.level.style.transform = `translateY(${100 - level}%)`
     }
     this.hint.classList.toggle('gone', time > HINT_TIME)
-    this.evolution.update(player.organism?.evolution ?? null)
+    this.evolution.update(player)
 
     const now = `${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence} ${spaceLevel} ${player.cell?.copy ?? -1} ${player.cell?.others.length ?? 0} ${player.organism?.name ?? ''} ${player.organism ? changesOf(player.organism.evolution) : ''} ${taken}`
     if (now === this.shownPlayer) return
@@ -226,20 +226,13 @@ export class Hud {
     this.showWays([atom, acid, protein, organelle], [true, true, spaceLevel >= 3, spaceLevel >= 4])
   }
 
-  /** The finished organism: its name and the colours of its four cells. */
+  /** The finished organism. Its mutations stand in the place of the parts that it was made of. */
   private showOrganism(player: Player, { name }: Organism): void {
-    const all = [player.organelles, ...(player.cell?.others ?? []).map(({ organelles }) => organelles)]
     setText(this.goalName, name)
     setText(this.goalNote, lovesOf(player))
-    this.slots.setAttribute('role', 'img')
-    this.slots.setAttribute('aria-label', texts.cellCount(all.length))
-    this.slots.replaceChildren(
-      ...all.map((organelles) => {
-        const capsule = element('span', 'capsule full')
-        capsule.style.setProperty('--colour', coloursOf(organelles)[0])
-        return capsule
-      }),
-    )
+    this.slots.replaceChildren()
+    this.slots.removeAttribute('role')
+    this.slots.removeAttribute('aria-label')
     this.ways.hidden = true
   }
 

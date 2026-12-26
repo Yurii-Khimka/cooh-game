@@ -122,14 +122,14 @@ export type News =
   | { type: 'cellBorn' }
   | { type: 'divided'; count: number }
   | { type: 'organismBorn'; name: string }
-  | { type: 'changed'; way: Way; gain: number; mark: Mark; isFirst: boolean }
+  | { type: 'changed'; energy: number; way: Way; gain: number; mark: Mark; isFirst: boolean }
   | { type: 'cellJoined'; organelles: readonly Organelle[]; count: number }
   | { type: 'ate'; x: number; y: number; material: number; isBig: boolean }
-  | { type: 'fed'; x: number; y: number; energy: number; extra: number; isBig: boolean; isLoved: boolean }
+  | { type: 'fed'; x: number; y: number; energy: number; isBig: boolean; isLoved: boolean }
   | { type: 'ateCell'; energy: number; isOwn: boolean }
   | { type: 'guestHolds' }
   | { type: 'guestStays' }
-  | { type: 'guestGave'; energy: number; extra: number }
+  | { type: 'guestGave'; energy: number }
   | { type: 'guestTook'; energy: number }
   | { type: 'guestLeft'; isPushed: boolean }
   | { type: 'refused'; x: number; y: number; isBig: boolean }
@@ -173,10 +173,12 @@ export const bodyOfCreature = ({ organism }: Player, cell: Cell): CreatureBody =
 export function addEnergy(player: Player, energy: number): number {
   const before = player.energy
   player.energy = Math.min(Math.max(before, storeFor(player)), before + energy)
-  // What has no place in the store of an organism feeds its evolution.
-  if (player.organism) player.organism.evolution.stored += before + energy - player.energy
   return player.energy - before
 }
+
+/** What the player does by its own will takes a little energy: some seconds of income. */
+export const priceOfWill = (player: Player, seconds: number): number =>
+  Math.round(Math.min(player.energy, incomeFor(player) * seconds))
 
 export function become(player: Player, formula: string): void {
   player.molecule = moleculeOf(formula)

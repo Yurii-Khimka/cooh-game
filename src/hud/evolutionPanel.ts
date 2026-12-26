@@ -1,11 +1,13 @@
-import { changePrice, WAYS, type Evolution, type Way } from '../rules/evolution'
+import { EVOLUTION } from '../rules/balance'
+import { chanceInHour, WAYS, type Way } from '../rules/evolution'
+import { storeFor, type Player } from '../rules/player'
 import { texts } from '../texts/en'
 import { element, setText } from './dom'
 
-/** How far the next change of the organism is, and where the player wants it to grow. */
+/** What evolution gave, how near the next mutation is, and where the player would like it to go. Nothing has to be pressed. */
 export class EvolutionPanel {
   readonly root = element('div', 'evolution')
-  private readonly bar = element('i')
+  private readonly state = element('p')
   private readonly buttons: { way: Way; button: HTMLButtonElement; count: HTMLElement }[]
   private shown = ''
 
@@ -26,28 +28,34 @@ export class EvolutionPanel {
     const row = element('div', 'choices', ...this.buttons.map(({ button }) => button))
     row.setAttribute('role', 'group')
     row.setAttribute('aria-label', choose)
-    const bar = element('div', 'bar', this.bar)
-    bar.setAttribute('role', 'progressbar')
-    bar.setAttribute('aria-label', texts.evolution.next)
-    this.root.append(bar, row)
+    this.root.append(row, this.state)
     this.root.hidden = true
   }
 
-  update(evolution: Evolution | null): void {
-    this.root.hidden = !evolution
-    if (!evolution) return
-    const { stored, chosen, ways } = evolution
-    const part = Math.min(100, Math.floor((stored / changePrice(evolution)) * 100))
-    const now = `${part} ${chosen ?? ''} ${WAYS.map((way) => ways[way].count).join()}`
+  update(player: Player): void {
+    const { organism, energy } = player
+    this.root.hidden = !organism
+    if (!organism) return
+    const { chosen, ways } = organism.evolution
+    const chance = Math.round(chanceInHour(player) * 100)
+    const words = texts.evolution
+    const state =
+      energy < EVOLUTION.price
+        ? words.needs(EVOLUTION.price)
+        : energy >= storeFor(player) - 1
+          ? words.isFull(chance)
+          : words.canChange(Math.max(1, chance))
+    setText(this.state, state)
+    const now = `${chosen ?? ''} ${WAYS.map((way) => ways[way].count).join()}`
     if (now === this.shown) return
     this.shown = now
-    this.bar.style.width = `${part}%`
-    this.bar.parentElement?.setAttribute('aria-valuenow', `${part}`)
     for (const { way, button, count } of this.buttons) {
       const { gain } = ways[way]
-      button.setAttribute('aria-pressed', `${way === chosen}`)
-      button.title = way === chosen ? texts.evolution.isChosen : texts.evolution.choose
-      setText(count, gain > 0 ? texts.evolution.total(gain) : '')
+      const isChosen = way === chosen
+      button.setAttribute('aria-pressed', `${isChosen}`)
+      button.title = isChosen ? words.isChosen : words.choose
+      const total = gain > 0 ? words.total(gain) : ''
+      setText(count, isChosen ? [total, words.isNext].filter(Boolean).join(' · ') : total || '–')
     }
   }
 }

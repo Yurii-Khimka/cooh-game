@@ -1,5 +1,5 @@
 # Plan — one energy for everything
-_2026-12-26. A proposal of the Game Designer after the owner's words; waits for the owner._
+_2026-12-26. History: the owner refused the button and the parts of this proposal. What was built: D-76, `discovering/03_MECHANICS.md` → *Evolution*._
 
 **Owner:** «все має бути прив'язано до однієї сутності. Нехай тоді все буде навколо енергії. Якщо ми набрали достатню кількість енергії, я можу її потратити або на те, щоб спробувати … напасти на інший організм, виштовхнути його, або поглинути … клітину … або ж на мутацію. … в мене завжди має бути, куди ця енергія йти.» · «Замість клітин ми можемо додати мутації»
 
