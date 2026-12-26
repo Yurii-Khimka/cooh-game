@@ -24,3 +24,4 @@ _Date: 2026-12-26_
 
 ## Changed after the owner's test (D-61)
 - The present creature turns into the chosen one; before, it fell asleep and a new game began.
+- 2026-12-26: D-60 and D-61 approved («Так, зливай»).
