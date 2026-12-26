@@ -233,17 +233,12 @@ export function storeFor(player: Player): number {
   return Math.round(CHAIN.storeTimesPrice * acidPrice(player) * more)
 }
 
-/** Recovery helps an organism while its store is not full enough, for example after a mutation. */
-export const isTired = (player: Player): boolean =>
-  player.organism !== null && player.energy < storeFor(player) * EVOLUTION.recovery.below
-
 /** Energy the player gets by itself, per second. */
 export function incomeFor(player: Player): number {
   const { molecule, chain, organelles, cell } = player
   const { income, mitochondrion } = ORGANELLE
   return (
     strengthOfWay(player, 'collect') *
-    (isTired(player) ? strengthOfWay(player, 'recover') : 1) *
     (incomeOf(molecule.atoms) +
       CHAIN.incomePerAcid * chain.length +
       income * organelles.length +

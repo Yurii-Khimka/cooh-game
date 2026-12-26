@@ -63,7 +63,7 @@ describe('evolution', () => {
     const marks = new Set<string>()
     for (let i = 0; i < 200; i++) {
       const { way, gain, mark } = change(evolution, true, random)
-      const times = way === 'recover' ? EVOLUTION.recovery.times : 1
+      const times = way === 'recover' ? EVOLUTION.recovery : 1
       expect(gain).toBeGreaterThanOrEqual(EVOLUTION.gain.from * times)
       expect(gain).toBeLessThanOrEqual(EVOLUTION.gain.to * times + 1e-9)
       marks.add(mark)
@@ -124,7 +124,7 @@ describe('evolution', () => {
 
   it('really helps in each way', () => {
     const { player, evolution, world } = organism()
-    // With a full store Recovery has nothing to do; it has a test of its own.
+    // Recovery has a test of its own.
     player.energy = 1e6
     const [income, store] = [incomeFor(player), storeFor(player)]
     const before = leftAfter(saveOf(world, 0), 5 * DAY)
@@ -184,13 +184,14 @@ describe('evolution', () => {
     expect(pullsOf(['N', 'H', 'H', 'H']).keep).toBeGreaterThan(0.5)
   })
 
-  it('recovery helps only while the store is low', () => {
+  it('recovery makes the next mutation come sooner, and gives no energy', () => {
     const { player, evolution } = organism()
-    player.energy = 0
-    const low = incomeFor(player)
-    evolution.ways.recover = { count: 1, gain: 0.15, mark: 'veins' }
-    expect(incomeFor(player)).toBeCloseTo(low * 1.15)
     player.energy = storeFor(player)
-    expect(incomeFor(player)).toBeCloseTo(low)
+    const [rate, income] = [mutationRate(player), incomeFor(player)]
+    evolution.ways.recover = { count: 0, gain: 0.5, mark: 'veins' }
+    expect(mutationRate(player)).toBeCloseTo(rate * 1.5)
+    expect(incomeFor(player)).toBeCloseTo(income)
+    player.energy = EVOLUTION.price - 1
+    expect(mutationRate(player)).toBe(0)
   })
 })

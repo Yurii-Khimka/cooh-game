@@ -1,4 +1,4 @@
-import { ACID_FAMILIES, acidFrom, anyAcid, anyFamily, type AcidFamily } from './acids'
+import { ACID_FAMILIES, ACIDS, acidFrom, anyAcid, anyFamily, type AcidFamily } from './acids'
 import { CHAIN, ORGANELLE } from './balance'
 import { CELL_LOOKS, randomLayout, type CellBody } from './cell'
 import { MOST_CELLS } from './cellShape'
@@ -52,9 +52,10 @@ export function choicesOf(level: number, random: Random, now: number): Save[] {
     case 'molecule':
       return ofStage('molecule')
     case 'aminoAcid':
-      // One more amino acid, and the protein folds.
+      // Alone, in a pair with each kind, and one more amino acid before the protein folds.
       return [
         ...ofStage('aminoAcid'),
+        ...ACIDS.map((name) => creature({ chain: [name] })),
         creature({ chain: range(CHAIN.length - 2).map(() => anyAcid(random)) }),
       ]
     case 'organelle':

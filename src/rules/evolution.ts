@@ -62,13 +62,13 @@ export const copyOf = ({ waiting, ways, tastes }: Evolution): Evolution => ({
   tastes: { ...tastes },
 })
 
-const timesOf = (way: Way): number => (way === 'recover' ? EVOLUTION.recovery.times : 1)
+const timesOf = (way: Way): number => (way === 'recover' ? EVOLUTION.recovery : 1)
 
 export const changesOf = ({ ways }: Evolution): number => WAYS.reduce((sum, way) => sum + ways[way].count, 0)
 
 /**
  * The chance of a mutation in one hour of play, as a rate. There is none without enough energy;
- * the fuller the store, the bigger the chance, and with a full one it is the biggest.
+ * the fuller the store, the bigger the chance, and with a full one it is the biggest. Recovery makes it bigger.
  */
 export function mutationRate(player: Player): number {
   const { organism, energy } = player
@@ -77,7 +77,7 @@ export function mutationRate(player: Player): number {
   const { evolution } = organism
   const part = Math.min(1, (energy - price) / Math.max(1, storeFor(player) - price))
   const hours = wait.first + wait.more * (changesOf(evolution) + evolution.waiting)
-  return (least + (1 - least) * part ** 2) / hours
+  return ((least + (1 - least) * part ** 2) * strengthOfWay(player, 'recover')) / hours
 }
 
 /** The same as a chance from 0 to 1. */

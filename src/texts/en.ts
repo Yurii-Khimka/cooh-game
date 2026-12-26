@@ -82,7 +82,7 @@ export const texts = {
     names: { collect: 'Speed', recover: 'Recovery', hold: 'Store', keep: 'Protection' },
     about: {
       collect: 'It collects more energy from everything.',
-      recover: 'Energy comes back faster while the store is not three quarters full.',
+      recover: 'It rests faster after a mutation, so the next one comes sooner.',
       hold: 'More energy fits in. A fuller store is stronger against guests.',
       keep: 'It loses less energy to cells of another colour and in anabiosis.',
     },
@@ -108,7 +108,7 @@ export const texts = {
     more: (mark: string) => `${mark}: more of it`,
     gives: {
       collect: (part: string) => `It collects energy ${part} faster`,
-      recover: (part: string) => `It gets energy back ${part} faster`,
+      recover: (part: string) => `It is ready for the next mutation ${part} faster`,
       hold: (part: string) => `It holds ${part} more energy`,
       keep: (part: string) => `It keeps its energy ${part} better`,
     },
@@ -480,6 +480,7 @@ export const texts = {
   door: {
     title: 'Choose a creature',
     others: 'Show others',
+    pair: (first: string, second: string) => `${first} + ${second}`,
     note: 'Your present creature turns into it, and the game goes on.',
     born: (name: string) => `You are ${name} now`,
     bornNote: 'You opened the secret door',
