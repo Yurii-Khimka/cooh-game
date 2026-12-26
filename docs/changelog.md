@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — fix(sound): the sea is 30% quieter behind the music; no map in the plan
+
+- D-67 no map, D-68 evolution never ends and never harms, D-69 quieter waves in *Sea*.
+- The plan of v0.2 is new: the life of an organism, without a server.
+
 ## 2026-12-26 — feat(sound): the quiet garden and the sea are new; smaller organisms
 
 - *Quiet garden* is a light piano with much silence. *Sea* is a rocking guitar, a marimba and surf. *Space* is as before.

@@ -1,5 +1,7 @@
 # 05 — World Map
 
+> **Dropped 2026-12-26 (D-67, X-04).** The game has no map and no sectors. Do not build from this page.
+
 The planet is divided into **hexagonal sectors**.
 
 **The map is not shown in v0.1, but it already exists in the data:** every new player gets a home sector, and every organism belongs to a sector.
