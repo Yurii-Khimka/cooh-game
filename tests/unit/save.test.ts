@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { become } from '../../src/rules/player'
+import { become, storeFor } from '../../src/rules/player'
 import { createRandom } from '../../src/rules/random'
 import { readSave, restore, saveOf } from '../../src/rules/save'
 import { createWorld } from '../../src/rules/world'
@@ -36,6 +36,12 @@ describe('a save', () => {
     // The first try, which always holds, is not lost.
     world.player.attempt.chance = 1
     expect(saveOf(world, 0).hasTried).toBe(false)
+  })
+
+  it('never has more energy than its store', () => {
+    const world = newWorld()
+    restore(world, { ...saveOf(playedWorld(), 5000), energy: 1e300 }, createRandom(3))
+    expect(world.player.energy).toBe(storeFor(world.player))
   })
 
   it('refuses bad data', () => {

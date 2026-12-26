@@ -382,7 +382,7 @@ export const texts = {
   startAgain: {
     name: 'Start again',
     question: 'Start again from one atom?',
-    warning: 'Your molecule, energy and journal will be gone for good.',
+    warning: 'Your creature, energy and journal will be gone for good.',
     keep: 'Keep playing',
   },
   welcomeBack: 'While you were away',
@@ -404,5 +404,7 @@ export const texts = {
   notSaved: 'Progress is not saved here',
   notSavedWhy: 'This browser window does not keep data',
 
-  cannotStart: 'COOH could not start here. Please try a recent version of Chrome, Edge, Firefox or Safari.',
+  elsewhere: ['The game goes on in another window', 'Click here to play in this one'],
+  cannotStart:
+    'COOH could not start here. Please try a recent version of Chrome, Edge, Firefox or Safari, and turn on graphics acceleration in its settings.',
 } as const

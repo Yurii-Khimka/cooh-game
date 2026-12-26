@@ -3,7 +3,7 @@ import { TRACKS, type MusicChoice } from '../sound/tracks'
 import { readSave, type Save } from '../rules/save'
 import type { Sleeper } from '../rules/sleep'
 
-const KEY = 'cooh-save'
+export const SAVE_KEY = 'cooh-save'
 /** The first finished organisms were kept under this name, so it stays. */
 const SLEEPERS_KEY = 'cooh-collection'
 const DIARY_KEY = 'cooh-diary'
@@ -22,7 +22,7 @@ function readAll(): unknown[] {
 export const storage = {
   read(): Save | null {
     try {
-      return readSave(JSON.parse(localStorage.getItem(KEY) ?? 'null'))
+      return readSave(JSON.parse(localStorage.getItem(SAVE_KEY) ?? 'null'))
     } catch {
       return null
     }
@@ -31,7 +31,7 @@ export const storage = {
   /** Returns false if the browser did not keep it. */
   write(save: Save): boolean {
     try {
-      localStorage.setItem(KEY, JSON.stringify(save))
+      localStorage.setItem(SAVE_KEY, JSON.stringify(save))
       return true
     } catch {
       return false

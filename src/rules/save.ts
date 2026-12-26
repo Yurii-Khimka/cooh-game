@@ -6,7 +6,7 @@ import { MOLECULE_TABLE } from './moleculeTable'
 import { readOrganism, type Organism } from './organism'
 import { readOrganelles, type Organelle } from './organelles'
 import { readPath, type Path } from './path'
-import { become, extendChain, fit } from './player'
+import { become, extendChain, fit, storeFor } from './player'
 import { between, type Random } from './random'
 import { ACID_LIFE, distantAcid } from './waterAcids'
 import { TOP_LEVEL } from './space'
@@ -158,7 +158,7 @@ export function restore(world: World, save: Save, random: Random): void {
     fit(player)
   }
   world.acids = save.acids.map((name) => distantAcid(name, random))
-  player.energy = save.energy
+  player.energy = Math.min(save.energy, storeFor(player))
   player.hasTried = save.hasTried
   player.defence = save.defence
   player.discovered = new Set(save.discovered)
