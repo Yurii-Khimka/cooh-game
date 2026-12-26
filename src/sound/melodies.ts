@@ -60,6 +60,10 @@ function nameOf(news: News): MelodyName | null {
     case 'acidJoined':
     case 'proteinJoined':
       return 'peptideBond'
+    case 'fed':
+      return news.isBig ? 'joined' : 'spark'
+    case 'ateCell':
+      return news.isOwn ? 'absorbed' : 'left'
     case 'refused':
       return news.isBig ? 'left' : null
     case 'ate':

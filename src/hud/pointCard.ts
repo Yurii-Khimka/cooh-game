@@ -55,14 +55,18 @@ export class PointCard {
   /** Everything in the space is food for a cell. */
   showFood(food: Food, name: string, player: Player, cursor: Point, screen: Size): void {
     const plan = forecastFood(player, food)
-    const { full, whole } = texts.card.food
+    const { full, loved, own } = texts.card.food
     setText(this.name, name)
     this.name.style.color = theme.joy.gold
     setText(
       this.gives,
-      plan ? texts.foodPlan(asAcids(plan.material), plan.price) : player.organism ? whole : full,
+      !plan
+        ? full
+        : player.organism
+          ? texts.fedPlan(plan.energy)
+          : texts.foodPlan(asAcids(plan.material), plan.price),
     )
-    setText(this.result, plan?.isOwn ? texts.card.food.own : '')
+    setText(this.result, plan?.isOwn ? (player.organism ? loved : own) : '')
     setText(this.chance, plan ? texts.chance(plan.chance) : '')
     setText(this.note, !plan ? '' : plan.isEnough ? texts.card.food.how : texts.foodPoor(plan.price))
     this.place(cursor, screen)
@@ -76,6 +80,18 @@ export class PointCard {
     setText(this.result, '')
     setText(this.chance, '')
     setText(this.note, note)
+    this.place(cursor, screen)
+  }
+
+  /** A cell that swims away from an organism. */
+  showPrey(isOwn: boolean, cursor: Point, screen: Size): void {
+    const { own, other, gives, takes, flees } = texts.prey
+    setText(this.name, isOwn ? own : other)
+    this.name.style.color = isOwn ? theme.joy.gold : theme.meeting.colour
+    setText(this.gives, isOwn ? gives : takes)
+    setText(this.result, '')
+    setText(this.chance, '')
+    setText(this.note, flees)
     this.place(cursor, screen)
   }
 

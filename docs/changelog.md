@@ -1,6 +1,17 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — feat(music): three tracks and keys
+
+- Two new tracks next to the first one: the sea and a quiet eastern garden. The music has its own button and can be off while the sounds stay on.
+- Keys: space, M, S, D, H. The help card shows them.
+
+## 2026-12-26 — feat(organism): the organism eats
+
+- Everything an organism eats becomes energy. The atom and the amino acid of its colour give twice as much.
+- Other cells swim away from it. A caught cell of its colour gives energy, another one takes some.
+- Divided cells and organisms are 15% smaller.
+
 ## 2026-12-26 — feat(organism): four cells become an organism
 
 - Four cells come together and become one body: one of sixteen soft forms made of cells. The way the four cells stood decides the group.

@@ -57,6 +57,19 @@ export const texts = {
   ate: (material: string) => `+${material}`,
   strength: (strength: number) => `strength ${strength}`,
   refused: 'not let in',
+  fedPlan: (energy: number) => `+${energy} energy · a try is free`,
+  fed: (energy: number, isLoved: boolean) =>
+    energy === 0 ? 'full of energy' : `+${energy}${isLoved ? ' · it loves this' : ''}`,
+  prey: {
+    own: 'A cell of your colour',
+    other: 'A cell of another colour',
+    gives: 'gives you energy',
+    takes: 'takes some of your energy',
+    flees: 'It swims away from you. Steer at it to catch it',
+    ate: 'You ate a cell of your colour',
+    ateOther: 'You ate a cell of another colour',
+    full: 'You were full of energy already',
+  },
   copyReady: ['Everything for a copy', 'It begins to divide'],
   stranger: 'Another cell',
   caught: 'you are inside another cell',
@@ -116,6 +129,8 @@ export const texts = {
   copyDone: 'dividing now',
   allCellsNote: 'an organism is being born',
   colourOf: (organelle: string) => `colour of the ${organelle.toLowerCase()}`,
+  loves: (atom: string, acid: string) => `loves ${atom.toLowerCase()} and ${acid}`,
+  lovesNote: 'Food of its colour gives twice as much energy',
   organismCard: {
     open: 'Name · new creature',
     label: 'Your organism',
@@ -176,6 +191,10 @@ export const texts = {
   resume: 'Continue',
   soundOn: 'Turn the sound on',
   soundOff: 'Turn the sound off',
+  music: {
+    button: (name: string) => `Music: ${name}. Change it`,
+    names: { space: 'Space', sea: 'Sea', garden: 'Quiet garden', off: 'No music' },
+  },
   fullScreen: 'Full screen',
   leaveFullScreen: 'Leave full screen',
   steeringHint: 'Hold the mouse to swim · space to pause',
@@ -207,7 +226,7 @@ export const texts = {
     },
     food: {
       full: 'You have everything for a copy',
-      whole: 'An organism is whole: it does not need this',
+      loved: 'Your organism loves it: up to twice as much',
       how: 'Swim to it: the membrane lets in only a part',
       own: 'Your cell knows it: a better chance',
     },
@@ -229,6 +248,13 @@ export const texts = {
   help: {
     name: 'Help',
     title: 'How life grows here',
+    keys: [
+      ['Space', 'pause'],
+      ['M', 'music'],
+      ['S', 'sound'],
+      ['D', 'diary'],
+      ['H', 'help'],
+    ],
     rules: [
       'Hold the mouse to swim. Let go to drift.',
       'Golden sparks from the left give energy.',
@@ -243,7 +269,9 @@ export const texts = {
       'Three organelles become a cell. What touches the membrane is let in or swims away: the bigger it is, the more rarely. The cell knows the amino acids of its own organelles better. It makes a copy of itself from all this.',
       'Another cell can take you in for a while and keep a little energy. It never takes an organelle.',
       'With enough material each cell divides: one, two, four. With two or three cells another one may join you, or, rarely, keep one of yours.',
-      'Four cells become one organism. Its colour comes from its organelles. How the cells stood, and whether another cell joined, decides its form. Another cell cannot take it in.',
+      'Four cells become one organism. Its colour comes from its organelles. How the cells stood, and whether another cell joined, decides its form.',
+      'An organism makes energy from everything it eats. It loves the atom and the amino acid of its colour: they give twice as much.',
+      'Cells swim away from an organism. Steer at one to catch it. A cell of your colour gives energy, a cell of another colour takes some.',
       'Energy grows while you are away. After a night the creature slowly grows too.',
     ],
     back: 'Back to the water',

@@ -1,5 +1,5 @@
 import { Container, Sprite } from 'pixi.js'
-import { CELL } from '../rules/balance'
+import { CELL, ORGANISM } from '../rules/balance'
 import { bodiesOf, type Cell, type CellBody } from '../rules/cell'
 import { bodyOf, GROUP_UNIT, groupEdge, GROUPS, type GroupShape } from '../rules/cellShape'
 import type { Division } from '../rules/division'
@@ -242,7 +242,7 @@ export class CellView extends Container {
   }
 }
 
-const MELTING_RADIUS = 86
+const MELTING_RADIUS = 73
 
 /** Other cells in the space. They are drawn above the player, so the player can be seen inside them. */
 export class StrangersView extends Container {
@@ -263,6 +263,9 @@ export class StrangersView extends Container {
         one.fromX + (one.x - one.fromX) * between,
         one.fromY + (one.y - one.fromY) * between,
       )
+      // A cell that an organism takes in melts away.
+      picture.alpha =
+        one.eaten === undefined ? 1 : Math.min(1, one.eaten / ORGANISM.prey.swallowSeconds + 0.1)
       const isHolding = caught?.stranger === one
       picture.update(isHolding ? Math.max(one.radius, radius * 1.25) : one.radius, time, seconds)
     }

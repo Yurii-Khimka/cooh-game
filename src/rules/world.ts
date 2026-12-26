@@ -113,7 +113,7 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
 
   // Inside another cell nobody can steer.
   if (!player.caught) stepPlayer(player, lead, size, random)
-  stepStrangers(strangers, player, size, random, news)
+  stepStrangers(strangers, player, size, random, news, lead)
   for (const { x, y, kinds } of stepAtoms(atoms, player, moodOf(player, lead), size, random)) {
     news.push({ type: 'pair', x, y, kinds })
   }

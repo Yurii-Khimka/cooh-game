@@ -1,10 +1,12 @@
 import { emptyDiary, readDiary, type Diary } from '../rules/diary'
+import { TRACKS, type MusicChoice } from '../sound/tracks'
 import { readSave, type Save } from '../rules/save'
 
 const KEY = 'cooh-save'
 const COLLECTION_KEY = 'cooh-collection'
 const DIARY_KEY = 'cooh-diary'
 const SOUND_KEY = 'cooh-sound'
+const MUSIC_KEY = 'cooh-music'
 const INTRO_KEY = 'cooh-intro'
 
 /** The save in this browser. Some pages and private windows do not allow it; the game still works there. */
@@ -78,6 +80,24 @@ export const storage = {
       return localStorage.getItem(SOUND_KEY) !== 'off'
     } catch {
       return true
+    }
+  },
+
+  /** The first track plays until the player chooses another one, or none. */
+  readMusic(): MusicChoice {
+    try {
+      const kept = localStorage.getItem(MUSIC_KEY)
+      return kept === 'off' ? null : (TRACKS.find((name) => name === kept) ?? TRACKS[0])
+    } catch {
+      return TRACKS[0]
+    }
+  },
+
+  writeMusic(choice: MusicChoice): void {
+    try {
+      localStorage.setItem(MUSIC_KEY, choice ?? 'off')
+    } catch {
+      // It is only not remembered.
     }
   },
 

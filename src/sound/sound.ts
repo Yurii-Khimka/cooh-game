@@ -1,6 +1,7 @@
 import type { Random } from '../rules/random'
 import { MELODIES, type Melody, type MelodyName } from './melodies'
 import { Music } from './music'
+import { nextMusic, type MusicChoice } from './tracks'
 import { createWaterNoise } from './noise'
 
 /** Seconds between the starts of two notes. */
@@ -20,10 +21,12 @@ export class Sound {
   private master: GainNode | null = null
   private water: GainNode | null = null
   private music: GainNode | null = null
+  private player: Music | null = null
   private isCalm = false
 
   constructor(
     private isOn: boolean,
+    private choice: MusicChoice,
     private readonly random: Random,
   ) {
     const wake = (): void => {
@@ -48,6 +51,17 @@ export class Sound {
     this.wake()
     if (this.master && this.context) fade(this.master.gain, this.isOn ? 1 : 0, this.context)
     if (this.isOn) this.play('soundOn')
+  }
+
+  get track(): MusicChoice {
+    return this.choice
+  }
+
+  /** The next track, or no music. The sounds of the game stay as they are. */
+  changeMusic(): void {
+    this.choice = nextMusic(this.choice)
+    if (this.context) this.player?.change(this.choice)
+    else this.wake()
   }
 
   /** On pause the water is silent and the music is softer. */
@@ -79,7 +93,9 @@ export class Sound {
       this.music = context.createGain()
       this.music.gain.value = this.isCalm ? CALM_MUSIC : 1
       this.music.connect(this.master)
-      new Music(context, this.music, this.random).start()
+      this.player = new Music(context, this.music, this.random)
+      this.player.change(this.choice)
+      this.player.start()
       context.resume().catch(warn)
     } catch (error) {
       // The game is fine without sound.

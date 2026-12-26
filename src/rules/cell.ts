@@ -1,12 +1,23 @@
 import { ACIDS, type AcidName } from './acids'
-import type { Atom } from './atoms'
-import { CELL, CHAIN, ORGANELLE } from './balance'
+import type { Atom, AtomKind } from './atoms'
+import { CELL, CHAIN, ORGANELLE, ORGANISM } from './balance'
 import { BONDING, letGo } from './bonding'
 import { isCalmReady, restCalmly } from './calm'
 import { LAYOUTS, MOST_CELLS, type CellPlace, type Layout } from './cellShape'
 import { drawCloser, type Lead } from './motion'
-import { ORGANELLE_OF, readOrganelles, type Organelle } from './organelles'
-import { cellsBody, distanceTo, fit, isBusy, isHeld, type News, type Player } from './player'
+import { ORGANELLE_OF, readOrganelles, type Organelle, type OrganelleKind } from './organelles'
+import { LOVED_ATOM, mainKinds } from './organism'
+import {
+  bodyOfCreature,
+  addEnergy,
+  distanceTo,
+  fit,
+  incomeFor,
+  isBusy,
+  isHeld,
+  type News,
+  type Player,
+} from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 import type { Visitor } from './visitors'
@@ -139,22 +150,55 @@ export function knownShare(player: Player, food: Food): number {
   return names.filter((name) => own.includes(name)).length / names.length
 }
 
+/** The colour of the creature: its most common kind of organelle. */
+export const mainKindOf = (player: Player): OrganelleKind =>
+  mainKinds(allOrganelles(player))[0] ?? 'mitochondrion'
+
+/** Which part of the food has the colour of the organism, from 0 to 1. */
+export function lovedShare(player: Player, food: Food): number {
+  const kind = mainKindOf(player)
+  const share = <T>(all: readonly T[], isLoved: (one: T) => boolean): number =>
+    all.filter(isLoved).length / all.length
+  const isAtom = (atom: AtomKind): boolean => atom === LOVED_ATOM[kind]
+  const isAcid = (name: AcidName): boolean => ORGANELLE_OF[name] === kind
+  if ('molecule' in food) return share(food.molecule.atoms, isAtom)
+  if ('name' in food) return share([food.name], isAcid)
+  if ('kind' in food) return share([food.kind], isAtom)
+  return share(food.brings.type === 'protein' ? food.brings.chain : food.brings.organelle.chain, isAcid)
+}
+
 export interface FoodPlan {
+  /** For a copy of a cell. */
   material: number
+  /** An organism makes energy from its food. */
+  energy: number
   chance: number
   price: number
   isEnough: boolean
-  /** The cell knows at least a half of it. */
+  /** The cell knows at least a half of it, or the organism loves it. */
   isOwn: boolean
 }
 
 /** What a try costs and gives. Null when the copy needs nothing more. */
 export function forecastFood(player: Player, food: Food): FoodPlan | null {
+  if (player.organism) {
+    const type = typeOf(food)
+    const loved = lovedShare(player, food)
+    return {
+      material: 0,
+      energy: Math.round(incomeFor(player) * ORGANISM.food[type] * (1 + ORGANISM.loves * loved)),
+      chance: CELL.tries[type].chance,
+      price: 0,
+      isEnough: true,
+      isOwn: loved >= 0.5,
+    }
+  }
   if (!player.cell || player.cell.copy >= copyNeeds(player.cell)) return null
   const { chance, price } = CELL.tries[typeOf(food)]
   const known = knownShare(player, food)
   return {
     material: materialOf(food),
+    energy: 0,
     chance: chance * (1 + CELL.own * known),
     price,
     isEnough: player.energy >= price,
@@ -187,7 +231,7 @@ export function stepFeeding(world: World, lead: Lead, random: Random): void {
       continue
     }
     player.energy -= plan.price
-    if (!led) restCalmly(player, random, CELL.calmRest)
+    if (!led) restCalmly(player, random, (player.organism ? ORGANISM : CELL).calmRest)
     if ('tied' in food) food.tied = true
     food.vx = food.vy = 0
     player.clinging.push({
@@ -234,7 +278,7 @@ function stepCling(world: World, cling: Cling, random: Random): void {
   const { cell } = player
   const { food, angle } = cling
   if (!cell) return
-  const body = cellsBody(cell)
+  const body = bodyOfCreature(player, cell)
   cling.timeLeft -= STEP
   const { gap, shake, flyAway, rest } = BONDING
   const atEdge = body.edge(angle) + food.radius + gap
@@ -252,7 +296,8 @@ function stepCling(world: World, cling: Cling, random: Random): void {
   food.vx = food.vy = 0
   if (cling.timeLeft > 0) return
 
-  if (!dive && cell.copy < copyNeeds(cell) && random() < cling.chance) {
+  const isHungry = player.organism !== null || cell.copy < copyNeeds(cell)
+  if (!dive && isHungry && random() < cling.chance) {
     const from = { x: food.x - player.x, y: food.y - player.y }
     const far = ({ x, y }: CellPlace): number => Math.hypot(x - from.x, y - from.y)
     const to = body.places.reduce((best, place) => (far(place) < far(best) ? place : best))
@@ -266,6 +311,13 @@ function stepCling(world: World, cling: Cling, random: Random): void {
     if ('tied' in food) food.tied = false
     letGo(food, angle, flyAway, rest)
     news.push({ type: 'refused', x: food.x, y: food.y, isBig })
+    return
+  }
+  if (player.organism) {
+    const plan = forecastFood(player, food)
+    remove(world, food)
+    const energy = Math.round(addEnergy(player, plan?.energy ?? 0))
+    news.push({ type: 'fed', x: food.x, y: food.y, energy, isBig, isLoved: plan?.isOwn ?? false })
     return
   }
   const material = Math.min(materialOf(food), copyNeeds(cell) - cell.copy)

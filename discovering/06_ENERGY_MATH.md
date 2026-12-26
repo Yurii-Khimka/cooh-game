@@ -217,6 +217,21 @@ One cell becomes two for the material of 3 organelles (30 amino acids), two beco
 
 Untouched it is more than two times slower.
 
+### The organism eats
+| What | Value |
+|---|---|
+| Energy of an atom, molecule, amino acid, protein, organelle | 10 s, 30 s, 1 min, 5 min, 10 min of income |
+| Chance | as for a cell; a try is free |
+| Food of its colour | up to × 2 |
+| Rest after a try without the player | 20–40 s |
+| A new cell comes | about once in 10 minutes; half of them have the organism's colour |
+| A cell flees at | 50 px/s at most (a player who steers: about 104) |
+| A crash without steering | the two come closer at 45 px/s or faster |
+| A cell of its own colour gives | 5–15 min of income |
+| A cell of another colour takes | 1–4 min of income, never more than 20% of the energy |
+
+**Check with the real rules** (bots, 2026-12-26): in an hour of active play food gives about 14,500 energy next to an income of 23,200. Without the player about 2,400. Hunting right at a cell succeeds in 77% of cases; without steering 0 of 60 were caught.
+
 ### Why not keep the prototype's numbers
 With 3 organelles they also give a typical player about 24 hours. But a player who catches no sparks needs 57 hours, almost four times more than one who catches them all (15.7). Income that grows with the creature makes the gap smaller (two times) and suits a calm game: you get stronger, not only quicker.
 

@@ -1,7 +1,23 @@
 import { between, type Random } from '../rules/random'
 
-/** How a note is played: a wide slow pad, a deep bass, a small bell, or a soft pulse. */
-export type Voice = 'pad' | 'bass' | 'bell' | 'pulse'
+/** How a note is played. */
+export type Voice =
+  /** Space: a wide slow pad, a deep bass, a small bell, a soft pulse. */
+  | 'pad'
+  | 'bass'
+  | 'bell'
+  | 'pulse'
+  /** Sea: a soft long tone, a wave of noise, a harp, a drop, a far whale. */
+  | 'haze'
+  | 'wave'
+  | 'harp'
+  | 'drop'
+  | 'whale'
+  /** Garden: a deep drone, a singing bowl, a plucked string, a bamboo flute. */
+  | 'drone'
+  | 'bowl'
+  | 'string'
+  | 'flute'
 
 export interface Note {
   voice: Voice
@@ -10,6 +26,8 @@ export interface Note {
   /** Until it begins to fade. */
   seconds: number
   hz: number
+  /** Some voices slide to this tone. */
+  to?: number
   volume: number
   /** From -1 (left) to 1 (right). */
   side: number
@@ -36,7 +54,7 @@ const BELLS: readonly number[] = [24, 27, 29, 31, 34, 36, 39]
 /** Out of every six chords the pulse plays in the last two: the music breathes. */
 const PULSE = { every: 6, from: 4 }
 
-const hertz = (halfTones: number): number => 110 * 2 ** (halfTones / 12)
+export const hertz = (halfTones: number): number => 110 * 2 ** (halfTones / 12)
 
 /** Writes the music of one chord. It never ends and never repeats exactly. */
 export function composeChord(index: number, random: Random): Note[] {
@@ -89,6 +107,6 @@ export function composeChord(index: number, random: Random): Note[] {
   return notes
 }
 
-function pick(list: readonly number[], random: Random): number {
+export function pick(list: readonly number[], random: Random): number {
   return list[Math.floor(random() * list.length)] ?? 24
 }
