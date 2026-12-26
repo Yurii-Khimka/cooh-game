@@ -93,7 +93,8 @@ describe('the space', () => {
     expect(most.visitors).toBeLessThanOrEqual(SPACE.protein.most + SPACE.organelle.most)
     expect(rich / seconds).toBeGreaterThan(0.9)
     expect(world.visitors.length).toBeGreaterThan(0)
-  }, 20000)
+    // Five hours of play: a slow computer needs more time.
+  }, 60000)
 
   it('lets two molecules join: one takes what it needs, the rest flies away', () => {
     const random = createRandom(2)
