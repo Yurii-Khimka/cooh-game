@@ -1,5 +1,6 @@
 import type { Atom, AtomKind, Atoms } from './atoms'
-import { JOINING } from './balance'
+import { CALM, JOINING } from './balance'
+import { fitsCalmly, isCalmReady, restCalmly } from './calm'
 import { chanceOf, priceOf } from './energy'
 import { reactionOf, type Reaction } from './molecules'
 import type { Lead } from './motion'
@@ -60,19 +61,20 @@ function stepLatched(player: Player, water: Atoms, random: Random, news: News[])
     tie.timeLeft -= STEP
     tie.angle += spin * STEP
     placeAt(player, atom, tie.angle, gap)
-    const plan = forecast(player, atom.kind)
-    const canStay = plan !== null && plan.reaction.out === null
+    const canStay = fitsCalmly(player, atom.kind)
     // While the player waits for the answer of a try, nothing else changes.
     if (canStay && (tie.timeLeft > 0 || player.attempt)) continue
 
     player.latched.splice(player.latched.indexOf(tie), 1)
-    if (canStay && player.energy >= plan.price * JOINING.enoughEnergy) {
-      const chance = chanceOf(player.energy, plan.price, player.molecule.atoms)
-      if (random() < chance * JOINING.latchedShare) {
-        player.energy -= Math.min(player.energy, plan.price)
-        join(player, water, atom, news)
-        continue
-      }
+    if (tie.calmTry) {
+      const { chance, spent } = tie.calmTry
+      restCalmly(player, random)
+      if (canStay && random() < chance && join(player, water, atom, news)) continue
+      const returned = Math.round(spent * JOINING.returned)
+      addEnergy(player, returned)
+      letGo(atom, tie.angle, flyAway, TIE.rest.left)
+      news.push({ type: 'failed', x: atom.x, y: atom.y, returned })
+      continue
     }
     letGo(atom, tie.angle, flyAway, TIE.rest.left)
     news.push({ type: 'left', x: atom.x, y: atom.y })
@@ -89,9 +91,12 @@ function touch(player: Player, water: Atoms, led: boolean, random: Random, news:
 
     const plan = forecast(player, atom.kind)
     if (plan && led) return startTry(player, atom, angle, plan, random)
-    if (plan && plan.reaction.out === null && random() < TIE.latch.chance) {
+    if (plan && fitsCalmly(player, atom.kind) && random() < TIE.latch.chance) {
       atom.tied = true
-      player.latched.push({ atom, angle, timeLeft: between(TIE.latch.lasts, random) })
+      const spent = Math.min(player.energy, plan.price)
+      const calmTry = isCalmReady(player, plan.price) ? { chance: plan.chance * CALM.share, spent } : null
+      if (calmTry) player.energy -= spent
+      player.latched.push({ atom, angle, timeLeft: between(TIE.latch.lasts, random), calmTry })
       news.push({ type: 'latched', kind: atom.kind })
       return
     }

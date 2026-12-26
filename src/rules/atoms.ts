@@ -1,4 +1,4 @@
-import type { Body, Lead, Size } from './motion'
+import { drawCloser, type Body, type Size } from './motion'
 import { between, type Random } from './random'
 import { STEP } from './time'
 
@@ -56,6 +56,9 @@ export interface Atom extends Body {
   waits: boolean
 }
 
+/** How a free atom takes the player: it is hunted, comes closer, does not care or keeps away. */
+export type Mood = 'hunted' | 'drawn' | 'calm' | 'afraid'
+
 export interface Atoms {
   list: Atom[]
   nextArrival: number
@@ -89,7 +92,7 @@ const NO_PAIRS: readonly NewPair[] = []
 export function stepAtoms(
   atoms: Atoms,
   player: Body,
-  lead: Lead,
+  moodOf: (kind: AtomKind) => Mood,
   size: Size,
   random: Random,
 ): readonly NewPair[] {
@@ -103,7 +106,12 @@ export function stepAtoms(
     atom.rest = Math.max(0, atom.rest - STEP)
     if (atom.held || atom.tied) continue
     if (atom.pair) turnTogether(atom, atom.pair, random)
-    else if (!atom.waits) swimAway(atom, player, lead !== null)
+    else if (!atom.waits) {
+      const mood = moodOf(atom.kind)
+      if (mood === 'drawn') drawCloser(atom, player)
+      else if (mood === 'hunted') swimAway(atom, player, WATER_LIFE.fear.whenLed)
+      else if (mood === 'afraid') swimAway(atom, player, WATER_LIFE.fear.whenDrifting)
+    }
     atom.x += atom.vx * STEP
     atom.y += atom.vy * STEP
     if (atom.pair) placePartner(atom, atom.pair)
@@ -169,13 +177,13 @@ function pickKind(random: Random): AtomKind {
   return roll < H + O + C ? 'C' : 'N'
 }
 
-function swimAway(atom: Atom, player: Body, led: boolean): void {
+function swimAway(atom: Atom, player: Body, fearPush: number): void {
   const { fear, tooFast, slowDown } = WATER_LIFE
   const dx = atom.x - player.x
   const dy = atom.y - player.y
   const distance = Math.hypot(dx, dy) || 1
   if (distance < fear.distance) {
-    const push = (led ? fear.whenLed : fear.whenDrifting) * STEP
+    const push = fearPush * STEP
     atom.vx += (dx / distance) * push
     atom.vy += (dy / distance) * push
   }

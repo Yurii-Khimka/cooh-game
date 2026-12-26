@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { WATER_LIFE, type Atom } from '../../src/rules/atoms'
 import type { Lead } from '../../src/rules/motion'
+import { become } from '../../src/rules/player'
 import { createRandom } from '../../src/rules/random'
 import { STEP } from '../../src/rules/time'
 import { createWorld, resizeWorld, stepWorld, type World } from '../../src/rules/world'
@@ -23,7 +24,9 @@ describe('the living water', () => {
     let empty = 0
     let sum = 0
     let steps = 0
-    play(1800, 3, ({ atoms }) => {
+    play(1800, 3, ({ atoms, molecules }) => {
+      // A molecule that falls apart may bring more for a moment.
+      molecules.length = 0
       expect(atoms.list.length).toBeLessThanOrEqual(WATER_LIFE.most)
       empty = atoms.list.length === 0 ? empty + STEP : 0
       expect(empty).toBeLessThan(10)
@@ -39,7 +42,8 @@ describe('the living water', () => {
     let left = 0
     play(600, 4, ({ atoms }) => {
       for (const atom of previous) {
-        if (atoms.list.includes(atom)) continue
+        // An atom that joined the player, or a pair that became an amino acid, did not leave.
+        if (atoms.list.includes(atom) || atom.tied || atom.pair || atom.held) continue
         left += 1
         const outside =
           atom.x < -10 || atom.y < -10 || atom.x > water.width + 10 || atom.y > water.height + 10
@@ -84,15 +88,25 @@ describe('the living water', () => {
     expect(Math.max(...lengths)).toBeLessThan(12.1)
   })
 
-  it('is shy of the player', () => {
-    const random = createRandom(8)
-    const world = createWorld(water, random)
-    const atom = world.atoms.list[0]
-    if (!atom) throw new Error('no atom')
-    Object.assign(atom, { x: world.player.x + 150, y: world.player.y, vx: 0, vy: 0 })
-    world.atoms.list = [atom]
-    for (let i = 0; i < 120; i++) stepWorld(world, null, random)
-    expect(atom.vx).toBeGreaterThan(20)
+  it('swims away from a player who hunts, and not from a player who rests', () => {
+    const speedAfter = (lead: { x: number; y: number } | null, formula: string, energy: number) => {
+      const world = createWorld(water, createRandom(8))
+      const { player } = world
+      become(player, formula)
+      Object.assign(player, { x: 640, y: 400, vx: 0, vy: 0, energy })
+      const atom = world.atoms.list[0]
+      if (!atom) throw new Error('no atom')
+      Object.assign(atom, { kind: 'O', x: 840, y: 400, vx: 0, vy: 0 })
+      world.atoms = { list: [atom], nextArrival: Number.POSITIVE_INFINITY }
+      for (let i = 0; i < 90; i++) stepWorld(world, lead, createRandom(i))
+      return atom.vx
+    }
+    expect(speedAfter({ x: 640, y: 400 }, 'C', 120)).toBeGreaterThan(15)
+    expect(speedAfter(null, 'C', 120)).toBe(0)
+    // With a full store the atom comes by itself.
+    expect(speedAfter(null, 'C', 900)).toBeLessThan(-10)
+    // An amino acid takes no atoms.
+    expect(speedAfter(null, 'NH₂CH₂COOH', 120)).toBeGreaterThan(15)
   })
 
   it('survives a window that changes its size and a wild player', () => {

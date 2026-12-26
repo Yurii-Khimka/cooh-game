@@ -122,14 +122,11 @@ describe('a try to join the chain', () => {
     expect(joined / 300).toBeLessThan(0.65)
   })
 
-  it('needs 60% of the price and a player who steers', () => {
+  it('needs 60% of the price', () => {
     const poor = meet('NH₂CH₂COOH', 1000, 1)
     stepWorld(poor.world, { x: 640, y: 400 }, poor.random)
     expect(poor.player.bonding).toBeNull()
     expect(poor.world.news).toContainEqual(expect.objectContaining({ type: 'acidTooDear', energy: 1080 }))
-    const calm = meet('NH₂CH₂COOH', 2520, 1)
-    stepWorld(calm.world, null, calm.random)
-    expect(calm.player.bonding).toBeNull()
   })
 
   it('stops at ten', () => {

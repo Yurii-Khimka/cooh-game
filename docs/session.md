@@ -10,6 +10,7 @@ _Last updated: 2026-12-25_
 - Live: https://yurii-khimka.github.io/cooh-game/ (GitHub Pages, updates after every merge that changes the game)
 
 ## Completed
+- [2026-12-25] The calm way — an untouched game grows by itself, 2–3 times slower
 - [2026-12-25] Organelle — a full chain folds, four kinds, ten looks, the next chain
 - [2026-12-25] Music — quiet endless ambient, written while it plays
 - [2026-12-25] The diary — pages of discovered molecules, latest news, a gold dot

@@ -139,6 +139,7 @@ export const texts = {
       'A new atom can take the place of an old one. You can never get stuck.',
       'A molecule can hold you for a while. It gives energy and defence.',
       'Become an amino acid, then join ten of them into a chain.',
+      'If you do nothing, your creature still grows by itself, only slower.',
       'A full chain folds into an organelle. Its most common amino acid decides what it gives.',
       'Energy grows a little even while you are away.',
     ],

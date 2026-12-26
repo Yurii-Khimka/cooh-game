@@ -1,9 +1,10 @@
 import { ACIDS, type AcidName } from './acids'
 import type { Atom, Atoms } from './atoms'
-import { CHAIN, JOINING, ORGANELLE } from './balance'
+import { CALM, CHAIN, JOINING, ORGANELLE } from './balance'
+import { isCalmReady, restCalmly } from './calm'
 import { chanceOf } from './energy'
 import { knockOutPlan, stageOf } from './molecules'
-import type { Body, Lead, Size } from './motion'
+import { drawCloser, type Body, type Lead, type Size } from './motion'
 import { countOf } from './organelles'
 import {
   acidPrice,
@@ -91,6 +92,8 @@ export function stepAcids(
   news: News[],
 ): void {
   if (acids.length < ACID_LIFE.most) giveBirth(acids, water, size, random, news)
+  const plan = forecastAcid(player)
+  const isDrawn = !lead && plan !== null && isCalmReady(player, plan.price)
   for (const acid of acids) {
     if (player.bonding?.acid === acid) continue
     if (acid.away > 0) {
@@ -99,6 +102,7 @@ export function stepAcids(
       continue
     }
     acid.rest = Math.max(0, acid.rest - STEP)
+    if (isDrawn && acid.rest === 0) drawCloser(acid, player)
     acid.x += acid.vx * STEP
     acid.y += acid.vy * STEP
     if (isOutside(acid, size)) acid.away = between(ACID_LIFE.away, random)
@@ -159,11 +163,19 @@ function meet(acid: Acid, player: Player, water: Atoms, led: boolean, random: Ra
   if (stageOf(player.molecule) !== 'aminoAcid') return pushAway(acid, player, water, angle, led, random, news)
 
   const plan = forecastAcid(player)
-  if (plan?.isEnough && led) {
+  const comesByItself = !led && plan !== null && isCalmReady(player, plan.price)
+  if (plan?.isEnough && (led || comesByItself)) {
     const spent = Math.min(player.energy, plan.price)
     player.energy -= spent
     const timeLeft = between(ACID_LIFE.attempt.lasts, random)
-    player.bonding = { acid, angle, timeLeft, chance: plan.chance, spent }
+    player.bonding = {
+      acid,
+      angle,
+      timeLeft,
+      chance: plan.chance * (led ? 1 : CALM.share),
+      spent,
+      isCalm: !led,
+    }
     return
   }
   if (plan && !plan.isEnough) {
@@ -194,7 +206,7 @@ function stepBonding(acids: Acid[], player: Player, random: Random, news: News[]
   const { bonding } = player
   if (!bonding) return
   const { spin, gap, shake, flyAway, rest } = ACID_LIFE.attempt
-  const { acid, chance, spent } = bonding
+  const { acid, chance, spent, isCalm } = bonding
   bonding.timeLeft -= STEP
   bonding.angle += spin * STEP
   const distance = player.radius + acid.radius + gap + Math.sin(bonding.timeLeft * shake.speed) * shake.size
@@ -203,6 +215,7 @@ function stepBonding(acids: Acid[], player: Player, random: Random, news: News[]
   if (bonding.timeLeft > 0) return
 
   player.bonding = null
+  if (isCalm) restCalmly(player, random)
   if (random() < chance) {
     acids.splice(acids.indexOf(acid), 1)
     extendChain(player, acid.name)
