@@ -1638,6 +1638,19 @@ em {
   color: #c6dae2;
 }
 
+.bubble.offer {
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  animation-delay: 0s, 11.5s;
+}
+
+.bubble.offer:is(:hover, :focus-visible) {
+  border-color: var(--gold);
+}
+
 @keyframes rise {
   from {
     opacity: 0;
@@ -1936,6 +1949,10 @@ em {
 
   .bubble {
     animation: pop 0.1s linear 5.1s forwards;
+  }
+
+  .bubble.offer {
+    animation-delay: 11.9s;
   }
 }
 

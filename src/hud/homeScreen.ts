@@ -103,10 +103,11 @@ export class HomeScreen {
     this.showList()
   }
 
-  /** The journal of the creature in the water. */
-  openJournal(all: Creatures): void {
+  /** The journal of the creature in the water. `isNaming`: the player came to give it a name. */
+  openJournal(all: Creatures, isNaming = false): void {
     this.open(all)
     this.showJournal(all.awake)
+    if (isNaming) this.journal.querySelector('input')?.select()
   }
 
   showSound(on: boolean): void {

@@ -11,6 +11,7 @@ _Last updated: 2026-12-26_
 
 ## Completed
 - [2026-12-26] Release check — three browser engines, saves, memory, speed; five fixes
+- [2026-12-26] Help about evolution and guests, naming at birth, the check of v0.2
 - [2026-12-26] Very rare organisms — sixteen forms, luck and ways, dark shapes with clues
 - [2026-12-26] Organism — four cells become one body with a name; new creature
 - [2026-12-26] Division — 1 → 2 → 4 cells, other cells join or keep one

@@ -229,7 +229,9 @@ export const texts = {
   colourOf: (organelle: string) => `colour of the ${organelle.toLowerCase()}`,
   loves: (atom: string, acid: string) => `loves ${atom.toLowerCase()} and the ${acid} family`,
   lovesNote: 'Food of its colour gives twice as much energy',
-  openJournal: 'Name · journal',
+  /** Offered once, when the organism is born. */
+  nameIt: (name: string) => `Its name is ${name}`,
+  nameItNote: 'Press here to give it your own',
   families: {
     bean: 'Bean',
     flower: 'Flower',

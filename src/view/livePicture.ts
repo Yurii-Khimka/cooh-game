@@ -11,6 +11,9 @@ export type Paint = (ctx: CanvasRenderingContext2D) => void
 export class LivePicture extends Sprite {
   private readonly ctx: CanvasRenderingContext2D
   private wait = 0
+  /** The frame of the screen in which some picture was painted last. */
+  private static busyFrame: CSSNumberish | null = null
+  private hasYielded = false
 
   /** `half`: from the middle to the edge of the picture, in game pixels. */
   constructor(
@@ -29,6 +32,14 @@ export class LivePicture extends Sprite {
   paint(seconds: number, unit: number, paint: Paint): void {
     this.wait -= seconds
     if (this.wait > 0) return
+    // Two pictures in one frame could make it late: the second one waits, and then they take turns.
+    const now = document.timeline.currentTime
+    if (now !== null && now === LivePicture.busyFrame && !this.hasYielded) {
+      this.hasYielded = true
+      return
+    }
+    LivePicture.busyFrame = now
+    this.hasYielded = false
     this.wait = this.frame
     const { ctx, half } = this
     ctx.setTransform(1, 0, 0, 1, 0, 0)

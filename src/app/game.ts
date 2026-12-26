@@ -214,7 +214,6 @@ export class Game {
     this.shown = { ...world.player }
     this.hud = new Hud(parent, {
       onCreatures: () => this.openHome(),
-      onJournal: () => this.openHome(true),
     })
     this.hud.showNews(this.diary.isNew)
     this.notices = new Notices(parent)
@@ -683,13 +682,13 @@ export class Game {
     this.notices.bubble({ sign: '…', colour, title: texts.notSaved, note: texts.notSavedWhy })
   }
 
-  /** `isJournal`: goes right to the journal of the present creature. */
-  private openHome(isJournal = false): void {
+  /** `isJournal`: goes right to the journal of the present creature. `isNaming`: to the field with its name. */
+  private openHome(isJournal = false, isNaming = false): void {
     if (this.intro || this.isReading) return
     const now = Date.now()
     const awake = { save: saveOf(this.world, now), diary: this.diary }
     const all = { awake, sleepers: storage.readSleepers(), hasNews: this.diary.isNew, now }
-    if (isJournal) this.home.openJournal(all)
+    if (isJournal) this.home.openJournal(all, isNaming)
     else this.home.open(all)
   }
 
@@ -1002,6 +1001,13 @@ export class Game {
           colour: this.colour,
           title: `${news.name} ${lovesOf(this.world.player)}`,
           note: texts.lovesNote,
+        })
+        this.notices.bubble({
+          sign: 'Aa',
+          colour: theme.joy.gold,
+          title: texts.nameIt(news.name),
+          note: texts.nameItNote,
+          onPress: () => this.openHome(true, true),
         })
         const family = this.world.player.organism?.family ?? ''
         const note = isRare(family) ? texts.rare.born(texts.families[family]) : texts.newStage.organism[1]
