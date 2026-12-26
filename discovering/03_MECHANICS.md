@@ -30,12 +30,12 @@ An open aquarium. Things live in the water; they are not made for the player.
 - How often each atom appears *(prototype weights)*: H 40, O 30, C 18, N 12.
 - Atoms swim away from a player who hunts them. A player who only drifts scares just the atoms that have no place.
 - Atoms join each other in pairs, spin together for 4–12 s and break apart *(prototype)*.
-- What leaves the screen comes back later. Only an organelle sometimes swims off for good (1 time in 10), so another one can form.
+- What leaves the screen swims on for good, and another one of its kind comes later. After an organelle its place is sometimes left free (1 time in 10), so one can form here.
 
 > Different from the prototype: there, atoms and molecules that leave the screen are deleted, and an amino acid is born from a pair of atoms at once.
 
 ## The space grows up
-The space around the player lives by **the same rules and at about the same pace as the player** (D-41). Nothing is born ready-made.
+The space around the player lives by **the same rules and at about the same pace as the player** (D-41). What forms here is not born ready-made; what comes from far away has already grown somewhere (*The big world*).
 
 1. **Atoms → molecule.** Half of the pairs of atoms do not part: they are the first two atoms of a molecule.
 2. **Molecule + atom.** Every 6–14 minutes a molecule takes one more atom. Only real molecules: the same table as for the player.
@@ -44,9 +44,21 @@ The space around the player lives by **the same rules and at about the same pace
 5. **Amino acids → protein → organelle → cell.** Every 15–40 minutes a chain takes one more amino acid. With the tenth it folds into an organelle. The third organelle makes a cell: *Other cells*.
 6. A touch holds in half of the cases. Outside the screen everything goes on in the same way, unseen.
 
-**The level of the space.** The space is never more than one level ahead of the player, and when it is behind it grows twice as fast. Levels: atoms, molecules, amino acids, proteins (the player has 5 amino acids), organelles, cells. Later: organisms.
+**The level of the space.** The space is never more than one level ahead of the player, and when it is behind it grows twice as fast. Levels: atoms, molecules, amino acids, proteins (the player has 5 amino acids), organelles, cells. Travellers from far away do not count.
 
 **Simple things never vanish.** Atoms only become a little fewer, and two amino acids always stay for the player. The goal is a space with as many different things as possible.
+
+## The big world
+The water on the screen is a small window into an endless world (D-70). Most of what is seen is atoms and molecules; the rest comes from time to time.
+
+- **Almost nobody is met twice.** What leaves the screen swims on for good, and another one comes in its place: another molecule, amino acid, protein, organelle or cell.
+- **The space always has what the player's level needs.** If something is missing, it comes from far away and does not have to grow here first.
+- **Travellers show what is ahead.** Every few minutes somebody big swims by: an amino acid, a protein, an organelle, one to four cells or a whole organism. Mostly it is one level ahead of the player, sometimes much more. Even an atom can see an organism.
+- A traveller gives nothing and takes nothing. After a soft touch it lets the player pass. There is one at a time.
+- **Very rare organisms never come as travellers:** their look stays a secret.
+- After a break everything swims in within a few minutes.
+
+Numbers: `06_ENERGY_MATH.md` → *The big world*.
 
 ## Ways to collect a cell
 A cell needs three organelles. The scale in the interface shows how much is collected and the three ways:

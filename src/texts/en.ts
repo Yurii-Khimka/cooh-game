@@ -77,6 +77,17 @@ export const texts = {
   },
   copyReady: ['Everything for a copy', 'It begins to divide'],
   stranger: 'Another cell',
+  traveller: {
+    names: {
+      acid: 'An amino acid',
+      protein: 'A protein',
+      organelle: 'An organelle',
+      cells: 'A cell',
+      organism: 'An organism',
+    },
+    cells: (count: number) => `${count} cells together`,
+    note: 'It comes from far away and swims on',
+  },
   caught: 'you are inside another cell',
   released: 'The other cell let you go',
   releasedNote: (energy: number, lost: Lost) =>

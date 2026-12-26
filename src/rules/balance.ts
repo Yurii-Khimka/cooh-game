@@ -132,13 +132,44 @@ export const SPACE = {
   organelle: { most: 2 },
 } as const
 
+/** The big world behind the edge of the screen. Source: 06_ENERGY_MATH.md → The big world. */
+export const FAR = {
+  /** Seconds between two travellers. For a new player the first one comes later; after a break one comes soon. */
+  first: 300,
+  back: { from: 15, to: 60 },
+  every: { from: 100, to: 260 },
+  most: 1,
+  /** Shares of the kinds that are one, two, or three and more levels ahead of the player, and of cells and organisms that are not ahead. */
+  ahead: [6, 3, 1],
+  equal: 4,
+  speed: { from: 20, to: 32 },
+  push: 90,
+  topSpeed: 60,
+  /** Everybody is a little different. */
+  size: { from: 0.8, to: 1.2 },
+  /** An amino acid and a protein are as big as in the water; `cellUnit` is the radius of a usual single cell. */
+  acidRadius: 58,
+  proteinScale: 0.6,
+  cellUnit: 110,
+  /** What the player's level should already have around it comes from far away, on average after so many seconds. */
+  arrives: { molecule: 60, acid: 90, protein: 600, organelle: 900 },
+  /** After a break things swim in one by one, in seconds. */
+  returns: {
+    molecule: { from: 1, to: 60 },
+    acid: { from: 5, to: 60 },
+    protein: { from: 20, to: 180 },
+    organelle: { from: 40, to: 300 },
+    cell: { from: 60, to: 300 },
+  },
+} as const
+
 /** Proteins and organelles that join the player. */
 export const VISITORS = {
   speed: { from: 18, to: 28 },
   /** All its amino acids for the price of one. The longer it is, the smaller the chance. */
   protein: { share: 1.2, mostShare: 0.6, away: { from: 180, to: 480 } },
   /** Rare, and rarely fits. */
-  organelle: { share: 0.1, away: { from: 600, to: 1500 }, leaves: 0.1 },
+  organelle: { share: 0.1, away: { from: 300, to: 700 }, leaves: 0.1 },
 } as const
 
 /** The cell. Source: 06_ENERGY_MATH.md → The cell. */
@@ -192,7 +223,7 @@ export const ORGANISM = {
     push: 25,
     topSpeed: 50,
     /** A new one comes on average after so many seconds; first it waits outside the screen for a moment. */
-    arrives: 600,
+    arrives: 300,
     away: { from: 5, to: 30 },
     /** Half of them have the colour of the organism. */
     ownColour: 0.5,
@@ -246,7 +277,7 @@ export const STRANGER = {
   leaves: 0.5,
   /** For a player with a cell: one comes from far away, on average after so many seconds. */
   arrives: 6300,
-  swallows: 0.5,
+  swallows: 0.3,
   holds: { from: 3.5, to: 6 },
   /** Seconds in which it does not touch the player again. */
   rest: 90,
@@ -256,8 +287,8 @@ export const STRANGER = {
   /** How often it also takes an amino acid of the chain or some material. */
   takesPart: 0.25,
   /** Only when the player has two or three cells: it joins them after a touch, or keeps one of them. Defence makes the second smaller. */
-  joins: 0.08,
-  eats: 0.03,
+  joins: 0.04,
+  eats: 0.015,
 } as const
 
 /** A creature from the secret door begins with this share of its store. Source: 03_MECHANICS.md → The secret door. */

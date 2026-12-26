@@ -4,6 +4,7 @@ import { BONDING, letGo, startBonding, type Plan } from './bonding'
 import { isCalmReady } from './calm'
 import { chainShape } from './chain'
 import { chanceOf } from './energy'
+import { anyOrganelle, anyProtein } from './far'
 import { drawCloser, isOutside, swimIn, type Body, type Lead, type Size } from './motion'
 import { ORGANELLE_RADIUS, readOrganelles, type Organelle } from './organelles'
 import { distanceTo, isBusy, isHeld, type News, type Player } from './player'
@@ -92,12 +93,19 @@ export function stepVisitors(
   }
 }
 
-/** It comes back later. An organelle sometimes leaves for good, so another one can form. */
+/** It swims on for good, and another one is on its way. After an organelle its place is sometimes free, so one can form here. */
 function swimOff(visitor: Visitor, visitors: Visitor[], random: Random): void {
   const { type } = visitor.brings
-  if (type === 'organelle' && random() < VISITORS.organelle.leaves) {
-    visitors.splice(visitors.indexOf(visitor), 1)
-  } else visitor.away = between(VISITORS[type].away, random)
+  const place = visitors.indexOf(visitor)
+  if (type === 'organelle' && random() < VISITORS.organelle.leaves) return void visitors.splice(place, 1)
+  const next = createVisitor(
+    type === 'organelle' ? { type, organelle: anyOrganelle(random) } : { type, chain: anyProtein(random) },
+    0,
+    0,
+  )
+  next.away = between(VISITORS[type].away, random)
+  next.growIn = visitor.growIn
+  visitors[place] = next
 }
 
 function meet(

@@ -1,10 +1,11 @@
 import { ACIDS, acidOf, type AcidName } from './acids'
 import { createAtom, WATER_LIFE, type Atom, type AtomKind, type Atoms } from './atoms'
-import { CHAIN, SPACE, STRANGER } from './balance'
+import { CHAIN, FAR, SPACE, STRANGER } from './balance'
 import { BONDING, letGo } from './bonding'
 import { randomLook } from './cell'
 import { createStranger, type Stranger } from './strangers'
 import { freeFit } from './calm'
+import { anyAcid, anyMolecule, anyOrganelle, anyProtein, comes } from './far'
 import { nearestGoal } from './goals'
 import { moleculeOf, reactionOf } from './molecules'
 import { drawCloser, type Body } from './motion'
@@ -12,8 +13,8 @@ import { createOrganelle } from './organelles'
 import { isHeld, isAminoAcid, type News, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
-import { createVisitor, type Visitor } from './visitors'
-import { createAcid, type Acid } from './waterAcids'
+import { createVisitor, type Brings, type Visitor } from './visitors'
+import { createAcid, distantAcid, type Acid } from './waterAcids'
 import { createWaterMolecule, scatter, type WaterMolecule } from './waterMolecules'
 
 /**
@@ -141,6 +142,39 @@ export function stepSpace(all: Inhabitants, random: Random, news: News[]): void 
     if (isLast) reach(4)
     tellGrowth(next, news)
   }
+}
+
+/** What the player's level should already have around it does not only grow here: it also comes from far away. */
+export function stepArrivals(
+  { player, molecules, acids, visitors, space }: Inhabitants,
+  random: Random,
+): void {
+  const level = levelOf(player)
+  const { arrives } = FAR
+  const add = (minimum: number, count: number, most: number, every: number, make: () => void): void => {
+    if (level < minimum || !comes(count, most, every, random)) return
+    make()
+    space.level = Math.max(space.level, minimum)
+  }
+  const proteins = countProteins(visitors)
+  add(1, molecules.length, SPACE.molecule.most, arrives.molecule, () => {
+    const formula = anyMolecule(between({ from: 3, to: 7 }, random), random)
+    const one = createWaterMolecule(formula, between(SPACE.molecule.energy, random), 0, 0)
+    molecules.push(Object.assign(one, { away: 1, growIn: between(SPACE.molecule.step, random) }))
+  })
+  add(2, acids.length, SPACE.acid.most, arrives.acid, () => {
+    acids.push({ ...distantAcid(anyAcid(random), random), growIn: between(SPACE.protein.step, random) })
+  })
+  const bring = (brings: Brings): void => {
+    const one = createVisitor(brings, 0, 0)
+    visitors.push(Object.assign(one, { away: 1, growIn: between(SPACE.protein.step, random) }))
+  }
+  add(3, proteins, SPACE.protein.most, arrives.protein, () =>
+    bring({ type: 'protein', chain: anyProtein(random) }),
+  )
+  add(4, visitors.length - proteins, SPACE.organelle.most, arrives.organelle, () =>
+    bring({ type: 'organelle', organelle: anyOrganelle(random) }),
+  )
 }
 
 /** Counts down. A thing outside the screen or in a rest grows too, but not while it is held. */

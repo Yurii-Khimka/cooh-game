@@ -1,5 +1,6 @@
 import { createAtom, type Atoms } from './atoms'
 import { MEETING } from './balance'
+import { anyMolecule } from './far'
 import { forecast, takeAtom } from './joining'
 import { moleculeOf, withoutAtom, type Molecule } from './molecules'
 import { isOutside, swimIn, type Body, type Size } from './motion'
@@ -93,8 +94,13 @@ export function stepMolecules(
     one.y += one.vy * STEP
     one.turn += MOLECULE_LIFE.turn * STEP
     if (player.hook?.partner === one || isHeld(player, one)) continue
-    if (isOutside(one, size)) one.away = between(MOLECULE_LIFE.away, random)
-    else if (one.rest === 0 && distanceTo(player, one) < one.radius) {
+    if (isOutside(one, size)) {
+      // It swims on for good, and another one is on its way.
+      const next = createWaterMolecule(anyMolecule(one.molecule.atoms.length, random), one.energy, 0, 0)
+      next.away = between(MOLECULE_LIFE.away, random)
+      next.growIn = one.growIn
+      molecules[molecules.indexOf(one)] = next
+    } else if (one.rest === 0 && distanceTo(player, one) < one.radius) {
       meet(one, molecules, player, water, random, news)
     }
   }

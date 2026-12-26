@@ -65,6 +65,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 ## Phase 2 — v0.2: the life of an organism
 No server is needed (D-67).
 - [ ] **2.1 Rules and look of evolution** (Game Designer) — `docs/plans/evolution.md`. Waits for the owner.
+- [ ] **2.0 The big world** (Game Designer → Developer) — D-70. Done 2026-12-26, waits for the owner.
 - [ ] **2.2 Evolution in the game** (Developer) — D-68.
 - [ ] **2.3 Meetings with other organisms, led by the game** (Game Designer → Developer) — Q-15.
 

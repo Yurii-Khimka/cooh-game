@@ -43,7 +43,10 @@ describe('a meeting with a molecule', () => {
     const ends = { gave: 0, fellApart: 0, swamOn: 0 }
     for (let seed = 0; seed < 400; seed++) {
       const { world, player, random } = meet('CH₃', seed)
+      const [one] = world.molecules
       const { news, seconds } = playMeeting(world, random)
+      // Another one can come from far away at any time.
+      world.molecules = world.molecules.filter((other) => other === one)
       expect(seconds).toBeGreaterThan(2.9)
       expect(seconds).toBeLessThan(7.1)
       expect(player.defence).toBe(1)

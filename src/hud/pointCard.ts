@@ -8,6 +8,7 @@ import { ORGANELLE_OF, type Organelle } from '../rules/organelles'
 import { isAminoAcid, type Player } from '../rules/player'
 import { enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
 import { canAbsorb, powerOf, type WaterMolecule } from '../rules/waterMolecules'
+import type { Traveller } from '../rules/far'
 import { forecastVisitor, takenFrom, type Visitor } from '../rules/visitors'
 import { asAcids } from './hud'
 import { forecastFood, type Food } from '../rules/cell'
@@ -79,6 +80,17 @@ export class PointCard {
     setText(this.gives, takes)
     setText(this.result, '')
     setText(this.chance, '')
+    setText(this.note, note)
+    this.place(cursor, screen)
+  }
+
+  /** Someone on a long way through the big world. */
+  showTraveller({ kind }: Traveller, cursor: Point, screen: Size): void {
+    const { names, note } = texts.traveller
+    const count = kind.type === 'cells' ? 1 + kind.cell.others.length : 1
+    setText(this.name, count > 1 ? texts.traveller.cells(count) : names[kind.type])
+    this.name.style.color = theme.meeting.colour
+    for (const line of [this.gives, this.result, this.chance]) setText(line, '')
     setText(this.note, note)
     this.place(cursor, screen)
   }

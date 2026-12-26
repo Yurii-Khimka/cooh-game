@@ -13,7 +13,10 @@ export class LivePicture extends Sprite {
   private wait = 0
 
   /** `half`: from the middle to the edge of the picture, in game pixels. */
-  constructor(private readonly half: number) {
+  constructor(
+    private readonly half: number,
+    private readonly frame = FRAME,
+  ) {
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = Math.round(half * 2 * SHARPNESS)
     const ctx = canvas.getContext('2d')
@@ -26,7 +29,7 @@ export class LivePicture extends Sprite {
   paint(seconds: number, unit: number, paint: Paint): void {
     this.wait -= seconds
     if (this.wait > 0) return
-    this.wait = FRAME
+    this.wait = this.frame
     const { ctx, half } = this
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)

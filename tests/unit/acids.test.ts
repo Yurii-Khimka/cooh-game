@@ -111,10 +111,10 @@ describe('a try to join the chain', () => {
       if (player.chain.length === 2) {
         joined += 1
         expect(player.chain).toEqual(['glycine', 'valine'])
-        expect(world.acids).toHaveLength(0)
+        expect(world.acids).not.toContain(acid)
         expect(player.energy).toBeLessThan(1450)
       } else {
-        expect(world.acids).toEqual([acid])
+        expect(world.acids).toContain(acid)
         expect(player.energy).toBeGreaterThan(3235)
       }
     }
