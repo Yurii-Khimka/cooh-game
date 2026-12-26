@@ -15,7 +15,7 @@ import { PointCard, visitorNeeds, visitorPlan, guestNote } from '../hud/pointCar
 import { emptyDiary, writeDown } from '../rules/diary'
 import { ACID_FAMILIES, anyAcid, type AcidName } from '../rules/acids'
 import type { Atom } from '../rules/atoms'
-import { CHAIN, DOOR, ORGANELLE } from '../rules/balance'
+import { CHAIN, DOOR, ORGANELLE, GUEST, ORGANISM } from '../rules/balance'
 import { priceOf } from '../rules/energy'
 import { isLongAway, liveAway, type AwayStory } from '../rules/away'
 import { forecast } from '../rules/joining'
@@ -35,6 +35,7 @@ import {
   type Bonding,
   type Joined,
   type News,
+  priceOfWill,
 } from '../rules/player'
 import { MOST_CELLS } from '../rules/cellShape'
 import { createPrey, createStranger, isOfColour, joinPlayer, type Stranger } from '../rules/strangers'
@@ -49,7 +50,6 @@ import { createRandom } from '../rules/random'
 import { restore, saveOf, type Save } from '../rules/save'
 import { chainOf, wake, type Sleeper } from '../rules/sleep'
 import { STEP, StepClock, toSeconds } from '../rules/time'
-import { changePrice, type Way } from '../rules/evolution'
 import { createTraveller } from '../rules/far'
 import { chanceAgainst, createGuest, lightTaken, type Guest } from '../rules/guests'
 import { createVisitor, forecastVisitor, type Visitor } from '../rules/visitors'
@@ -215,7 +215,6 @@ export class Game {
     this.hud = new Hud(parent, {
       onCreatures: () => this.openHome(),
       onJournal: () => this.openHome(true),
-      onWay: (way) => this.chooseWay(way),
     })
     this.hud.showNews(this.diary.isNew)
     this.notices = new Notices(parent)
@@ -379,19 +378,11 @@ export class Game {
     joinPlayer(one, strangers, player, news)
   }
 
-  /** The player wants the organism to grow this way; the same choice again leaves it to luck. */
-  private chooseWay(way: Way): void {
-    const evolution = this.world.player.organism?.evolution
-    if (!evolution) return
-    evolution.chosen = evolution.chosen === way ? null : way
-    this.save()
-  }
-
   /** The next change comes at once. Not for players. */
   evolve(): void {
     const { player } = this.world
     if (!player.organism) return
-    player.organism.evolution.stored += changePrice(player.organism.evolution)
+    player.organism.evolution.waiting += 1
     player.changeRest = 0
   }
 
@@ -1017,7 +1008,7 @@ export class Game {
         return this.sayAbove(texts.ate(asAcids(news.material)), theme.whispers.good)
       case 'fed': {
         const colour = news.isLoved ? theme.whispers.spark : theme.whispers.good
-        return this.sayAbove(texts.fed(news.energy, news.extra, news.isLoved), colour)
+        return this.sayAbove(texts.fed(news.energy, news.isLoved), colour)
       }
       case 'changed':
         return this.tellChange(news)
@@ -1163,13 +1154,13 @@ export class Game {
     })
   }
 
-  private tellChange({ way, gain, mark, isFirst }: News & { type: 'changed' }): void {
-    const { marks, first, more, gives } = texts.evolution
+  private tellChange({ energy, way, gain, mark, isFirst }: News & { type: 'changed' }): void {
+    const { marks, first, more, gives, spent } = texts.evolution
     const { x, y } = this.shown
     this.joyView.celebrate(x, y, isFirst ? theme.joy.gold : this.colour, isFirst)
     this.sound.play(isFirst ? 'newStage' : 'joined')
     const title = isFirst ? first(marks[mark]) : more(marks[mark])
-    const note = gives[way](`${(gain * 100).toFixed(1)}%`)
+    const note = gives[way](`${(gain * 100).toFixed(1)}%`) + (energy > 0 ? spent(energy) : '')
     if (isFirst) this.announce(title, note)
     this.report({ sign: '✦', colour: theme.joy.gold, title, note })
   }
@@ -1180,7 +1171,7 @@ export class Game {
       this.report({ sign: '○', colour, title, note })
     if (news.type === 'guestGave') {
       this.joyView.celebrate(this.shown.x, this.shown.y, this.colour, false)
-      return say(words.gave, words.gaveNote(news.energy, news.extra), theme.joy.gold)
+      return say(words.gave, words.gaveNote(news.energy), theme.joy.gold)
     }
     if (news.type === 'guestLeft') {
       return say(news.isPushed ? words.pushed : words.left, words.leftNote, theme.joy.gold)
@@ -1248,7 +1239,12 @@ export class Game {
     if (guest && guest.mood !== 'leaves' && guest.mood !== 'holds') {
       const { own, strength } = texts.guest
       const chance = guest.isOwn ? 1 : chanceAgainst(guest, player)
-      return { target: guest, chance, title: guest.isOwn ? own : strength(chance), note: guestNote(guest) }
+      return {
+        target: guest,
+        chance,
+        title: guest.isOwn ? own : strength(chance),
+        note: guestNote(guest) + this.costOf(GUEST.costs),
+      }
     }
     const prey = lead && player.organism && this.strangerAt(lead)
     if (prey) {
@@ -1258,7 +1254,7 @@ export class Game {
         target: prey,
         chance: isOwn ? 1 : 0,
         title: isOwn ? own : other,
-        note: isOwn ? gives : takes,
+        note: (isOwn ? gives : takes) + this.costOf(ORGANISM.prey.costs),
       }
     }
     const target = lead && this.foodAt(lead)
@@ -1268,6 +1264,10 @@ export class Game {
     if (player.organism) return { target, chance, note: texts.fedPlan(energy) }
     const note = isEnough ? texts.foodPlan(asAcids(material), price) : texts.foodPoor(price)
     return { target, chance, note }
+  }
+
+  private costOf(seconds: number): string {
+    return texts.guest.costs(priceOfWill(this.world.player, seconds))
   }
 
   private guestAt({ x, y }: { x: number; y: number }): Guest | null {

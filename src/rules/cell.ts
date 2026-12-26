@@ -1,10 +1,11 @@
-import { ACIDS, type AcidName } from './acids'
+import { ACIDS, shapeOfAcid, type AcidName } from './acids'
 import type { Atom, AtomKind } from './atoms'
-import { CELL, CHAIN, ORGANELLE, ORGANISM } from './balance'
+import { CELL, CHAIN, EVOLUTION, ORGANELLE, ORGANISM } from './balance'
 import { BONDING, letGo } from './bonding'
 import { isCalmReady, restCalmly } from './calm'
 import { LAYOUTS, MOST_CELLS, type CellPlace, type Layout } from './cellShape'
 import { drawCloser, type Lead } from './motion'
+import { taste } from './evolution'
 import { kindOfAcid, readOrganelles, type Organelle, type OrganelleKind } from './organelles'
 import { LOVED_ATOM, mainKinds } from './organism'
 import {
@@ -130,6 +131,19 @@ export function materialOf(food: Food): number {
   if ('kind' in food) return 1
   const { brings } = food
   return CELL.atomsPerAcid * (brings.type === 'protein' ? brings.chain.length : CHAIN.length)
+}
+
+/** Every atom of it. */
+export function atomsOf(food: Food): AtomKind[] {
+  if ('molecule' in food) return [...food.molecule.atoms]
+  if ('kind' in food) return [food.kind]
+  const names =
+    'name' in food
+      ? [food.name]
+      : food.brings.type === 'protein'
+        ? food.brings.chain
+        : food.brings.organelle.chain
+  return names.flatMap((name) => shapeOfAcid(name).atoms.map(({ kind }) => kind))
 }
 
 /** The amino acids that the cell knows: its organelles are made mostly of them. */
@@ -318,10 +332,10 @@ function stepCling(world: World, cling: Cling, random: Random): void {
   }
   if (player.organism) {
     const plan = forecastFood(player, food)
+    taste(player.organism.evolution, atomsOf(food), EVOLUTION.taste.points[typeOf(food)])
     remove(world, food)
     const energy = Math.round(addEnergy(player, plan?.energy ?? 0))
-    const extra = Math.max(0, (plan?.energy ?? 0) - energy)
-    news.push({ type: 'fed', x: food.x, y: food.y, energy, extra, isBig, isLoved: plan?.isOwn ?? false })
+    news.push({ type: 'fed', x: food.x, y: food.y, energy, isBig, isLoved: plan?.isOwn ?? false })
     return
   }
   const material = Math.min(materialOf(food), copyNeeds(cell) - cell.copy)

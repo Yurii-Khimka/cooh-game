@@ -31,10 +31,11 @@ function play(world: World, random: () => number, seconds: number, look: () => v
 }
 
 describe('the big world', () => {
-  it('shows everything to an organism in one hour, also cells and other organisms', () => {
+  it('shows everything to an organism in an hour or two, also cells and other organisms', () => {
     const { world, random } = comeBack(5, 3)
     const seen = new Set<string>()
-    play(world, random, 3600, () => {
+    // In about one hour of sixteen luck brings no organelle.
+    play(world, random, 7200, () => {
       for (const { away } of world.molecules) if (away <= 0) seen.add('molecule')
       for (const { away } of world.acids) if (away <= 0) seen.add('acid')
       for (const { away, brings } of world.visitors) if (away <= 0) seen.add(brings.type)
@@ -44,7 +45,7 @@ describe('the big world', () => {
     for (const kind of ['molecule', 'acid', 'protein', 'organelle', 'cell', 'organism']) {
       expect(seen).toContain(kind)
     }
-  }, 20000)
+  }, 60000)
 
   it('shows a molecule what is ahead of it, and gives it nothing', () => {
     const { world, random } = comeBack(1, 5)

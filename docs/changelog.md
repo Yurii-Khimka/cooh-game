@@ -1,6 +1,16 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — feat(organism): the food turns the next mutation
+
+- Each atom pulls the next mutation its own way: H to Speed, O to Recovery, C to Store, N to Protection. It is a chance, not a promise.
+- Recovery is new, with two new drawings. The card has four signs; the colour of the atom fills them.
+
+## 2026-12-26 — feat(organism): one energy, mutations by chance
+
+- Energy is not kept apart any more. With enough of it an organism can mutate at any moment, also while the game is closed.
+- Luck chooses the way. Three small signs in the card show what the mutations gave; an explanation and the chance in an hour are seen under the mouse. A hunt and a visit to a guest cost a little energy.
+
 ## 2026-12-26 — feat(organism): meetings with other organisms
 
 - About three guests in an hour. Energy and luck decide who is stronger.

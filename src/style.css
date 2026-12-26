@@ -216,6 +216,7 @@ em {
 }
 
 .goal {
+  position: relative;
   padding: 9px 18px 11px;
   border-radius: 26px;
   white-space: nowrap;
@@ -262,6 +263,93 @@ em {
   opacity: 1;
 }
 
+/* What the mutations of an organism gave. */
+.gains {
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.gains[hidden],
+.slots[hidden] {
+  display: none;
+}
+
+.gain {
+  --fill: color-mix(in srgb, var(--atom) 38%, transparent);
+
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--atom) 45%, transparent);
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--fill) var(--part), transparent var(--part));
+  color: #eaf6f8;
+  pointer-events: auto;
+}
+
+.gain:hover,
+.gain:focus-visible {
+  border-color: var(--atom);
+  outline: none;
+}
+
+.gain > b {
+  font: inherit;
+  font-size: 13px;
+}
+
+.gain .tip .feeds {
+  color: var(--atom);
+}
+
+.gain svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: var(--atom);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.gain .tip {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  display: grid;
+  gap: 3px;
+  padding: 11px 18px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: rgb(9 38 56 / 96%);
+  color: #c6dae2;
+  font-size: 13px;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.gain:hover .tip,
+.gain:focus-visible .tip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.gain .tip strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+.gain .tip em {
+  color: #ffd58f;
+  font-style: normal;
+}
+
 .slots .capsule {
   --colour: rgb(255 255 255 / 45%);
 
@@ -304,71 +392,6 @@ em {
 
 .ways[hidden] {
   display: none;
-}
-
-.evolution {
-  margin-top: 9px;
-}
-
-.evolution[hidden] {
-  display: none;
-}
-
-.evolution .bar {
-  height: 4px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: rgb(255 255 255 / 14%);
-}
-
-.evolution .bar i {
-  display: block;
-  width: 0;
-  height: 100%;
-  border-radius: 2px;
-  background: var(--gold);
-  transition: width 0.6s;
-}
-
-.evolution .choices {
-  display: flex;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.evolution button {
-  display: grid;
-  justify-items: center;
-  min-width: 84px;
-  min-height: 40px;
-  padding: 5px 9px;
-  border: 1px solid rgb(255 255 255 / 18%);
-  border-radius: 14px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-  pointer-events: auto;
-}
-
-.evolution button:hover {
-  background: rgb(255 255 255 / 8%);
-}
-
-.evolution button:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-}
-
-.evolution button[aria-pressed='true'] {
-  border-color: var(--gold);
-  color: var(--gold);
-}
-
-.evolution button b {
-  min-height: 1.2em;
-  font-size: 12px;
 }
 
 /* A way that is not open yet. */

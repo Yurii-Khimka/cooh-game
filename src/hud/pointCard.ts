@@ -1,3 +1,4 @@
+import { pullsOf, WAYS } from '../rules/evolution'
 import type { Atom } from '../rules/atoms'
 import { JOINING, MEETING, ORGANELLE } from '../rules/balance'
 import { chanceAgainst, type Guest } from '../rules/guests'
@@ -11,7 +12,7 @@ import { canAbsorb, powerOf, type WaterMolecule } from '../rules/waterMolecules'
 import type { Traveller } from '../rules/far'
 import { forecastVisitor, takenFrom, type Visitor } from '../rules/visitors'
 import { asAcids } from './hud'
-import { forecastFood, type Food } from '../rules/cell'
+import { atomsOf, forecastFood, type Food } from '../rules/cell'
 import { texts } from '../texts/en'
 import { theme } from '../view/theme'
 import { element, setText } from './dom'
@@ -69,7 +70,8 @@ export class PointCard {
     )
     setText(this.result, plan?.isOwn ? (player.organism ? loved : own) : '')
     setText(this.chance, plan ? texts.chance(plan.chance) : '')
-    setText(this.note, !plan ? '' : plan.isEnough ? texts.card.food.how : texts.foodPoor(plan.price))
+    const how = player.organism ? feedsOf(food) : texts.card.food.how
+    setText(this.note, !plan ? '' : plan.isEnough ? how : texts.foodPoor(plan.price))
     this.place(cursor, screen)
   }
 
@@ -240,4 +242,12 @@ function noteFor(atom: Atom, player: Player, price: number): string {
   if (atom.pair || atom.held) return inPair
   if (!player.hasTried) return first
   return player.energy < price * JOINING.enoughEnergy ? hopeless : halfBack
+}
+
+/** Which mutations this food brings closer. */
+function feedsOf(food: Food): string {
+  const pulls = pullsOf(atomsOf(food))
+  const { pulls: words, names } = texts.evolution
+  const strong = WAYS.filter((way) => pulls[way] >= 0.3).sort((a, b) => pulls[b] - pulls[a])
+  return words(strong.map((way) => names[way]))
 }

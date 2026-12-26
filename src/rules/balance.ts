@@ -190,6 +190,8 @@ export const GUEST = {
   leastStay: 5,
   /** Seconds between two tries. */
   tryAgain: 30,
+  /** To go to a guest by one's own will, for a try or a push: seconds of income. */
+  costs: 60,
   holds: { from: 4, to: 6 },
   /** Whiskers of light hold the two together; they almost touch, in pixels. */
   holdGap: 6,
@@ -274,6 +276,8 @@ export const ORGANISM = {
     ownColour: 0.5,
     /** Without steering at it, only a real crash is a catch: the two come closer so fast, in pixels per second. */
     crash: 45,
+    /** A hunt, in seconds of income. A crash without steering is free. */
+    costs: 30,
     swallowSeconds: 2.2,
     /** In seconds of income: one of its own colour gives, another one takes. */
     gives: { from: 300, to: 900 },
@@ -338,11 +342,29 @@ export const STRANGER = {
 
 /** An organism changes without an end. Source: 06_ENERGY_MATH.md → Evolution. */
 export const EVOLUTION = {
-  /** Energy for change number n: price × n^power. */
-  price: 60000,
-  power: 1.5,
+  /** A mutation takes this energy out of the store. Below it there is no chance. */
+  price: 22800,
+  /** With a full store: hours until a mutation, on average. Each one makes the next wait longer. */
+  wait: { first: 1.5, more: 2.5 },
+  /** With just enough energy the chance is this part of the full one. */
+  least: 0.1,
   gain: { from: 0.03, to: 0.07 },
-  /** Seconds between two changes, when several are ready. */
+  /** Recovery works only while the store is not full enough, so one mutation of it gives so many times more. */
+  recovery: { below: 0.75, times: 3 },
+  /** What the organism eats turns the next mutation one way. */
+  taste: {
+    /** Every way keeps at least this chance. */
+    least: 0.1,
+    /** One meal, in points. They are divided between its atoms. */
+    points: { atom: 1, molecule: 2, acid: 2, protein: 3, organelle: 3 },
+    /** Each way begins with so many points, so the first bites do not decide everything. */
+    before: 3,
+    /** It remembers about so many last points. */
+    memory: 60,
+    /** Rare atoms count for more: a point is divided by how common the atom is in food (measured, in percent). */
+    common: { H: 44, O: 29, C: 19, N: 8 },
+  },
+  /** Seconds between two mutations, when several came while the game was closed. */
   rest: 12,
 } as const
 

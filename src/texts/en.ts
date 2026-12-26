@@ -63,8 +63,8 @@ export const texts = {
   strength: (strength: number) => `strength ${strength}`,
   refused: 'not let in',
   fedPlan: (energy: number) => `+${energy} energy · a try is free`,
-  fed: (energy: number, extra: number, isLoved: boolean) =>
-    energy === 0 ? `+${extra} for its next change` : `+${energy}${isLoved ? ' · it loves this' : ''}`,
+  fed: (energy: number, isLoved: boolean) =>
+    energy === 0 ? 'full of energy' : `+${energy}${isLoved ? ' · it loves this' : ''}`,
   prey: {
     own: 'A cell of your colour',
     other: 'A cell of another colour',
@@ -78,15 +78,26 @@ export const texts = {
   copyReady: ['Everything for a copy', 'It begins to divide'],
   stranger: 'Another cell',
   evolution: {
-    next: 'Energy for the next change',
-    choose: 'Choose where it grows next',
-    isChosen: 'It grows here. Click again to leave it to luck',
-    ways: { collect: 'Collect faster', hold: 'Hold more', keep: 'Lose less' },
-    total: (gain: number) => `+${Math.round(gain * 100)}%`,
+    /** Four signs in the card. The words are seen under the mouse. */
+    names: { collect: 'Speed', recover: 'Recovery', hold: 'Store', keep: 'Protection' },
+    about: {
+      collect: 'It collects more energy from everything.',
+      recover: 'Energy comes back faster while the store is not three quarters full.',
+      hold: 'More energy fits in. A fuller store is stronger against guests.',
+      keep: 'It loses less energy to cells of another colour and in anabiosis.',
+    },
+    /** Which atom turns the next mutation to it, and how far. */
+    feeds: (atom: string, odds: number) => `${atom} feeds it · ${odds}% for the next one`,
+    pulls: (names: readonly string[]) => `Feeds ${names.join(' and ')}`,
+    chance: (chance: number) => `Chance of the next mutation: ${chance}% an hour`,
+    needs: (price: number) => `The next mutation is possible from ${price} energy`,
+    spent: (energy: number) => ` · −${energy} energy`,
     marks: {
       feelers: 'Feelers',
       cilia: 'Cilia',
       tendrils: 'Long tendrils',
+      breath: 'Bubbles of breath',
+      veins: 'Threads of light',
       beads: 'A golden necklace',
       lamp: 'An inner light',
       buds: 'Golden bubbles',
@@ -97,7 +108,8 @@ export const texts = {
     more: (mark: string) => `${mark}: more of it`,
     gives: {
       collect: (part: string) => `It collects energy ${part} faster`,
-      hold: (part: string) => `It holds ${part} more energy, and collects longer while you are away`,
+      recover: (part: string) => `It gets energy back ${part} faster`,
+      hold: (part: string) => `It holds ${part} more energy`,
       keep: (part: string) => `It keeps its energy ${part} better`,
     },
   },
@@ -116,8 +128,8 @@ export const texts = {
     leaves: 'It swims away',
     holds: 'who has more energy?',
     gave: 'You held your place',
-    gaveNote: (energy: number, extra: number) =>
-      energy > 0 ? `The other organism left you ${energy} energy` : `+${extra} for your next change`,
+    gaveNote: (energy: number) =>
+      energy > 0 ? `The other organism left you ${energy} energy` : 'You are full of energy already',
     took: 'It was stronger',
     tookNote: (energy: number) => `−${energy} energy. It stays for a while and takes half of the light`,
     still: 'It is still stronger',
@@ -126,6 +138,7 @@ export const texts = {
     left: 'It swam on',
     leftNote: 'All the light is yours again',
     shared: 'half of the light',
+    costs: (energy: number) => ` · ${energy} energy`,
   },
   traveller: {
     names: {
@@ -403,7 +416,7 @@ export const texts = {
         ['Other cells', 'One can take you in for a while. Later it may join you, or keep one of yours.'],
       ],
       [
-        ['It loves its colour', 'It gives twice as much. Energy that does not fit in feeds its next change.'],
+        ['It loves its colour', 'It gives twice as much. With enough energy it can mutate by itself.'],
         ['Catch a cell', 'It flees, so steer right at it. Your colour gives energy, another takes some.'],
         ['Let it sleep', 'Begin a new life at any time. The old one waits in its shell and never dies.'],
       ],

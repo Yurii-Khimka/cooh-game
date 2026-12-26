@@ -8,6 +8,7 @@ _For the next Planner. Read this first, then `docs/planner.md`, `docs/roadmap.md
 - Merged: the big world (D-70), quieter *Sea* (D-69), the drawings of evolution (D-71). Result: `docs/results/big-world.md`.
 - Merged: 18 amino acids, one size, evolution (D-72 to D-74). Result: `docs/results/evolution.md`.
 - Merged: meetings with other organisms (D-75). Result: `docs/results/meetings.md`.
+- Merged: one energy, mutations by chance, the food turns them (D-76, D-77). Result: `docs/results/one-energy.md`.
 - Everything with a database and a server waits (D-63): 1.18 sign-up, 1.21 donate button.
 
 ## Your first steps

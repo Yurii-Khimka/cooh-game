@@ -1,7 +1,7 @@
 import { between, type Random } from './random'
 import { isAcidName, type AcidName } from './acids'
 import { createAtom, type Atom, type AtomKind, type Atoms } from './atoms'
-import { BALANCE, CELL, CHAIN, ORGANELLE, ORGANISM } from './balance'
+import { BALANCE, CELL, CHAIN, ORGANELLE, ORGANISM, EVOLUTION } from './balance'
 import type { Partner, Plan } from './bonding'
 import { bodyOf, type CreatureBody, type Layout } from './cellShape'
 import type { Division } from './division'
@@ -122,14 +122,14 @@ export type News =
   | { type: 'cellBorn' }
   | { type: 'divided'; count: number }
   | { type: 'organismBorn'; name: string }
-  | { type: 'changed'; way: Way; gain: number; mark: Mark; isFirst: boolean }
+  | { type: 'changed'; energy: number; way: Way; gain: number; mark: Mark; isFirst: boolean }
   | { type: 'cellJoined'; organelles: readonly Organelle[]; count: number }
   | { type: 'ate'; x: number; y: number; material: number; isBig: boolean }
-  | { type: 'fed'; x: number; y: number; energy: number; extra: number; isBig: boolean; isLoved: boolean }
+  | { type: 'fed'; x: number; y: number; energy: number; isBig: boolean; isLoved: boolean }
   | { type: 'ateCell'; energy: number; isOwn: boolean }
   | { type: 'guestHolds' }
   | { type: 'guestStays' }
-  | { type: 'guestGave'; energy: number; extra: number }
+  | { type: 'guestGave'; energy: number }
   | { type: 'guestTook'; energy: number }
   | { type: 'guestLeft'; isPushed: boolean }
   | { type: 'refused'; x: number; y: number; isBig: boolean }
@@ -173,10 +173,12 @@ export const bodyOfCreature = ({ organism }: Player, cell: Cell): CreatureBody =
 export function addEnergy(player: Player, energy: number): number {
   const before = player.energy
   player.energy = Math.min(Math.max(before, storeFor(player)), before + energy)
-  // What has no place in the store of an organism feeds its evolution.
-  if (player.organism) player.organism.evolution.stored += before + energy - player.energy
   return player.energy - before
 }
+
+/** What the player does by its own will takes a little energy: some seconds of income. */
+export const priceOfWill = (player: Player, seconds: number): number =>
+  Math.round(Math.min(player.energy, incomeFor(player) * seconds))
 
 export function become(player: Player, formula: string): void {
   player.molecule = moleculeOf(formula)
@@ -231,12 +233,17 @@ export function storeFor(player: Player): number {
   return Math.round(CHAIN.storeTimesPrice * acidPrice(player) * more)
 }
 
+/** Recovery helps an organism while its store is not full enough, for example after a mutation. */
+export const isTired = (player: Player): boolean =>
+  player.organism !== null && player.energy < storeFor(player) * EVOLUTION.recovery.below
+
 /** Energy the player gets by itself, per second. */
 export function incomeFor(player: Player): number {
   const { molecule, chain, organelles, cell } = player
   const { income, mitochondrion } = ORGANELLE
   return (
     strengthOfWay(player, 'collect') *
+    (isTired(player) ? strengthOfWay(player, 'recover') : 1) *
     (incomeOf(molecule.atoms) +
       CHAIN.incomePerAcid * chain.length +
       income * organelles.length +

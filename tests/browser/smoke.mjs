@@ -317,6 +317,8 @@ async function checkSaving() {
       await page.addInitScript((data) => localStorage.setItem('cooh-save', data), stored)
     await page.goto(url)
     await page.waitForSelector('#game[data-ready] canvas')
+    // The card gets its words with the first picture.
+    await page.waitForSelector('.goal > b:not(:empty)', { state: 'attached' })
     return page
   }
   const read = async (page) => ({

@@ -49,19 +49,32 @@ The space around the player lives by **the same rules and at about the same pace
 **Simple things never vanish.** Atoms only become a little fewer, and two amino acids always stay for the player. The goal is a space with as many different things as possible.
 
 ## Evolution
-An organism changes little by little, without an end (D-68, D-74). There is no button and no hurry.
+An organism mutates little by little, without an end (D-68, D-74, D-76). It happens by itself: the game goes on without the player.
 
-1. When the store is full, energy is not lost: it feeds the next change. A gold line in the card shows how far it is.
-2. The player may choose where it grows. Without a choice luck decides. The choice stays until the player clicks it again.
-3. Each change is good: 3–7%, by luck.
-4. Each one needs more energy than the last.
-5. The time while the game is closed counts. Several ready changes are shown one by one.
+1. **There is one energy.** Nothing is kept apart for mutations.
+2. **As soon as there is enough energy, there is a chance of a mutation.** The more energy, the bigger the chance; with a full store it is the biggest.
+3. **A mutation spends energy from the store.** Then the store fills again.
+4. Each mutation is good: 3–7%, by luck. After each one the next comes more rarely.
+5. It also happens while the game is closed. The player sees such mutations one by one after coming back.
+6. Luck chooses one of four ways. The player presses nothing, but **the food turns the luck** (D-77).
+
+**What else takes energy:** to hunt a cell, to go to a guest or to push it. Food and defence are free. The energy that is left is the strength against guests. The card of the organism stays small: four signs show what the mutations gave. The colour of its atom fills each sign: this is the chance that the next mutation goes there. Under the mouse each one explains itself and tells the chance of the next mutation.
+
+**The food turns the luck.** Each atom pulls the next mutation its own way. Atoms, molecules, amino acids and everything made of them count by the atoms inside; rare atoms count for more. It is only a chance, never a promise: every way always keeps at least 10%. After a mutation the count begins again. The food does not make mutations more frequent. Other cells do not count.
+
+| Atom | Way |
+|---|---|
+| H | Speed |
+| O | Recovery |
+| C | Store |
+| N | Protection |
 
 | Way | What it gives | Drawings (luck chooses one, later it grows) |
 |---|---|---|
-| Collect faster | more energy from everything | feelers, cilia, long tendrils |
-| Hold more | a bigger store, and a longer time of collecting while the game is closed | a golden necklace, an inner light, golden bubbles |
-| Lose less | loses less to cells of another colour and in anabiosis | a clear shell that becomes thicker, a cloud of grains (a ball always has the cloud) |
+| Speed | more energy from everything | feelers, cilia, long tendrils |
+| Recovery | energy comes back faster while the store is less than three quarters full, for example after a mutation | bubbles of breath, threads of light |
+| Store | a bigger store: more strength against guests, and more is left after a mutation | a golden necklace, an inner light, golden bubbles |
+| Protection | loses less to cells of another colour and in anabiosis | a clear shell that becomes thicker, a cloud of grains (a ball always has the cloud) |
 
 The drawings follow the real edge of the form. On a form with legs or threads they grow from its back. After eight changes of one way its drawing does not get bigger; the numbers still grow. Organisms that swim by have their own changes.
 
@@ -81,7 +94,7 @@ Only an organism meets them (D-48, D-75). The game leads the guests; real player
 | The guest has the player's colour | It comes in peace, does not hold on and takes no energy. It swims near and takes half of the light. The player pushes it off the screen by steering at it; this always works |
 
 - While a guest takes the light, a stream of light goes to it, and the number *per second* shows the half. Food stays with the player.
-- The player can try again to send a stronger guest away. A second try gives and takes no energy; the guest only leaves or stays.
+- The player can try again to send a stronger guest away. For a second try the guest gives and takes nothing; it only leaves or stays.
 - The organism never dies and never loses its changes or the energy for the next one.
 
 Numbers: `06_ENERGY_MATH.md` → *Meetings*.

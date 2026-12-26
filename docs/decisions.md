@@ -366,6 +366,19 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Means:** the rules of `03_MECHANICS.md` → *Meetings with other organisms*. Closes Q-15.
 **Added by the Game Designer:** 2–4 minutes of staying; a second try; a guest of the same colour also takes half of the light, and a push at it always works.
 
+### D-76 · One energy, and mutations come by themselves — `CONFIRMED` 2026-12-26, numbers wait for the play test
+**Owner:** «Нехай тоді все буде навколо енергії.» · «гра має йти сама, без тебе … як тільки набирається достатньо енергії, виникає вірогідність того, що ти будеш мутувати … Особливо велика … якщо енергія в тебе повністю набилася. Ось так давай робити.»
+**Means:** no second store and no button. Enough energy gives a chance, a full store the biggest one; a mutation spends energy. Going to a guest and hunting cost a little energy too.
+**Replaces:** in D-74 the energy kept apart, the growing price and the longer night of *Hold more*. A first proposal with four paid parts and a button was refused.
+**Later the same day:** «зробимо мутацію випадковою до одного з параметрів. І ці параметри будемо підписувати там, де енергія написана … мені не подобається оця величезна картка. Її треба зробити, як вона була раніше.» So the choice of a way is gone. From four drawings the owner chose three small signs in the card in place of the four cells, with an explanation of each under the mouse.
+**Details:** `discovering/03_MECHANICS.md` → *Evolution*
+
+### D-77 · The food turns the next mutation — `CONFIRMED` 2026-12-26, numbers wait for the play test
+**Owner:** «кожен елемент має свою перевагу в контексті мутацій … мотивувати набирати конкретний атом чи молекули де багато атому якогось, щоб прокачати конкретний скіл» · «Так, роби варіант А» · «вживання конкретного атому лише збільшує шанс на конкретну мутацію проте не гарантує, оскільки є фактор рандому»
+**Means:** H → Speed, O → Recovery (new), C → Store, N → Protection. The food changes only where the next mutation goes, never surely, and not how often.
+**Not chosen:** a gain for every so many atoms (it feels like work); a strength for some minutes (it asks for attention).
+**Details:** `discovering/03_MECHANICS.md` → *Evolution*
+
 ## Dropped
 
 ### X-04 · The map with sectors — dropped 2026-12-26 (D-67)
