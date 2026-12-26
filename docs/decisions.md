@@ -273,13 +273,13 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Left out of the help:** the creature grows by itself, the space grows up, what decides the form of an organism.
 **Details:** `discovering/07_UI_UX.md` → *Help*
 
-### D-56 · One pace: a month to the first organism — `CONFIRMED` 2026-12-26, numbers `PROPOSED`
+### D-56 · One pace: a month to the first organism — `CONFIRMED` 2026-12-26
 **Owner:** «поки що лишаємо один темп реальний, тобто місяць.» «Темп робимо real. Все інше потім.»
 **Means:** it replaces D-43: there is no Normal pace. The Planner's proposal: the month is for a player who plays an hour a day. Joining an amino acid costs 3,600 in place of 1,800. For a cell everything but an atom costs three times more, and it grows two times faster while the game is closed.
 **Also asked for later:** a secret code or key combination that makes an amino acid, a protein, an organelle, a cell or an organism at once. Sign-up, then the donate button, then the last check come at the end.
 **Details:** `discovering/06_ENERGY_MATH.md` → *Balance target*
 
-### D-57 · A golden spark is a surprise — `CONFIRMED` 2026-12-26, numbers `PROPOSED`
+### D-57 · A golden spark is a surprise — `CONFIRMED` 2026-12-26
 **Owner:** «я б додав тут рандом - причому іноді може випасти і екстра висока іскра, ми ніяк її не підсвічуємо, але загалом в середньому 40»
 **Means:** a spark gives 15–55; one in 50 gives 190–380. On average 40, as before. Nothing shows a rare one before the catch.
 

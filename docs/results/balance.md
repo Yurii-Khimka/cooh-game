@@ -15,3 +15,6 @@ _Date: 2026-12-26_
 - Bots with the real rules that play, close the game and come back, day after day. The table: `discovering/06_ENERGY_MATH.md` → *The way to the first organism*
 - A bot steers better than a person and never forgets a day, so a real player is probably a little slower
 - Not checked: a real person who plays the whole way
+
+## Owner's answer
+- 2026-12-26: approved («Так, зливай»).

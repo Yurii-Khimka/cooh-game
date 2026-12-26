@@ -52,9 +52,9 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [x] **1.25 Collection and anabiosis** (Developer) — put a creature aside, begin a new one, come back to the old one (D-52). Merged 2026-12-26.
 
 ### D. Release
-- [→] **1.19 Balance check of the whole way** (Game Designer) — bots that play day after day. Done together with 1.28.
+- [x] **1.19 Balance check of the whole way** (Game Designer) — bots that play day after day. Done together with 1.28. Merged 2026-12-26.
 - [ ] **1.18 Sign-up and saving in the account** (Developer) — needs a server; the Planner chooses it (candidate: Supabase). Holds the collection and the hidden home sectors.
-- [→] **1.28 One pace: a month to the first organism** (Game Designer → Developer) — D-56. Sparks of different size: D-57.
+- [x] **1.28 One pace: a month to the first organism** (Game Designer → Developer) — D-56. Sparks of different size: D-57. Merged 2026-12-26.
 - [ ] **1.36 Play without the internet** (Developer) — after the first visit the game opens and saves with no network. Asked by the owner 2026-12-26; next after the balance.
 - [ ] **1.37 Secret codes** (Developer) — a code or a key combination, impossible to press by chance, that makes an amino acid, a protein, an organelle, a cell or an organism at once (D-56).
 - [ ] **1.21 Donate button** (Developer) — support or cosmetics only.
