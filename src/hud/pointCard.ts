@@ -55,9 +55,13 @@ export class PointCard {
   /** Everything in the space is food for a cell. */
   showFood(food: Food, name: string, player: Player, cursor: Point, screen: Size): void {
     const plan = forecastFood(player, food)
+    const { full, whole } = texts.card.food
     setText(this.name, name)
     this.name.style.color = theme.joy.gold
-    setText(this.gives, plan ? texts.foodPlan(asAcids(plan.material), plan.price) : texts.card.food.full)
+    setText(
+      this.gives,
+      plan ? texts.foodPlan(asAcids(plan.material), plan.price) : player.organism ? whole : full,
+    )
     setText(this.result, plan?.isOwn ? texts.card.food.own : '')
     setText(this.chance, plan ? texts.chance(plan.chance) : '')
     setText(this.note, !plan ? '' : plan.isEnough ? texts.card.food.how : texts.foodPoor(plan.price))

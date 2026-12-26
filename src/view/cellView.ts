@@ -3,10 +3,12 @@ import { CELL } from '../rules/balance'
 import type { CellBody } from '../rules/cell'
 import { cellEdge, groupShape, type CellPlace } from '../rules/cellShape'
 import type { Division } from '../rules/division'
-import { ORGANELLE_RADIUS } from '../rules/organelles'
+import { birthPart } from '../rules/organism'
+import { ORGANELLE_RADIUS, type Organelle } from '../rules/organelles'
 import { looksOf, type Player } from '../rules/player'
 import type { Stranger } from '../rules/strangers'
-import { CELL_PICTURE_RADIUS, colourOfCell, drawCell, placesInCell } from './cellPicture'
+import { CELL_PICTURE_RADIUS, drawCell, placesInCell } from './cellPicture'
+import { coloursOf } from './creatureColours'
 import { drawOrganelle } from './organellePicture'
 import { theme } from './theme'
 
@@ -33,7 +35,7 @@ const MELT = 1.5
 /** The cells of the player. The organelles of the first one have their own view above it. */
 export class CellView extends Container {
   /** The first cell, from the middle of the player. */
-  readonly first = { x: 0, y: 0, radius: groupShape([0]).radius }
+  readonly first = { x: 0, y: 0, radius: groupShape([0]).radius, alpha: 1 }
   private readonly pinches = new Container<Graphics>()
   private body: Sprite | null = null
   private look = -1
@@ -46,13 +48,18 @@ export class CellView extends Container {
   }
 
   update(player: Player, time: number, seconds: number, { x, y }: Point): void {
-    const { cell, birth, division } = player
+    const { cell, birth, division, rising } = player
+    this.visible = !player.organism
+    this.first.alpha = this.visible ? 1 : 0
+    if (!this.visible) return
     const look = cell?.look ?? birth?.look ?? -1
-    if (look !== this.look) this.rebuild(look)
+    if (look !== this.look) this.rebuild(look, player.organelles)
     const settle = 1 - Math.exp(-seconds / theme.organelle.settleTime)
     const bodies = division ? division.cells.slice(1) : (cell?.others ?? [])
     const looks = cell ? looksOf(cell) : [Math.max(0, look)]
-    const [goal, ...goals] = division ? goalsIn(division, looks) : goalsOf(looks)
+    const [goal, ...goals] = division
+      ? goalsIn(division, looks)
+      : goalsOf(looks, rising ? birthPart(rising.time) : 0)
     this.meltGone(bodies, seconds)
     this.drawPinches(division, looks, x, y)
     if (!this.body || !goal) return
@@ -62,6 +69,7 @@ export class CellView extends Container {
     this.first.x += (goal.x - this.first.x) * pace
     this.first.y += (goal.y - this.first.y) * pace
     this.first.radius += (goal.radius - this.first.radius) * pace
+    this.first.alpha = goal.inside
     const grown = cell ? 1 : soft(((birth?.time ?? 0) / CELL.birthSeconds - 0.25) / 0.75)
     this.body.position.set(x + this.first.x, y + this.first.y)
     breathe(this.body, this.first.radius * (0.5 + 0.5 * grown), time)
@@ -79,10 +87,10 @@ export class CellView extends Container {
     })
   }
 
-  private rebuild(look: number): void {
+  private rebuild(look: number, organelles: readonly Organelle[]): void {
     this.look = look
     this.body?.destroy({ texture: true, textureSource: true })
-    this.body = look < 0 ? null : this.addChildAt(createBody(look), 1)
+    this.body = look < 0 ? null : this.addChildAt(createBody({ look, organelles }), 1)
   }
 
   private add(one: CellBody, { x, y }: Point): Shown {
@@ -114,22 +122,25 @@ export class CellView extends Container {
     this.pinches.children.forEach((shape, i) => {
       const [a, b] = pairs[i] ?? []
       const [from, to] = [goals[a ?? -1], goals[b ?? -1]]
-      const look = division?.cells[a ?? 0]?.look ?? 0
+      const cell = division?.cells[a ?? 0]
       shape.clear()
-      if (!division || !from || !to) return
+      if (!division || !cell || !from || !to) return
       const part = division.time / CELL.divisionSeconds
       shape.position.set(x + (from.x + to.x) / 2, y + (from.y + to.y) / 2)
       shape.alpha = 1 - from.body
-      const colour = colourOfCell(look)
-      shape.poly(pinched(from, to, look, soft((part - 0.5) / 0.4)))
+      const [colour] = coloursOf(cell.organelles)
+      shape.poly(pinched(from, to, cell.look, soft((part - 0.5) / 0.4)))
       shape.fill({ color: colour, alpha: 0.2 }).stroke({ color: colour, alpha: 0.9, width: 1.6 })
     })
   }
 }
 
-const goalsOf = (looks: readonly number[]): Goal[] => {
+/** `rising`: from 0 to 1 while four cells come together and melt into one body. */
+const goalsOf = (looks: readonly number[], rising: number): Goal[] => {
   const { places, radius } = groupShape(looks)
-  return places.map((place) => ({ ...place, radius, body: 1, inside: 1 }))
+  const apart = 1 - 0.7 * soft(rising / 0.6)
+  const seen = 1 - soft((rising - 0.4) / 0.4)
+  return places.map(({ x, y }) => ({ x: x * apart, y: y * apart, radius, body: seen, inside: seen }))
 }
 
 /** The cells move apart from the places of the old ones to their own. */
@@ -223,7 +234,7 @@ class CellPicture extends Container {
 
   constructor(private readonly cell: CellBody) {
     super()
-    this.body = createBody(cell.look)
+    this.body = createBody(cell)
     this.inside = cell.organelles.map((organelle) => {
       const sprite = new Sprite(drawOrganelle(organelle))
       sprite.anchor.set(0.5)
@@ -257,8 +268,8 @@ class CellPicture extends Container {
   }
 }
 
-function createBody(look: number): Sprite {
-  const sprite = new Sprite(drawCell(look))
+function createBody({ look, organelles }: CellBody): Sprite {
+  const sprite = new Sprite(drawCell(look, coloursOf(organelles)))
   sprite.anchor.set(0.5)
   return sprite
 }

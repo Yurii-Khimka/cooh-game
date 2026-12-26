@@ -1,6 +1,7 @@
 import { Application } from 'pixi.js'
 import { DiaryCard } from '../hud/diaryCard'
 import { HelpCard } from '../hud/helpCard'
+import { OrganismCard } from '../hud/organismCard'
 import { asAcids, Hud } from '../hud/hud'
 import { Intro } from '../hud/intro'
 import { Notices, type Bubble } from '../hud/notices'
@@ -32,7 +33,10 @@ import {
 import { MOST_CELLS } from '../rules/cellShape'
 import { createStranger, joinPlayer } from '../rules/strangers'
 import { allOrganelles, copyNeeds, forecastFood, randomLook, strengthOf, type Food } from '../rules/cell'
-import { colourOfCell } from '../view/cellPicture'
+import { coloursOf } from '../view/creatureColours'
+import { OrganismView } from '../view/organismView'
+import { mainKinds } from '../rules/organism'
+import { formOf } from '../rules/organismForm'
 import { createOrganelle, ORGANELLE_OF, type Organelle } from '../rules/organelles'
 import { createRandom } from '../rules/random'
 import { restore, saveOf, type Save } from '../rules/save'
@@ -89,6 +93,7 @@ const DEAR: ReadonlySet<News['type']> = new Set([
   'cellBorn',
   'divided',
   'cellJoined',
+  'organismBorn',
   'copyReady',
   'released',
   'parted',
@@ -116,6 +121,7 @@ export class Game {
   private readonly visitorsView = new VisitorsView()
   private readonly playerView = new PlayerView()
   private readonly cellView = new CellView()
+  private readonly organismView = new OrganismView()
   private readonly strangersView = new StrangersView()
   private readonly organellesView = new OrganellesView()
   private readonly chainView = new ChainView()
@@ -128,6 +134,7 @@ export class Game {
   private readonly notices: Notices
   private readonly help: HelpCard
   private readonly diaryCard: DiaryCard
+  private readonly organismCard: OrganismCard
   private diary = storage.readDiary()
   private readonly card: PointCard
   /** Only for a new player, until the first join. */
@@ -154,14 +161,19 @@ export class Game {
       onPause: () => this.togglePause(),
       onSound: () => this.toggleSound(),
       onDiary: () => this.openDiary(),
-      onHelp: () => this.help.open(),
+      onHelp: () => this.help.open(this.world.player.organism !== null),
+      onOrganism: () => this.openOrganism(),
     })
     this.hud.showSound(this.sound.on)
     this.hud.showDiary(this.diary.isNew)
     this.notices = new Notices(parent)
     this.card = new PointCard(parent)
     this.diaryCard = new DiaryCard(parent)
-    this.help = new HelpCard(parent, () => this.startAgain())
+    this.organismCard = new OrganismCard(parent, {
+      onName: (name) => this.nameOrganism(name),
+      onNewCreature: () => this.beginNew(),
+    })
+    this.help = new HelpCard(parent, () => (this.world.player.organism ? this.beginNew() : this.startAgain()))
     pixi.stage.addChild(
       water,
       this.sparksView,
@@ -173,6 +185,7 @@ export class Game {
       this.playerView,
       this.organellesView,
       this.chainView,
+      this.organismView,
       this.strangersView,
       this.aimView,
       this.joyView,
@@ -426,9 +439,34 @@ export class Game {
     this.save()
   }
 
+  /** The finished organism goes into the collection, and the player is one atom again. */
+  private beginNew(): void {
+    if (storage.collect(saveOf(this.world, Date.now()), this.diary)) return this.startAgain()
+    const colour = theme.whispers.quiet
+    this.notices.bubble({ sign: '…', colour, title: texts.notSaved, note: texts.notSavedWhy })
+  }
+
+  private openOrganism(): void {
+    const { player } = this.world
+    if (!player.organism) return
+    const [kind = 'mitochondrion'] = mainKinds(allOrganelles(player))
+    const family = texts.families[formOf(player.organism.seed).family]
+    this.organismCard.open(
+      player.organism.name,
+      texts.organismCard.note(family, texts.colourOf(texts.organelles[kind].name)),
+    )
+  }
+
+  private nameOrganism(name: string): void {
+    const { organism } = this.world.player
+    if (!organism || organism.name === name) return
+    organism.name = name
+    this.save()
+  }
+
   /** The player reads; the world waits. */
   private get isReading(): boolean {
-    return this.help.isOpen || this.diaryCard.isOpen
+    return this.help.isOpen || this.diaryCard.isOpen || this.organismCard.isOpen
   }
 
   private openDiary(): void {
@@ -520,6 +558,7 @@ export class Game {
     this.acidsView.update(acids, between, time)
     this.visitorsView.update(visitors, between, time)
     this.cellView.update(player, time, seconds, this.shown)
+    this.organismView.update(player, time, this.shown)
     this.strangersView.update(strangers, between, time, seconds, player)
     this.organellesView.update(player, time, seconds, this.shown, size, triedPlace, this.cellView.first)
     this.chainView.update(player, time, seconds, this.shown, triedPlace)
@@ -594,8 +633,7 @@ export class Game {
       case 'organelleBorn':
         return this.tellOrganelle(news.organelle)
       case 'cellBorn': {
-        const { cell } = this.world.player
-        this.joyView.celebrate(x, y, colourOfCell(cell?.look ?? 0), true)
+        this.joyView.celebrate(x, y, this.colour, true)
         const [title, note] = texts.newStage.cell
         return this.announce(
           title,
@@ -603,16 +641,19 @@ export class Game {
         )
       }
       case 'divided': {
-        const look = this.world.player.cell?.look ?? 0
-        this.joyView.celebrate(x, y, colourOfCell(look), true)
+        this.joyView.celebrate(x, y, this.colour, true)
         return this.announce(
           texts.cellCount(news.count),
           news.count < MOST_CELLS ? texts.divided : texts.allCells,
         )
       }
       case 'cellJoined': {
-        this.joyView.celebrate(x, y, colourOfCell(news.look), true)
+        this.joyView.celebrate(x, y, coloursOf(news.organelles)[0], true)
         return this.announce(texts.cellJoined, texts.cellCount(news.count))
+      }
+      case 'organismBorn': {
+        this.joyView.celebrate(x, y, this.colour, true)
+        return this.announce(news.name, texts.newStage.organism[1])
       }
       case 'ate':
         return this.sayAbove(texts.ate(asAcids(news.material)), theme.whispers.good)
@@ -654,6 +695,11 @@ export class Game {
         return this.whispers.say(texts.gained(news.energy), ...place, energy)
       }
     }
+  }
+
+  /** The colour of the player's cells and of its organism. */
+  private get colour(): string {
+    return coloursOf(allOrganelles(this.world.player))[0]
   }
 
   private tellJoined({ kind, out, from, to, isDiscovery }: Joined): void {

@@ -34,11 +34,12 @@ export class OrganellesView extends Container {
     { x, y }: Point,
     screen: Size,
     partner: Point | null,
-    first: Point & { radius: number },
+    first: Point & { radius: number; alpha: number },
   ): void {
     const { organelles, folding, chain, cell, birth } = player
     const all = folding ? [...organelles, folding.organelle] : organelles
     this.removeGone(all)
+    this.alpha = first.alpha
     if (x < screen.width * 0.35) this.side = 1
     else if (x > screen.width * 0.65) this.side = -1
 
@@ -82,6 +83,7 @@ export class OrganellesView extends Container {
 
   /** The finished organelle under a point of the screen. */
   at({ x, y }: Point): Organelle | null {
+    if (this.alpha < 1) return null
     for (const [organelle, { sprite }] of this.shown) {
       const isHere = Math.hypot(sprite.x - x, sprite.y - y) < ORGANELLE_RADIUS * this.size
       if (isHere && sprite.alpha === 1) return organelle

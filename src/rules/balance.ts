@@ -167,6 +167,14 @@ export const CELL = {
   awayMost: 10,
 } as const
 
+/** Four cells become one body. */
+export const ORGANISM = {
+  /** First the player sees the four cells for a while, then they come together. In seconds. */
+  waits: 6,
+  birthSeconds: 12,
+  radius: 165,
+} as const
+
 /** Other cells in the space. Source: 06_ENERGY_MATH.md → Other cells. */
 export const STRANGER = {
   most: 1,

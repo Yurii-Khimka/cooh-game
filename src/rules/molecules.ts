@@ -62,9 +62,9 @@ export function knockOutPlan(molecule: Molecule, luck: number): { result: string
   return plans[Math.floor(luck * plans.length)] ?? null
 }
 
-export type Stage = 'atom' | 'molecule' | 'aminoAcid' | 'organelle' | 'cell'
+export type Stage = 'atom' | 'molecule' | 'aminoAcid' | 'organelle' | 'cell' | 'organism'
 
-export function stageOf({ name, atoms }: Molecule): Exclude<Stage, 'organelle' | 'cell'> {
+export function stageOf({ name, atoms }: Molecule): Exclude<Stage, 'organelle' | 'cell' | 'organism'> {
   if (name in AMINO_ACIDS) return 'aminoAcid'
   return atoms.length > 1 ? 'molecule' : 'atom'
 }

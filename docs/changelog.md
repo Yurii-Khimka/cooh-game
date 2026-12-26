@@ -1,6 +1,13 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — feat(organism): four cells become an organism
+
+- Four cells come together and become one body: one of ten families of form, with four glowing cores.
+- The colour of a cell and of an organism comes from its organelles.
+- The organism has a name that the player can change. It stays on the screen and collects energy.
+- "New creature" puts the organism with its diary into the collection in the browser and begins again from one atom.
+
 ## 2026-12-26 — feat(cell): the cell divides
 
 - With enough material every cell becomes two: 1 → 2 → 4. The cells live and swim as one creature.

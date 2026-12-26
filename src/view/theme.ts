@@ -71,8 +71,21 @@ export const theme = {
     sway: { angle: 0.09, speed: 0.4 },
     breath: { size: 0.018, speed: 0.9 },
     kinds: { mitochondrion: '#8FE3F0', vacuole: '#F2B880', ribosome: '#B8A6F5', chloroplast: '#9BE0B0' },
+    /** The second colour of a creature that has only one kind. */
+    deepKinds: {
+      mitochondrion: '#62D2F0',
+      vacuole: '#FFC56B',
+      ribosome: '#A57BF0',
+      chloroplast: '#3FA99D',
+    },
   },
   cell: { speed: 0.8, size: 0.022, sway: { angle: 0.05, speed: 0.25 } },
+  organism: {
+    breath: { size: 0.025, speed: 0.8 },
+    swing: { size: 0.075, speed: 0.9 },
+    sway: { angle: 0.12, speed: 0.17 },
+    light: { size: 0.12, speed: 0.9 },
+  },
   /** Molecules in the water and everything about meeting them. */
   meeting: { colour: '#B9A0F0' },
   /** The first minute of a new player: the light around the player, in pixels, and the fade in seconds. */

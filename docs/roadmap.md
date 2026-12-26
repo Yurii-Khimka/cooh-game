@@ -43,7 +43,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [x] **1.16 Cell** (Developer) — membrane, ten looks, random; absorbing; foreign cells in the space (D-42, D-44, D-45). Merged 2026-12-26.
 - [x] **1.27 Division** (Developer) — 1 → 2 → 4; another cell can join or keep one (D-42, D-46). Merged 2026-12-26.
 - [~] **1.17 Cell fights with NPCs** — cancelled 2026-12-25 (D-20)
-- [ ] **1.24 Organism generator** (Developer) — seed, ten families, parameters.
+- [→] **1.24 Organism** (Developer) — seed, ten families, colour from the organelles, name, new creature (D-47). Waits for the owner.
 - [ ] **1.25 Collection** (Developer) — the owner also wants to keep an unfinished creature, begin a new one and come back to the old one. *Q-14.*
 
 ### D. Release
@@ -59,7 +59,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 Hexagonal sectors, moving between them, sharing energy, eviction. `discovering/05_WORLD_MAP.md`. Needs a server.
 
 ## Phase 3 — v0.3: fights between players
-Automatic fights between organisms; adaptation. `discovering/04_COMBAT.md`.
+Meetings between organisms of different players; energy decides (D-48).
 
 ## Phase 4 — v1.0: the title
 The fight for "the most resilient in the Universe".
@@ -73,9 +73,5 @@ The Planner takes these when a task needs them.
 - **B-2 Design of the organelle stage, then the cell, then the organism** (Game Designer) — the look is in 1.22, the types of organelle are in D-38. Left: the cell and the organism.
 - **B-3 Energy balance table** (Game Designer) — *Q-03.* The way to the first cell is calculated (`discovering/06_ENERGY_MATH.md`, D-18). Left: fights and sectors.
 - **B-4 Softer outline of the amino acid** (Game Designer) — a blurred shape in place of the clear frame. An experiment, the owner has not decided. *Q-12.*
-- **B-5 The life of an organism: branches of growth** (Game Designer, for v0.2) — an idea of the owner from 2026-12-26, **nothing here is decided**. «Щоб організм – це був продовження гри. Більш цікаве продовження гри.»
-  - The player goes on with the finished organism: it collects energy, eats cells and proteins, and makes its parameters stronger.
-  - Three or four branches: attack, defence, adaptation, maybe mutation. Each has its own steps, for example +10 Strength against organisms of one colour.
-  - Colour comes from what the creature is made of: first the cell gets it from its proteins and organelles, then the organism from its cells.
-  - A way to infect another organism, so it loses energy or gives it to the attacker. *Against X-01 (no viruses): the owner must decide before anybody builds it.*
-  - To check: branches make organisms stronger, but now every organism has 100 points together and none is simply better (`discovering/11_ORGANISMS.md`).
+- **B-5 The life of an organism** (Game Designer, for v0.2) — «Щоб організм – це був продовження гри.» The first idea had branches of attack and defence; the owner then chose evolution and energy instead of fights: D-48, Q-15.
+  - Left from the first idea: something that quietly takes energy from another organism. *Against X-01 (no viruses): the owner must decide before anybody builds it.*

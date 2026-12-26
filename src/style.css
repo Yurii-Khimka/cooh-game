@@ -633,6 +633,39 @@ em {
   outline-offset: 3px;
 }
 
+/* The finished organism. */
+.goal > .wide {
+  min-height: 34px;
+  margin-top: 9px;
+  padding: 5px 16px;
+  font-size: 13px;
+  pointer-events: auto;
+}
+
+.organism label span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.organism input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  background: rgb(255 255 255 / 6%);
+  color: var(--ink);
+  font: var(--name);
+}
+
+.organism input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
 /* News: a glass bubble that rises at the bottom left. */
 .bubbles {
   position: absolute;

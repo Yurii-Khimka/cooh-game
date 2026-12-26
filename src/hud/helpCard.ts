@@ -7,6 +7,7 @@ export class HelpCard {
   private readonly dialog: HTMLDialogElement
   private readonly rules: HTMLElement
   private readonly question: HTMLElement
+  private readonly warning = element('p')
 
   constructor(parent: HTMLElement, onStartAgain: () => void) {
     const { help, startAgain } = texts
@@ -30,7 +31,7 @@ export class HelpCard {
       'div',
       '',
       element('h2', '', startAgain.question),
-      element('p', '', startAgain.warning),
+      this.warning,
       element('div', 'choice', keep, reset),
     )
     this.dialog.append(this.rules, this.question)
@@ -40,7 +41,9 @@ export class HelpCard {
     return this.dialog.open
   }
 
-  open(): void {
+  /** `isWhole`: a finished organism goes into the collection, so only the diary begins again. */
+  open(isWhole: boolean): void {
+    this.warning.textContent = isWhole ? texts.organismCard.kept : texts.startAgain.warning
     this.dialog.showModal()
     this.show(false)
   }
