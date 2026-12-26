@@ -174,6 +174,17 @@ The world stops. Pointing at anything shows its price, the chance and what it gi
 
 The first join of a new player never happens without them. After that the creature lives on, also when nobody ever steered it. A hidden browser tab counts as a closed game.
 
+## The secret door
+A secret code opens a page where the player chooses a stage and then the look of the creature (D-59). It is for the owner, for shows and for tests.
+
+- **The code** is some words, typed with Shift held down, then Enter. Nothing happens after a wrong one. The help does not speak about it.
+- **It is not in the project**, because the project is public. The game has only a print of it, from which nobody can read the code back. `scripts/secret-code.mjs` makes the print of a new code.
+- **The forms:** 3 first atoms, all stable molecules, 3 amino acids and an almost full protein, 40 organelles, 10 cells, 16 organisms. Cells and organisms have random colours; *Show others* gives new ones.
+- Only what can grow in a real game is there.
+- The chosen creature begins to live with full energy. The present one falls asleep and waits, as with a new game: nothing is lost.
+
+A person who can change programs can get around any code in a browser. When there are accounts, the server must know which creatures came through the door.
+
 ## Anabiosis
 The player can put a creature aside, begin a new one, and come back to the old one at any time (D-52). A creature that waits is in **anabiosis**: life almost stops, like in a spore or a dried water bear.
 

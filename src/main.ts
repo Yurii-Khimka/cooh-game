@@ -41,6 +41,7 @@ async function main(parent: HTMLElement): Promise<void> {
       if (code === 'KeyK' && !repeat) game.nextForm()
       if (code === 'KeyB' && !repeat) game.callStranger()
       if (code === 'KeyW' && !repeat) game.skipWeek()
+      if (code === 'KeyV' && !repeat) game.openDoor()
       if (code === 'KeyI' && !repeat) game.replayIntro()
     })
     Object.assign(window, { cooh: game })

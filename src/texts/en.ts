@@ -319,6 +319,14 @@ export const texts = {
     spent: (energy: number) => `−${energy} energy in its sleep`,
     asBefore: 'Everything is as it was',
   },
+  /** Behind the secret code. */
+  door: {
+    title: 'Choose a creature',
+    others: 'Show others',
+    note: 'It begins to live at once. The present creature falls asleep and waits for you.',
+    born: (name: string) => `${capital(name)} begins to live`,
+    bornNote: 'You opened the secret door',
+  },
   journal: {
     name: 'Journal',
     empty: 'Nothing has happened yet. Everything is ahead',

@@ -89,7 +89,7 @@ export const allOrganelles = ({
 export type Food = Atom | WaterMolecule | Acid | Visitor
 
 /** Bricks come as often as the other two together. */
-const randomLayout = (random: Random): Layout =>
+export const randomLayout = (random: Random): Layout =>
   random() < 0.5 ? 'brick' : random() < 0.5 ? 'embryo' : 'thread'
 
 export const randomLook = (random: Random): number => Math.floor(random() * CELL_LOOKS)

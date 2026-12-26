@@ -124,6 +124,9 @@ A successful join gives rings, a warm flash over the screen and a rising chord. 
   - *Quiet garden* — for meditation, eastern: a deep drone, singing bowls, a few plucked strings, a bamboo flute, and much silence. Its scale is an old Japanese one (hirajoshi).
 - **Space:** slow wide chords, a deep bass, rare small bells and, in every third part, a soft pulse. It is written by the game while it plays, so it never repeats exactly. It uses only A minor and C major, so the tones of the game always fit. It is quieter than those tones. These rules are the same for all three tracks. On pause the music goes on, but softer.
 
+## The secret door
+It looks like *Your creatures*: the stages on top, as in the help, and all forms of the stage below. It opens at the stage of the player. Rules: `03_MECHANICS.md` → *The secret door*.
+
 ## Keys
 | Key | What it does |
 |---|---|

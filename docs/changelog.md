@@ -1,6 +1,10 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — feat(door): a secret code opens the choice of any creature
+
+- The player chooses a stage and a form. The present creature falls asleep and waits.
+
 ## 2026-12-26 — feat(offline): the game opens without the internet
 
 - After the first visit the browser keeps the game. With the internet everybody still gets the newest version at once.
