@@ -1,6 +1,6 @@
 # COOH — Current Plan
-_Updated: 2026-12-25_
+_Updated: 2026-12-26_
 
-No active tasks.
+- While the game is closed — `docs/plans/away.md`. Built, waits for the owner.
 
 **Next:** 1.16 Cell (`docs/roadmap.md`).

@@ -10,6 +10,7 @@ import { ACIDS, type AcidName } from '../rules/acids'
 import type { Atom } from '../rules/atoms'
 import { CHAIN, ORGANELLE } from '../rules/balance'
 import { priceOf } from '../rules/energy'
+import { isLongAway, liveAway, type AwayStory } from '../rules/away'
 import { forecast } from '../rules/joining'
 import { stageOf } from '../rules/molecules'
 import type { Body, Lead } from '../rules/motion'
@@ -27,7 +28,7 @@ import {
 } from '../rules/player'
 import { ORGANELLE_OF, type Organelle } from '../rules/organelles'
 import { createRandom } from '../rules/random'
-import { growWhileAway, restore, saveOf, type Save } from '../rules/save'
+import { restore, saveOf, type Save } from '../rules/save'
 import { STEP, StepClock, toSeconds } from '../rules/time'
 import { createAcid, enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
 import { createWaterMolecule } from '../rules/waterMolecules'
@@ -221,6 +222,13 @@ export class Game {
     }
   }
 
+  /** As if the player comes back after a week. Not for players. */
+  skipWeek(): void {
+    this.endIntro()
+    storage.write(saveOf(this.world, Date.now() - 7 * 24 * 3600_000))
+    this.comeBack()
+  }
+
   /** A new game from the first minute. Not for players. */
   replayIntro(): void {
     if (this.intro) return
@@ -259,25 +267,47 @@ export class Game {
     }
   }
 
-  /** Continues from the save, and adds the energy for the time away. */
+  /** Continues from the save, and lives through the time away. */
   private comeBack(): void {
     const save = storage.read()
+    const away = Date.now() - (save?.savedAt ?? this.savedAt)
     // At the start, or when the game went on in another tab.
     if (save && save.savedAt !== this.savedAt) this.load(save)
-    const grown = Math.floor(growWhileAway(this.world, Date.now() - this.savedAt))
-    if (grown >= 1) {
-      const colour = theme.whispers.spark
-      this.notices.bubble({ sign: '+', colour, title: texts.welcomeBack, note: texts.grownAway(grown) })
-    }
+    // After a long time the water is new, and no try is in the middle.
+    else if (isLongAway(away)) this.renew(saveOf(this.world, this.savedAt))
+    this.tellAway(liveAway(this.world.player, away, this.random))
     this.save()
   }
 
+  private tellAway({ energy, atoms, acids, from }: AwayStory): void {
+    const { player } = this.world
+    const title = texts.welcomeBack
+    if (atoms.length + acids.length === 0) {
+      const grown = Math.floor(energy)
+      if (grown < 1) return
+      this.notices.bubble({ sign: '+', colour: theme.whispers.spark, title, note: texts.grownAway(grown) })
+      return
+    }
+    const now =
+      player.chain.length > 0 ? texts.chainPart(player.chain.length, CHAIN.length) : player.molecule.formula
+    const note = texts.joinedAway(atoms.length, acids.length, now)
+    this.report({ sign: '+', colour: theme.whispers.good, title, note })
+    const stage = stageOf(player.molecule)
+    if (stage === stageOf(from)) return
+    const [name, words] = texts.newStage[stage]
+    this.announce(name, words)
+  }
+
   private load(save: Save): void {
-    this.world = createWorld(this.world.size, this.random)
-    restore(this.world, save, this.random)
+    this.renew(save)
     this.savedAt = save.savedAt
     this.diary = storage.readDiary()
     this.hud.showDiary(this.diary.isNew)
+  }
+
+  private renew(save: Save): void {
+    this.world = createWorld(this.world.size, this.random)
+    restore(this.world, save, this.random)
   }
 
   private save(): void {

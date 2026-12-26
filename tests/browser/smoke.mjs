@@ -235,6 +235,13 @@ async function checkSaving() {
   const after = await read(second)
   expect('after start again', after.formula === found.formula && after.energy < 130, after)
 
+  const week = await visit('a week away', JSON.stringify({ ...save, savedAt: Date.now() - 168 * hour }))
+  const story = await week.locator('.bubble').first().textContent()
+  expect('a week away', /amino acids joined/.test(story), story)
+  await week.waitForTimeout(1500)
+  await shoot(week, 'week-away')
+  await week.close()
+
   for (const broken of ['{', '{"version":1}', JSON.stringify({ ...save, savedAt: 1, formula: 'XX' })]) {
     const page = await visit('broken save', broken)
     found = await read(page)

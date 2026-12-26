@@ -62,7 +62,7 @@ Three levels. The calmer the news, the smaller the sign.
 
 - One bubble at a time; the others wait. Never over the creature.
 - No red, no alarm, no button to close.
-- Bubbles and moments are kept in the **diary**: the last 30, the newest first. News that is only for now (tips, energy for the time away, no saving) is not kept.
+- Bubbles and moments are kept in the **diary**: the last 30, the newest first. News that is only for now (tips, energy for the time away, no saving) is not kept. Growth while the game was closed is kept.
 - The diary also has a **page for every discovered molecule**: its real shape, name and formula. It says how many there are, but not how many are left: one creature cannot meet them all.
 - **A gold dot** on the button means a new discovery or a new stage. While the diary is open, the world waits. "Start again" clears it.
 - "Start again" is the only question that stops the game.

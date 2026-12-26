@@ -39,7 +39,7 @@ Read from the code of `prototype/v0-concept/index.html`. Starting values for the
 | Small gold particles | picture only, they give nothing |
 | Hooked to a molecule | +3 per second |
 | Molecule absorbed | +30% of its energy |
-| Offline | 50% of the passive income, for at most 8 hours |
+| Offline | 50% of the passive income, for at most 8 hours; then *While the game is closed* |
 
 ### Atoms
 | Atom | Base price | Gives |
@@ -139,6 +139,18 @@ A player who does not touch the game at all also reaches the cell. The rules: `0
 | Three organelles | 22 | 48–70 |
 
 _Measured 2026-12-25 with bots and the real rules, without offline energy: 30 and 28 runs for the first row, 4 and 2–3 for the others, so these are rough numbers._
+
+### While the game is closed
+The rules: `03_MECHANICS.md` → *While the game is closed*. The model: half of the sparks (1 energy per second), 30 seconds of play to find an atom, 90 to find an amino acid.
+
+| Creature | A day away | 3 days | A week |
+|---|---|---|---|
+| Single carbon | 6–7 atoms | amino acid, +3 in the chain | full chain (80%) |
+| CH₃OH | 4 atoms | amino acid, +4 in the chain | full chain (87%) |
+| Glycine | +2 in the chain | +5 | full chain (98%) |
+| One organelle, no chain | +3 in the chain | +7 | full chain (99%) |
+
+_Calculated 2026-12-26 with the rules of the game, 1,500 runs for each number. A player who plays every day gets to the first cell sooner than the table above says; check it in 1.19._
 
 ### From cell to organism
 Three cells make an organism. Each new cell starts from one atom and costs the same, so an organism takes about **60 hours, or 20 days at 3 hours a day**: about four organisms in three months.

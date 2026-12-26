@@ -1,8 +1,8 @@
 import { isAcidName, type AcidName } from './acids'
-import { BALANCE, CHAIN, ORGANELLE } from './balance'
+import { CHAIN, ORGANELLE } from './balance'
 import { MOLECULE_TABLE } from './moleculeTable'
 import { readOrganelles, type Organelle } from './organelles'
-import { addEnergy, become, extendChain, fit, incomeFor } from './player'
+import { become, extendChain, fit } from './player'
 import type { Random } from './random'
 import { ACID_LIFE, distantAcid } from './waterAcids'
 import type { World } from './world'
@@ -95,12 +95,4 @@ export function restore(world: World, save: Save, random: Random): void {
   player.defence = save.defence
   player.discovered = new Set(save.discovered)
   world.time = save.time
-}
-
-/** The energy for the time the player was away. Returns how much was added. */
-export function growWhileAway(world: World, awayMs: number): number {
-  const { share, most, least } = BALANCE.away
-  const seconds = Math.min(most, awayMs / 1000)
-  if (!(seconds >= least)) return 0
-  return addEnergy(world.player, incomeFor(world.player) * share * seconds)
 }

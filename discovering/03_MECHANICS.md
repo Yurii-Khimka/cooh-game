@@ -88,8 +88,13 @@ Amino acids in the prototype: glycine, alanine, serine, valine.
 ## Pause
 The world stops. Pointing at anything shows its price, the chance and what it gives.
 
-## Offline growth
-While the player is away, energy grows in part.
+## While the game is closed
+1. **The first 8 hours:** only energy grows, at half of the normal speed.
+2. **After that** the creature slowly lives on: the same tries, prices and chances as in play, but 16 times slower. A day away is worth about one hour of play.
+3. **It stops at a full chain.** The birth of an organelle waits until the player can see it. So one absence gives at most one organelle, however long it is.
+4. When the player is back, one message says what happened, and the diary keeps it.
+
+The first join of a new player never happens without them. A hidden browser tab counts as a closed game.
 
 ## Entity parameters
 The whole game stands on one set of parameters. A stage never brings a new system; it opens one or two new parameters. The player watches only 5–6 numbers.

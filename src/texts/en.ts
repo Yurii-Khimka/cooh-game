@@ -141,7 +141,7 @@ export const texts = {
       'Become an amino acid, then join ten of them into a chain.',
       'If you do nothing, your creature still grows by itself, only slower.',
       'A full chain folds into an organelle. Its most common amino acid decides what it gives.',
-      'Energy grows a little even while you are away.',
+      'Energy grows while you are away. After a night the creature slowly grows too.',
     ],
     back: 'Back to the water',
   },
@@ -161,6 +161,13 @@ export const texts = {
   },
   welcomeBack: 'While you were away',
   grownAway: (energy: number) => `+${energy} energy`,
+  joinedAway: (atoms: number, acids: number, now: string) => {
+    const count = (many: number, name: string): string =>
+      many ? `${many} ${name}${many > 1 ? 's' : ''}` : ''
+    const all = [count(atoms, 'atom'), count(acids, 'amino acid')].filter(Boolean).join(', ')
+    return `${all} joined · ${now}`
+  },
+  chainPart: (length: number, all: number) => `${length} of ${all}`,
   notSaved: 'Progress is not saved here',
   notSavedWhy: 'This browser window does not keep data',
 
