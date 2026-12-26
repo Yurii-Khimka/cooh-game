@@ -21,4 +21,4 @@ _Date: 2026-12-26_
 - Not checked: Safari, Firefox; whether a real player understands the clues
 
 ## Owner's answer
-- waits
+- 2026-12-26: approved («Так, зливай»).
