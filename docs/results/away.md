@@ -18,4 +18,4 @@ All three steps of the plan.
 - Not checked: a real week
 
 ## Owner's play test
-Waits.
+- 2026-12-26: approved («Так, зливай»).

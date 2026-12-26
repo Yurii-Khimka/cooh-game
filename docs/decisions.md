@@ -186,7 +186,7 @@ The look of the organelle, cell and organism; the interface and notifications; t
 ### D-41 · The space grows up with the player — `CONFIRMED` 2026-12-26
 **Owner:** «чим вище в мене рівень, тим вищий рівень навколишнього середовища.» «Правильні атоми об'єднуються, не які попало» «вони можуть взяти тільки найнеобхідніші матеріали… все інше по сторонам розлітається. Коротше, максимальна реальність.»
 **Why:** an amino acid was born from any two atoms at once, and there were almost no molecules.
-**Means:** the space builds everything step by step, by the table of real molecules and at about the player's pace. Proteins and organelles swim in it and can join the player; an organelle does it rarely, and two of a kind never. A scale shows the three ways to a cell. The numbers come from a simulation and wait for the owner's play test.
+**Means:** the space builds everything step by step, by the table of real molecules and at about the player's pace. Proteins and organelles swim in it and can join the player; an organelle does it rarely, and two of a kind never. A scale shows the three ways to a cell. The numbers come from a simulation; the owner approved them («Так, зливай»).
 **Details:** `discovering/03_MECHANICS.md` → *The space grows up*, *Ways to collect a cell*
 
 ### D-42 · The cell copies itself — `CONFIRMED` 2026-12-26, numbers `PROPOSED`
