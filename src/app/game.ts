@@ -155,6 +155,7 @@ export class Game {
     this.organellesView,
     this.chainView,
     this.organismView,
+    this.guestView.whiskers,
   ]
   private readonly joyView = new JoyView()
   private readonly whispers = new Whispers()
@@ -248,6 +249,7 @@ export class Game {
       this.organellesView,
       this.chainView,
       this.organismView,
+      this.guestView.whiskers,
       this.sleepView,
       this.replay,
       this.strangersView,

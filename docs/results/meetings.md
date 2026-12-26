@@ -4,7 +4,7 @@ _2026-12-26. Decision: D-75._
 
 ## Done
 - `src/rules/guests.ts`: when a guest comes, who is stronger, the light it takes, a second try, a push.
-- `src/view/guestView.ts`: its glow; `src/view/lightBridge.ts`: rays of light between the two (the owner did not like sparks); `src/view/water/`: a warm stream of light to the guest.
+- `src/view/guestView.ts`: its glow; `src/view/lightBridge.ts`: thin whiskers of light between the two (the owner's choice after sparks, wide rays and electricity); `src/view/water/`: a warm stream of light to the guest.
 - Cards, messages, the journal, quiet sounds that the game already had.
 - Test build: the key N calls a guest, in turns of another colour and of the player's.
 

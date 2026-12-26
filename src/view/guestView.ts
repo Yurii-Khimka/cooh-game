@@ -1,7 +1,7 @@
 import { Container, Sprite } from 'pixi.js'
-import { ORGANISM } from '../rules/balance'
+import { GUEST, ORGANISM } from '../rules/balance'
 import { glowOf, type Guest } from '../rules/guests'
-import type { Player } from '../rules/player'
+import { distanceTo, type Player } from '../rules/player'
 import { drawTexture, withAlpha } from './bubble'
 import { FarView } from './farView'
 import type { Spot } from './geometry'
@@ -12,13 +12,14 @@ import { theme } from './theme'
 export class GuestView extends Container {
   private readonly body = new FarView()
   private readonly glow = createGlow()
-  private readonly rays = new LightBridge()
+  /** Over both bodies, so it stands apart from the guest. */
+  readonly whiskers = new LightBridge()
   private strength = 0
   private hold = 0
 
   constructor() {
     super()
-    this.addChild(this.glow, this.rays, this.body)
+    this.addChild(this.glow, this.body)
   }
 
   /** `shown`: where the player is drawn now. Returns where the guest is drawn. */
@@ -34,6 +35,7 @@ export class GuestView extends Container {
     this.visible = guest !== null
     if (!guest) {
       this.strength = this.hold = 0
+      this.whiskers.visible = false
       return null
     }
     const x = guest.fromX + (guest.x - guest.fromX) * between
@@ -46,7 +48,10 @@ export class GuestView extends Container {
     this.glow.position.set(x, y)
     this.glow.alpha = this.strength * (1 + 0.08 * Math.sin(time * 1.2))
     this.glow.scale.set(guest.size * (1 + 0.03 * Math.sin(time * 0.9)))
-    this.rays.update(shown, { x, y }, this.hold, time)
+    const distance = Math.hypot(x - shown.x, y - shown.y) || 1
+    const edge = (distance - distanceTo(player, guest)) / distance
+    const other = 1 - (guest.radius * GUEST.touch) / distance
+    this.whiskers.update(shown, { x, y }, [edge, other], this.hold, time)
     return { x, y }
   }
 }

@@ -110,12 +110,17 @@ export const theme = {
     glow: '#FFD58F',
     reach: 2.1,
     alpha: { from: 0.1, to: 0.75 },
-    rays: [
-      { bend: -25, width: 7, alpha: 0.32 },
-      { bend: -8, width: 14, alpha: 0.26 },
-      { bend: 14, width: 9, alpha: 0.32 },
-      { bend: 30, width: 5, alpha: 0.3 },
-    ],
+    whiskers: {
+      count: 7,
+      /** Seconds that one lives. */
+      life: 2.4,
+      /** How deep it goes into a body, how wide they stand, and how much it bends, in pixels. */
+      inside: 20,
+      spread: 36,
+      bend: 5,
+      widths: [2.4, 1.5, 3],
+      alpha: 0.75,
+    },
   },
   /** A rare form that the player does not have yet: a dark shape in the water. */
   rare: { seed: 11, shadow: { main: '#3C7D94', deep: '#1E5870', cover: 'rgb(18 62 82 / 80%)' } },

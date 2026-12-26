@@ -215,7 +215,7 @@ In these games the space had its first amino acid after 1–1.5 hours, its first
 | The guest takes at once | 4 min of income, never more than 10% of the energy; *Lose less* makes it smaller |
 | It stays | 2–4 min and takes half of the income; *Lose less* makes it smaller |
 | A new try | after 30 s |
-| Light holds the two together | 4–6 s, 45 px from each other |
+| Light holds the two together | 4–6 s, they almost touch |
 | Speed of a guest | 36 px/s at most (a player who steers: about 104) |
 
 **Check with the real rules** (bots, 2026-12-26, 8 hours each, all energy in an hour):

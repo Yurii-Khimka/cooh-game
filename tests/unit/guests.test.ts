@@ -117,6 +117,8 @@ describe('meetings with other organisms', () => {
     for (let i = 0; i < 6; i++) {
       const { world, random, guest } = meeting(false, 0.9, 'guestTook')
       for (let k = 0; k < i * 7; k++) random()
+      // Now the player has the best chance.
+      guest.power = 1
       const news = play(world, random, 60, () => (guest.mood === 'stays' ? { x: guest.x, y: guest.y } : null))
       for (const item of news) {
         expect(item.type).not.toBe('guestGave')
