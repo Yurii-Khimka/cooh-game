@@ -181,7 +181,7 @@ A secret code opens a page where the player chooses a stage and then the look of
 - **It is not in the project**, because the project is public. The game has only a print of it, from which nobody can read the code back. `scripts/secret-code.mjs` makes the print of a new code.
 - **The forms:** 3 first atoms, all stable molecules, 3 amino acids and an almost full protein, 40 organelles, 10 cells, 16 organisms. Cells and organisms have random colours; *Show others* gives new ones.
 - Only what can grow in a real game is there.
-- The chosen creature begins to live with full energy. The present one falls asleep and waits, as with a new game: nothing is lost.
+- **The same game goes on** (D-61): the present creature turns into the chosen one, with full energy. The journal, the discovered molecules, the experience and the sleeping creatures stay. The old form does not come back. To keep it, the player begins a new game first.
 - **The water has the level of the creature** (D-60). In half a minute everything that would have formed around it swims in: molecules for a molecule; amino acids too for an amino acid; proteins and organelles too for an organelle; another cell too for a cell and an organism.
 
 A person who can change programs can get around any code in a browser. When there are accounts, the server must know which creatures came through the door.

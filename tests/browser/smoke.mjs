@@ -56,8 +56,8 @@ async function checkSecretDoor() {
   await shoot(page, 'secret-door')
   await page.click('.door li:nth-child(13) button')
   await page.waitForFunction(() => localStorage.getItem('cooh-save')?.includes('"family":"jellyfish"'))
-  const asleep = await page.evaluate(() => JSON.parse(localStorage.getItem('cooh-collection')).length)
-  if (asleep !== 1) problems.push('secret door: the old creature is lost')
+  const asleep = await page.evaluate(() => JSON.parse(localStorage.getItem('cooh-collection') ?? '[]').length)
+  if (asleep !== 0) problems.push('secret door: it makes a new game')
   await page.close()
 }
 

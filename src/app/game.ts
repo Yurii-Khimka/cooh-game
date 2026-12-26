@@ -702,19 +702,24 @@ export class Game {
     if (this.intro || this.isReading) return
     this.door ??= new SecretDoor(this.parent, {
       choices: (level) => choicesOf(level, this.random, Date.now()),
-      onChoose: (save) => this.fallAsleep(() => this.bringToLife(save)),
+      onChoose: (save) => this.turnInto(save),
     })
     this.door.open(levelOf(saveOf(this.world, 0)))
   }
 
-  private bringToLife(save: Save): void {
+  /** The same game goes on with another creature: the journal, the discoveries and the experience stay. */
+  private turnInto(save: Save): void {
+    const { time, player: old } = this.world
     this.clearWater()
-    this.renew(save)
+    this.renew({
+      ...save,
+      time,
+      defence: old.defence,
+      discovered: [...new Set([...old.discovered, ...save.discovered])],
+    })
     const { player } = this.world
     player.energy = storeFor(player)
     fillWater(this.world, this.random)
-    this.diary = emptyDiary()
-    this.keepDiary()
     this.save()
     this.sound.play('wokeUp')
     this.sleepView.play('wake', this.colour, () => undefined)

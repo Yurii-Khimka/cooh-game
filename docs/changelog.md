@@ -1,6 +1,10 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — fix(door): the chosen creature lives in the present game
+
+- The present creature turns into it. No new game appears in the list.
+
 ## 2026-12-26 — feat(door): the water has the level of the chosen creature
 
 - Molecules, amino acids, proteins, organelles and another cell swim in during the first half a minute.
