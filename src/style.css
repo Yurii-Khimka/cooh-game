@@ -289,6 +289,11 @@ em {
   background: radial-gradient(ellipse at 32% 28%, #fff, var(--colour) 60%);
 }
 
+.slots .capsule.part {
+  width: 72px;
+  background: linear-gradient(90deg, var(--colour) var(--part), transparent var(--part));
+}
+
 .ways {
   display: flex;
   flex-wrap: wrap;

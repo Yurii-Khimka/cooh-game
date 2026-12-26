@@ -172,6 +172,27 @@ _Calculated 2026-12-26 with the rules of the game, 1,500 runs for each number. A
 
 In these games the space had its first amino acid after 1–1.5 hours, its first protein after about 3.5 and its first organelle after about 7. On the screen there were on average 5 atoms, 2–3 molecules, 1–2 amino acids and sometimes a protein or an organelle.
 
+### The cell
+| What | Value |
+|---|---|
+| Material for a copy | 30 amino acids = 300 atoms |
+| Income | 1 per second, on top of the organelles |
+| Price for each atom of material | atom 900 · molecule 750 · amino acid 540 · protein 450 · organelle 380 |
+| Example: one amino acid | 5,400 |
+| Energy store | 1.2 × the price of an organelle (45,600) |
+| Food that came by itself | holds in 30%, half of the energy comes back; then 20–50 s of rest |
+
+**Check with the real rules** (bots, 2026-12-26): from the birth of the cell to everything for a copy — **about 14 hours** of active play (3 games), 28–32 hours untouched (4 games). The bots took mostly molecules; a player who saves for amino acids and proteins is faster.
+
+### Other cells
+| What | Value |
+|---|---|
+| Outside the screen between two visits | 7–18 minutes; 15% leave for good |
+| Speed when it follows the player | at most 30 px/s (a player who steers: about 104) |
+| Swallows after a touch | 50% |
+| Keeps | 20% of the energy, but at most 5 minutes of income, × 40 / (40 + defence) |
+| Also one amino acid of the chain, or half an amino acid of material | 25% |
+
 ### From cell to organism
 The first cell copies itself (D-42). *Proposed numbers, to be checked with a simulation when 1.16 is built:* one cell becomes two for the material of 3 organelles, two become four for the material of 6. Four cells make an organism. Together it is about **60 hours, or 20 days at 3 hours a day**.
 

@@ -48,10 +48,18 @@ function nameOf(news: News): MelodyName | null {
       return stageOf(news.to) === stageOf(news.from) ? 'joined' : 'newStage'
     case 'organelleBorn':
     case 'organelleJoined':
+    case 'cellBorn':
+    case 'copyReady':
       return 'newStage'
     case 'acidJoined':
     case 'proteinJoined':
       return 'peptideBond'
+    case 'ate':
+      return news.isBig ? 'latched' : 'spark'
+    case 'caught':
+      return 'hooked'
+    case 'released':
+      return 'left'
     case 'spaceGrew':
       return 'grew'
     case 'pushed':

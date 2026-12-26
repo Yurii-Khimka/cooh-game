@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — feat(cell): three organelles become a cell
+
+- A membrane grows around three organelles, in one of ten looks. The cell takes in everything around it to make a copy of itself. Strength opens.
+- Another cell can grow in the space. It is slow, takes the player in for a few seconds and keeps a little energy.
+
 ## 2026-12-26 — feat(space): the space grows up with the player
 
 - Atoms join into molecules, molecules grow atom by atom or take what they need from each other, and only so amino acids appear. Then come proteins and organelles.

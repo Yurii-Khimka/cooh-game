@@ -72,6 +72,7 @@ export const theme = {
     breath: { size: 0.018, speed: 0.9 },
     kinds: { mitochondrion: '#8FE3F0', vacuole: '#F2B880', ribosome: '#B8A6F5', chloroplast: '#9BE0B0' },
   },
+  cell: { speed: 0.8, size: 0.022, sway: { angle: 0.05, speed: 0.25 } },
   /** Molecules in the water and everything about meeting them. */
   meeting: { colour: '#B9A0F0' },
   /** The first minute of a new player: the light around the player, in pixels, and the fade in seconds. */

@@ -1,7 +1,7 @@
 import { Application } from 'pixi.js'
 import { DiaryCard } from '../hud/diaryCard'
 import { HelpCard } from '../hud/helpCard'
-import { Hud } from '../hud/hud'
+import { asAcids, Hud } from '../hud/hud'
 import { Intro } from '../hud/intro'
 import { Notices, type Bubble } from '../hud/notices'
 import { PointCard, visitorNeeds, visitorPlan } from '../hud/pointCard'
@@ -18,7 +18,9 @@ import {
   become,
   distanceTo,
   extendChain,
+  fit,
   isAminoAcid,
+  isBusy,
   SHELL_EXTRA,
   storeFor,
   type Attempt,
@@ -26,6 +28,9 @@ import {
   type Joined,
   type News,
 } from '../rules/player'
+import { createStranger } from '../rules/strangers'
+import { forecastFood, randomLook, strengthOf, type Food } from '../rules/cell'
+import { colourOfCell } from '../view/cellPicture'
 import { createOrganelle, ORGANELLE_OF, type Organelle } from '../rules/organelles'
 import { createRandom } from '../rules/random'
 import { restore, saveOf, type Save } from '../rules/save'
@@ -48,6 +53,7 @@ import { texts } from '../texts/en'
 import { AcidsView } from '../view/acidsView'
 import { AimView, type Aim } from '../view/aimView'
 import { AtomsView } from '../view/atomsView'
+import { CellView, StrangersView } from '../view/cellView'
 import { ChainView } from '../view/chainView'
 import { Darkness } from '../view/darkness'
 import { JoyView } from '../view/joyView'
@@ -78,6 +84,9 @@ const DEAR: ReadonlySet<News['type']> = new Set([
   'proteinJoined',
   'organelleBorn',
   'organelleJoined',
+  'cellBorn',
+  'copyReady',
+  'released',
   'parted',
 ])
 
@@ -85,6 +94,8 @@ const DEAR: ReadonlySet<News['type']> = new Set([
 interface Target {
   target: Body
   chance: number
+  /** Shown in place of the chance. */
+  title?: string
   note: string
 }
 
@@ -102,6 +113,8 @@ export class Game {
   private readonly moleculesView = new MoleculesView()
   private readonly visitorsView = new VisitorsView()
   private readonly playerView = new PlayerView()
+  private readonly cellView = new CellView()
+  private readonly strangersView = new StrangersView()
   private readonly organellesView = new OrganellesView()
   private readonly chainView = new ChainView()
   private readonly aimView = new AimView()
@@ -154,9 +167,11 @@ export class Game {
       this.moleculesView,
       this.acidsView,
       this.visitorsView,
+      this.cellView,
       this.playerView,
       this.organellesView,
       this.chainView,
+      this.strangersView,
       this.aimView,
       this.joyView,
       this.whispers,
@@ -236,6 +251,33 @@ export class Game {
     }
   }
 
+  /** Three organelles at once, so the cell is born; then full energy. Not for players. */
+  makeCell(): void {
+    this.skipAhead()
+    const { player } = this.world
+    if (player.folding || player.cell) return
+    while (player.organelles.length < ORGANELLE.most) {
+      const acid = ACIDS[player.organelles.length] ?? 'glycine'
+      player.organelles.push(createOrganelle(new Array<AcidName>(CHAIN.length).fill(acid), this.random))
+    }
+    player.chain = []
+    fit(player)
+  }
+
+  /** Another cell comes. Not for players. */
+  callStranger(): void {
+    this.endIntro()
+    const { strangers, player } = this.world
+    if (strangers.length === 0) {
+      const inside = (['valine', 'serine', 'glycine'] as const).map((acid) =>
+        createOrganelle(new Array<AcidName>(CHAIN.length).fill(acid), this.random),
+      )
+      strangers.push(createStranger(randomLook(this.random), inside, this.random))
+    }
+    const [one] = strangers
+    if (one && one.away > 0 && !player.caught) one.away = 0.01
+  }
+
   /** As if the player comes back after a week. Not for players. */
   skipWeek(): void {
     this.endIntro()
@@ -312,9 +354,14 @@ export class Game {
     this.save()
   }
 
-  private tellAway({ energy, atoms, acids, from }: AwayStory): void {
+  private tellAway({ energy, atoms, acids, material, from }: AwayStory): void {
     const { player } = this.world
     const title = texts.welcomeBack
+    if (material > 0) {
+      const note = texts.ateAway(asAcids(material))
+      this.report({ sign: '+', colour: theme.whispers.good, title, note })
+      return
+    }
     if (atoms.length + acids.length === 0) {
       const grown = Math.floor(energy)
       if (grown < 1) return
@@ -431,7 +478,7 @@ export class Game {
     const between = this.clock.advance(seconds * this.speed, () =>
       stepWorld(this.world, this.lead, this.random),
     )
-    const { player, atoms, acids, molecules, visitors, space, sparks, size, news } = this.world
+    const { player, atoms, acids, molecules, visitors, strangers, space, sparks, size, news } = this.world
     const time = this.world.time + (between - 1) * STEP
     Object.assign(this.shown, placeBetween(player, between))
 
@@ -458,10 +505,17 @@ export class Game {
     this.playerView.update(player, time, seconds, this.shown, isReady, partner)
     this.acidsView.update(acids, between, time)
     this.visitorsView.update(visitors, between, time)
+    this.cellView.update(player, time, this.shown)
+    this.strangersView.update(strangers, between, time, seconds, player)
     this.organellesView.update(player, time, seconds, this.shown, size, triedPlace)
     this.chainView.update(player, time, seconds, this.shown, triedPlace)
     this.showAim(between)
-    this.aimView.showWaiting(texts.chance(trial?.chance ?? 0), triedPlace, tried?.radius ?? 0)
+    this.aimView.showWaiting(
+      texts.chance(trial?.chance ?? 0),
+      // A cell that takes in what the player chose never fails.
+      player.cell && trial?.chance === 1 ? null : triedPlace,
+      tried?.radius ?? 0,
+    )
     this.joyView.update(seconds, size)
     this.whispers.update(seconds)
     this.hud.update(player, time, space.level)
@@ -530,6 +584,25 @@ export class Game {
         return this.tellAcidJoined(news.name, news.length)
       case 'organelleBorn':
         return this.tellOrganelle(news.organelle)
+      case 'cellBorn': {
+        const { cell, organelles } = this.world.player
+        this.joyView.celebrate(x, y, colourOfCell(cell?.look ?? 0), true)
+        const [title, note] = texts.newStage.cell
+        return this.announce(title, `${note} · ${texts.strength(strengthOf(organelles))}`)
+      }
+      case 'ate':
+        return this.sayAbove(texts.ate(asAcids(news.material)), theme.whispers.good)
+      case 'foodTooDear':
+        return this.whispers.say(texts.foodPoor(news.energy), news.x, news.y - 40, quiet)
+      case 'copyReady':
+        this.joyView.celebrate(x, y, theme.joy.gold, true)
+        return this.announce(...texts.copyReady)
+      case 'caught':
+        return this.whispers.say(texts.caught, x, y - radius - 30, theme.meeting.colour)
+      case 'released': {
+        const note = texts.releasedNote(news.energy, news.lost)
+        return this.report({ sign: '○', colour: theme.meeting.colour, title: texts.released, note })
+      }
       case 'hooked': {
         const { name, shape } = news.molecule
         const up = shape.reach + 14
@@ -653,9 +726,12 @@ export class Game {
   /** The dotted line to the nearest thing that can join, while the player steers. */
   private showAim(between: number): void {
     const { player, atoms, size } = this.world
-    if (!this.pointer.lead || player.attempt || player.bonding || player.hook)
-      return this.aimView.show(null, size.width)
-    const aim = isAminoAcid(player) ? this.aimAtBig() : this.aimAtAtom(atoms.list)
+    if (!this.pointer.lead || isBusy(player)) return this.aimView.show(null, size.width)
+    const aim = player.cell
+      ? this.aimAtFood()
+      : isAminoAcid(player)
+        ? this.aimAtBig()
+        : this.aimAtAtom(atoms.list)
     if (!aim) return this.aimView.show(null, size.width)
     const { target, chance, note } = aim
     const to = placeBetween(target, between)
@@ -668,7 +744,8 @@ export class Game {
       x: this.shown.x + (to.x - this.shown.x) * part,
       y: this.shown.y + (to.y - this.shown.y) * part,
     }
-    const line: Aim = { from, to, size: target.radius, chance, title: texts.chance(chance), note }
+    const title = aim.title ?? texts.chance(chance)
+    const line: Aim = { from, to, size: target.radius, chance, title, note }
     this.aimView.show(line, size.width)
   }
 
@@ -683,6 +760,27 @@ export class Game {
       ? texts.placePlan(target.kind, reaction.out, price)
       : texts.joinPlan(player.molecule.formula, reaction.result, price)
     return { target, chance, note }
+  }
+
+  /** What the cursor chooses for the cell. */
+  private aimAtFood(): Target | null {
+    const { player } = this.world
+    const { lead } = this.pointer
+    const target = lead && this.foodAt(lead)
+    const plan = target && forecastFood(player, target)
+    if (!target || !plan) return null
+    const { material, price, isEnough } = plan
+    const note = isEnough ? texts.foodPlan(asAcids(material), price) : texts.foodPoor(price)
+    return { target, chance: isEnough ? 1 : 0, title: titleOf(target), note }
+  }
+
+  private foodAt({ x, y }: { x: number; y: number }): Food | null {
+    const { atoms, acids, molecules, visitors, player } = this.world
+    const here = [...visitors, ...acids, ...molecules].filter(({ away }) => away <= 0)
+    const all: Food[] = [...atoms.list.filter(({ tied, held, pair }) => !tied && !held && !pair), ...here]
+    const isNear = (food: Food): boolean =>
+      food !== player.bonding?.partner && Math.hypot(food.x - x, food.y - y) < food.radius + POINT_MARGIN
+    return all.find(isNear) ?? null
   }
 
   /** An amino acid, a protein or an organelle. */
@@ -715,10 +813,14 @@ export class Game {
   /** The card of the thing under the free cursor. */
   private showCard(): void {
     const { hover } = this.pointer
-    const { atoms, acids, molecules, visitors, player, size } = this.world
+    const { atoms, acids, molecules, visitors, strangers, player, size } = this.world
     if (!hover || this.isReading) return this.card.hide()
     const isNear = ({ x, y, radius }: Body): boolean =>
       Math.hypot(x - hover.x, y - hover.y) < radius + POINT_MARGIN
+    const stranger = strangers.find((one) => one.away <= 0 && isNear(one))
+    if (stranger) return this.card.showStranger(hover, size)
+    const food = player.cell && this.foodAt(hover)
+    if (food) return this.card.showFood(food, titleOf(food), player, hover, size)
     const atom = atoms.list.find((candidate) => !candidate.tied && isNear(candidate))
     if (atom) return this.card.showAtom(atom, player, hover, size)
     const acid = acids.find(
@@ -751,4 +853,15 @@ function nameOf(one: WaterMolecule | Acid | Visitor): string {
   const { brings } = one
   if (brings.type === 'protein') return texts.proteinOf(brings.chain.length)
   return texts.formed(texts.organelles[brings.organelle.kind].name.toLowerCase())
+}
+
+/** The name of food on its card. */
+function titleOf(food: Food): string {
+  if ('molecule' in food) return food.molecule.name
+  if ('name' in food) return texts.aminoAcids[food.name]
+  if ('kind' in food) return texts.atoms[food.kind]
+  const { brings } = food
+  return brings.type === 'protein'
+    ? texts.proteinOf(brings.chain.length)
+    : texts.organelles[brings.organelle.kind].name
 }

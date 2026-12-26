@@ -4,7 +4,7 @@ import { fitsCalmly, isCalmReady, restCalmly } from './calm'
 import { chanceOf, priceOf } from './energy'
 import { reactionOf, type Reaction } from './molecules'
 import type { Lead } from './motion'
-import { addEnergy, become, distanceTo, looseAtom, type News, type Player } from './player'
+import { addEnergy, become, distanceTo, isBusy, looseAtom, type News, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 
@@ -33,7 +33,7 @@ export function forecast(
 export function stepJoining(player: Player, water: Atoms, lead: Lead, random: Random, news: News[]): void {
   if (player.latched.length > 0) stepLatched(player, water, random, news)
   if (player.attempt) stepAttempt(player, water, random, news)
-  else if (!player.bonding && !player.hook) touch(player, water, lead !== null, random, news)
+  else if (!isBusy(player) && !player.cell) touch(player, water, lead !== null, random, news)
 }
 
 function stepAttempt(player: Player, water: Atoms, random: Random, news: News[]): void {

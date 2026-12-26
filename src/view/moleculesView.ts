@@ -27,6 +27,7 @@ export class MoleculesView extends Container {
         one.fromX + (one.x - one.fromX) * between,
         one.fromY + (one.y - one.fromY) * between,
       )
+      picture.scale.set(one.scale ?? 1)
       picture.turn(one.turn)
     }
     if (this.shown.size > molecules.length) this.removeGone(molecules)

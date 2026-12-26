@@ -23,6 +23,7 @@ export class VisitorsView extends Container {
         visitor.fromX + (visitor.x - visitor.fromX) * between,
         visitor.fromY + (visitor.y - visitor.fromY) * between,
       )
+      picture.scale.set(visitor.scale ?? 1)
       picture.sway(time)
     }
     for (const [visitor, picture] of this.shown) {

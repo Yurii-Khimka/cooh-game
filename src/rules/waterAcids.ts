@@ -7,7 +7,7 @@ import { chanceOf } from './energy'
 import { knockOutPlan, stageOf } from './molecules'
 import { drawCloser, type Body, type Lead, type Size } from './motion'
 import { countOf } from './organelles'
-import { acidPrice, distanceTo, isAminoAcid, looseAtom, type News, type Player } from './player'
+import { acidPrice, distanceTo, isBusy, isAminoAcid, looseAtom, type News, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 
@@ -127,7 +127,7 @@ function isOutside({ x, y }: Acid, size: Size): boolean {
 
 function meet(acid: Acid, player: Player, water: Atoms, led: boolean, random: Random, news: News[]): void {
   // One thing at a time: the answer of a try comes first.
-  if (player.attempt || player.bonding || player.hook) return
+  if (isBusy(player) || player.cell) return
   const angle = Math.atan2(acid.y - player.y, acid.x - player.x)
   if (stageOf(player.molecule) !== 'aminoAcid') return pushAway(acid, player, water, angle, led, random, news)
 

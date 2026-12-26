@@ -1,7 +1,9 @@
 import { isAcidName, type AcidName } from './acids'
 import { createAtom, type Atom, type AtomKind, type Atoms } from './atoms'
-import { BALANCE, CHAIN, ORGANELLE } from './balance'
+import { BALANCE, CELL, CHAIN, ORGANELLE } from './balance'
 import type { Partner, Plan } from './bonding'
+import type { Cell, Food } from './cell'
+import type { Caught } from './strangers'
 import { BEAD_RADIUS, chainShape } from './chain'
 import { incomeOf, storeOf } from './energy'
 import { moleculeOf, stageOf, type Molecule, type Stage } from './molecules'
@@ -40,11 +42,13 @@ export interface Attempt extends Tie {
 
 /** A try to add an amino acid to the chain. */
 export interface Bonding {
-  partner: Partner
+  partner: Partner | Food
   angle: number
   timeLeft: number
   chance: number
   spent: number
+  /** For a cell: how far from the middle the food was. */
+  from?: number
   /** True when the amino acid came by itself while the player was drifting. */
   isCalm: boolean
 }
@@ -58,6 +62,11 @@ export interface Player extends Body {
   /** A full chain that becomes an organelle now; `time` in seconds from the start. */
   folding: { organelle: Organelle; time: number } | null
   bonding: Bonding | null
+  /** Three organelles that become a cell now; `time` in seconds from the start. */
+  birth: { look: number; time: number } | null
+  cell: Cell | null
+  /** Another cell holds the player inside. */
+  caught: Caught | null
   /** Seconds until the drifting player draws atoms and amino acids again. */
   calmRest: number
   /** Seconds until the player can meet a molecule again. */
@@ -95,6 +104,12 @@ export type News =
   | { type: 'spaceGrew'; level: number }
   | { type: 'grewNearby'; one: WaterMolecule | Acid | Visitor }
   | { type: 'organelleBorn'; organelle: Organelle; count: number }
+  | { type: 'cellBorn' }
+  | { type: 'ate'; x: number; y: number; material: number; isBig: boolean }
+  | { type: 'foodTooDear'; x: number; y: number; energy: number }
+  | { type: 'copyReady' }
+  | { type: 'caught' }
+  | { type: 'released'; energy: number; lost: 'acid' | 'material' | null }
   | { type: 'hooked'; x: number; y: number; molecule: Molecule }
   | { type: 'absorbed'; molecule: Molecule; atoms: number; energy: number }
   | { type: 'parted'; molecule: Molecule; how: 'gave' | 'fellApart' | 'swamOn'; kind: AtomKind | null }
@@ -107,6 +122,11 @@ export interface Joined {
   from: Molecule
   to: Molecule
   isDiscovery: boolean
+}
+
+/** One thing at a time: the answer of a try, a meeting or a big change comes first. */
+export function isBusy({ attempt, bonding, hook, caught, folding, birth }: Player): boolean {
+  return Boolean(attempt ?? bonding ?? hook ?? caught ?? folding ?? birth)
 }
 
 /** Adds energy, but never more than the store can hold. Returns how much went in. */
@@ -131,7 +151,11 @@ export function extendChain(player: Player, name: AcidName): void {
 
 /** The size of the player follows from what it is now. */
 export function fit(player: Player): void {
-  const { chain, organelles, molecule } = player
+  const { chain, organelles, molecule, cell } = player
+  if (cell) {
+    player.radius = CELL.radius
+    return
+  }
   if (organelles.length > 0) {
     player.radius = chain.length > 0 ? chainShape(chain.length).reach : clusterShape(organelles.length).reach
   } else player.radius = chain.length > 1 ? chainShape(chain.length).reach : radiusOf(molecule)
@@ -143,6 +167,7 @@ export function isAminoAcid({ chain, organelles }: Player): boolean {
 }
 
 export function playerStage(player: Player): Stage {
+  if (player.cell) return 'cell'
   return player.organelles.length > 0 ? 'organelle' : stageOf(player.molecule)
 }
 
@@ -155,16 +180,19 @@ export function acidPrice({ chain }: Player): number {
 export function storeFor(player: Player): number {
   if (!isAminoAcid(player)) return storeOf(player.molecule.atoms)
   const more = 1 + ORGANELLE.vacuole.store * countOf(player.organelles, 'vacuole')
+  const dearest = CELL.price.organelle * CELL.atomsPerAcid * CHAIN.length
+  if (player.cell) return Math.round(CELL.storeTimesPrice * dearest * more)
   return Math.round(CHAIN.storeTimesPrice * acidPrice(player) * more)
 }
 
 /** Energy the player gets by itself, per second. */
-export function incomeFor({ molecule, chain, organelles }: Player): number {
+export function incomeFor({ molecule, chain, organelles, cell }: Player): number {
   const { income, mitochondrion } = ORGANELLE
   return (
     incomeOf(molecule.atoms) +
     CHAIN.incomePerAcid * chain.length +
     income * organelles.length +
+    (cell ? CELL.income : 0) +
     mitochondrion.income * countOf(organelles, 'mitochondrion')
   )
 }
