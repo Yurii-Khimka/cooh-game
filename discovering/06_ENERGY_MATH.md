@@ -3,7 +3,23 @@
 Every energy number lives here. **Any balance change goes through the Game Designer and this file.** The Developer never changes a balance number alone.
 
 ## Balance target
-**The first cell after about 20 hours of play** (about a week, 2–4 hours a day).
+**The first organism after about a month, for a player who plays an hour a day** (D-56). The first amino acid comes on the second day, so the beginning is quick.
+
+### The way to the first organism
+_Measured 2026-12-26 with the real rules: bots that play, close the game and come back every day. They catch half of the sparks. Median, and in brackets the quickest and the slowest game. Six to twelve games for each player._
+
+| Days until | 3 hours a day | **1 hour a day** | 15 minutes a day |
+|---|---|---|---|
+| Amino acid | 1 | **2** | 2–3 |
+| First organelle | 3 | **7** | 9 |
+| Second organelle | 4 | **12** | 15 |
+| Cell | 6 | **13** | 20 |
+| Two cells | 8 | **19** | 29 |
+| **Organism** | 11 (10–16) | **30 (22–33)** | 47 (42–50) |
+
+A player who only looks in for two minutes a day and touches nothing: a cell after about a month, an organism after about four (3 games). The game open for 3 hours a day, but untouched: a cell after about 27 days (2 games).
+
+Before this change the same players needed 8, 19 and 37 days. Tables below that were measured with older prices say so.
 
 ## The world: how a sector shares energy
 A sector gets a fixed inflow **once a minute**. It is divided by weight:
@@ -35,7 +51,7 @@ Read from the code of `prototype/v0-concept/index.html`. Starting values for the
 |---|---|
 | Energy at the start | 120 |
 | Passive | 0.25 per second + 0.15 per second for each oxygen |
-| Big spark | +40; one every 14–26 s; the player must touch it |
+| Big spark | 15–55; one in 50 gives 190–380. On average 40. All look the same; one every 14–26 s; the player must touch it |
 | Small gold particles | picture only, they give nothing |
 | Hooked to a molecule | +3 per second |
 | Molecule absorbed | +30% of its energy |
@@ -90,6 +106,8 @@ The first meeting comes after 3 minutes of play, then there are 5–11 minutes b
 The winner takes part of the loser's energy. Guide value: 10–20% (estimate).
 
 ## Balance for v0.1
+**Prices of today (D-56): 3,600 to join an amino acid; the table *The cell*.** The hours in this chapter were measured with the old price of 1,800, so now everything after the first amino acid takes longer; see *The way to the first organism*.
+
 _Calculated 2026-12-25 with a simulation (1,500 runs for each case). Approved by the owner (`docs/decisions.md` → D-18). The final check is a real playthrough (`docs/roadmap.md` → 1.19)._
 
 The atom stage does not change: it is in the approved prototype. The changes start at the amino acid stage.
@@ -98,7 +116,7 @@ The atom stage does not change: it is in the approved prototype. The changes sta
 |---|---|---|
 | Amino acids in one organelle | 10 | 10 |
 | Organelles in the first cell | — | **3** |
-| Base price to join an amino acid | 1200 | **1800** (it still grows by 50% of the base with each link) |
+| Base price to join an amino acid | 1200 | **3600** (1800 until D-56; it still grows by 50% of the base with each link) |
 | Income from each amino acid in the current chain | 0 | **+0.2 per second** |
 | Income from each finished organelle | 0 | **+0.5 per second** |
 
@@ -123,7 +141,7 @@ Every organelle gives +0.5 energy per second (the table above). Each kind adds i
 | Mitochondrion | +0.2 energy per second | 5–10% |
 | Vacuole | +10% to the energy store | 6–8% |
 | Ribosome | +4% to the chance (never over 70%) | about 6% |
-| Chloroplast | +20% from a big spark (48, not 40) | 7–11%; nothing for a player who catches no sparks |
+| Chloroplast | +20% from a big spark (48 on average, not 40) | 7–11%; nothing for a player who catches no sparks |
 
 _Calculated 2026-12-25: 9,000 runs for each number, for a player who has two organelles of one kind. The names and the rule: `02_STAGES.md` → *Organelles*._
 
@@ -161,7 +179,7 @@ _Calculated 2026-12-26 with the rules of the game, 1,500 runs for each number. A
 | A touch holds | 50%; after a failure 40 seconds of rest |
 | The space is behind the player | everything is 2 times faster |
 | Protein joins the player | price of one amino acid; normal chance × 1.2 / its length, at most × 0.6 |
-| Organelle joins the player | 1,800 energy; normal chance × 0.1 |
+| Organelle joins the player | 3,600 energy; normal chance × 0.1 |
 
 **Check with the real rules** (bots, 2026-12-26; hours of play without a break):
 
@@ -179,17 +197,18 @@ In these games the space had its first amino acid after 1–1.5 hours, its first
 | Income | 1 per second for each cell, on top of the organelles of the first one |
 | Energy store | 45,600 (more with a vacuole) |
 | The cell knows the amino acid | chance × 1.5 |
+| While the game is closed | one atom of material for 1,200 energy |
 | Rest after a try without the player | 200–400 s |
 
 | A try | Chance | Price | Tries with a full store | Gives, in amino acids |
 |---|---|---|---|---|
 | Atom | 20% | 200 | 228 | 0.1 |
-| Molecule | 15% | 600 | 76 | 0.1 for each atom |
-| Amino acid | 10% | 1,000 | 45 | 1 |
-| Protein | 5% | 2,400 | 19 | 2–9 |
-| Organelle | 3% | 2,500 | 18 | 10 |
+| Molecule | 15% | 1,800 | 25 | 0.1 for each atom |
+| Amino acid | 10% | 3,000 | 15 | 1 |
+| Protein | 5% | 7,200 | 6 | 2–9 |
+| Organelle | 3% | 7,500 | 6 | 10 |
 
-**Check with the real rules** (bots, 2026-12-26): from the birth of the cell to everything for a copy — **12–16 hours** of active play (4 games), about 700 things did not get in. Untouched: 25–28 amino acids of 30 after 30 hours (2 games).
+**Check with the real rules, old prices** (bots, 2026-12-26): from the birth of the cell to everything for a copy — **12–16 hours** of active play (4 games), about 700 things did not get in. Untouched: 25–28 amino acids of 30 after 30 hours (2 games).
 
 ### Other cells
 | What | Value |
@@ -206,7 +225,7 @@ In these games the space had its first amino acid after 1–1.5 hours, its first
 ### From cell to organism
 One cell becomes two for the material of 3 organelles (30 amino acids), two become four for the material of 6 (60). Three cells need 30. Four cells make an organism.
 
-**Check with the real rules** (bots, 2026-12-26, active play):
+**Check with the real rules, old prices** (bots, 2026-12-26, active play, no break):
 | Way | Hours |
 |---|---|
 | Atom → cell | about 19 |

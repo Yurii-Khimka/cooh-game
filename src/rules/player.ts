@@ -1,3 +1,4 @@
+import { between, type Random } from './random'
 import { isAcidName, type AcidName } from './acids'
 import { createAtom, type Atom, type AtomKind, type Atoms } from './atoms'
 import { BALANCE, CELL, CHAIN, ORGANELLE, ORGANISM } from './balance'
@@ -228,10 +229,12 @@ export function incomeFor({ molecule, chain, organelles, cell }: Player): number
   )
 }
 
-/** Energy of one big spark. */
-export function sparkFor({ organelles }: Player): number {
+/** Energy of one big spark: a surprise, sometimes a big one. */
+export function sparkFor({ organelles }: Player, random: Random): number {
+  const { rare, energy } = BALANCE.spark
+  const found = between(random() < rare.chance ? rare.energy : energy, random)
   const more = 1 + ORGANELLE.chloroplast.spark * countOf(organelles, 'chloroplast')
-  return Math.round(BALANCE.spark.energy * more)
+  return Math.round(found * more)
 }
 
 /** From the edge of the player to a point. A chain has the edges of its balls. */

@@ -134,7 +134,7 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   earn(world)
   const caught = stepSparks(sparks, player, incomeFor(player), size, random)
   for (let i = 0; i < caught; i++) {
-    const energy = sparkFor(player)
+    const energy = sparkFor(player, random)
     news.push({ type: 'spark', energy })
     addEnergy(player, energy)
   }

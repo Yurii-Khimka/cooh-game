@@ -86,11 +86,11 @@ describe('the folding', () => {
 
   it('needs ten joins for the next one, the first for the base price', () => {
     const { world, player, random } = withOrganelles('vacuole')
-    expect(acidPrice(player)).toBe(1800)
-    Object.assign(player, { x: 640, y: 400, energy: 2500 })
+    expect(acidPrice(player)).toBe(3600)
+    Object.assign(player, { x: 640, y: 400, energy: 4900 })
     world.acids = [createAcid('valine', 640 + player.radius + 40, 400)]
     stepWorld(world, { x: 700, y: 400 }, random)
-    expect(player.bonding?.spent).toBe(1800)
+    expect(player.bonding?.spent).toBe(3600)
     extendChain(player, 'valine')
     expect(player.chain).toEqual(['valine'])
   })
@@ -112,16 +112,36 @@ describe('what an organelle gives', () => {
   })
 
   it('gives each kind its own help', () => {
-    expect(storeFor(withOrganelles('ribosome').player)).toBe(2520)
-    expect(storeFor(withOrganelles('vacuole', 'vacuole').player)).toBe(3024)
-    expect(sparkFor(withOrganelles('vacuole').player)).toBe(40)
-    expect(sparkFor(withOrganelles('chloroplast').player)).toBe(48)
+    expect(storeFor(withOrganelles('ribosome').player)).toBe(5040)
+    expect(storeFor(withOrganelles('vacuole', 'vacuole').player)).toBe(6048)
+    // The first number is not a rare spark, the second one is the middle.
+    const usual = (): (() => number) => {
+      const luck = [0.5, 0.5]
+      return () => luck.pop() ?? 0
+    }
+    expect(sparkFor(withOrganelles('vacuole').player, usual())).toBe(35)
+    expect(sparkFor(withOrganelles('chloroplast').player, usual())).toBe(42)
     const chance = (kind: OrganelleKind): number => {
       const { player } = withOrganelles(kind)
-      player.energy = 1800
+      player.energy = 3600
       return forecastAcid(player)?.chance ?? 0
     }
     expect(chance('ribosome') - chance('vacuole')).toBeCloseTo(0.04)
+  })
+})
+
+describe('a golden spark', () => {
+  it('gives 40 on average and is rarely very big', () => {
+    const random = createRandom(7)
+    const { player } = withOrganelles('vacuole')
+    const all = Array.from({ length: 100_000 }, () => sparkFor(player, random))
+    const mean = all.reduce((sum, energy) => sum + energy, 0) / all.length
+    expect(mean).toBeGreaterThan(39.5)
+    expect(mean).toBeLessThan(40.5)
+    expect(Math.min(...all)).toBe(15)
+    const big = all.filter((energy) => energy > 55)
+    expect(big.length / all.length).toBeCloseTo(0.02, 2)
+    expect(Math.min(...big)).toBeGreaterThanOrEqual(190)
   })
 })
 

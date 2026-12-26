@@ -4,7 +4,13 @@ import type { AtomKind } from './atoms'
 export const BALANCE = {
   energyAtStart: 120,
   income: { always: 0.25, perOxygen: 0.15 },
-  spark: { energy: 40, first: 8, every: { from: 14, to: 26 } },
+  /** On average a spark gives 40. A rare one gives much more; nothing shows it before the catch. */
+  spark: {
+    energy: { from: 15, to: 55 },
+    rare: { chance: 0.02, energy: { from: 190, to: 380 } },
+    first: 8,
+    every: { from: 14, to: 26 },
+  },
   /** While the game is closed. Source: 06_ENERGY_MATH.md → While the game is closed. */
   away: {
     /** First only energy: a share of the normal income, in seconds of absence. */
@@ -29,7 +35,7 @@ export const BALANCE = {
 export const CHAIN = {
   /** So many amino acids make a protein. */
   length: 10,
-  joinPrice: 1800,
+  joinPrice: 3600,
   growthPerAcid: 0.5,
   storeTimesPrice: 1.4,
   incomePerAcid: 0.2,
@@ -149,10 +155,10 @@ export const CELL = {
   /** The membrane lets in only a part of what touches it: the bigger, the more rarely. A try is cheap and is not paid back. */
   tries: {
     atom: { chance: 0.2, price: 200 },
-    molecule: { chance: 0.15, price: 600 },
-    acid: { chance: 0.1, price: 1000 },
-    protein: { chance: 0.05, price: 2400 },
-    organelle: { chance: 0.03, price: 2500 },
+    molecule: { chance: 0.15, price: 1800 },
+    acid: { chance: 0.1, price: 3000 },
+    protein: { chance: 0.05, price: 7200 },
+    organelle: { chance: 0.03, price: 7500 },
   },
   /** An amino acid that the cell knows from its own organelles is let in more often. */
   own: 0.5,
@@ -163,7 +169,7 @@ export const CELL = {
   /** Without the player the chance is the same, but there is a rest after each try. */
   calmRest: { from: 200, to: 400 },
   /** While the game is closed: energy for one atom of material, and the most amino acids in one absence. */
-  awayPrice: 2500,
+  awayPrice: 1200,
   awayMost: 10,
 } as const
 

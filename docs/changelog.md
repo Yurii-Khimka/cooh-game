@@ -1,6 +1,12 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — feat(balance): a month to the first organism, sparks of different size
+
+- An hour a day now leads to the first organism in about a month. Before it was about 19 days.
+- A golden spark gives 15–55 energy and rarely 190–380. The average is still 40.
+- Fixed: a creature that nobody ever steered did not grow while the game was closed.
+
 ## 2026-12-26 — feat(hud): the help shows moving pictures
 
 - Three small moving pictures for each stage in place of a list of rules. The help opens at the stage of the player.
