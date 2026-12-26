@@ -469,6 +469,8 @@ export class Game {
     this.hud.hide(true)
     this.darkness.start(this.world.size)
     this.intro = new Intro(this.parent, () => bringFirstAtom(this.world))
+    // Words about saving would be lost in the dark: they come after the intro.
+    this.notices.clear()
   }
 
   /** After the first join: the whole interface and three short tips. */
@@ -482,6 +484,7 @@ export class Game {
     for (const [title, note] of texts.firstTips) {
       this.notices.bubble({ sign: '?', colour: theme.joy.gold, title, note })
     }
+    if (!this.canSave) this.tellNotSaved()
   }
 
   /** Continues from the save, and lives through the time away. */
