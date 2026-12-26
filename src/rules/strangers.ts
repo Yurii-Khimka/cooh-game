@@ -68,13 +68,19 @@ export function stepStrangers(
     }
     one.rest = Math.max(0, one.rest - STEP)
     const distance = Math.hypot(player.x - one.x, player.y - one.y)
-    if (one.rest === 0 && distance < STRANGER.sees + player.radius) turnTo(one, player, distance)
+    if (player.organism) swimApart(one, player, distance)
+    else if (one.rest === 0 && distance < STRANGER.sees + player.radius) turnTo(one, player, distance)
     one.x += one.vx * STEP
     one.y += one.vy * STEP
     if (isOutside(one, size)) {
       if (random() < STRANGER.leaves) strangers.splice(strangers.indexOf(one), 1)
       else one.away = between(STRANGER.away, random)
-    } else if (one.rest === 0 && distance < one.radius + player.radius * 0.5 && !isBusy(player)) {
+    } else if (
+      !player.organism &&
+      one.rest === 0 &&
+      distance < one.radius + player.radius * 0.5 &&
+      !isBusy(player)
+    ) {
       // Not every touch ends inside.
       one.rest = STRANGER.rest
       if (random() < joinChance(player.cell)) {
@@ -86,6 +92,14 @@ export function stepStrangers(
       news.push({ type: 'caught' })
     }
   }
+}
+
+/** An organism is too big for one cell: the cell slides off and swims away. */
+function swimApart(one: Stranger, player: Player, distance: number): void {
+  if (distance >= one.radius + player.radius) return
+  const [dx, dy] = distance > 0 ? [(one.x - player.x) / distance, (one.y - player.y) / distance] : [1, 0]
+  one.vx = dx * STRANGER.partingSpeed
+  one.vy = dy * STRANGER.partingSpeed
 }
 
 /** It turns slowly, so there is always time to swim away. */
@@ -150,9 +164,9 @@ export function joinPlayer(one: Stranger, strangers: Stranger[], player: Player,
   if (!cell || cell.others.length >= MOST_CELLS - 1) return
   strangers.splice(strangers.indexOf(one), 1)
   const { look, organelles } = one
-  cell.others.push({ look, organelles, from: { x: one.x - player.x, y: one.y - player.y } })
+  cell.others.push({ look, organelles, isGuest: true, from: { x: one.x - player.x, y: one.y - player.y } })
   fit(player)
-  news.push({ type: 'cellJoined', look, count: 1 + cell.others.length })
+  news.push({ type: 'cellJoined', organelles, count: 1 + cell.others.length })
 }
 
 /** The youngest cell is gone. The material stays. */

@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { AcidName } from '../../src/rules/acids'
 import { CELL } from '../../src/rules/balance'
-import { allOrganelles, COPY_NEEDS, copyNeeds, forecastFood, ownAcids } from '../../src/rules/cell'
-import { groupShape, MOST_CELLS } from '../../src/rules/cellShape'
+import {
+  allOrganelles,
+  type CellBody,
+  COPY_NEEDS,
+  copyNeeds,
+  forecastFood,
+  ownAcids,
+} from '../../src/rules/cell'
+import { bodyOf, LAYOUTS, MOST_CELLS, type Layout } from '../../src/rules/cellShape'
 import { createOrganelle } from '../../src/rules/organelles'
 import { become, distanceTo, fit, incomeFor, type News } from '../../src/rules/player'
 import { createRandom } from '../../src/rules/random'
@@ -17,15 +24,18 @@ const threeOf = (acid: AcidName) =>
   [1, 2, 3].map((seed) => createOrganelle(new Array<AcidName>(10).fill(acid), createRandom(seed)))
 
 /** A creature of so many cells in quiet water. */
-function setUp(count: number, seed = 1, look = 0) {
+function setUp(count: number, seed = 1, look = 0, layout: Layout = 'brick') {
   const random = createRandom(seed)
   const world = createWorld(water, random)
   const { player } = world
   become(player, 'NH₂CH₂COOH')
   Object.assign(player, { x: 640, y: 400, vx: 0, vy: 0, hasTried: true, energy: 10000, chain: [] })
   player.organelles = threeOf('glycine')
-  const others = Array.from({ length: count - 1 }, () => ({ look, organelles: threeOf('glycine') }))
-  const cell = { look, copy: 0, others }
+  const others: CellBody[] = Array.from({ length: count - 1 }, () => ({
+    look,
+    organelles: threeOf('glycine'),
+  }))
+  const cell = { look, layout, copy: 0, others }
   player.cell = cell
   fit(player)
   world.atoms = { list: [], nextArrival: Number.POSITIVE_INFINITY }
@@ -52,8 +62,8 @@ describe('division', () => {
     [2, 4],
     [3, 4],
   ])('makes %i cells into %i', (count, after) => {
-    for (const look of [0, 3]) {
-      const { world, player, cell, random } = setUp(count, 1, look)
+    for (const layout of LAYOUTS) {
+      const { world, player, cell, random } = setUp(count, 1, 3, layout)
       const income = incomeFor(player)
       cell.copy = copyNeeds(cell)
       const news = play(world, CELL.divisionSeconds + 0.2, random)
@@ -62,7 +72,7 @@ describe('division', () => {
       expect(cell.copy).toBe(0)
       expect(new Set(allOrganelles(player)).size).toBe(after * 3)
       expect(incomeFor(player)).toBeCloseTo(income + CELL.income * (after - count))
-      expect(player.radius).toBe(groupShape(new Array<number>(after).fill(look)).reach)
+      expect(player.radius).toBe(bodyOf(3, layout, after).reach)
     }
   })
 
@@ -86,15 +96,31 @@ describe('division', () => {
   })
 
   it('keeps the cells together, and small enough for a narrow screen', () => {
-    for (let count = 1; count <= MOST_CELLS; count++) {
-      const { player } = setUp(count)
-      expect(player.radius).toBeLessThanOrEqual(195)
-      const { places, radius } = groupShape(new Array<number>(count).fill(0))
-      for (const { x, y } of places) {
-        expect(distanceTo(player, { x: 640 + x, y: 400 + y })).toBeLessThan(0)
-        if (count > 1) expect(Math.hypot(x, y)).toBeLessThan(radius * 1.4)
+    for (const layout of LAYOUTS) {
+      for (let count = 1; count <= MOST_CELLS; count++) {
+        const { player } = setUp(count, 1, 0, layout)
+        expect(player.radius).toBeLessThanOrEqual(195)
+        const { places, edge, reach } = bodyOf(0, layout, count)
+        expect(places).toHaveLength(count)
+        for (const { x, y } of places) {
+          expect(distanceTo(player, { x: 640 + x, y: 400 + y })).toBeLessThan(-30)
+        }
+        // Nothing of the outline is further out than the radius that the screen keeps free.
+        for (let z = 0; z < 6.3; z += 0.1) {
+          expect(Math.abs(Math.cos(z) * edge(z))).toBeLessThan(reach * 1.06)
+          expect(Math.abs(Math.sin(z) * edge(z))).toBeLessThan(reach * 1.06)
+        }
       }
     }
+  })
+
+  it('a copy of a cell that joined is a guest too', () => {
+    const { world, player, cell, random } = setUp(1)
+    cell.others.push({ look: 2, organelles: threeOf('serine'), isGuest: true })
+    fit(player)
+    cell.copy = copyNeeds(cell)
+    play(world, CELL.divisionSeconds + 0.2, random)
+    expect(cell.others.map(({ isGuest }) => isGuest === true)).toEqual([false, true, true])
   })
 })
 

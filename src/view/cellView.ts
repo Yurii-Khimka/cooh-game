@@ -1,13 +1,18 @@
-import { Container, Graphics, Sprite } from 'pixi.js'
+import { Container, Sprite } from 'pixi.js'
 import { CELL } from '../rules/balance'
-import type { CellBody } from '../rules/cell'
-import { cellEdge, groupShape, type CellPlace } from '../rules/cellShape'
+import { bodiesOf, type Cell, type CellBody } from '../rules/cell'
+import { bodyOf, GROUP_UNIT, groupEdge, GROUPS, type GroupShape } from '../rules/cellShape'
 import type { Division } from '../rules/division'
-import { ORGANELLE_RADIUS } from '../rules/organelles'
-import { looksOf, type Player } from '../rules/player'
+import { birthPart } from '../rules/organism'
+import { ORGANELLE_RADIUS, type Organelle } from '../rules/organelles'
+import type { Player } from '../rules/player'
 import type { Stranger } from '../rules/strangers'
-import { CELL_PICTURE_RADIUS, colourOfCell, drawCell, placesInCell } from './cellPicture'
+import { CELL_PICTURE_RADIUS, drawCell, placesInCell } from './cellPicture'
+import { coloursOf } from './creatureColours'
+import { soft, type Site } from './geometry'
+import { LivePicture } from './livePicture'
 import { drawOrganelle } from './organellePicture'
+import { paintTissue, TISSUE_LOOK, type TissueCell } from './tissuePicture'
 import { theme } from './theme'
 
 interface Point {
@@ -15,169 +20,229 @@ interface Point {
   y: number
 }
 
-/** Where one cell should be now, from the middle of the player. */
-interface Goal extends Point {
-  radius: number
-  /** How well the membrane and the organelles can be seen. */
-  body: number
-  inside: number
-}
-
-interface Shown extends Point {
+interface Melting {
   picture: CellPicture
+  left: number
+  from: Point
+  /** Where it goes: a cell that joins melts into its new place. */
+  to: Point
 }
 
-/** Seconds in which a cell melts away when another cell keeps it. */
+/** Seconds in which a single cell melts away or into the others. */
 const MELT = 1.5
+/** The picture of two or more cells reaches this many units. */
+const TISSUE_REACH = 1.45
+/** Two halves of a cell begin so far on their way, so their wall stands in the right place at once. */
+const FIRST_STEP = 0.08
+/** A cell that joins grows from nothing. */
+const NO_ROOM = -0.9
 
 /** The cells of the player. The organelles of the first one have their own view above it. */
 export class CellView extends Container {
-  /** The first cell, from the middle of the player. */
-  readonly first = { x: 0, y: 0, radius: groupShape([0]).radius }
-  private readonly pinches = new Container<Graphics>()
-  private body: Sprite | null = null
+  /** The first cell, from the middle of the player. `look` says how its organelles stand. */
+  readonly first = { x: 0, y: 0, radius: bodyOf(0, 'brick', 1).reach, alpha: 1, look: 0 }
+  private single: Sprite | null = null
   private look = -1
-  private readonly shown = new Map<CellBody, Shown>()
-  private readonly melting: { picture: CellPicture; left: number }[] = []
-
-  constructor() {
-    super()
-    this.addChild(this.pinches)
-  }
+  private tissue: LivePicture | null = null
+  /** How much of the shared picture is seen; the rest is the single cell. */
+  private shared = 0
+  private group: Omit<GroupShape, 'places'> = GROUPS.brick[0]
+  private sites = new Map<CellBody | null, Site>()
+  private others: readonly CellBody[] = []
+  private readonly melting: Melting[] = []
 
   update(player: Player, time: number, seconds: number, { x, y }: Point): void {
-    const { cell, birth, division } = player
-    const look = cell?.look ?? birth?.look ?? -1
-    if (look !== this.look) this.rebuild(look)
+    const { cell, birth, division, rising } = player
     const settle = 1 - Math.exp(-seconds / theme.organelle.settleTime)
-    const bodies = division ? division.cells.slice(1) : (cell?.others ?? [])
-    const looks = cell ? looksOf(cell) : [Math.max(0, look)]
-    const [goal, ...goals] = division ? goalsIn(division, looks) : goalsOf(looks)
-    this.meltGone(bodies, seconds)
-    this.drawPinches(division, looks, x, y)
-    if (!this.body || !goal) return
+    const look = player.organism ? -1 : (cell?.look ?? birth?.look ?? -1)
+    if (look !== this.look) this.rebuild(look, player.organelles)
+    this.first.alpha = look < 0 ? 0 : 1
+    this.meltAll(seconds, x, y)
+    if (!this.single || player.organism) return
 
-    // A new creature begins in its place, without a slide.
-    const pace = cell ? settle : 1
-    this.first.x += (goal.x - this.first.x) * pace
-    this.first.y += (goal.y - this.first.y) * pace
-    this.first.radius += (goal.radius - this.first.radius) * pace
+    const isShared = Boolean(cell && (division ?? cell.others.length > 0))
+    const goal = isShared ? 1 : 0
+    // A loaded creature is there at once.
+    this.shared = seconds === 0 && this.shared === 0 ? goal : this.shared + (goal - this.shared) * settle
+    if (Math.abs(goal - this.shared) < 0.01) this.shared = goal
+
     const grown = cell ? 1 : soft(((birth?.time ?? 0) / CELL.birthSeconds - 0.25) / 0.75)
-    this.body.position.set(x + this.first.x, y + this.first.y)
-    breathe(this.body, this.first.radius * (0.5 + 0.5 * grown), time)
-    this.body.alpha = grown * goal.body
-
-    bodies.forEach((one, i) => {
-      const place = goals[i]
-      if (!place) return
-      const shown = this.shown.get(one) ?? this.add(one, one.from ?? place)
-      shown.x += (place.x - shown.x) * settle
-      shown.y += (place.y - shown.y) * settle
-      shown.picture.position.set(x + shown.x, y + shown.y)
-      shown.picture.update(place.radius, time, seconds)
-      shown.picture.show(place.body, place.inside)
-    })
-  }
-
-  private rebuild(look: number): void {
-    this.look = look
-    this.body?.destroy({ texture: true, textureSource: true })
-    this.body = look < 0 ? null : this.addChildAt(createBody(look), 1)
-  }
-
-  private add(one: CellBody, { x, y }: Point): Shown {
-    const shown = { x, y, picture: this.addChild(new CellPicture(one)) }
-    this.shown.set(one, shown)
-    return shown
-  }
-
-  private meltGone(bodies: readonly CellBody[], seconds: number): void {
-    for (const [one, { picture }] of this.shown) {
-      if (bodies.includes(one)) continue
-      this.shown.delete(one)
-      this.melting.push({ picture, left: MELT })
+    const alone = bodyOf(look, 'brick', 1).reach
+    this.single.position.set(x, y)
+    breathe(this.single, alone * (0.5 + 0.5 * grown), time)
+    this.single.alpha = grown * (1 - this.shared)
+    Object.assign(this.first, { x: 0, y: 0, radius: alone, look })
+    if (this.shared === 0 || !cell) {
+      if (cell) this.others = cell.others
+      this.sites.clear()
+      if (this.tissue) this.tissue.visible = false
+      return
     }
+
+    this.watchOthers(cell, division)
+    this.moveSites(cell, division, settle)
+    this.tissue ??= this.addChildAt(new LivePicture(Math.ceil(GROUP_UNIT * TISSUE_REACH)), 0)
+    const part = rising ? birthPart(rising.time) : 0
+    const { tissue } = this
+    tissue.visible = true
+    tissue.position.set(x, y)
+    tissue.scale.set(1 - 0.35 * soft(part / 0.6))
+    tissue.alpha = this.shared * (1 - soft((part - 0.4) / 0.4))
+    tissue.paint(seconds, GROUP_UNIT, (ctx) => {
+      const [middle] = this.paintShared(ctx, player, cell, division, time)
+      if (middle) this.middle = middle
+    })
+    // The organelles of the first cell follow it.
+    const scale = GROUP_UNIT * tissue.scale.x
+    const { middle } = this
+    this.first.x = middle.x * scale * this.shared
+    this.first.y = middle.y * scale * this.shared
+    this.first.radius = alone + (middle.radius * scale - alone) * this.shared
+    this.first.alpha = 1 - soft((part - 0.4) / 0.4)
+    if (this.shared > 0.5) this.first.look = TISSUE_LOOK
+  }
+
+  private middle = { x: 0, y: 0, radius: 0.8 }
+
+  /** While the cells divide, the old walls give way to the new ones. */
+  private paintShared(
+    ctx: CanvasRenderingContext2D,
+    { organelles }: Player,
+    cell: Cell,
+    division: Division | null,
+    time: number,
+  ): { x: number; y: number; radius: number }[] {
+    const edge = groupEdge(this.group)
+    const { layout, look } = cell
+    const cells = division?.cells ?? bodiesOf(cell, organelles)
+    const paint = (list: readonly CellBody[], keyOf: (one: CellBody, i: number) => CellBody | null) =>
+      paintTissue(
+        ctx,
+        {
+          layout,
+          look,
+          edge,
+          cells: list.map((one, i): TissueCell => {
+            const site = this.sites.get(keyOf(one, i)) ?? { x: 0, y: 0, weight: 0 }
+            const [colour] = coloursOf(one.organelles)
+            return { ...site, colour, organelles: i === 0 ? null : one.organelles }
+          }),
+        },
+        time,
+      )
+    const key = (one: CellBody, i: number): CellBody | null => (i === 0 ? null : one)
+    const isNew = division ? soft(division.time / CELL.divisionSeconds / 0.2) : 1
+    if (!division || isNew === 1) return paint(cells, key)
+    const { origins } = division
+    const old = cells.filter((_, i) => origins.indexOf(origins[i] ?? 0) === i)
+    ctx.globalAlpha = 1 - isNew
+    const before = paint(old, key)
+    ctx.globalAlpha = isNew
+    const after = paint(cells, key)
+    ctx.globalAlpha = 1
+    const mix = (a = 0, b = 0): number => a + (b - a) * isNew
+    return [
+      {
+        x: mix(before[0]?.x, after[0]?.x),
+        y: mix(before[0]?.y, after[0]?.y),
+        radius: mix(before[0]?.radius, after[0]?.radius),
+      },
+    ]
+  }
+
+  /** Moves the common outline and the middles of the cells to where they should be. */
+  private moveSites(cell: Cell, division: Division | null, settle: number): void {
+    const shapes = GROUPS[cell.layout]
+    const now = shapes[cell.others.length] ?? shapes[0]
+    const all: (CellBody | null)[] = [null, ...(division?.cells.slice(1) ?? cell.others)]
+    const isFirst = this.sites.size === 0
+    const next = new Map<CellBody | null, Site>()
+    if (division) {
+      const after = shapes[division.cells.length - 1] ?? now
+      const part = soft(division.time / CELL.divisionSeconds)
+      const mix = (a: number, b: number, share = part): number => a + (b - a) * share
+      this.group = {
+        wide: mix(now.wide, after.wide),
+        high: mix(now.high, after.high),
+        square: mix(now.square, after.square),
+      }
+      all.forEach((one, i) => {
+        const from = now.places[division.origins[i] ?? 0] ?? { x: 0, y: 0 }
+        const to = after.places[i] ?? from
+        const share = Math.max(part, FIRST_STEP)
+        next.set(one, { x: mix(from.x, to.x, share), y: mix(from.y, to.y, share), weight: 0 })
+      })
+    } else {
+      const pace = isFirst ? 1 : settle
+      const mix = (a: number, b: number): number => a + (b - a) * pace
+      this.group = {
+        wide: mix(this.group.wide, now.wide),
+        high: mix(this.group.high, now.high),
+        square: mix(this.group.square, now.square),
+      }
+      all.forEach((one, i) => {
+        const goal = now.places[i] ?? { x: 0, y: 0 }
+        const old = this.sites.get(one) ?? { ...goal, weight: isFirst ? 0 : NO_ROOM }
+        next.set(one, { x: mix(old.x, goal.x), y: mix(old.y, goal.y), weight: mix(old.weight, 0) })
+      })
+    }
+    this.sites = next
+  }
+
+  /** A cell that joins swims to its place; a cell that is gone melts away. */
+  private watchOthers({ layout, others }: Cell, division: Division | null): void {
+    if (division) {
+      this.others = division.cells.slice(1)
+      return
+    }
+    const place = (i: number, count: number): Point => {
+      const { x, y } = GROUPS[layout][count - 1]?.places[i] ?? { x: 0, y: 0 }
+      return { x: x * GROUP_UNIT, y: y * GROUP_UNIT }
+    }
+    others.forEach((one, i) => {
+      if (this.others.includes(one) || !one.from) return
+      this.melt(one, one.from, place(i + 1, others.length + 1))
+      one.from = undefined
+    })
+    this.others.forEach((one, i) => {
+      if (others.includes(one)) return
+      const here = place(i + 1, this.others.length + 1)
+      this.melt(one, here, { x: here.x * 1.6, y: here.y * 1.6 })
+    })
+    this.others = others.slice()
+  }
+
+  private melt(one: CellBody, from: Point, to: Point): void {
+    this.melting.push({ picture: this.addChild(new CellPicture(one)), left: MELT, from, to })
+  }
+
+  private meltAll(seconds: number, x: number, y: number): void {
     for (const one of [...this.melting]) {
       one.left -= seconds
-      one.picture.alpha = Math.max(0, one.left / MELT)
+      const part = soft(1 - one.left / MELT)
+      const { picture, from, to } = one
+      picture.position.set(x + from.x + (to.x - from.x) * part, y + from.y + (to.y - from.y) * part)
+      picture.update(MELTING_RADIUS, one.left, seconds)
+      picture.alpha = Math.max(0, 1 - part)
       if (one.left > 0) continue
       this.melting.splice(this.melting.indexOf(one), 1)
-      one.picture.remove()
+      picture.remove()
     }
   }
 
-  /** While a cell divides, its body is one soft shape that gets thin in the middle. */
-  private drawPinches(division: Division | null, looks: readonly number[], x: number, y: number): void {
-    const pairs = division ? pairsOf(division) : []
-    while (this.pinches.children.length < pairs.length) this.pinches.addChild(new Graphics())
-    const goals = division ? goalsIn(division, looks) : []
-    this.pinches.children.forEach((shape, i) => {
-      const [a, b] = pairs[i] ?? []
-      const [from, to] = [goals[a ?? -1], goals[b ?? -1]]
-      const look = division?.cells[a ?? 0]?.look ?? 0
-      shape.clear()
-      if (!division || !from || !to) return
-      const part = division.time / CELL.divisionSeconds
-      shape.position.set(x + (from.x + to.x) / 2, y + (from.y + to.y) / 2)
-      shape.alpha = 1 - from.body
-      const colour = colourOfCell(look)
-      shape.poly(pinched(from, to, look, soft((part - 0.5) / 0.4)))
-      shape.fill({ color: colour, alpha: 0.2 }).stroke({ color: colour, alpha: 0.9, width: 1.6 })
-    })
+  private rebuild(look: number, organelles: readonly Organelle[]): void {
+    this.look = look
+    this.single?.destroy({ texture: true, textureSource: true })
+    this.single = look < 0 ? null : this.addChild(createBody({ look, organelles }))
+    this.tissue?.remove()
+    this.tissue = null
+    this.shared = 0
+    this.sites.clear()
+    this.others = []
   }
 }
 
-const goalsOf = (looks: readonly number[]): Goal[] => {
-  const { places, radius } = groupShape(looks)
-  return places.map((place) => ({ ...place, radius, body: 1, inside: 1 }))
-}
-
-/** The cells move apart from the places of the old ones to their own. */
-function goalsIn({ time, cells, origins }: Division, looks: readonly number[]): Goal[] {
-  const part = time / CELL.divisionSeconds
-  const before = groupShape(looks)
-  const after = groupShape(cells.map(({ look }) => look))
-  const moved = soft((part - 0.12) / 0.7)
-  const mix = (a: number, b: number): number => a + (b - a) * moved
-  return origins.map((origin, i) => {
-    const from: CellPlace = before.places[origin] ?? { x: 0, y: 0 }
-    const to = after.places[i] ?? from
-    const isAlone = origins.indexOf(origin) === origins.lastIndexOf(origin)
-    const isCopy = origins.indexOf(origin) !== i
-    // The membranes give way to the soft shape and come back at the end.
-    const old = isCopy ? 0 : 1 - soft((part - 0.04) / 0.14)
-    return {
-      x: mix(from.x, to.x),
-      y: mix(from.y, to.y),
-      radius: mix(before.radius, after.radius),
-      body: isAlone ? 1 : Math.max(old, soft((part - 0.84) / 0.15)),
-      inside: isCopy ? soft((part - 0.08) / 0.25) : 1,
-    }
-  })
-}
-
-/** Which new cells come from the same old one. */
-const pairsOf = ({ origins }: Division): [number, number][] =>
-  origins.flatMap((origin, i): [number, number][] => {
-    const last = origins.lastIndexOf(origin)
-    return origins.indexOf(origin) === i && last !== i ? [[i, last]] : []
-  })
-
-/** The outline of two round cells that are still one: `waist` goes from 0 to 1 when they part. */
-function pinched(from: Goal, to: Goal, look: number, waist: number): Point[] {
-  const { radius } = from
-  const [wide, high] = [radius * cellEdge(look, 0), radius * cellEdge(look, Math.PI / 2)]
-  const [dx, dy] = [(to.x - from.x) / 2 / wide, (to.y - from.y) / 2 / high]
-  const apart = Math.hypot(dx, dy)
-  const turn = apart > 0.001 ? Math.atan2(dy, dx) : 0
-  return Array.from({ length: 96 }, (_, i) => {
-    const angle = (i / 96) * Math.PI * 2
-    const along = Math.sqrt(Math.cos(angle) ** 2 + 0.01)
-    const far = apart * along + Math.sqrt(Math.max(0, 1 - (apart * Math.sin(angle)) ** 2))
-    const reach = far * (1 - 0.85 * waist * Math.exp(-((Math.cos(angle) / 0.3) ** 2)))
-    return { x: Math.cos(angle + turn) * reach * wide, y: Math.sin(angle + turn) * reach * high }
-  })
-}
+const MELTING_RADIUS = 86
 
 /** Other cells in the space. They are drawn above the player, so the player can be seen inside them. */
 export class StrangersView extends Container {
@@ -223,7 +288,7 @@ class CellPicture extends Container {
 
   constructor(private readonly cell: CellBody) {
     super()
-    this.body = createBody(cell.look)
+    this.body = createBody(cell)
     this.inside = cell.organelles.map((organelle) => {
       const sprite = new Sprite(drawOrganelle(organelle))
       sprite.anchor.set(0.5)
@@ -245,11 +310,6 @@ class CellPicture extends Container {
     })
   }
 
-  show(body: number, inside: number): void {
-    this.body.alpha = body
-    for (const sprite of this.inside) sprite.alpha = inside
-  }
-
   /** The pictures belong only to this cell. */
   remove(): void {
     for (const sprite of [this.body, ...this.inside]) sprite.destroy({ texture: true, textureSource: true })
@@ -257,8 +317,8 @@ class CellPicture extends Container {
   }
 }
 
-function createBody(look: number): Sprite {
-  const sprite = new Sprite(drawCell(look))
+function createBody({ look, organelles }: CellBody): Sprite {
+  const sprite = new Sprite(drawCell(look, coloursOf(organelles)))
   sprite.anchor.set(0.5)
   return sprite
 }
@@ -271,9 +331,4 @@ function breathe(body: Sprite, radius: number, time: number): void {
   body.scale.set(scale * (1 + swell), scale * (1 - swell))
   body.skew.x = Math.sin(time * speed * 0.6) * size
   body.rotation = Math.sin(time * sway.speed) * sway.angle
-}
-
-const soft = (value: number): number => {
-  const part = Math.min(1, Math.max(0, value))
-  return part * part * (3 - 2 * part)
 }

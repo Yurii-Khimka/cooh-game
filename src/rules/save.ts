@@ -1,8 +1,9 @@
 import { isAcidName, type AcidName } from './acids'
-import { readBodies, readCell, type Cell } from './cell'
+import { copiesOf, readBodies, readCell, type Cell } from './cell'
 import { createStranger, type Stranger } from './strangers'
 import { CHAIN, ORGANELLE, SPACE, STRANGER, VISITORS } from './balance'
 import { MOLECULE_TABLE } from './moleculeTable'
+import { readOrganism, type Organism } from './organism'
 import { readOrganelles, type Organelle } from './organelles'
 import { become, extendChain, fit } from './player'
 import { between, type Random } from './random'
@@ -36,6 +37,7 @@ export interface Save {
   spaceLevel: number
   cell: Cell | null
   strangers: Pick<Stranger, 'look' | 'organelles'>[]
+  organism: Organism | null
 }
 
 export function saveOf(
@@ -64,9 +66,14 @@ export function saveOf(
     spaceLevel: space.level,
     cell: player.cell && {
       ...player.cell,
-      others: player.cell.others.map(({ look, organelles: inside }) => ({ look, organelles: inside })),
+      others: player.cell.others.map(({ look, organelles: inside, isGuest }) => ({
+        look,
+        organelles: inside,
+        isGuest: isGuest === true,
+      })),
     },
     strangers: strangers.map(({ look, organelles: inside }) => ({ look, organelles: inside })),
+    organism: player.organism && { ...player.organism },
   }
 }
 
@@ -90,6 +97,7 @@ export function readSave(data: unknown): Save | null {
     spaceLevel,
     cell,
     strangers,
+    organism,
   } = data as Record<string, unknown>
   const isAmount = (value: unknown): value is number =>
     typeof value === 'number' && Number.isFinite(value) && value >= 0
@@ -101,6 +109,7 @@ export function readSave(data: unknown): Save | null {
   const names = (value: unknown, most: number): AcidName[] =>
     Array.isArray(value) ? value.filter(isAcidName).slice(0, most) : []
   const finished = readOrganelles(organelles, ORGANELLE.most)
+  const goodCell = finished.length === ORGANELLE.most ? readCell(cell) : null
   return {
     version,
     savedAt,
@@ -117,8 +126,9 @@ export function readSave(data: unknown): Save | null {
     molecules: Array.isArray(molecules) ? molecules.filter(isFormula).slice(0, SPACE.molecule.most) : [],
     visitors: readVisitors(visitors),
     spaceLevel: isAmount(spaceLevel) ? Math.min(TOP_LEVEL, Math.floor(spaceLevel)) : 0,
-    cell: finished.length === ORGANELLE.most ? readCell(cell) : null,
+    cell: goodCell,
     strangers: readBodies(strangers, STRANGER.most),
+    organism: goodCell && copiesOf(goodCell) === 0 ? readOrganism(organism) : null,
   }
 }
 
@@ -138,6 +148,7 @@ export function restore(world: World, save: Save, random: Random): void {
     if (save.cell) {
       player.cell = { ...save.cell, others: [...save.cell.others] }
       player.chain = []
+      player.organism = save.organism && { ...save.organism }
     }
     fit(player)
   }

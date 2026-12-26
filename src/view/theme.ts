@@ -68,11 +68,22 @@ export const theme = {
   organelle: {
     gap: 14,
     settleTime: 0.5,
+    settleInCell: 0.2,
     sway: { angle: 0.09, speed: 0.4 },
     breath: { size: 0.018, speed: 0.9 },
     kinds: { mitochondrion: '#8FE3F0', vacuole: '#F2B880', ribosome: '#B8A6F5', chloroplast: '#9BE0B0' },
+    /** The second colour of a creature. */
+    deepKinds: {
+      mitochondrion: '#4FB9DE',
+      vacuole: '#F08F6A',
+      ribosome: '#8E7BEA',
+      chloroplast: '#4DBE93',
+    },
   },
   cell: { speed: 0.8, size: 0.022, sway: { angle: 0.05, speed: 0.25 } },
+  organism: {
+    sway: { angle: 0.12, speed: 0.17 },
+  },
   /** Molecules in the water and everything about meeting them. */
   meeting: { colour: '#B9A0F0' },
   /** The first minute of a new player: the light around the player, in pixels, and the fade in seconds. */

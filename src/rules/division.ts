@@ -1,8 +1,8 @@
 import { CELL } from './balance'
-import { copiesOf, copyNeeds, type CellBody } from './cell'
-import { groupShape, isPairUpright } from './cellShape'
+import { bodiesOf, copiesOf, copyNeeds, type CellBody } from './cell'
+import { bodyOf } from './cellShape'
 import type { Organelle } from './organelles'
-import { fit, isBusy, looksOf, type News, type Player } from './player'
+import { cellsBody, fit, isBusy, type News, type Player } from './player'
 import { STEP } from './time'
 
 /** The cells divide now. */
@@ -15,23 +15,20 @@ export interface Division {
 }
 
 /** Which old cells the new ones come from. The two halves of a cell always stand side by side. */
-function originsOf(looks: readonly number[]): readonly number[] {
-  if (looks.length === 1) return [0, 0]
-  if (looks.length === 3) return [0, 0, 2, 1]
-  return isPairUpright(looks) ? [0, 0, 1, 1] : [0, 1, 0, 1]
-}
+const ORIGINS: Record<number, readonly number[]> = { 1: [0, 0], 2: [0, 0, 1, 1], 3: [0, 0, 1, 2] }
 
 /** The same cell once more, with organelles of its own. */
-const copy = ({ look, organelles }: CellBody): CellBody => ({
+const copy = ({ look, organelles, isGuest }: CellBody): CellBody => ({
   look,
+  isGuest: isGuest === true,
   organelles: organelles.map((one): Organelle => ({ ...one })),
 })
 
 export function startDivision(player: Player): void {
   const { cell } = player
   if (!cell || copiesOf(cell) === 0) return
-  const old: CellBody[] = [{ look: cell.look, organelles: player.organelles }, ...cell.others]
-  const origins = originsOf(looksOf(cell))
+  const old = bodiesOf(cell, player.organelles)
+  const origins = ORIGINS[old.length] ?? []
   const cells = origins.flatMap((origin, i) => {
     const one = old[origin]
     if (!one) return []
@@ -56,8 +53,8 @@ export function stepDivision(player: Player, news: News[]): void {
   const { division } = player
   if (!division) return
   division.time += STEP
-  const from = groupShape(looksOf(cell)).reach
-  const to = groupShape(division.cells.map(({ look }) => look)).reach
+  const from = cellsBody(cell).reach
+  const to = bodyOf(cell.look, cell.layout, division.cells.length).reach
   player.radius = from + (to - from) * Math.min(1, division.time / CELL.divisionSeconds)
   if (division.time < CELL.divisionSeconds) return
   player.division = null

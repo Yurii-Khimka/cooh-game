@@ -12,6 +12,8 @@ export interface Melody {
 
 /** Every sound of the game: soft short tones. Values from the prototype. Rising is joy, falling is a quiet "no". */
 export const MELODIES = {
+  /** The biggest moment of the game: slow and wide. */
+  organismBorn: { notes: [262, 392, 523, 659, 784, 1047, 1319, 1568], seconds: 2.6, volume: 0.1 },
   newStage: { notes: [523, 659, 784, 1047, 1319], seconds: 1.2, volume: 0.1 },
   peptideBond: { notes: [523, 659, 784, 1047, 1319], seconds: 1, volume: 0.1 },
   absorbed: { notes: [392, 523, 659, 784], seconds: 0.7, volume: 0.08 },
@@ -53,6 +55,8 @@ function nameOf(news: News): MelodyName | null {
     case 'cellJoined':
     case 'copyReady':
       return 'newStage'
+    case 'organismBorn':
+      return 'organismBorn'
     case 'acidJoined':
     case 'proteinJoined':
       return 'peptideBond'

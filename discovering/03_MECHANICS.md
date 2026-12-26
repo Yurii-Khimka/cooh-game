@@ -124,7 +124,7 @@ Three organelles pull together by themselves, and a membrane grows around them (
 Without the player the chances are the same, but there is a rest of 200–400 seconds after each try. While the game is closed the cell takes in at most 10 amino acids for each absence.
 
 ## Division
-When there is enough material, **every cell becomes two**, by itself: 1 → 2 → 4. It takes 8 seconds: the cell gets longer, thin in the middle, and parts. The cells stay together and swim as one creature.
+When there is enough material, **every cell becomes two**, by itself: 1 → 2 → 4. It takes 8 seconds: a wall grows through the middle, and the two halves grow. The cells share their walls and swim as one creature. How they stand: `11_ORGANISMS.md` → *Divided cells*.
 
 - Each cell collects for its own copy: 30 amino acids for one cell, 60 for two. With three cells one more copy is enough, so 30.
 - A copy has the same look and the same organelles as its mother.

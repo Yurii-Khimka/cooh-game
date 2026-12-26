@@ -115,10 +115,11 @@ describe('the living water', () => {
     for (let i = 0; i < 60_000; i++) {
       if (i % 5000 === 0) resizeWorld(world, { width: 300 + random() * 1500, height: 300 + random() * 900 })
       stepWorld(world, i % 600 < 400 ? { x: random() * 1500, y: random() * 900 } : null, random)
-      for (const { x, y, vx, vy } of world.atoms.list) {
-        expect([x, y, vx, vy].every(Number.isFinite)).toBe(true)
-        expect(Math.hypot(vx, vy)).toBeLessThan(200)
-      }
+      // One `expect` for each atom in each step would take most of the time of the test.
+      const isGood = world.atoms.list.every(
+        ({ x, y, vx, vy }) => [x, y, vx, vy].every(Number.isFinite) && Math.hypot(vx, vy) < 200,
+      )
+      if (!isGood) expect.fail(`Step ${i}: ${JSON.stringify(world.atoms.list)}`)
     }
   })
 })

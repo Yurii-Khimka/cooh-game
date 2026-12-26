@@ -1,8 +1,8 @@
 import { isAcidName, type AcidName } from './acids'
 import { createAtom, type Atom, type AtomKind, type Atoms } from './atoms'
-import { BALANCE, CELL, CHAIN, ORGANELLE } from './balance'
+import { BALANCE, CELL, CHAIN, ORGANELLE, ORGANISM } from './balance'
 import type { Partner, Plan } from './bonding'
-import { cellEdge, groupShape } from './cellShape'
+import { bodyOf, type CreatureBody, type Layout } from './cellShape'
 import type { Division } from './division'
 import type { Cell, Cling } from './cell'
 import type { Caught, Lost } from './strangers'
@@ -11,6 +11,7 @@ import { incomeOf, storeOf } from './energy'
 import { moleculeOf, stageOf, type Molecule, type Stage } from './molecules'
 import type { Body } from './motion'
 import { clusterShape, countOf, type Organelle } from './organelles'
+import type { Organism } from './organism'
 import type { NoFit, Visitor } from './visitors'
 import type { Acid } from './waterAcids'
 import type { Hook, WaterMolecule } from './waterMolecules'
@@ -63,11 +64,14 @@ export interface Player extends Body {
   folding: { organelle: Organelle; time: number } | null
   bonding: Bonding | null
   /** Three organelles that become a cell now; `time` in seconds from the start. */
-  birth: { look: number; time: number } | null
+  birth: { look: number; layout: Layout; time: number } | null
   cell: Cell | null
   /** What holds on to the membrane of the cell now. */
   clinging: Cling[]
   division: Division | null
+  /** Four cells that become an organism now; `time` in seconds from the start. */
+  rising: { organism: Organism; time: number } | null
+  organism: Organism | null
   /** Another cell holds the player inside. */
   caught: Caught | null
   /** Seconds until the drifting player draws atoms and amino acids again. */
@@ -109,7 +113,8 @@ export type News =
   | { type: 'organelleBorn'; organelle: Organelle; count: number }
   | { type: 'cellBorn' }
   | { type: 'divided'; count: number }
-  | { type: 'cellJoined'; look: number; count: number }
+  | { type: 'organismBorn'; name: string }
+  | { type: 'cellJoined'; organelles: readonly Organelle[]; count: number }
   | { type: 'ate'; x: number; y: number; material: number; isBig: boolean }
   | { type: 'refused'; x: number; y: number; isBig: boolean }
   | { type: 'foodTooDear'; x: number; y: number; energy: number }
@@ -131,29 +136,18 @@ export interface Joined {
 }
 
 /** One thing at a time: the answer of a try, a meeting or a big change comes first. */
-export function isBusy({ attempt, bonding, hook, caught, folding, birth, division }: Player): boolean {
-  return Boolean(attempt ?? bonding ?? hook ?? caught ?? folding ?? birth ?? division)
+export function isBusy(player: Player): boolean {
+  const { attempt, bonding, hook, caught, folding, birth, division, rising } = player
+  return Boolean(attempt ?? bonding ?? hook ?? caught ?? folding ?? birth ?? division ?? rising)
 }
 
 /** True when the player holds this thing in a try. */
 export const isHeld = ({ bonding, clinging }: Player, one: object): boolean =>
   bonding?.partner === one || clinging.some(({ food }) => food === one)
 
-/** The looks of all cells of the creature; the first one is the oldest. */
-export const looksOf = ({ look, others }: Cell): number[] => [look, ...others.map((other) => other.look)]
-
-/** The cell that is nearest to a point, and how far its membrane is. The point is given from the middle of the creature. */
-export function nearestCell(cell: Cell, x: number, y: number): { index: number; distance: number } {
-  const looks = looksOf(cell)
-  const { places, radius } = groupShape(looks)
-  let best = { index: 0, distance: Number.POSITIVE_INFINITY }
-  places.forEach((place, index) => {
-    const [dx, dy] = [x - place.x, y - place.y]
-    const distance = Math.hypot(dx, dy) - radius * cellEdge(looks[index] ?? 0, Math.atan2(dy, dx))
-    if (distance < best.distance) best = { index, distance }
-  })
-  return best
-}
+/** The body of the player's cells. */
+export const cellsBody = ({ look, layout, others }: Cell): CreatureBody =>
+  bodyOf(look, layout, 1 + others.length)
 
 /** Adds energy, but never more than the store can hold. Returns how much went in. */
 export function addEnergy(player: Player, energy: number): number {
@@ -178,8 +172,12 @@ export function extendChain(player: Player, name: AcidName): void {
 /** The size of the player follows from what it is now. */
 export function fit(player: Player): void {
   const { chain, organelles, molecule, cell } = player
+  if (player.organism) {
+    player.radius = ORGANISM.radius
+    return
+  }
   if (cell) {
-    player.radius = groupShape(looksOf(cell)).reach
+    player.radius = cellsBody(cell).reach
     return
   }
   if (organelles.length > 0) {
@@ -193,6 +191,7 @@ export function isAminoAcid({ chain, organelles }: Player): boolean {
 }
 
 export function playerStage(player: Player): Stage {
+  if (player.organism) return 'organism'
   if (player.cell) return 'cell'
   return player.organelles.length > 0 ? 'organelle' : stageOf(player.molecule)
 }
@@ -232,8 +231,9 @@ export function sparkFor({ organelles }: Player): number {
 export function distanceTo(player: Player, { x, y }: { x: number; y: number }): number {
   const dx = x - player.x
   const dy = y - player.y
+  if (player.organism) return Math.hypot(dx, dy) - player.radius
   if (player.cell) {
-    return nearestCell(player.cell, dx, dy).distance
+    return Math.hypot(dx, dy) - cellsBody(player.cell).edge(Math.atan2(dy, dx))
   }
   if (player.chain.length < 2 || player.folding) return Math.hypot(dx, dy) - player.radius
   let least = Number.POSITIVE_INFINITY

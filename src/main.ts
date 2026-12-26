@@ -16,7 +16,8 @@ async function main(parent: HTMLElement): Promise<void> {
   // A test build for the owner: F plays ten times faster, G jumps ahead, M calls molecules, O makes an organelle, W is a week away,
   // I starts a new game from the first minute.
   if (import.meta.env.DEV || import.meta.env.VITE_PLAY_TEST) {
-    window.addEventListener('keydown', ({ code, repeat }) => {
+    window.addEventListener('keydown', ({ code, repeat, target }) => {
+      if (target instanceof HTMLInputElement) return
       if (code === 'KeyF' && !repeat) game.toggleFastPlay()
       if (code === 'KeyG' && !repeat) game.skipAhead()
       if (code === 'KeyM' && !repeat) game.callMolecules()

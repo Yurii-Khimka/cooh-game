@@ -3,7 +3,7 @@ import type { AcidName } from '../../src/rules/acids'
 import { liveAway } from '../../src/rules/away'
 import { CELL, STRANGER } from '../../src/rules/balance'
 import { createAtom } from '../../src/rules/atoms'
-import { groupShape } from '../../src/rules/cellShape'
+import { bodyOf } from '../../src/rules/cellShape'
 import { COPY_NEEDS, forecastFood, strengthOf, type Food } from '../../src/rules/cell'
 import { createOrganelle } from '../../src/rules/organelles'
 import { become, fit, playerStage, type News } from '../../src/rules/player'
@@ -28,7 +28,7 @@ function setUp(isCell: boolean, seed = 1) {
   become(player, 'NH₂CH₂COOH')
   Object.assign(player, { x: 640, y: 400, vx: 0, vy: 0, hasTried: true, energy: 10000, chain: [] })
   player.organelles = three()
-  if (isCell) player.cell = { look: 0, copy: 0, others: [] }
+  if (isCell) player.cell = { look: 0, layout: 'brick', copy: 0, others: [] }
   fit(player)
   world.atoms = { list: [], nextArrival: Number.POSITIVE_INFINITY }
   world.sparks.nextBig = Number.POSITIVE_INFINITY
@@ -149,15 +149,25 @@ describe('a cell', () => {
   it('stays in the save', () => {
     const { world } = setUp(true)
     if (world.player.cell)
-      world.player.cell = { look: 7, copy: 123, others: [{ look: 3, organelles: three() }] }
+      world.player.cell = {
+        look: 7,
+        layout: 'thread',
+        copy: 123,
+        others: [{ look: 3, organelles: three(), isGuest: true }],
+      }
     world.strangers = [createStranger(4, three(), createRandom(1))]
     const save = readSave(JSON.parse(JSON.stringify(saveOf(world, 9))))
     if (!save) throw new Error('The save cannot be read')
     const next = createWorld(water, createRandom(2))
     restore(next, save, createRandom(3))
     expect(saveOf(next, 9)).toEqual(save)
-    expect(next.player.cell).toMatchObject({ look: 7, copy: 123, others: [{ look: 3 }] })
-    expect(next.player.radius).toBe(groupShape([7, 3]).reach)
+    expect(next.player.cell).toMatchObject({
+      look: 7,
+      layout: 'thread',
+      copy: 123,
+      others: [{ look: 3, isGuest: true }],
+    })
+    expect(next.player.radius).toBe(bodyOf(7, 'thread', 2).reach)
     const broken = readSave({ ...save, cell: { look: 99, copy: 1 }, strangers: [null, { look: 1 }] })
     expect(broken).toMatchObject({ cell: null, strangers: [] })
   })

@@ -2,6 +2,7 @@ import { emptyDiary, readDiary, type Diary } from '../rules/diary'
 import { readSave, type Save } from '../rules/save'
 
 const KEY = 'cooh-save'
+const COLLECTION_KEY = 'cooh-collection'
 const DIARY_KEY = 'cooh-diary'
 const SOUND_KEY = 'cooh-sound'
 const INTRO_KEY = 'cooh-intro'
@@ -20,6 +21,18 @@ export const storage = {
   write(save: Save): boolean {
     try {
       localStorage.setItem(KEY, JSON.stringify(save))
+      return true
+    } catch {
+      return false
+    }
+  },
+
+  /** Puts a finished creature with its diary into the collection. It is never deleted. Returns false if the browser did not keep it. */
+  collect(save: Save, diary: Diary): boolean {
+    try {
+      const data: unknown = JSON.parse(localStorage.getItem(COLLECTION_KEY) ?? '[]')
+      if (!Array.isArray(data)) return false
+      localStorage.setItem(COLLECTION_KEY, JSON.stringify([...(data as unknown[]), { save, diary }]))
       return true
     } catch {
       return false

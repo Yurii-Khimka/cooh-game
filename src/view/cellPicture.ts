@@ -2,7 +2,7 @@ import type { Texture } from 'pixi.js'
 import { cellEdge } from '../rules/cellShape'
 import { createRandom } from '../rules/random'
 import { drawTexture, withAlpha } from './bubble'
-import { theme } from './theme'
+import type { Colours } from './creatureColours'
 
 type Point = readonly [x: number, y: number]
 
@@ -24,7 +24,6 @@ interface Brush {
 }
 
 interface Look {
-  colours: readonly [string, string]
   /** What stands behind the glass and what lies on it. */
   behind?: (brush: Brush) => void
   above?: (brush: Brush) => void
@@ -34,25 +33,21 @@ interface Look {
 
 /** Ten looks from the approved concept: docs/research/concepts-v1. The names are in 11_ORGANISMS.md. */
 const LOOKS: readonly Look[] = [
-  { colours: ['#8FE3F0', '#3FA99D'], above: paintSkin },
-  { colours: ['#9BE0B0', '#62D2F0'], behind: paintCilia },
+  { above: paintSkin },
+  { behind: paintCilia },
   {
-    colours: ['#B8A6F5', '#62D2F0'],
     above: paintSkin,
   },
   {
-    colours: ['#62D2F0', '#A57BF0'],
     inside: { distance: 0.62, size: 0.225, inRow: true },
   },
   {
-    colours: ['#F2B880', '#62D2F0'],
     above: ({ at, line, main }) => {
       for (let i = 0; i < 6; i++)
         line(at((i / 6) * FULL, 0.3), at((i / 6) * FULL, 0.93), 0.012, withAlpha(main, 0.28))
     },
   },
   {
-    colours: ['#E9E4DA', '#B8A6F5'],
     above: ({ ctx, outline, main, second }) => {
       for (let i = 1; i < 5; i++) {
         outline(1 - i * 0.17)
@@ -63,29 +58,23 @@ const LOOKS: readonly Look[] = [
     },
   },
   {
-    colours: ['#8FE3F0', '#A57BF0'],
     behind: paintRays,
     inside: { distance: 0.4, size: 0.2 },
   },
   {
-    colours: ['#F59AA3', '#B8A6F5'],
     above: paintSkin,
   },
   {
-    colours: ['#FFC56B', '#9BE0B0'],
     above: ({ at, line, main }) => {
       for (let i = 0; i < 28; i++)
         line(at((i / 28) * FULL, 0.72), at((i / 28) * FULL, 0.93), 0.01, withAlpha(main, 0.45))
     },
   },
   {
-    colours: ['#A57BF0', '#8FE3F0'],
     behind: paintThreads,
     inside: { distance: 0.4, size: 0.2 },
   },
 ]
-
-export const colourOfCell = (look: number): string => LOOKS[look]?.colours[0] ?? theme.player.shell.colour
 
 /** Where the three organelles float in a cell of radius 1, and how big they are. */
 export function placesInCell(
@@ -105,14 +94,13 @@ export function placesInCell(
 }
 
 /** The body of a cell without its organelles. The caller owns the texture. */
-export function drawCell(look: number): Texture {
+export function drawCell(look: number, [main, second]: Colours): Texture {
   const r = CELL_PICTURE_RADIUS
   const half = Math.ceil(r * REACH)
   return drawTexture(half * 2, half * 2, 2, (ctx) => {
     ctx.translate(half, half)
     const style = LOOKS[look]
     if (!style) return
-    const [main, second] = style.colours
     const edge = (angle: number): number => cellEdge(look, angle)
     const brush: Brush = {
       ctx,
@@ -169,12 +157,12 @@ function paintHalo(
   ctx.fill()
 }
 
-function paintGlass({ ctx, main, second, outline }: Brush, r: number): void {
+function paintGlass({ ctx, main, outline }: Brush, r: number): void {
   const glass = ctx.createRadialGradient(-r * 0.35, -r * 0.45, r * 0.05, 0, 0, r * 1.15)
   glass.addColorStop(0, 'rgba(255, 255, 255, 0.34)')
   glass.addColorStop(0.3, withAlpha(main, 0.34))
-  glass.addColorStop(0.75, withAlpha(second, 0.24))
-  glass.addColorStop(1, withAlpha(second, 0.1))
+  glass.addColorStop(0.75, withAlpha(main, 0.26))
+  glass.addColorStop(1, withAlpha(main, 0.14))
   outline(1)
   ctx.fillStyle = glass
   ctx.fill()

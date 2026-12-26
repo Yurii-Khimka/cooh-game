@@ -2,11 +2,13 @@ import type { AcidName } from '../rules/acids'
 import { CELL, CHAIN, ORGANELLE } from '../rules/balance'
 import { allOrganelles, copyNeeds, strengthOf, type Cell } from '../rules/cell'
 import { nearestGoal } from '../rules/goals'
+import { mainKinds, type Organism } from '../rules/organism'
 import type { Stage } from '../rules/molecules'
 import { incomeFor, isAminoAcid, playerStage, storeFor, type Player } from '../rules/player'
 import { texts } from '../texts/en'
-import { colourOfCell } from '../view/cellPicture'
+import { coloursOf } from '../view/creatureColours'
 import { theme } from '../view/theme'
+import { createButton } from './dialog'
 import { element, setText } from './dom'
 import { icons } from './icons'
 import { RoundButton } from './roundButton'
@@ -15,13 +17,14 @@ import { RoundButton } from './roundButton'
 const HINT_TIME = 40
 
 /** The stages that exist so far, in the order of the ladder. */
-const STAGES: readonly Stage[] = ['atom', 'molecule', 'aminoAcid', 'organelle', 'cell']
+const STAGES: readonly Stage[] = ['atom', 'molecule', 'aminoAcid', 'organelle', 'cell', 'organism']
 
 interface Actions {
   onPause: () => void
   onSound: () => void
   onDiary: () => void
   onHelp: () => void
+  onOrganism: () => void
 }
 
 /** Everything around the water: energy, stages, the goal and the buttons. */
@@ -33,6 +36,7 @@ export class Hud {
   private readonly goalNote = element('span')
   private readonly slots = element('div', 'slots')
   private readonly ways = element('div', 'ways')
+  private readonly openCard: HTMLButtonElement
   private readonly hint = element('p', 'hint glass')
   private readonly panel: HTMLElement
   private readonly pause: RoundButton
@@ -43,7 +47,7 @@ export class Hud {
   private shownPlayer = ''
   private shownLevel = -1
 
-  constructor(parent: HTMLElement, { onPause, onSound, onDiary, onHelp }: Actions) {
+  constructor(parent: HTMLElement, { onPause, onSound, onDiary, onHelp, onOrganism }: Actions) {
     const drop = element('div', 'drop', this.level)
     drop.setAttribute('aria-hidden', 'true')
     const energy = element(
@@ -73,7 +77,17 @@ export class Hud {
     help.show(icons.help, texts.help.name)
     buttons.append(this.diary.node, help.node)
 
-    const goal = element('div', 'goal glass', this.goalName, this.goalNote, this.slots, this.ways)
+    this.openCard = createButton('gold', texts.organismCard.open, onOrganism)
+    this.openCard.hidden = true
+    const goal = element(
+      'div',
+      'goal glass',
+      this.goalName,
+      this.goalNote,
+      this.slots,
+      this.ways,
+      this.openCard,
+    )
     this.panel = element('div', 'hud', energy, ladder, element('div', 'right', goal, buttons))
     parent.append(this.panel, this.hint)
     this.showPause(false)
@@ -113,13 +127,15 @@ export class Hud {
     }
     this.hint.classList.toggle('gone', time > HINT_TIME)
 
-    const now = `${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence} ${spaceLevel} ${player.cell?.copy ?? -1} ${player.cell?.others.length ?? 0}`
+    const now = `${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence} ${spaceLevel} ${player.cell?.copy ?? -1} ${player.cell?.others.length ?? 0} ${player.organism?.name ?? ''}`
     if (now === this.shownPlayer) return
     this.shownPlayer = now
     const income = texts.income(incomeFor(player))
     setText(this.income, player.defence > 0 ? `${income} · ${texts.defence(player.defence)}` : income)
     this.showStage(STAGES.indexOf(playerStage(player)))
-    if (player.cell) this.showCopy(player, player.cell, spaceLevel)
+    this.openCard.hidden = !player.organism
+    if (player.organism) this.showOrganism(player, player.organism)
+    else if (player.cell) this.showCopy(player, player.cell, spaceLevel)
     else if (isAminoAcid(player)) this.showCell(player, spaceLevel)
     else this.showGoal(player)
   }
@@ -165,7 +181,7 @@ export class Hud {
 
   /** The scale of the copy: how much of the second cell is ready. */
   private showCopy(player: Player, cell: Cell, spaceLevel: number): void {
-    const { look, copy, others } = cell
+    const { copy, others } = cell
     const needs = copyNeeds(cell)
     const isReady = copy >= needs
     const [have, need] = [asAcids(copy), needs / CELL.atomsPerAcid]
@@ -183,7 +199,7 @@ export class Hud {
     this.slots.replaceChildren(
       ...Array.from({ length: ORGANELLE.most }, (_, i) => {
         const capsule = element('span', 'capsule part')
-        capsule.style.setProperty('--colour', colourOfCell(look))
+        capsule.style.setProperty('--colour', coloursOf(player.organelles)[0])
         capsule.style.setProperty(
           '--part',
           `${Math.min(1, needs === 0 ? 1 : Math.max(0, copy / third - i)) * 100}%`,
@@ -194,6 +210,24 @@ export class Hud {
     this.ways.hidden = isReady
     const { atom, acid, protein, organelle } = texts.ways
     this.showWays([atom, acid, protein, organelle], [true, true, spaceLevel >= 3, spaceLevel >= 4])
+  }
+
+  /** The finished organism: its name and the colours of its four cells. */
+  private showOrganism(player: Player, { name }: Organism): void {
+    const all = [player.organelles, ...(player.cell?.others ?? []).map(({ organelles }) => organelles)]
+    setText(this.goalName, name)
+    const [kind = 'mitochondrion'] = mainKinds(allOrganelles(player))
+    setText(this.goalNote, texts.colourOf(texts.organelles[kind].name))
+    this.slots.setAttribute('role', 'img')
+    this.slots.setAttribute('aria-label', texts.cellCount(all.length))
+    this.slots.replaceChildren(
+      ...all.map((organelles) => {
+        const capsule = element('span', 'capsule full')
+        capsule.style.setProperty('--colour', coloursOf(organelles)[0])
+        return capsule
+      }),
+    )
+    this.ways.hidden = true
   }
 
   private showWays(ways: readonly string[], isOpen: readonly boolean[]): void {

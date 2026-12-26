@@ -4,6 +4,7 @@ import { stepBonding } from './bonding'
 import { moodOf } from './calm'
 import { stepCellBirth, stepFeeding } from './cell'
 import { stepDivision } from './division'
+import { stepOrganism } from './organism'
 import { stepFolding } from './folding'
 import { stepJoining } from './joining'
 import { moleculeOf, reactionOf } from './molecules'
@@ -61,6 +62,8 @@ export function createWorld(size: Size, random: Random): World {
     cell: null,
     clinging: [],
     division: null,
+    rising: null,
+    organism: null,
     caught: null,
     hook: null,
     defence: 0,
@@ -124,6 +127,7 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   stepCellBirth(player, random, news)
   stepFeeding(world, lead, random)
   stepDivision(player, news)
+  stepOrganism(player, random, news)
   stepMolecules(molecules, player, atoms, size, random, news)
   // The player may have grown right at the edge.
   keepInside(player, size)
