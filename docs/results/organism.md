@@ -22,4 +22,4 @@ All four steps of the plan.
 - Not checked: Safari, Firefox, FPS on a real computer
 
 ## Owner's play test
-Waits.
+- 2026-12-26: not approved yet. The owner does not like the look of the organisms ("several silhouettes inside one another") and of the divided cells (round, with space between them). The owner wants cells that press together like bricks under a microscope, and organisms that are soft, kind and made of cells. New variants: `docs/research/concepts-v2`. The owner chooses.

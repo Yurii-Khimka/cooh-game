@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>COOH organisms and cells</title>
+<meta name="claude:search" content="A gallery of living shapes for the browser game COOH: all organisms of the game today, new divided cells that press together like bricks under a microscope, and three new families of soft organisms made of cells. The viewer changes the colour and picks numbers they like. Dark water, glowing glass, slow movement.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <h1>Клітини й організми COOH</h1>
+  <p>Кожен варіант має номер. Напиши, які подобаються: наприклад, «К1 і А2».</p>
+  <nav><a href="#new">Нові організми</a><a href="#divided">Поділені клітини</a><a href="#today">Зараз у грі</a></nav>
+  <div id="kinds" role="group" aria-label="Колір від органели"></div>
+</header>
+<main>
+  <section id="new">
+    <h2>А. Мозаїка: організм складений із клітин</h2>
+    <p>Кожен шматочок – справжня клітина з ядром. Чотири золоті в центрі – твої перші клітини.</p>
+    <div class="grid" id="mosaic"></div>
+    <h2>Б. Куля життя: прозора колонія</h2>
+    <p>Так живе справжній вольвокс: маленькі клітини тримаються за руки, а всередині ростуть чотири молоді колонії.</p>
+    <div class="grid four" id="balls"></div>
+    <h2>В. Желе: м’яке тільце, а в ньому чотири клітини</h2>
+    <p>Прозоре тіло навколо твоїх клітин, як у медузи.</p>
+    <div class="grid four" id="jelly"></div>
+  </section>
+  <section id="divided">
+    <h2>Поділені клітини</h2>
+    <p>Клітини притискаються одна до одної й мають спільну стінку, як під мікроскопом.</p>
+    <label for="stage">Показати <select id="stage"><option value="all">увесь поділ</option><option value="0">одну клітину</option><option value="1">дві клітини</option><option value="2">чотири клітини</option></select></label>
+    <div class="grid" id="cells"></div>
+  </section>
+  <section id="today">
+    <h2>Організми, які зараз у грі</h2>
+    <p>Десять родин, по три приклади. У грі форма щоразу випадкова.</p>
+    <button type="button" id="more">Показати інші приклади</button>
+    <div class="grid two" id="now"></div>
+  </section>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
