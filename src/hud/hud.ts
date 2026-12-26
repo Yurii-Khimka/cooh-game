@@ -6,6 +6,7 @@ import { lovesOf } from './loves'
 import type { Organism } from '../rules/organism'
 import type { Stage } from '../rules/molecules'
 import { incomeFor, isAminoAcid, playerStage, storeFor, type Player } from '../rules/player'
+import type { MusicChoice } from '../sound/tracks'
 import { texts } from '../texts/en'
 import { coloursOf } from '../view/creatureColours'
 import { theme } from '../view/theme'
@@ -23,6 +24,7 @@ const STAGES: readonly Stage[] = ['atom', 'molecule', 'aminoAcid', 'organelle', 
 interface Actions {
   onPause: () => void
   onSound: () => void
+  onMusic: () => void
   onDiary: () => void
   onHelp: () => void
   onOrganism: () => void
@@ -42,13 +44,16 @@ export class Hud {
   private readonly panel: HTMLElement
   private readonly pause: RoundButton
   private readonly sound: RoundButton
+  private readonly music: RoundButton
+  /** The name of the track, for a moment after a change. */
+  private readonly musicName = element('span', 'track glass')
   private readonly diary: RoundButton
   private readonly steps: HTMLElement[]
   private readonly stageName = element('b')
   private shownPlayer = ''
   private shownLevel = -1
 
-  constructor(parent: HTMLElement, { onPause, onSound, onDiary, onHelp, onOrganism }: Actions) {
+  constructor(parent: HTMLElement, { onPause, onSound, onMusic, onDiary, onHelp, onOrganism }: Actions) {
     const drop = element('div', 'drop', this.level)
     drop.setAttribute('aria-hidden', 'true')
     const energy = element(
@@ -70,7 +75,10 @@ export class Hud {
 
     this.pause = new RoundButton('pause', onPause)
     this.sound = new RoundButton('sound', onSound)
-    const buttons = element('div', 'buttons', this.pause.node, this.sound.node)
+    this.music = new RoundButton('music', onMusic)
+    this.musicName.setAttribute('role', 'status')
+    const music = element('div', 'music', this.music.node, this.musicName)
+    const buttons = element('div', 'buttons', this.pause.node, this.sound.node, music)
     const fullScreen = createFullScreenButton()
     if (fullScreen) buttons.append(fullScreen.node)
     this.diary = new RoundButton('diary', onDiary)
@@ -115,6 +123,18 @@ export class Hud {
 
   showSound(on: boolean): void {
     this.sound.show(on ? icons.soundOn : icons.soundOff, on ? texts.soundOff : texts.soundOn)
+  }
+
+  /** `isNew`: the player has just chosen it, so its name is seen for a moment. */
+  showMusic(choice: MusicChoice, isNew = false): void {
+    const name = texts.music.names[choice ?? 'off']
+    this.music.show(choice ? icons.musicOn : icons.musicOff, texts.music.button(name))
+    if (!isNew) return
+    this.musicName.textContent = name
+    this.musicName.classList.remove('seen')
+    // The browser has to see the change, so the animation begins again.
+    void this.musicName.offsetWidth
+    this.musicName.classList.add('seen')
   }
 
   /** `spaceLevel`: what has formed in the space, so the player knows which ways are open. */

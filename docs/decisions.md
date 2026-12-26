@@ -240,6 +240,11 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Also:** divided cells and organisms are 15% smaller, because they took too much of the screen.
 **Details:** `discovering/03_MECHANICS.md` → *The food of an organism*
 
+### D-51 · Three tracks, and music apart from sound — `CONFIRMED` 2026-12-26
+**Owner:** «Треба додати 3 різних мотиви треків. Оцей він такий більше космічний, другий якийсь більше морський, і третій для медитації, щось таке східне.» · «Можливість перемикатися між цими композиціями або вимикати музику, але не вимикати звук. У нас має бути в довідці так само гарячі клавіші.»
+**Means:** space, sea, quiet garden, or no music. A button and the key M. The help card shows all keys.
+**Details:** `discovering/07_UI_UX.md` → *Sound*, *Keys*
+
 ## Dropped
 
 ### X-01 · Viruses and immunity — dropped 2026-12-25 (start brief)

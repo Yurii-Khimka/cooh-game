@@ -191,6 +191,10 @@ export const texts = {
   resume: 'Continue',
   soundOn: 'Turn the sound on',
   soundOff: 'Turn the sound off',
+  music: {
+    button: (name: string) => `Music: ${name}. Change it`,
+    names: { space: 'Space', sea: 'Sea', garden: 'Quiet garden', off: 'No music' },
+  },
   fullScreen: 'Full screen',
   leaveFullScreen: 'Leave full screen',
   steeringHint: 'Hold the mouse to swim · space to pause',
@@ -244,6 +248,13 @@ export const texts = {
   help: {
     name: 'Help',
     title: 'How life grows here',
+    keys: [
+      ['Space', 'pause'],
+      ['M', 'music'],
+      ['S', 'sound'],
+      ['D', 'diary'],
+      ['H', 'help'],
+    ],
     rules: [
       'Hold the mouse to swim. Let go to drift.',
       'Golden sparks from the left give energy.',

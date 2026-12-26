@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — feat(music): three tracks and keys
+
+- Two new tracks next to the first one: the sea and a quiet eastern garden. The music has its own button and can be off while the sounds stay on.
+- Keys: space, M, S, D, H. The help card shows them.
+
 ## 2026-12-26 — feat(organism): the organism eats
 
 - Everything an organism eats becomes energy. The atom and the amino acid of its colour give twice as much.

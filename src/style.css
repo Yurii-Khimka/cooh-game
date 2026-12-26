@@ -365,6 +365,37 @@ em {
   stroke-linejoin: round;
 }
 
+.music {
+  position: relative;
+}
+
+/* The name of the track under its button. */
+.track {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 8px);
+  right: 50%;
+  width: max-content;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: rgb(9 38 56 / 92%);
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(50%);
+}
+
+.track.seen {
+  animation: track 2.6s ease;
+}
+
+@keyframes track {
+  12%,
+  75% {
+    opacity: 1;
+  }
+}
+
 .hint {
   position: absolute;
   bottom: 20px;
@@ -449,6 +480,22 @@ em {
 .sheet p {
   margin: 0;
   color: #c6dae2;
+}
+
+.keys {
+  display: flex;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: var(--muted);
+}
+
+.keys kbd {
+  padding: 2px 8px;
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 8px;
+  color: var(--ink);
+  font: inherit;
 }
 
 .help ul {
@@ -867,7 +914,7 @@ em {
   }
 }
 
-/* Five buttons and the goal do not fit in one row: the goal goes under the buttons. */
+/* Six buttons and the goal do not fit in one row: the goal goes under the buttons. */
 @media (width <= 1500px) {
   .right {
     flex-direction: column-reverse;
@@ -883,6 +930,11 @@ em {
 
   .right {
     display: contents;
+  }
+
+  .track {
+    right: 0;
+    transform: none;
   }
 
   .buttons {

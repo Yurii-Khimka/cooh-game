@@ -18,6 +18,11 @@ export class HelpCard {
       'div',
       '',
       element('h2', '', help.title),
+      element(
+        'p',
+        'keys',
+        ...help.keys.map(([key, does]) => element('span', '', element('kbd', '', key), ` ${does}`)),
+      ),
       element('ul', '', ...help.rules.map((rule) => element('li', '', rule))),
       element('div', 'choice', back, ask),
     )
@@ -53,6 +58,8 @@ export class HelpCard {
     this.question.hidden = !question
     // The safe answer always has the focus.
     const part = question ? this.question : this.rules
-    part.querySelector('button')?.focus()
+    part.querySelector('button')?.focus({ preventScroll: true })
+    // The list is long; the player reads it from the start.
+    this.dialog.scrollTop = 0
   }
 }

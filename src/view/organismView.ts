@@ -11,14 +11,16 @@ import { theme } from './theme'
 
 /** The whole organism: a soft body that is painted again and again. */
 export class OrganismView extends Container {
-  private drawn: Organism | null = null
+  /** The form and the seed of the picture. */
+  private drawn = ''
   private body: { picture: LivePicture; painter: OrganismPainter; colours: OrganismColours } | null = null
 
   update(player: Player, time: number, seconds: number, { x, y }: Spot): void {
     const { rising } = player
     const organism = player.organism ?? rising?.organism ?? null
-    if (organism?.seed !== this.drawn?.seed) this.rebuild(player, organism)
-    this.drawn = organism
+    const look = organism ? `${organism.family} ${organism.seed}` : ''
+    if (look !== this.drawn) this.rebuild(player, organism)
+    this.drawn = look
     if (!this.body) return
     const { picture, painter, colours } = this.body
     // It opens in the second half of the birth.

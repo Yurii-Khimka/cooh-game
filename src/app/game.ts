@@ -131,7 +131,7 @@ export class Game {
   private readonly joyView = new JoyView()
   private readonly whispers = new Whispers()
   private readonly darkness = new Darkness()
-  private readonly sound = new Sound(storage.readSound(), Math.random)
+  private readonly sound = new Sound(storage.readSound(), storage.readMusic(), Math.random)
   private readonly hud: Hud
   private readonly notices: Notices
   private readonly help: HelpCard
@@ -162,11 +162,13 @@ export class Game {
     this.hud = new Hud(parent, {
       onPause: () => this.togglePause(),
       onSound: () => this.toggleSound(),
+      onMusic: () => this.changeMusic(),
       onDiary: () => this.openDiary(),
-      onHelp: () => this.help.open(this.world.player.organism !== null),
+      onHelp: () => this.openHelp(),
       onOrganism: () => this.openOrganism(),
     })
     this.hud.showSound(this.sound.on)
+    this.hud.showMusic(this.sound.track)
     this.hud.showDiary(this.diary.isNew)
     this.notices = new Notices(parent)
     this.card = new PointCard(parent)
@@ -511,21 +513,33 @@ export class Game {
     this.hud.showSound(this.sound.on)
   }
 
+  private openHelp(): void {
+    this.help.open(this.world.player.organism !== null)
+  }
+
+  private changeMusic(): void {
+    this.sound.changeMusic()
+    storage.writeMusic(this.sound.track)
+    this.hud.showMusic(this.sound.track, true)
+  }
+
   private togglePause(): void {
     this.paused = !this.paused
     this.hud.showPause(this.paused)
   }
 
+  /** Keys go by their place on the keyboard, so they work with every language. */
   private onKey(event: KeyboardEvent): void {
+    const { code, target } = event
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
+    if (target instanceof HTMLInputElement) return
+    if (code === 'KeyS') return this.toggleSound()
+    if (code === 'KeyM') return this.changeMusic()
+    if (this.intro || this.isReading) return
+    if (code === 'KeyD') return this.openDiary()
+    if (code === 'KeyH') return this.openHelp()
     // A button with the focus gets the space bar itself.
-    if (
-      event.code !== 'Space' ||
-      event.repeat ||
-      event.target instanceof HTMLButtonElement ||
-      this.intro ||
-      this.isReading
-    )
-      return
+    if (code !== 'Space' || target instanceof HTMLButtonElement) return
     event.preventDefault()
     this.togglePause()
   }
