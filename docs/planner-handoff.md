@@ -10,7 +10,7 @@ _For the next Planner. Read this first, then `docs/planner.md`, `docs/roadmap.md
 - Merged: meetings with other organisms (D-75). Result: `docs/results/meetings.md`.
 - Merged: one energy, mutations by chance, the food turns them (D-76, D-77). Result: `docs/results/one-energy.md`.
 - Merged: help about evolution and guests, no name button in the card (D-78), the check of v0.2. Audit: `docs/audits/release-check-v0.2-2026-12-26.md`.
-- The store of an organism is almost always full, so Recovery seldom works (see the audit). So Recovery now shortens the wait for the next mutation (D-79), on the branch, waits for the owner.
+- The store of an organism is almost always full, so Recovery seldom works (see the audit). So Recovery now shortens the wait for the next mutation (D-79). Merged.
 - v0.3 as told to the owner: sign-in with Google and saves first, then the domain (progress is tied to the address), Privacy Policy, protection from cheating last. The owner has to make the Supabase and Google Cloud projects.
 - Everything with a database and a server waits (D-63): 1.18 sign-up, 1.21 donate button.
 

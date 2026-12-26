@@ -12,3 +12,6 @@ _2026-12-26. Decisions: D-79, D-80._
 
 ## Not checked
 - The pace in a long game by a person.
+
+## Owner's answer
+«Так, зливай».
