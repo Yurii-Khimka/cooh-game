@@ -8,7 +8,7 @@ if (!target) throw new Error('Name the file to write')
 
 const { output } = await build({
   logLevel: 'error',
-  // Turns on the F key (ten times faster) the G key (jumps ahead) and the M key (calls molecules), the I key (first minute).
+  // Turns on the T key (ten times faster) the G key (jumps ahead) and the M key (calls molecules), the I key (first minute).
   define: { 'import.meta.env.VITE_PLAY_TEST': 'true' },
   build: {
     write: false,

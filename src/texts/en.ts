@@ -244,6 +244,7 @@ export const texts = {
       ['Space', 'pause'],
       ['M', 'music'],
       ['S', 'sound'],
+      ['F', 'full screen'],
       ['Z', 'your creatures'],
       ['D', 'journal'],
       ['H', 'help'],

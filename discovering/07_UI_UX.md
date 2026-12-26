@@ -72,7 +72,7 @@ Three levels. The calmer the news, the smaller the sign.
 There is **one button in the water: a round picture of the player's own creature** (D-53). It opens the only other screen of the game. While it is open, the world waits.
 
 - **All creatures drift in the water.** The present one is big and stands in the middle, the sleeping ones are in their shells, the newest first. "New game" is always the first after the present one. The screen scrolls when there are many.
-- **At the bottom are the settings:** sound, music, full screen, help.
+- **At the bottom are the settings:** sound, music, full screen, help. Each shows its key.
 - A click on a creature opens its **journal**: a big picture, what it is, its energy, what it loves, and a button to play it. Next to it is what happened to it, with dates, and the molecules it discovered. An organism in the water can get a new name here.
 - **Before another creature or a new game begins, a notice** shows who falls asleep and who comes instead. The player can stay with the present one.
 - A player who has sleeping creatures sees this screen first, when the game opens.
@@ -120,6 +120,7 @@ A successful join gives rings, a warm flash over the screen and a rising chord. 
 | Space | pause |
 | M | next music track, or no music |
 | S | all sound on or off |
+| F | full screen |
 | D | journal of the present creature |
 | Z | your creatures |
 | H | help |

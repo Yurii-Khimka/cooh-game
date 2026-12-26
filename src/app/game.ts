@@ -1,6 +1,6 @@
 import { Application } from 'pixi.js'
 import { AwayCard } from '../hud/awayCard'
-import { HomeScreen, nameOf as nameOfCreature, pictureOf } from '../hud/homeScreen'
+import { HomeScreen, nameOf as nameOfCreature, pictureOf, toggleFullScreen } from '../hud/homeScreen'
 import { HelpCard } from '../hud/helpCard'
 import { lovesOf } from '../hud/loves'
 import { asAcids, Hud } from '../hud/hud'
@@ -683,6 +683,9 @@ export class Game {
     if (target instanceof HTMLInputElement) return
     if (code === 'KeyS') return this.toggleSound()
     if (code === 'KeyM') return this.changeMusic()
+    if (code === 'KeyF') return toggleFullScreen()
+    // The help also opens over the screen of creatures: its button is there.
+    if (code === 'KeyH' && this.home.isOpen && !this.help.isOpen) return this.openHelp()
     if (this.replay.isPlaying && (code === 'Space' || code === 'Escape')) {
       event.preventDefault()
       return this.replay.skip()

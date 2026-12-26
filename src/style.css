@@ -468,7 +468,7 @@ em {
   color: #c6dae2;
 }
 
-.keys {
+.sheet .keys {
   display: flex;
   margin-bottom: 14px;
   flex-wrap: wrap;
@@ -476,7 +476,8 @@ em {
   color: var(--muted);
 }
 
-.keys kbd {
+.keys kbd,
+.settings kbd {
   padding: 2px 8px;
   border: 1px solid rgb(255 255 255 / 30%);
   border-radius: 8px;
@@ -895,6 +896,10 @@ em {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.settings kbd {
+  color: var(--muted);
 }
 
 /* The journal of one creature. */
@@ -1395,6 +1400,13 @@ em {
 @media (width >= 1240px) {
   .sea {
     --columns: 6;
+  }
+}
+
+/* There is no room for the keys, and a phone has none. */
+@media (width <= 560px) {
+  .settings kbd {
+    display: none;
   }
 }
 

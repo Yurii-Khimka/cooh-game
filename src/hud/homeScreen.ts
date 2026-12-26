@@ -61,9 +61,9 @@ export class HomeScreen {
   ) {
     const { name, title } = texts.creatures
     this.dialog.setAttribute('aria-label', name)
-    this.sound = new Setting('sound', actions.onSound)
-    this.music = new Setting('music', actions.onMusic)
-    const help = new Setting('help', actions.onHelp)
+    this.sound = new Setting('sound', 'S', actions.onSound)
+    this.music = new Setting('music', 'M', actions.onMusic)
+    const help = new Setting('help', 'H', actions.onHelp)
     help.show(icons.help, texts.help.name)
     const settings = element('div', 'settings', this.sound.node, this.music.node)
     const fullScreen = createFullScreen()
@@ -289,16 +289,21 @@ export class HomeScreen {
   }
 }
 
-/** A small button with an icon and a word. */
+/** A small button with an icon, a word and its key. */
 class Setting {
   readonly node = element('button')
   private readonly path = svgElement('path', {})
   private readonly word = element('span')
 
-  constructor(name: string, onPress: () => void) {
+  constructor(name: string, key: string, onPress: () => void) {
     this.node.type = 'button'
     this.node.dataset.button = name
-    this.node.append(svgElement('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, this.path), this.word)
+    this.node.append(
+      svgElement('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, this.path),
+      this.word,
+      element('kbd', '', key),
+    )
+    this.node.setAttribute('aria-keyshortcuts', key)
     this.node.addEventListener('click', onPress)
   }
 
@@ -309,15 +314,19 @@ class Setting {
   }
 }
 
-/** Hides the browser. Some browsers and pages do not allow it; then there is no button. */
+/** Hides the browser, or shows it again. Some browsers and pages do not allow it. */
+export function toggleFullScreen(): void {
+  if (!document.fullscreenEnabled) return
+  const change = document.fullscreenElement
+    ? document.exitFullscreen()
+    : document.documentElement.requestFullscreen()
+  change.catch((error: unknown) => console.warn('Full screen is not possible', error))
+}
+
+/** Where full screen is not allowed, there is no button. */
 function createFullScreen(): Setting | null {
   if (!document.fullscreenEnabled) return null
-  const button = new Setting('full-screen', () => {
-    const change = document.fullscreenElement
-      ? document.exitFullscreen()
-      : document.documentElement.requestFullscreen()
-    change.catch((error: unknown) => console.warn('Full screen is not possible', error))
-  })
+  const button = new Setting('full-screen', 'F', toggleFullScreen)
   const show = (): void => {
     const on = document.fullscreenElement !== null
     button.show(
