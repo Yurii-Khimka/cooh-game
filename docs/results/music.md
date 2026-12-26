@@ -19,3 +19,9 @@ On the test page only: K changes the form of the organism. "Molecules" moved fro
 
 ## Owner's play test
 - 2026-12-26: approved («А поки зливай»).
+
+## Changed later (D-65)
+- *Quiet garden* and *Sea* are written again; the owner heard tension in the first and no difference in the second.
+- Each track has its own room and its own level of the water sound: one big room made all of them alike.
+- The guitar is made by the game too (Karplus–Strong); all its tones are in tune in a test measurement.
+- Rendered and measured: no overload. Only a person can say how it feels: the owner listens.

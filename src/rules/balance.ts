@@ -178,7 +178,7 @@ export const ORGANISM = {
   /** First the player sees the four cells for a while, then they come together. In seconds. */
   waits: 6,
   birthSeconds: 12,
-  radius: 140,
+  radius: 90,
   /** Food becomes energy: so many seconds of the usual income. The chance is the same as for a cell, a try costs nothing. */
   food: { atom: 10, molecule: 30, acid: 60, protein: 300, organelle: 600 },
   /** Food of its own colour gives so much more. */
@@ -187,7 +187,7 @@ export const ORGANISM = {
   calmRest: { from: 20, to: 40 },
   /** Other cells are smaller than an organism. They see it and swim away, slower than a player who steers. */
   prey: {
-    radius: 90,
+    radius: 60,
     sees: 160,
     push: 25,
     topSpeed: 50,

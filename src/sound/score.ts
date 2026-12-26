@@ -7,17 +7,14 @@ export type Voice =
   | 'bass'
   | 'bell'
   | 'pulse'
-  /** Sea: a soft long tone, a wave of noise, a harp, a drop, a far whale. */
-  | 'haze'
+  /** Sea: a soft guitar, a marimba, a wave that comes and its foam. */
+  | 'guitar'
+  | 'marimba'
   | 'wave'
-  | 'harp'
-  | 'drop'
-  | 'whale'
-  /** Garden: a deep drone, a singing bowl, a plucked string, a bamboo flute. */
-  | 'drone'
-  | 'bowl'
-  | 'string'
-  | 'flute'
+  | 'foam'
+  /** Garden: a quiet piano, a small bird. */
+  | 'piano'
+  | 'bird'
 
 export interface Note {
   voice: Voice

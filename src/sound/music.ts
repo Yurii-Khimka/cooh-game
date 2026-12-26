@@ -1,4 +1,5 @@
 import type { Random } from '../rules/random'
+import { createGuitarTone } from './guitar'
 import { createRoom, createWaterNoise } from './noise'
 import { CHORD_SECONDS, type Note } from './score'
 import { SCORES, type MusicChoice, type Track } from './tracks'
@@ -12,12 +13,13 @@ const ECHO = { seconds: CHORD_SECONDS / 24 / 2 + CHORD_SECONDS / 24, again: 0.42
 const PAD = { attack: 5, release: 7, dark: 420, bright: 1100, apart: 4 }
 /** The old track goes away while the new one begins. In seconds. */
 const CHANGE = { fade: 1, gone: 8, starts: 0.5 }
-/** A singing bowl has its own high tones. They do not fit any scale, and that is its sound. */
-const BOWL = [
-  { times: 1, share: 1, ring: 14 },
-  { times: 1.004, share: 0.7, ring: 14 },
-  { times: 2.71, share: 0.3, ring: 7 },
-  { times: 5.15, share: 0.1, ring: 3 },
+/** A piano with a cloth on its strings: the high tones are weak and go away first. */
+const PIANO = [
+  { times: 1, share: 1, ring: 5 },
+  { times: 1.0008, share: 0.6, ring: 6 },
+  { times: 2.001, share: 0.3, ring: 2.8 },
+  { times: 3.003, share: 0.1, ring: 1.6 },
+  { times: 4.008, share: 0.04, ring: 0.8 },
 ] as const
 
 /** One track that plays. Everything of it goes through these two doors, so it can fade away as a whole. */
@@ -35,6 +37,8 @@ export class Music {
   private readonly echo: GainNode
   private readonly room: GainNode
   private noise: AudioBuffer | null = null
+  /** Each tone of the guitar is made once. */
+  private readonly tones = new Map<number, AudioBuffer>()
   private playing: Playing | null = null
 
   constructor(
@@ -84,7 +88,9 @@ export class Music {
     const echo = context.createGain()
     main.gain.value = echo.gain.value = SCORES[choice].volume
     main.connect(this.output)
-    main.connect(this.room)
+    const room = context.createGain()
+    room.gain.value = SCORES[choice].room
+    main.connect(room).connect(this.room)
     echo.connect(this.echo)
     this.playing = { track: SCORES[choice], main, echo, next: 0, nextAt: now + CHANGE.starts }
     this.writeUntil(now + AHEAD)
@@ -110,34 +116,23 @@ export class Music {
     switch (note.voice) {
       case 'pad':
         return this.playPad(note, at, side)
-      case 'haze':
-        return this.playLong(note, at, side, 'triangle', 4, 4)
       case 'bass':
         return this.playLong(note, at, side, 'sine', 4, 5)
-      case 'drone':
-        return this.playDrone(note, at, side)
+      case 'guitar':
+        return this.playGuitar(note, at, side)
+      case 'marimba':
+        this.pluck(hz, volume, at, 1.3, 0.004, side)
+        return this.pluck(hz * 4, volume * 0.12, at, 0.25, 0.002, side)
       case 'wave':
         return this.playWave(note, at, side)
-      case 'whale':
-        return this.playVoice(note, at, side, { attack: 1.6, release: 2, shake: 6, every: 0.45, slide: 3.5 })
-      case 'flute':
-        return this.playFlute(note, at, side)
-      case 'bowl':
-        for (const { times, share, ring } of BOWL)
-          this.pluck(hz * times, volume * share, at, ring, 0.02, side)
+      case 'foam':
+        return this.playFoam(note, at, side)
+      case 'piano':
+        for (const { times, share, ring } of PIANO)
+          this.pluck(hz * times, volume * share, at, ring, 0.012, side)
         return
-      case 'string':
-        side.connect(echo)
-        // A pulled string begins a little too high.
-        this.pluck(hz, volume, at, 2.6, 0.006, side, { type: 'triangle', from: 1.012, slide: 0.12 })
-        return this.pluck(hz * 2, volume * 0.35, at, 0.8, 0.004, side)
-      case 'harp':
-        side.connect(echo)
-        this.pluck(hz, volume, at, 2.4, 0.02, side)
-        return this.pluck(hz * 2, volume * 0.2, at, 1, 0.01, side)
-      case 'drop':
-        side.connect(echo)
-        return this.pluck(note.to ?? hz, volume, at, 0.35, 0.008, side, { from: 1 / 1.5, slide: 0.07 })
+      case 'bird':
+        return this.playBird(note, at, side)
       case 'bell':
         side.connect(echo)
         this.pluck(hz, volume, at, 3.5, 0.03, side)
@@ -172,17 +167,6 @@ export class Music {
     level.connect(output)
   }
 
-  /** Two strings that are almost the same, so they slowly beat against each other. */
-  private playDrone({ hz, volume, seconds }: Note, at: number, output: AudioNode): void {
-    const end = at + seconds + 6
-    const filter = this.lowpass(260, at)
-    filter.frequency.linearRampToValueAtTime(620, at + seconds / 2)
-    filter.frequency.linearRampToValueAtTime(260, end)
-    const level = this.swell(volume, at, 5, seconds, 6)
-    filter.connect(level).connect(output)
-    for (const detune of [-3, 3]) this.tone('sawtooth', hz, detune, at, end).connect(filter)
-  }
-
   /** Noise that gets brighter while the wave comes, and darker while it goes. `hz`: its brightest moment. */
   private playWave({ hz, volume, seconds }: Note, at: number, output: AudioNode): void {
     const end = at + seconds + 3
@@ -194,44 +178,37 @@ export class Music {
     noise.connect(filter).connect(level).connect(output)
   }
 
-  private playFlute(note: Note, at: number, output: AudioNode): void {
-    this.playVoice(note, at, output, { attack: 0.35, release: 0.8, shake: 9, every: 0.2, slide: 0.3 })
-    // The breath of the player.
-    const { to = note.hz, volume, seconds } = note
-    const band = this.context.createBiquadFilter()
-    band.type = 'bandpass'
-    band.frequency.value = to * 2
-    band.Q.value = 2
-    const level = this.swell(volume * 1.5, at, 0.2, seconds, 0.6)
-    this.hiss(at, at + seconds + 0.7).connect(band)
-    band.connect(level).connect(output)
+  /** The small bubbles after the wave: only high soft noise. */
+  private playFoam({ hz, volume, seconds }: Note, at: number, output: AudioNode): void {
+    const filter = this.context.createBiquadFilter()
+    filter.type = 'highpass'
+    filter.frequency.value = hz
+    const level = this.swell(volume * 14, at, 0.9, 1, seconds)
+    this.hiss(at, at + seconds + 1.1)
+      .connect(filter)
+      .connect(level)
+      .connect(output)
   }
 
-  /** A tone that slides to another one and shakes a little. `shake` in hundredths of a half-tone. */
-  private playVoice(
-    { hz, to = hz, volume, seconds }: Note,
-    at: number,
-    output: AudioNode,
-    {
-      attack,
-      release,
-      shake,
-      every,
-      slide,
-    }: Record<'attack' | 'release' | 'shake' | 'every' | 'slide', number>,
-  ): void {
-    const end = at + seconds + release
-    const tone = this.tone('sine', hz, 0, at, end)
-    tone.frequency.setValueAtTime(hz, at)
-    tone.frequency.exponentialRampToValueAtTime(to, at + slide)
-    const depth = this.context.createGain()
-    depth.gain.setValueAtTime(0, at)
-    depth.gain.linearRampToValueAtTime(shake, at + seconds)
-    this.tone('sine', 1 / every, 0, at, end)
-      .connect(depth)
-      .connect(tone.detune)
-    const level = this.swell(volume, at, attack, seconds, release)
+  private playGuitar({ hz, volume }: Note, at: number, output: AudioNode): void {
+    const { context, tones } = this
+    const buffer = tones.get(hz) ?? createGuitarTone(context, hz)
+    tones.set(hz, buffer)
+    const tone = context.createBufferSource()
+    tone.buffer = buffer
+    const level = context.createGain()
+    level.gain.value = volume
     tone.connect(level).connect(output)
+    tone.start(at)
+  }
+
+  private playBird({ hz, to = hz, volume, seconds }: Note, at: number, output: AudioNode): void {
+    const end = at + seconds
+    const tone = this.tone('sine', hz, 0, at, end + 0.06)
+    tone.frequency.setValueAtTime(hz, at)
+    tone.frequency.exponentialRampToValueAtTime(to, at + seconds * 0.5)
+    tone.frequency.exponentialRampToValueAtTime(hz * 0.95, end)
+    tone.connect(this.swell(volume, at, seconds * 0.3, seconds * 0.5, seconds * 0.5)).connect(output)
   }
 
   private swell(volume: number, at: number, attack: number, hold: number, release: number): GainNode {

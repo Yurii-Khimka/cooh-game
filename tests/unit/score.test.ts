@@ -35,23 +35,38 @@ describe.each(TRACKS)('the track "%s"', (name) => {
   const parts = Array.from({ length: 60 }, (_, i) => compose(i, random))
 
   it('uses only the white keys, so the tones of the game fit', () => {
-    for (const { hz, to, voice } of parts.flat()) {
-      // Water has no tone, and a flute comes to its tone from below.
-      if (voice === 'wave' || voice === 'drop') continue
-      const halfTones = Math.round(12 * Math.log2((voice === 'flute' ? (to ?? hz) : hz) / 110))
+    for (const { hz, voice } of parts.flat()) {
+      // Water and birds do not play from notes.
+      if (voice === 'wave' || voice === 'foam' || voice === 'bird') continue
+      const halfTones = Math.round(12 * Math.log2(hz / 110))
       expect(WHITE).toContain(((halfTones % 12) + 12) % 12)
     }
   })
 
   it('is quiet, never empty and stays in its part', () => {
     for (const notes of parts) {
-      expect(notes.length).toBeGreaterThan(2)
+      expect(notes.length).toBeGreaterThan(1)
       for (const { volume, start } of notes) {
         expect(volume).toBeLessThan(0.06)
         expect(start).toBeGreaterThanOrEqual(0)
         expect(start).toBeLessThan(seconds)
       }
     }
+  })
+})
+
+describe('the quiet garden', () => {
+  const random = createRandom(3)
+  const notes = Array.from({ length: 60 }, (_, i) => SCORES.garden.compose(i, random)).flat()
+
+  it('is light: nothing low, nothing long, no two tones side by side in the melody', () => {
+    const piano = notes.filter(({ voice }) => voice === 'piano')
+    for (const { hz } of piano) expect(hz).toBeGreaterThan(160)
+    const melody = new Set(
+      piano.filter(({ hz }) => hz > 500).map(({ hz }) => Math.round(12 * Math.log2(hz / 110)) % 12),
+    )
+    expect([...melody].sort((a, b) => a - b)).toEqual([0, 3, 5, 7, 10])
+    expect(notes.every(({ seconds }) => seconds < 1)).toBe(true)
   })
 })
 

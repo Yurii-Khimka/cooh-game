@@ -45,12 +45,12 @@ No leak: the second run stops growing after minute 19.
 | A cell, busy water | 0.6 ms | 4.8 |
 | An organism, in a frame that paints it | 10–11 ms | 14–17 |
 
-**The organism is the heaviest thing in the game.** It is painted again up to 30 times a second. Painting itself takes 1–3 ms; most of the rest is sending the picture to the graphics, which the processor does here. A real graphics card should be much quicker, but nobody has measured it.
+**The organism is the heaviest thing in the game.** It is painted again up to 30 times a second. Painting itself takes 1–3 ms; most of the rest is sending the picture to the graphics, which the processor does here. A real graphics card should be much quicker, and the owner measured it: **120 FPS, 8.3 ms, the worst frame 9.4 ms** with an organism in busy water (a Mac with a 120 Hz screen, Chrome, the version before these fixes).
 
 ## First load
 Ready in 1.5 s with 20 Mbit and 3.4 s with 1.6 Mbit; 302 KB. The build is 324 KB of 350.
 
 ## Not checked
-- **FPS with an organism on a real computer.** Open the game with `?meter` and read the line at the bottom left.
+- FPS on a weaker computer.
 - Safari itself, a touchpad, the sound by ear in Safari and Firefox.
 - A real new player on the whole way, and whether the clues of the rare organisms are clear.

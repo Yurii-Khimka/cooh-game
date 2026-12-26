@@ -251,6 +251,8 @@ Untouched it is more than two times slower.
 
 **Check with the real rules** (bots, 2026-12-26): in an hour of active play food gives about 14,500 energy next to an income of 23,200. Without the player about 2,400. Hunting right at a cell succeeds in 77% of cases; without steering 0 of 60 were caught.
 
+**Smaller organisms (D-66), the same rules** (bots, 2026-12-26, 6–8 hours each): income and food together are 41,400 an hour in active play, 43,800 before; 26,700 and 28,000 without the player. The difference of 5% needs no other number.
+
 ### Anabiosis
 The rules: `03_MECHANICS.md` → *Anabiosis*. A sleeping cell or organism spends 1% of the energy it fell asleep with each day, and stops at 50%, so after 50 days. No income.
 
