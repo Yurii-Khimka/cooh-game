@@ -50,7 +50,6 @@ import { createRandom } from '../rules/random'
 import { restore, saveOf, type Save } from '../rules/save'
 import { chainOf, wake, type Sleeper } from '../rules/sleep'
 import { STEP, StepClock, toSeconds } from '../rules/time'
-import type { Way } from '../rules/evolution'
 import { createTraveller } from '../rules/far'
 import { chanceAgainst, createGuest, lightTaken, type Guest } from '../rules/guests'
 import { createVisitor, forecastVisitor, type Visitor } from '../rules/visitors'
@@ -216,7 +215,6 @@ export class Game {
     this.hud = new Hud(parent, {
       onCreatures: () => this.openHome(),
       onJournal: () => this.openHome(true),
-      onWay: (way) => this.chooseWay(way),
     })
     this.hud.showNews(this.diary.isNew)
     this.notices = new Notices(parent)
@@ -378,14 +376,6 @@ export class Game {
     if (!one) return
     if (one.x < 0) Object.assign(one, { x: player.x + 300, y: player.y })
     joinPlayer(one, strangers, player, news)
-  }
-
-  /** The player wants the organism to grow this way; the same choice again leaves it to luck. */
-  private chooseWay(way: Way): void {
-    const evolution = this.world.player.organism?.evolution
-    if (!evolution) return
-    evolution.chosen = evolution.chosen === way ? null : way
-    this.save()
   }
 
   /** The next change comes at once. Not for players. */

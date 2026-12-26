@@ -29,20 +29,16 @@ export interface Growth {
 export interface Evolution {
   /** Mutations that came while the game was closed: the player sees them one by one. */
   waiting: number
-  /** What the player wants. Null: luck decides. */
-  chosen: Way | null
   ways: Record<Way, Growth>
 }
 
 const nothing = (): Growth => ({ count: 0, gain: 0, mark: null })
 export const noEvolution = (): Evolution => ({
   waiting: 0,
-  chosen: null,
   ways: { collect: nothing(), hold: nothing(), keep: nothing() },
 })
-export const copyOf = ({ waiting, chosen, ways }: Evolution): Evolution => ({
+export const copyOf = ({ waiting, ways }: Evolution): Evolution => ({
   waiting,
-  chosen,
   ways: { collect: { ...ways.collect }, hold: { ...ways.hold }, keep: { ...ways.keep } },
 })
 
@@ -77,13 +73,13 @@ export function mutates(player: Player, seconds: number, random: Random): boolea
 export const strengthOfWay = ({ organism }: Pick<Player, 'organism'>, way: Way): number =>
   1 + (organism?.evolution.ways[way].gain ?? 0)
 
-/** One change. `isBall`: a ball always gets the cloud. */
+/** One change; luck chooses the way. `isBall`: a ball always gets the cloud. */
 export function change(
   evolution: Evolution,
   isBall: boolean,
   random: Random,
 ): { way: Way; gain: number; mark: Mark; isFirst: boolean } {
-  const way = evolution.chosen ?? WAYS[Math.floor(random() * WAYS.length)] ?? 'collect'
+  const way = WAYS[Math.floor(random() * WAYS.length)] ?? 'collect'
   const growth = evolution.ways[way]
   const gain = Math.round(between(EVOLUTION.gain, random) * 1000) / 1000
   const marks: readonly Mark[] = MARKS[way]
@@ -116,13 +112,12 @@ export function stepEvolution(player: Player, isBall: boolean, random: Random, n
 export function readEvolution(data: unknown): Evolution {
   const result = noEvolution()
   if (typeof data !== 'object' || data === null) return result
-  const { waiting, stored, chosen, ways } = data as Record<string, unknown>
+  const { waiting, stored, ways } = data as Record<string, unknown>
   const isAmount = (value: unknown): value is number =>
     typeof value === 'number' && Number.isFinite(value) && value >= 0
   if (isAmount(waiting) && Number.isInteger(waiting)) result.waiting = waiting
   // In older saves energy for the next change was kept apart: it is not lost.
   else if (isAmount(stored) && stored >= EVOLUTION.price) result.waiting = 1
-  result.chosen = WAYS.find((way) => way === chosen) ?? null
   const all = (typeof ways === 'object' && ways !== null ? ways : {}) as Record<string, unknown>
   for (const way of WAYS) {
     const { count, gain, mark } = (all[way] ?? {}) as Record<string, unknown>

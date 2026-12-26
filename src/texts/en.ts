@@ -7,6 +7,8 @@ const span = (hours: number): string => {
 }
 
 /** Every text the player can read. The game speaks English. */
+const percent = (part: number): string => `${Math.round(part * 100)}%`
+
 export const texts = {
   energy: 'Energy',
   income: (perSecond: number) => `+${Number(perSecond.toFixed(2))} per second`,
@@ -78,15 +80,14 @@ export const texts = {
   copyReady: ['Everything for a copy', 'It begins to divide'],
   stranger: 'Another cell',
   evolution: {
-    needs: (price: number) => `It can mutate from ${price} energy`,
-    canChange: (chance: number) => `It can mutate at any moment · ${chance}% an hour`,
-    isFull: (chance: number) => `Full: the best chance to mutate · ${chance}% an hour`,
-    choose: 'If you like, the next mutation goes here. Without it luck decides',
-    isChosen: 'The next mutation goes here. Click again to leave it to luck',
-    isNext: 'next',
+    /** Under the energy. */
+    gains: {
+      collect: (gain: number) => `speed +${percent(gain)}`,
+      hold: (gain: number) => `store +${percent(gain)}`,
+      keep: (gain: number) => `protection +${percent(gain)}`,
+    },
+    chance: (chance: number) => `chance to mutate · ${chance}% an hour`,
     spent: (energy: number) => ` · −${energy} energy`,
-    ways: { collect: 'Collect faster', hold: 'Hold more', keep: 'Lose less' },
-    total: (gain: number) => `+${Math.round(gain * 100)}%`,
     marks: {
       feelers: 'Feelers',
       cilia: 'Cilia',

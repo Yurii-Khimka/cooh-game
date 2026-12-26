@@ -3,8 +3,7 @@ import { CELL, CHAIN, ORGANELLE } from '../rules/balance'
 import { copyNeeds, allOrganelles, strengthOf, type Cell } from '../rules/cell'
 import { nearestGoal } from '../rules/goals'
 import { lovesOf } from './loves'
-import { changesOf, type Way } from '../rules/evolution'
-import { EvolutionPanel } from './evolutionPanel'
+import { chanceInHour, changesOf, WAYS } from '../rules/evolution'
 import type { Organism } from '../rules/organism'
 import type { Stage } from '../rules/molecules'
 import { incomeFor, isAminoAcid, playerStage, storeFor, type Player } from '../rules/player'
@@ -23,7 +22,6 @@ const STAGES: readonly Stage[] = ['atom', 'molecule', 'aminoAcid', 'organelle', 
 interface Actions {
   onCreatures: () => void
   onJournal: () => void
-  onWay: (way: Way) => void
 }
 
 /** Everything around the water: energy, stages, the goal and one button: the player's own creature. */
@@ -35,7 +33,9 @@ export class Hud {
   private readonly goalNote = element('span')
   private readonly slots = element('div', 'slots')
   private readonly ways = element('div', 'ways')
-  private readonly evolution: EvolutionPanel
+  /** What the mutations gave, and the chance of the next one. */
+  private readonly gains = element('small', 'gains')
+  private readonly chance = element('small')
   private readonly openCard: HTMLButtonElement
   private readonly hint = element('p', 'hint glass')
   private readonly panel: HTMLElement
@@ -48,14 +48,22 @@ export class Hud {
   private shownPlayer = ''
   private shownLevel = -1
 
-  constructor(parent: HTMLElement, { onCreatures, onJournal, onWay }: Actions) {
+  constructor(parent: HTMLElement, { onCreatures, onJournal }: Actions) {
     const drop = element('div', 'drop', this.level)
     drop.setAttribute('aria-hidden', 'true')
     const energy = element(
       'div',
       'energy',
       drop,
-      element('div', '', element('span', '', texts.energy), this.amount, this.income),
+      element(
+        'div',
+        '',
+        element('span', '', texts.energy),
+        this.amount,
+        this.income,
+        this.gains,
+        this.chance,
+      ),
     )
 
     const steps = element('ol')
@@ -78,7 +86,6 @@ export class Hud {
     this.said.setAttribute('role', 'status')
     const button = element('div', 'my', this.me, this.said)
 
-    this.evolution = new EvolutionPanel(onWay)
     this.openCard = createButton('gold', texts.openJournal, onJournal)
     this.openCard.hidden = true
     const goal = element(
@@ -88,7 +95,6 @@ export class Hud {
       this.goalNote,
       this.slots,
       this.ways,
-      this.evolution.root,
       this.openCard,
     )
     this.panel = element('div', 'hud', energy, ladder, element('div', 'right', goal, button))
@@ -127,8 +133,10 @@ export class Hud {
     this.said.classList.add('seen')
   }
 
-  /** `spaceLevel`: what has formed in the space, so the player knows which ways are open. */
-  /** `taken`: the part of the light that a guest takes. */
+  /**
+   * `spaceLevel`: what has formed in the space, so the player knows which ways are open.
+   * `taken`: the part of the light that a guest takes.
+   */
   update(player: Player, time: number, spaceLevel: number, taken = 0): void {
     const store = storeFor(player)
     setText(this.amount, `${Math.floor(player.energy)} / ${store}`)
@@ -138,7 +146,7 @@ export class Hud {
       this.level.style.transform = `translateY(${100 - level}%)`
     }
     this.hint.classList.toggle('gone', time > HINT_TIME)
-    this.evolution.update(player)
+    this.showMutations(player)
 
     const now = `${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence} ${spaceLevel} ${player.cell?.copy ?? -1} ${player.cell?.others.length ?? 0} ${player.organism?.name ?? ''} ${player.organism ? changesOf(player.organism.evolution) : ''} ${taken}`
     if (now === this.shownPlayer) return
@@ -152,6 +160,16 @@ export class Hud {
     else if (player.cell) this.showCopy(player, player.cell, spaceLevel)
     else if (isAminoAcid(player)) this.showCell(player, spaceLevel)
     else this.showGoal(player)
+  }
+
+  /** Two quiet lines under the energy, only for an organism. */
+  private showMutations(player: Player): void {
+    const { gains, chance } = texts.evolution
+    const all = WAYS.map((way) => ({ way, gain: player.organism?.evolution.ways[way].gain ?? 0 }))
+    const words = all.filter(({ gain }) => gain > 0).map(({ way, gain }) => gains[way](gain))
+    setText(this.gains, words.join(' · '))
+    const part = chanceInHour(player)
+    setText(this.chance, part > 0 ? chance(Math.max(1, Math.round(part * 100))) : '')
   }
 
   private showStage(now: number): void {
@@ -226,13 +244,20 @@ export class Hud {
     this.showWays([atom, acid, protein, organelle], [true, true, spaceLevel >= 3, spaceLevel >= 4])
   }
 
-  /** The finished organism. Its mutations stand in the place of the parts that it was made of. */
+  /** The finished organism: its name and the colours of its four cells. */
   private showOrganism(player: Player, { name }: Organism): void {
+    const all = [player.organelles, ...(player.cell?.others ?? []).map(({ organelles }) => organelles)]
     setText(this.goalName, name)
     setText(this.goalNote, lovesOf(player))
-    this.slots.replaceChildren()
-    this.slots.removeAttribute('role')
-    this.slots.removeAttribute('aria-label')
+    this.slots.setAttribute('role', 'img')
+    this.slots.setAttribute('aria-label', texts.cellCount(all.length))
+    this.slots.replaceChildren(
+      ...all.map((organelles) => {
+        const capsule = element('span', 'capsule full')
+        capsule.style.setProperty('--colour', coloursOf(organelles)[0])
+        return capsule
+      }),
+    )
     this.ways.hidden = true
   }
 

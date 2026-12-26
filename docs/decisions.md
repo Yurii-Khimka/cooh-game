@@ -370,6 +370,7 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Owner:** «Нехай тоді все буде навколо енергії.» · «гра має йти сама, без тебе … як тільки набирається достатньо енергії, виникає вірогідність того, що ти будеш мутувати … Особливо велика … якщо енергія в тебе повністю набилася. Ось так давай робити.»
 **Means:** no second store and no button. Enough energy gives a chance, a full store the biggest one; a mutation spends energy. Going to a guest and hunting cost a little energy too.
 **Replaces:** in D-74 the energy kept apart, the growing price and the longer night of *Hold more*. A first proposal with four paid parts and a button was refused.
+**Later the same day:** «зробимо мутацію випадковою до одного з параметрів. І ці параметри будемо підписувати там, де енергія написана … мені не подобається оця величезна картка. Її треба зробити, як вона була раніше.» So the choice of a way is gone, and the numbers stand under the energy.
 **Details:** `discovering/03_MECHANICS.md` → *Evolution*
 
 ## Dropped

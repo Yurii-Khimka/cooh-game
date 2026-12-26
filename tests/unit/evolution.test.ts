@@ -47,13 +47,11 @@ describe('evolution', () => {
     expect(player.energy).toBe(storeFor(player))
   })
 
-  it('goes the way that the player chose, and by luck without a choice', () => {
+  it('luck chooses the way, each equally often', () => {
     const random = createRandom(3)
-    const chosen = { ...noEvolution(), chosen: 'keep' as const }
-    for (let i = 0; i < 20; i++) expect(change(chosen, false, random).way).toBe('keep')
-    const free = noEvolution()
-    for (let i = 0; i < 60; i++) change(free, false, random)
-    for (const way of WAYS) expect(free.ways[way].count).toBeGreaterThan(8)
+    const evolution = noEvolution()
+    for (let i = 0; i < 90; i++) change(evolution, false, random)
+    for (const way of WAYS) expect(evolution.ways[way].count).toBeGreaterThan(18)
   })
 
   it('is always good: 3 to 7 percent, and keeps its first drawing', () => {
@@ -132,7 +130,6 @@ describe('evolution', () => {
 
   it('stays in the save, and an older save has none', () => {
     const { world, evolution, random } = organism()
-    evolution.chosen = 'hold'
     change(evolution, false, random)
     evolution.waiting = 3
     const save = saveOf(world, 5)
@@ -148,14 +145,12 @@ describe('evolution', () => {
   it('leaves out what is broken', () => {
     const bad = {
       waiting: -5,
-      chosen: 'fly',
       ways: { hold: { count: 2, gain: 99, mark: 'beads' }, keep: { count: 1.5 } },
     }
     const read = readEvolution(bad)
     expect(read.waiting).toBe(0)
     // Energy that an older save kept apart becomes a mutation.
     expect(readEvolution({ stored: 50000 }).waiting).toBe(1)
-    expect(read.chosen).toBeNull()
     expect(read.ways.hold.gain).toBeCloseTo(0.14)
     expect(read.ways.keep.count).toBe(0)
     expect(readEvolution(null)).toEqual(noEvolution())

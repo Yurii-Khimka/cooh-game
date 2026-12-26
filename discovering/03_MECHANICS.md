@@ -56,9 +56,9 @@ An organism mutates little by little, without an end (D-68, D-74, D-76). It happ
 3. **A mutation spends energy from the store.** Then the store fills again.
 4. Each mutation is good: 3–7%, by luck. After each one the next comes more rarely.
 5. It also happens while the game is closed. The player sees such mutations one by one after coming back.
-6. The player may choose where the next one goes, but nothing has to be pressed: without a choice luck decides. The choice stays until the player clicks it again.
+6. Luck chooses one of three ways. The player chooses nothing and presses nothing.
 
-**What else takes energy:** to hunt a cell, to go to a guest or to push it. Food and defence are free. The energy that is left is the strength against guests. The card shows the three ways with what they gave, and one line about the chance now.
+**What else takes energy:** to hunt a cell, to go to a guest or to push it. Food and defence are free. The energy that is left is the strength against guests. What the mutations gave and the chance now stand in two quiet lines under the energy; the card of the organism stays small.
 
 | Way | What it gives | Drawings (luck chooses one, later it grows) |
 |---|---|---|

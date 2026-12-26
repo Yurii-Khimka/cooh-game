@@ -104,6 +104,21 @@ em {
   font-size: 13px;
 }
 
+.energy small {
+  display: block;
+  margin-top: 2px;
+  color: #9dbbc8;
+  font-size: 12px;
+}
+
+.energy .gains {
+  color: #9ff0e4;
+}
+
+.energy small:empty {
+  display: none;
+}
+
 .drop {
   position: relative;
   flex: none;
@@ -304,62 +319,6 @@ em {
 
 .ways[hidden] {
   display: none;
-}
-
-.evolution {
-  margin-top: 9px;
-}
-
-.evolution[hidden] {
-  display: none;
-}
-
-.evolution p {
-  max-width: 270px;
-  margin: 9px 0 0;
-  color: var(--gold);
-  font-size: 13px;
-}
-
-.evolution .choices {
-  display: flex;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.evolution button {
-  display: grid;
-  justify-items: center;
-  min-width: 84px;
-  min-height: 40px;
-  padding: 5px 9px;
-  border: 1px solid rgb(255 255 255 / 18%);
-  border-radius: 14px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-  pointer-events: auto;
-}
-
-.evolution button:hover {
-  background: rgb(255 255 255 / 8%);
-}
-
-.evolution button:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-}
-
-.evolution button[aria-pressed='true'] {
-  border-color: var(--gold);
-  color: var(--gold);
-}
-
-.evolution button b {
-  min-height: 1.2em;
-  font-size: 12px;
 }
 
 /* A way that is not open yet. */
