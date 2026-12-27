@@ -424,6 +424,8 @@ em {
 
 .me i {
   display: grid;
+  /* The picture is bigger than the button and must stay in its middle. */
+  grid-template-columns: 100%;
   place-items: center;
   width: 100%;
   height: 100%;
