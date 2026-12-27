@@ -7,3 +7,6 @@ _Date: 2026-12-27_
 
 ## Checks
 - `npm run check`; in the browser: the right code, a wrong one, the first one, and the energy after a reload.
+
+## Owner's answer
+«Так, зливай» — 2026-12-27.

@@ -408,7 +408,7 @@ Signing in is never forced and never offered by itself. Nothing is lost when two
 A page `cooh.space/privacy.html` in simple words, linked from the card of the account. Deleting the account removes the player from the server and keeps the creatures in the browser. Players write to `sayhi.source@gmail.com`.
 **Owner about the address:** «нехай пишуть на sayhi.source@gmail.com, не потрібно іншої вказувати»
 
-### D-88 · A second secret code: full energy — `PROPOSED` 2026-12-27
+### D-88 · A second secret code: full energy — `CONFIRMED` 2026-12-27
 **Owner:** «мені потрібен новий, щоб я міг додати собі, заповнити енергію на максимум» · «так само, щоб він був захищений, можливо, навіть в env файлі на репозиторії»
 **Means:** the game has only the print of the code, as with the first one (D-59). There is no env file with the codes: the project is public, so everybody could read it.
 
