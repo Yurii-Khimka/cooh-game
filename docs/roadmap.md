@@ -53,7 +53,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 
 ### D. Release
 - [x] **1.19 Balance check of the whole way** (Game Designer) — bots that play day after day. Done together with 1.28. Merged 2026-12-26.
-- [ ] **1.18 Sign-up and saving in the account** (Developer) — needs a server; the Planner chooses it (candidate: Supabase). Holds the collection. **Later: everything with a server waits (D-63).**
+- [ ] **1.18 Sign-up and saving in the account** (Developer) — moved to 3.1.
 - [x] **1.28 One pace: a month to the first organism** (Game Designer → Developer) — D-56. Sparks of different size: D-57. Merged 2026-12-26.
 - [x] **1.36 Play without the internet** (Developer) — after the first visit the game opens and saves with no network. Asked by the owner 2026-12-26; next after the balance. D-58. Merged 2026-12-26.
 - [x] **1.37 The secret door** (Developer) — a secret code opens the choice of a stage and of a creature. D-59. Merged 2026-12-26.
@@ -74,7 +74,11 @@ No server is needed (D-67).
 - [x] **2.6 Recovery shortens the wait, pairs of amino acids behind the secret door** (Game Designer → Developer) — D-79, D-80. Merged 2026-12-26.
 
 ## Phase 3 — v0.3: real players
-A server, sign-up (1.18), meetings between organisms of real players, then the donate button (1.21).
+A server, sign-up, meetings between organisms of real players, then the donate button (1.21).
+- [x] **3.0 The address cooh.space** (Planner) — D-81. Left: HTTPS, when GitHub gives the certificate.
+- [ ] **3.1 Sign-in with Google and saving in the account** (Developer) — D-82, D-83. In review.
+- [ ] **3.2 Privacy Policy, and deleting the account in the game** (Planner → Developer) — before other people are invited.
+- [ ] **3.3 Protection from cheating** (Developer) — last; may need a paid plan.
 
 ## Phase 4 — v1.0: the title
 The fight for "the most resilient in the Universe".

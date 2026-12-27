@@ -6,7 +6,7 @@
 | Language | TypeScript | CONFIRMED |
 | Graphics and animation | PixiJS (WebGL) | CONFIRMED |
 | Build tool | Vite | CONFIRMED |
-| Accounts and saving | a server with a database; candidate: Supabase (sign-in + Postgres) | PROPOSED — needed before v0.1 is released |
+| Accounts and saving | Firebase: sign-in with Google, Firestore in Europe, the free plan (D-82) | CONFIRMED |
 | Hosting of the first version | GitHub Pages, free, from `main`. The repository must be public | CONFIRMED |
 
 The new game is written from scratch. The prototype is the standard for design, **not a base for code**.
@@ -26,15 +26,29 @@ Tables, first idea: `players` (home sector) · `creatures` (the one in work) · 
 - **Movement depends on time, not on frames.** The game runs 60 equal steps a second and draws smoothly between them, so it feels like the prototype on every screen (see `03_MECHANICS.md` → *Control*).
 
 ## Saving and starting again
-- Progress is saved by itself. Until sign-up exists it stays in the browser: molecule, energy, discoveries and time of play. The water is new each time.
+- Progress is saved by itself. Without an account it stays in the browser: molecule, energy, discoveries and time of play. The water is new each time.
 - **"Start again" clears the whole state** — everything, including what is on the screen now. Only the collection of finished organisms stays. An earlier prototype had a bug where the old state stayed.
+
+## The account
+The player can sign in with Google (D-82, D-83). Without it the game works as before, only in this browser.
+
+- **What is kept:** one document for each player, with all creatures and their journals, packed. Sound and music stay in the browser.
+- **When it is sent:** every 5 minutes of play, when the page is hidden, when an organism is born, at a new game and when another creature wakes up. News come at the start and when the player returns to the page.
+- **One computer at a time.** Each write names the edition it knows. If another computer wrote later, the game here is covered with *The game goes on in another place*; a click brings the newest creatures.
+- **When two computers meet,** the creature from the account is in the water. The one from this browser falls asleep if it was played for more than 10 minutes since the last meeting. So a creature can be there twice, but is never lost.
+- **Signing out** works only after everything is on the server. Then the browser is empty and begins with a new atom.
+- **Data that this version cannot read is never written over.**
+- **Who may read:** only the player. The guard is `firestore.rules`; the owner publishes it in the Firebase console after every change.
+- The library for signing in (about 28 KB) is loaded only by those who sign in, so it is not in the limit of 350 KB.
+- The code: `src/account/`, `src/rules/account.ts`. The check with two computers: `tests/account/check.mjs`.
+- Not yet: energy and births are still counted in the browser, so a player can cheat.
 
 ## Without the internet
 After the first visit the browser keeps all files of the game, so it opens and saves with no network (D-58).
 
 - With the internet the player always gets the newest version. If the network is silent for 4 seconds, the kept version opens.
 - A new version never takes files from a game that is open now.
-- Progress is saved in the same place as before. Nothing is sent anywhere.
+- Progress is saved in the same place as before. Nothing is sent anywhere without an account.
 - The files: `scripts/offlineWorker.js`, `scripts/offline.mjs`.
 
 ## Performance
@@ -49,12 +63,13 @@ After the first visit the browser keeps all files of the game, so it opens and s
 | `src/view/` | drawing with PixiJS; colours and sizes in `theme.ts` |
 | `src/hud/` | the interface around the water: plain HTML and CSS |
 | `src/sound/` | melodies, music and the sound of water, made by the browser itself: no sound files |
+| `src/account/` | signing in and saving on the server |
 | `src/app/` | puts the game together, the main loop |
 | `src/texts/` | every text the player reads |
 | `src/dev/` | tools for development; players do not load them |
 
 ## Hosting
-GitHub Pages serves only files. It is enough until sign-up, which needs a server (task 1.18). Pages shows only `main`, so a task that is not merged yet is shown to the owner as a private page made from the build.
+GitHub Pages serves only files. The address is cooh.space (D-81). The account lives in Firebase. Pages shows only `main`, so a task that is not merged yet is shown to the owner as a private page made from the build.
 
 ## Devices
 v0.1 is for computers. Phones come later.

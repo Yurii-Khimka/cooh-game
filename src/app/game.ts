@@ -1,3 +1,5 @@
+import type { Account } from '../account/account'
+import { AccountCard } from '../hud/accountCard'
 import { Application } from 'pixi.js'
 import { isSecretCode, SecretCode } from './secretCode'
 import { SecretDoor } from '../hud/secretDoor'
@@ -94,6 +96,9 @@ const FAST_PLAY = 10
 
 /** Milliseconds of play between two saves. */
 const SAVE_EVERY = 5000
+
+/** Milliseconds of play between two letters to the account: often enough, and the free server is enough. */
+const SEND_EVERY = 300_000
 
 /** The cursor is over an atom when it is this close to its edge. */
 const POINT_MARGIN = 12
@@ -196,6 +201,7 @@ export class Game {
   private heardTrial: Attempt | Bonding | null = null
   private savedAt = Date.now()
   private sinceSave = 0
+  private sinceSent = 0
   private canSave = true
   private calledTravellers = 0
   private calledGuests = 0
@@ -210,6 +216,7 @@ export class Game {
     private readonly random: () => number,
     private readonly water: Water,
     private readonly pointer: Pointer,
+    private readonly account: Account | null,
   ) {
     this.shown = { ...world.player }
     this.hud = new Hud(parent, {
@@ -229,7 +236,18 @@ export class Game {
       onSound: () => this.toggleSound(),
       onMusic: () => this.changeMusic(),
       onHelp: () => this.openHelp(),
+      onAccount: account && (() => accountCard?.open()),
     })
+    const accountCard =
+      account &&
+      new AccountCard(
+        this.home,
+        account,
+        () => this.onSignedIn(),
+        () => this.signOut(account),
+      )
+    this.home.showAccount(account?.isOpen ?? false)
+    if (account) account.onNews = () => this.takeNews()
     this.home.showSound(this.sound.on)
     this.home.showMusic(this.sound.track)
     this.help = new HelpCard(parent)
@@ -261,7 +279,9 @@ export class Game {
     window.addEventListener('keydown', (event) => this.onKey(event))
     // The browser stops the ticker by itself while the tab is hidden.
     pixi.ticker.add((ticker) => this.frame(ticker.elapsedMS))
-    document.addEventListener('visibilitychange', () => (document.hidden ? this.save() : this.comeBack()))
+    document.addEventListener('visibilitychange', () =>
+      document.hidden ? this.leave() : this.comeBackHere(),
+    )
     window.addEventListener('storage', ({ key }) => {
       if (key === SAVE_KEY) this.onOtherWindow()
     })
@@ -276,7 +296,7 @@ export class Game {
     if (!this.world.player.hasTried && !storage.hasSeenIntro()) this.meetNewPlayer()
   }
 
-  static async start(parent: HTMLElement, seed: number): Promise<Game> {
+  static async start(parent: HTMLElement, seed: number, account: Account | null): Promise<Game> {
     const pixi = new Application()
     await pixi.init({
       resizeTo: parent,
@@ -294,7 +314,7 @@ export class Game {
     // The water has its own luck: decoration must not change what happens in the game.
     const water = new Water(createRandom(seed + 1))
     const pointer = new Pointer(pixi.canvas)
-    return new Game(parent, pixi, world, luck, water, pointer)
+    return new Game(parent, pixi, world, luck, water, pointer, account)
   }
 
   /** Where the player is on the screen now. For development tools. */
@@ -506,6 +526,54 @@ export class Game {
     }
   }
 
+  /** The page is hidden: it may never be shown again. */
+  private leave(): void {
+    this.save()
+    this.send()
+  }
+
+  private comeBackHere(): void {
+    this.comeBack()
+    void this.account?.refresh()
+  }
+
+  /** Creatures came from another computer. They are in the storage of the browser already. */
+  private takeNews(): void {
+    // The one that falls asleep now would be written over the new ones.
+    this.sleepView.stop()
+    this.home.close()
+    this.endIntro()
+    this.clearWater()
+    this.comeBack()
+  }
+
+  /** The creatures go to the account. Without one nothing happens. */
+  private send(): void {
+    if (!this.account || this.replay.isPlaying || this.elsewhere.isShown) return
+    this.sinceSent = 0
+    void this.account.send().then((answer) => {
+      if (answer === 'elsewhere') this.elsewhere.show()
+    })
+  }
+
+  private onSignedIn(): void {
+    this.home.close()
+    this.home.showAccount(true)
+    const { welcome, welcomeNote } = texts.account
+    this.notices.bubble({ sign: '✓', colour: theme.joy.gold, title: welcome, note: welcomeNote })
+  }
+
+  private async signOut(account: Account): Promise<boolean> {
+    this.save()
+    if (!(await account.signOut())) return false
+    this.home.close()
+    this.home.showAccount(false)
+    this.startAgain()
+    const { out, outNote } = texts.account
+    this.notices.bubble({ sign: '✓', colour: theme.joy.gold, title: out, note: outNote })
+    return true
+  }
+
   /** First the creature as the player left it, then everything that joined it, one after another. */
   private playAway(before: Save, { atoms, acids, from }: AwayStory, hours: number): void {
     const grown = this.world.player
@@ -613,7 +681,7 @@ export class Game {
 
   /** The player came to this window again: the game goes on here, from the last save. */
   private playHere(): void {
-    if (this.elsewhere.isShown) this.comeBack()
+    if (this.elsewhere.isShown) this.comeBackHere()
   }
 
   /** A new creature. Nothing of the old one stays, on the screen or in the save. */
@@ -623,6 +691,7 @@ export class Game {
     this.keepDiary()
     this.clearWater()
     this.save()
+    this.send()
   }
 
   private clearWater(): void {
@@ -669,6 +738,7 @@ export class Game {
     this.clearWater()
     this.load(awake)
     this.save()
+    this.send()
     this.sound.play('wokeUp')
     this.sleepView.play('wake', this.colour, () => undefined)
     const { wokeUp, spent, asBefore } = texts.creatures
@@ -875,6 +945,7 @@ export class Game {
     this.darkness.update(this.intro?.isDark ?? false, seconds, this.shown.x, this.shown.y)
     // A new part is dear: it is saved at once, not only when the page closes.
     if (news.some(({ type }) => DEAR.has(type))) this.save()
+    if (news.some(({ type }) => type === 'organismBorn')) this.send()
     news.length = 0
 
     const isReady = isAminoAcid(player)
@@ -911,6 +982,8 @@ export class Game {
     this.showCard()
     this.sinceSave += elapsedMs
     if (this.sinceSave > SAVE_EVERY) this.save()
+    this.sinceSent += elapsedMs
+    if (this.sinceSent > SEND_EVERY) this.send()
     for (const listener of this.listeners) listener(elapsedMs)
   }
 

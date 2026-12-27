@@ -516,10 +516,35 @@ export const texts = {
     return `${all} joined · ${now}`
   },
   chainPart: (length: number, all: number) => `${length} of ${all}`,
+  account: {
+    closed: 'Sign in',
+    open: 'Account',
+    title: 'Take your creatures everywhere',
+    note: 'Sign in with Google, and your creatures are safe and come to every computer. Google gives the game only your name, picture and email address. Without it everything stays in this browser.',
+    google: 'Sign in with Google',
+    later: 'Not now',
+    wait: 'One moment…',
+    failed: 'It did not work',
+    failedNote: 'Look if the browser stopped the window of Google, and if you are online. Then try again.',
+    here: 'Your creatures are in your account',
+    hereNote: (email: string) =>
+      `${email}. After you sign out they stay in the account, and this browser begins with a new atom.`,
+    lost: 'The account cannot be reached now',
+    lostNote: 'Play on: everything is kept in this browser and goes to the account later.',
+    again: 'Sign in again',
+    goOn: 'Back',
+    signOut: 'Sign out',
+    notOut: 'You are still signed in',
+    notOutNote: 'The newest changes are not in the account yet. Try again when you are online.',
+    welcome: 'You are signed in',
+    welcomeNote: 'Your creatures come to every computer now',
+    out: 'You are signed out',
+    outNote: 'Your creatures wait in your account',
+  },
   notSaved: 'Progress is not saved here',
   notSavedWhy: 'This browser window does not keep data',
 
-  elsewhere: ['The game goes on in another window', 'Click here to play in this one'],
+  elsewhere: ['The game goes on in another place', 'Click here to play in this one'],
   cannotStart:
     'COOH could not start here. Please try a recent version of Chrome, Edge, Firefox or Safari, and turn on graphics acceleration in its settings.',
 } as const

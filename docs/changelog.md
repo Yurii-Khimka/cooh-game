@@ -1,6 +1,12 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-27 — feat(account): sign-in with Google, creatures on the server
+
+- A small card in the settings: sign in and sign out. Without an account nothing changes.
+- All creatures and journals come to every computer; only one computer plays at a time (D-82, D-83).
+- `firestore.rules`: only the player reads and writes their own place.
+
 ## 2026-12-26 — feat(organism): Recovery makes the next mutation come sooner
 
 - It worked only while the store was low, which is rare. Now it is always useful (D-79).

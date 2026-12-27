@@ -29,6 +29,8 @@ interface Actions {
   onSound: () => void
   onMusic: () => void
   onHelp: () => void
+  /** Null where the game has no accounts. */
+  onAccount: (() => void) | null
 }
 
 /** Everything the screen shows. The one in the water is first. */
@@ -54,6 +56,7 @@ export class HomeScreen {
   private readonly back = createButton('quiet', texts.help.back, () => this.dialog.close())
   private readonly sound: Setting
   private readonly music: Setting
+  private readonly account: Setting | null
   private all: Creatures | null = null
   private readonly pictures = new Pictures(this.sea)
 
@@ -71,6 +74,8 @@ export class HomeScreen {
     const fullScreen = createFullScreen()
     if (fullScreen) settings.append(fullScreen.node)
     settings.append(help.node)
+    this.account = actions.onAccount && new Setting('account', null, actions.onAccount)
+    if (this.account) settings.append(this.account.node)
     this.list = element(
       'section',
       'creatures',
@@ -117,6 +122,10 @@ export class HomeScreen {
   showMusic(choice: MusicChoice): void {
     const name = texts.music.names[choice ?? 'off']
     this.music.show(choice ? icons.musicOn : icons.musicOff, name, texts.music.button(name))
+  }
+
+  showAccount(isOpen: boolean): void {
+    this.account?.show(icons.person, isOpen ? texts.account.open : texts.account.closed)
   }
 
   private goBack(): void {
@@ -299,12 +308,7 @@ export class HomeScreen {
   }
 
   /** The first button has the focus. */
-  private showNotice(
-    title: string,
-    note: string,
-    choice: readonly HTMLButtonElement[],
-    ...picture: Element[]
-  ): void {
+  showNotice(title: string, note: string, choice: readonly HTMLButtonElement[], ...picture: Element[]): void {
     const card = element(
       'div',
       'glass',
@@ -321,7 +325,7 @@ export class HomeScreen {
     choice[0]?.focus()
   }
 
-  private closeNotice(): void {
+  closeNotice(): void {
     this.notice.hidden = true
     this.list.inert = this.journal.inert = false
   }
@@ -333,15 +337,14 @@ class Setting {
   private readonly path = svgElement('path', {})
   private readonly word = element('span')
 
-  constructor(name: string, key: string, onPress: () => void) {
+  constructor(name: string, key: string | null, onPress: () => void) {
     this.node.type = 'button'
     this.node.dataset.button = name
-    this.node.append(
-      svgElement('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, this.path),
-      this.word,
-      element('kbd', '', key),
-    )
-    this.node.setAttribute('aria-keyshortcuts', key)
+    this.node.append(svgElement('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, this.path), this.word)
+    if (key) {
+      this.node.append(element('kbd', '', key))
+      this.node.setAttribute('aria-keyshortcuts', key)
+    }
     this.node.addEventListener('click', onPress)
   }
 

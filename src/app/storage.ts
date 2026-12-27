@@ -1,3 +1,4 @@
+import type { Creatures, Meeting } from '../rules/account'
 import { emptyDiary, readDiary, type Diary } from '../rules/diary'
 import { TRACKS, type MusicChoice } from '../sound/tracks'
 import { readSave, type Save } from '../rules/save'
@@ -10,6 +11,17 @@ const DIARY_KEY = 'cooh-diary'
 const SOUND_KEY = 'cooh-sound'
 const MUSIC_KEY = 'cooh-music'
 const INTRO_KEY = 'cooh-intro'
+const ACCOUNT_KEY = 'cooh-account'
+
+/** Which account this browser belongs to, and how they last met. */
+export interface KnownAccount {
+  id: string
+  /** The edition of the creatures on the server that this browser knows. */
+  edition: string | null
+  last: Meeting | null
+  /** The mark of the creature that was sent, while there is no answer yet. */
+  sent: string | null
+}
 
 /** Throws when the data is broken: then nothing is written over it. */
 function readAll(): unknown[] {
@@ -141,5 +153,50 @@ export const storage = {
     } catch {
       // It is only not remembered.
     }
+  },
+
+  readAccount(): KnownAccount | null {
+    try {
+      const data = JSON.parse(localStorage.getItem(ACCOUNT_KEY) ?? 'null') as KnownAccount | null
+      return typeof data?.id === 'string' ? data : null
+    } catch {
+      return null
+    }
+  },
+
+  writeAccount(account: KnownAccount): void {
+    try {
+      localStorage.setItem(ACCOUNT_KEY, JSON.stringify(account))
+    } catch {
+      // Then the player signs in again next time.
+    }
+  },
+
+  /** The browser forgets the player: the creatures are safe on the server. */
+  leaveAccount(): void {
+    for (const key of [ACCOUNT_KEY, SAVE_KEY, DIARY_KEY, SLEEPERS_KEY]) localStorage.removeItem(key)
+  },
+
+  readCreatures(): Creatures {
+    const save = storage.read()
+    return { awake: save && { save, diary: storage.readDiary() }, sleepers: storage.readSleepers() }
+  },
+
+  /** All or nothing: without enough room everything stays as it was. */
+  writeCreatures({ awake, sleepers }: Creatures): boolean {
+    if (!awake) return false
+    try {
+      const before = localStorage.getItem(SLEEPERS_KEY)
+      localStorage.setItem(SLEEPERS_KEY, JSON.stringify(sleepers))
+      if (storage.write(awake.save)) {
+        storage.writeDiary(awake.diary)
+        return true
+      }
+      if (before === null) localStorage.removeItem(SLEEPERS_KEY)
+      else localStorage.setItem(SLEEPERS_KEY, before)
+    } catch {
+      // Told by the answer.
+    }
+    return false
   },
 }

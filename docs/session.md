@@ -1,5 +1,5 @@
 # COOH — Session State
-_Last updated: 2026-12-26_
+_Last updated: 2026-12-27_
 
 ## Current phase
 **Phase 1 — v0.1.** The whole way from one atom to an organism is built and live. The release check (1.20) is done: `docs/audits/release-check-2026-12-26.md`. Sign-up (1.18) and the donate button (1.21) wait for a server (D-63).
@@ -7,9 +7,10 @@ _Last updated: 2026-12-26_
 ## Environment
 - Repository: `Yurii-Khimka/cooh-game` (public)
 - `main`: the default branch
-- Live: https://yurii-khimka.github.io/cooh-game/ (GitHub Pages, updates after every merge that changes the game)
+- Live: https://cooh.space (GitHub Pages, updates after every merge that changes the game)
 
 ## Completed
+- [2026-12-27] Account — sign-in with Google, all creatures on the server and on every computer
 - [2026-12-26] Release check — three browser engines, saves, memory, speed; five fixes
 - [2026-12-26] Help about evolution and guests, naming at birth, the check of v0.2
 - [2026-12-26] Very rare organisms — sixteen forms, luck and ways, dark shapes with clues

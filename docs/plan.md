@@ -1,4 +1,4 @@
 # COOH — Current Plan
-_Updated: 2026-12-26_
+_Updated: 2026-12-27_
 
-**Active:** nothing. Next: v0.3: sign-in with Google and saves on a server, then the domain. Waits for the owner's Supabase and Google Cloud projects.
+**Active:** 3.1 Sign-in with Google and saving in the account — `docs/plans/account.md`, result `docs/results/account.md`. Waits for the owner's yes. Next: 3.2 Privacy Policy and deleting the account.

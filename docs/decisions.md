@@ -393,6 +393,17 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Owner:** «щодо амінокислот - добре» (after two drawings, with the advice to keep the clear edge)
 **Means:** Q-12 is closed. Behind the secret door glycine can also be chosen in a pair with each of the 18 kinds.
 
+### D-81 · The address of the game is cooh.space — `CONFIRMED` 2026-12-27
+**Owner:** «Купив cooh.space на namecheap - давай перенесемо тепер гру туди»
+**Means:** GitHub Pages stays the hosting. The progress of the old address does not move: «Поки що гравців там нема. Тільки я. І мені не обов'язково зберігати результат.»
+
+### D-82 · The server is Firebase, on the free plan — `CONFIRMED` 2026-12-27
+**Owner:** asked for something without a free plan that falls asleep, then made the project `cooh-97afb` himself.
+**Means:** sign-in with Google and Firestore in Europe, plan Spark: no card, so no bill. At the daily limit saving on the server stops until the next day, and the game goes on in the browser.
+
+### D-83 · How the account works — `PROPOSED` 2026-12-27, by the Planner
+Signing in is never forced and never offered by itself. Nothing is lost when two computers meet: a creature that was played on both stays twice. After signing out the browser begins with a new atom. Rules: `discovering/08_TECH.md` → *The account*.
+
 ## Dropped
 
 ### X-04 · The map with sectors — dropped 2026-12-26 (D-67)
