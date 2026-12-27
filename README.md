@@ -3,9 +3,9 @@
 A calm online browser game. You start as one atom and grow a living creature: atom → molecule → amino acid → organelle → cell → organism.
 
 ## Status
-**Live:** https://yurii-khimka.github.io/cooh-game/
+**Live:** https://cooh.space
 
-Ready: the whole way from one atom through real molecules, amino acids, organelles and a cell that divides to an organism; 32 forms of organisms, 16 of them very rare; creatures that sleep while you grow another one; music, saving in the browser and play without the internet. What comes next: `docs/roadmap.md`.
+Ready: the whole way from one atom through real molecules, amino acids, organelles and a cell that divides to an organism; 32 forms of organisms, 16 of them very rare; creatures that sleep while you grow another one; music, saving in the browser or in an account and play without the internet. What comes next: `docs/roadmap.md`.
 
 ## Run it
 Needs Node 22 or newer.
@@ -19,6 +19,7 @@ npm run dev
 |---|---|
 | `npm run check` | lint, types, tests, build and size limit: run it before every push |
 | `npm run test:browser` | opens the build in Chromium (needs Playwright) |
+| see the top of `tests/account/check.mjs` | checks the account with two computers and the emulator of Firebase (needs Java) |
 | `npm run preview` | shows the build on your computer |
 
 Add `?meter` to the address to see the frame time.

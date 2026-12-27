@@ -1,0 +1,20 @@
+// Who may read and write in the database of COOH. The owner publishes this text in the Firebase console.
+// Checked by tests/account. Source: discovering/08_TECH.md → The account.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /players/{id} {
+      function isOwn() {
+        return request.auth != null && request.auth.uid == id;
+      }
+      function isGame() {
+        let game = request.resource.data;
+        return game.keys().hasOnly(['format', 'game']) && game.keys().hasAll(['format', 'game'])
+          && game.format == 1
+          && game.game is bytes && game.game.size() < 900000;
+      }
+      allow get, delete: if isOwn();
+      allow create, update: if isOwn() && isGame();
+    }
+  }
+}

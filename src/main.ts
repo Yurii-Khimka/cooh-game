@@ -1,8 +1,12 @@
 // Lets PixiJS work on pages that forbid eval.
 import 'pixi.js/unsafe-eval'
+import { Account } from './account/account'
 import { Game } from './app/game'
 import { texts } from './texts/en'
 import { theme } from './view/theme'
+
+/** Milliseconds. */
+const ACCOUNT_PATIENCE = 4000
 
 /** After the first visit the game opens without the internet too. Without this it simply needs the internet. */
 function keepForOffline(): void {
@@ -16,13 +20,22 @@ function keepForOffline(): void {
     .catch((error: unknown) => console.warn('The game is not kept for the time without the internet', error))
 }
 
+/** The newest creatures of the account come before the game starts. A slow network must not hold the player long. */
+async function openAccount(): Promise<Account | null> {
+  // The private test page may not talk to a server.
+  if (import.meta.env.VITE_PLAY_TEST) return null
+  const account = new Account()
+  await Promise.race([account.refresh(), new Promise((done) => setTimeout(done, ACCOUNT_PATIENCE))])
+  return account
+}
+
 async function main(parent: HTMLElement): Promise<void> {
   // Letters are drawn into textures once, so the fonts must be ready. Without them, the system font is fine.
   const fonts = [theme.font, theme.textFont]
   await Promise.allSettled(fonts.map(({ name, weight }) => document.fonts.load(`${weight} 20px ${name}`)))
 
   const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 1
-  const game = await Game.start(parent, seed)
+  const game = await Game.start(parent, seed, await openAccount())
   parent.dataset.ready = 'true'
   keepForOffline()
 

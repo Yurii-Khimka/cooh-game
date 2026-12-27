@@ -8,7 +8,7 @@ export default tseslint.config(
   ...tseslint.configs.strict,
   { files: ['src/**/*.ts'], languageOptions: { globals: globals.browser } },
   {
-    files: ['scripts/**', 'tests/browser/**'],
+    files: ['scripts/**', 'tests/browser/**', 'tests/account/**'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {

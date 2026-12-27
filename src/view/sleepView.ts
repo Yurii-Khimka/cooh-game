@@ -19,6 +19,7 @@ interface Change {
 export class SleepView extends Container {
   private shell: Sprite | null = null
   private change: Change | null = null
+  private isStopped = false
 
   get isPlaying(): boolean {
     return this.change !== null
@@ -36,6 +37,11 @@ export class SleepView extends Container {
     this.change = { kind, time: 0, onEnd }
   }
 
+  /** Another creature comes in the middle of it: nothing more happens to this one. */
+  stop(): void {
+    this.isStopped = this.change !== null
+  }
+
   /** Call it after the views of the player: it makes them small together. */
   update(seconds: number, { x, y }: Spot, radius: number, views: readonly Container[]): void {
     const { change, shell } = this
@@ -46,7 +52,7 @@ export class SleepView extends Container {
     const sleep = change.kind === 'sleep' ? part : 1 - part
     const scale = 1 - (1 - SMALL) * soft(sleep / 0.6)
     const seen = 1 - soft((sleep - 0.75) / 0.25)
-    const isOver = part === 1
+    const isOver = part === 1 || this.isStopped
     for (const view of views) {
       view.pivot.set(isOver ? 0 : x, isOver ? 0 : y)
       view.position.set(isOver ? 0 : x, isOver ? 0 : y)
@@ -60,6 +66,7 @@ export class SleepView extends Container {
     this.change = null
     shell.destroy({ texture: true, textureSource: true })
     this.shell = null
-    change.onEnd()
+    if (!this.isStopped) change.onEnd()
+    this.isStopped = false
   }
 }

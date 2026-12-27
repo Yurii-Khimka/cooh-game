@@ -1,4 +1,4 @@
 # COOH — Current Plan
-_Updated: 2026-12-26_
+_Updated: 2026-12-27_
 
-**Active:** nothing. Next: v0.3: sign-in with Google and saves on a server, then the domain. Waits for the owner's Supabase and Google Cloud projects.
+**Active:** nothing. Next: 3.2 Privacy Policy and deleting the account. The owner checks the sign-in on cooh.space after HTTPS works and the rules of the database are published.

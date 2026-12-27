@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
+/** Signing in needs the internet anyway, so only a player with an account loads it. */
+export const isForAccount = (name) => /(^|\/)firebase-[^/]+\.js$/.test(name)
+
 /** Adds sw.js to the build: it keeps all files of the game for the time without the internet. */
 export function offline() {
   return {
@@ -9,7 +12,7 @@ export function offline() {
     enforce: 'post',
     generateBundle(_, bundle) {
       const files = Object.keys(bundle)
-        .filter((name) => name !== 'index.html')
+        .filter((name) => name !== 'index.html' && !isForAccount(name))
         .sort()
       const worker = readFileSync(new URL('./offlineWorker.js', import.meta.url), 'utf8')
       const page = String(bundle['index.html']?.source ?? '')
