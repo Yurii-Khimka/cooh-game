@@ -11,7 +11,7 @@ import type { World } from './world'
  * What is older or stronger than the player does not give way: the player bounces off and has to swim around it.
  * Source: discovering/03_MECHANICS.md → Older and stronger things.
  */
-export const ELDER = { push: 170 } as const
+export const ELDER = { push: 170, slowest: 12 } as const
 
 type Thing = WaterMolecule | Acid | Visitor | Stranger
 
@@ -43,6 +43,12 @@ export function stepElders({ player, molecules, acids, visitors, strangers }: Wo
   if (isBusy(player) || player.caught) return
   for (const one of [...molecules, ...acids, ...visitors, ...strangers]) {
     if (one.away > 0 || one.rest <= 0 || isHeld(player, one)) continue
-    if (distanceTo(player, one) < one.radius && isElder(player, one)) knockBack(player, one)
+    if (distanceTo(player, one) >= one.radius || !isElder(player, one)) continue
+    knockBack(player, one)
+    if (Math.hypot(one.vx, one.vy) >= ELDER.slowest) continue
+    // What almost stands swims on, so no way stays closed for good.
+    const angle = Math.atan2(one.y - player.y, one.x - player.x)
+    one.vx = Math.cos(angle) * ELDER.slowest
+    one.vy = Math.sin(angle) * ELDER.slowest
   }
 }

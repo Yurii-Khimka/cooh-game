@@ -1,3 +1,4 @@
+import { knockBack } from './elders'
 import { anyAcid, type AcidName } from './acids'
 import type { Atoms } from './atoms'
 import { CHAIN, JOINING, ORGANELLE } from './balance'
@@ -158,7 +159,8 @@ function pushAway(
   news: News[],
 ): void {
   const { push } = ACID_LIFE
-  // It keeps its way; the player flies off (elders.ts).
+  // It keeps its way; the player flies off.
+  knockBack(player, acid)
   acid.rest = push.rest
   const plan = led && random() < push.knockOut ? knockOutPlan(player.molecule, random()) : null
   if (plan) looseAtom(player, water, plan.result, plan.out, angle)

@@ -54,11 +54,11 @@ describe('older and stronger things', () => {
 
   it('closes the straight way: the player bounces, the other keeps its course', () => {
     const { world, player, run } = play('H₂O')
-    const one = { ...theirs, vx: 0, vy: 5, y: 400 }
+    const one = { ...theirs, vx: 0, vy: 15, y: 380 }
     world.visitors = [one]
-    run(6, { x: 950, y: 400 })
+    run(3, { x: 950, y: 400 })
     expect(player.x).toBeLessThan(700)
-    expect([one.vx, one.vy, one.x]).toEqual([0, 5, 700])
+    expect([one.vx, one.vy, one.x]).toEqual([0, 15, 700])
   })
 
   it('lets the player swim around', () => {
