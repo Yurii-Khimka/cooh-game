@@ -12,9 +12,9 @@ export const texts = {
   income: (perSecond: number) => `+${Number(perSecond.toFixed(2))} per second`,
   gained: (energy: number) => `+${energy}`,
   chance: (chance: number) => `Chance ${Math.round(chance * 100)}%`,
-  joinPlan: (from: string, to: string, price: number) => `${from} → ${to} · ${price} energy`,
+  joinPlan: (from: string, to: string, price: number) => `${from} → ${to} · costs ${price} energy`,
   placePlan: (kind: string, out: string, price: number) =>
-    `${kind} will take the place of ${out} · ${price} energy`,
+    `${kind} will take the place of ${out} · costs ${price} energy`,
   latched: (kind: string) => `+${kind} ?`,
   left: 'flew away…',
   failed: (returned: number) => `it let go · ${returned} back`,
@@ -22,7 +22,7 @@ export const texts = {
   noPlace: (kind: string) => `no place for ${kind} now`,
   full: 'an amino acid does not take atoms',
 
-  acidPlan: (price: number) => `joins your chain · ${price} energy`,
+  acidPlan: (price: number) => `joins your chain · costs ${price} energy`,
   acidPoor: (energy: number) => `needs at least ${energy} energy`,
   pushed: (name: string) => `${name} pushed you away`,
   knockedOut: (name: string, kind: string) => `${name} knocked out ${kind}`,
@@ -33,11 +33,11 @@ export const texts = {
 
   proteinOf: (length: number) => `protein × ${length}`,
   proteinPlan: (count: number, price: number) =>
-    `${count} amino ${count === 1 ? 'acid' : 'acids'} at once · ${price} energy`,
+    `${count} amino ${count === 1 ? 'acid' : 'acids'} at once · costs ${price} energy`,
   proteinJoined: (count: number, length: number, all: number) =>
     `+${count} amino ${count === 1 ? 'acid' : 'acids'} · ${length} of ${all}`,
   proteinTitle: 'A protein joined you',
-  organellePlan: (price: number) => `a whole organelle · ${price} energy`,
+  organellePlan: (price: number) => `a whole organelle · costs ${price} energy`,
   organelleJoined: (name: string) => `${name} joined you`,
   organelleCount: (gives: string, count: number, all: number) => `${gives} · organelles ${count} of ${all}`,
   /** Why something does not join. */
@@ -57,7 +57,7 @@ export const texts = {
     ['Another cell', 'It is big and slow, and it can take you in for a while'],
   ],
 
-  foodPlan: (material: string, price: number) => `+${material} for your copy · ${price} energy`,
+  foodPlan: (material: string, price: number) => `+${material} for your copy · costs ${price} energy`,
   foodPoor: (energy: number) => `needs ${energy} energy`,
   ate: (material: string) => `+${material}`,
   strength: (strength: number) => `strength ${strength}`,
@@ -138,7 +138,7 @@ export const texts = {
     left: 'It swam on',
     leftNote: 'All the light is yours again',
     shared: 'half of the light',
-    costs: (energy: number) => ` · ${energy} energy`,
+    costs: (energy: number) => ` · costs ${energy} energy`,
   },
   traveller: {
     names: {
@@ -151,8 +151,8 @@ export const texts = {
     cells: (count: number) => `${count} cells together`,
     note: 'It comes from far away and swims on',
   },
-  caught: 'you are inside another cell',
-  released: 'The other cell let you go',
+  caught: (isOrganism: boolean) => `you are inside ${isOrganism ? 'an organism' : 'another cell'}`,
+  released: (isOrganism: boolean) => `The ${isOrganism ? 'organism' : 'other cell'} let you go`,
   releasedNote: (energy: number, lost: Lost) =>
     lost === 'cell'
       ? 'It kept one of your cells. Your material is still here'

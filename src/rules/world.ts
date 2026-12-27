@@ -148,7 +148,7 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   // Pairs of atoms are looked at before the next step parts them.
   stepSpace(world, random, news)
   stepArrivals(world, random)
-  stepFar(far, player, levelOf(player), size, random)
+  stepFar(far, player, levelOf(player), size, random, news)
   stepGuests(guests, player, lead, size, random, news)
   // Before the others: what an organelle eats does not bounce off.
   stepGrazing(world, lead, random)

@@ -1,5 +1,5 @@
 import { acidFrom, anyAcid, anyFamily, type AcidName } from './acids'
-import { CHAIN, FAR, ORGANELLE, ORGANISM } from './balance'
+import { CHAIN, FAR, ORGANELLE, ORGANISM, STRANGER } from './balance'
 import { randomLayout, randomLook, type Cell, type CellBody } from './cell'
 import { bodyOf, GROUP_UNIT, MOST_CELLS } from './cellShape'
 import { change } from './evolution'
@@ -10,7 +10,7 @@ import { isOutside, swimIn, type Body, type Size } from './motion'
 import { createOrganelle, ORGANELLE_RADIUS, type Organelle } from './organelles'
 import { bodyFor, createOrganism, FAMILIES, isBall, type Organism } from './organism'
 import { isElderTraveller, knockBack } from './elders'
-import { distanceTo, isBusy, type Player } from './player'
+import { distanceTo, isBusy, type News, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 
@@ -66,6 +66,8 @@ export interface Traveller extends Body {
   kind: Kind
   /** Everybody is a little bigger or smaller than usual. */
   size: number
+  /** An organism takes a cell in at most once in a visit: above 0 when its luck was tried. */
+  rest: number
 }
 
 export interface FarWorld {
@@ -152,10 +154,27 @@ export function createTraveller(
 ): Traveller {
   const kind = kindOf(type, random, changes)
   const size = between(FAR.size, random)
-  return { kind, size, radius: radiusOf(kind) * size, x: 0, y: 0, fromX: 0, fromY: 0, vx: 0, vy: 0 }
+  return { kind, size, rest: 0, radius: radiusOf(kind) * size, x: 0, y: 0, fromX: 0, fromY: 0, vx: 0, vy: 0 }
 }
 
-export function stepFar(far: FarWorld, player: Player, level: number, size: Size, random: Random): void {
+/** An organism rarely takes a cell in for a few seconds. Source: discovering/03_MECHANICS.md → Other cells. */
+function takesIn(one: Traveller, player: Player, random: Random, news: News[]): boolean {
+  if (one.kind.type !== 'organism' || !player.cell || one.rest > 0) return false
+  one.rest = STRANGER.rest
+  if (random() >= FAR.swallows) return false
+  player.caught = { stranger: one, timeLeft: between(STRANGER.holds, random) }
+  news.push({ type: 'caught' })
+  return true
+}
+
+export function stepFar(
+  far: FarWorld,
+  player: Player,
+  level: number,
+  size: Size,
+  random: Random,
+  news: News[],
+): void {
   const { travellers } = far
   far.next -= STEP
   if (far.next <= 0) {
@@ -167,9 +186,10 @@ export function stepFar(far: FarWorld, player: Player, level: number, size: Size
     }
   }
   for (const one of [...travellers]) {
+    if (player.caught?.stranger === one) continue
     const isTouching = distanceTo(player, one) < one.radius
     if (isTouching && isElderTraveller(player, one)) {
-      if (!isBusy(player) && !player.caught) knockBack(player, one)
+      if (!isBusy(player) && !takesIn(one, player, random, news)) knockBack(player, one)
     } else if (isTouching) {
       // A soft touch: it lets the player pass.
       const angle = Math.atan2(one.y - player.y, one.x - player.x)
