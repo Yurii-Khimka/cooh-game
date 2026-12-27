@@ -2,6 +2,7 @@ import type { AtomKind, Mood } from './atoms'
 import { BALANCE, CALM } from './balance'
 import { priceOf } from './energy'
 import { reactionOf, type Molecule } from './molecules'
+import { eaterOf } from './grazing'
 import type { Lead } from './motion'
 import { isBusy, storeFor, type Player } from './player'
 import { between, type Random } from './random'
@@ -34,11 +35,13 @@ export function moodOf(player: Player, lead: Lead): (kind: AtomKind) => Mood {
   // A resting cell scares nobody.
   if (player.cell) return () => 'calm'
   return (kind) =>
-    !fitsCalmly(player, kind)
-      ? 'afraid'
-      : isCalmReady(player, priceOf(kind, player.molecule.atoms))
-        ? 'drawn'
-        : 'calm'
+    eaterOf(player, kind)
+      ? 'drawn'
+      : !fitsCalmly(player, kind)
+        ? 'afraid'
+        : isCalmReady(player, priceOf(kind, player.molecule.atoms))
+          ? 'drawn'
+          : 'calm'
 }
 
 /** After each answer the player draws nothing for a while. */

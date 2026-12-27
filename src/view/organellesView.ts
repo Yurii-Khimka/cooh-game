@@ -1,7 +1,7 @@
 import { Container, Sprite } from 'pixi.js'
 import { ORGANELLE } from '../rules/balance'
 import type { Size } from '../rules/motion'
-import { BESIDE, clusterShape, ORGANELLE_RADIUS, type Organelle } from '../rules/organelles'
+import { BESIDE, clusterShape, ORGANELLE_RADIUS, placesBeside, type Organelle } from '../rules/organelles'
 import type { Player } from '../rules/player'
 import { placesInCell } from './cellPicture'
 import { drawOrganelle } from './organellePicture'
@@ -19,8 +19,6 @@ interface Shown extends Point {
 /** The organelles of the player: they are the player itself, or swim next to the new chain. */
 export class OrganellesView extends Container {
   private readonly shown = new Map<Organelle, Shown>()
-  /** The side of the chain where the organelles swim: they go away from the edge of the screen. */
-  private side = -1
   /** Inside a cell the organelles are smaller. */
   private size = 1
   /** Where the last thing of a try was, from the middle of the player: an organelle that joined slides in from there. */
@@ -42,8 +40,6 @@ export class OrganellesView extends Container {
     this.alpha = first.alpha
     // A creature that wakes up changes the alpha of all its views; what is hidden stays hidden.
     this.visible = first.alpha > 0
-    if (x < screen.width * 0.35) this.side = 1
-    else if (x > screen.width * 0.65) this.side = -1
 
     // In a cell they keep close to it, so they never swim through its wall.
     const { settleTime, settleInCell } = theme.organelle
@@ -61,7 +57,7 @@ export class OrganellesView extends Container {
           y: first.y + place.y * cellRadius,
         }))
       : isBeside
-        ? this.placesBeside(organelles.length, player.radius)
+        ? placesBeside(organelles.length, player.radius, player.side)
         : cluster.places
     all.forEach((organelle, i) => {
       const isNew = organelle === folding?.organelle
@@ -94,17 +90,6 @@ export class OrganellesView extends Container {
       if (isHere && sprite.alpha === 1) return organelle
     }
     return null
-  }
-
-  private placesBeside(count: number, chainRadius: number): Point[] {
-    const radius = ORGANELLE_RADIUS * BESIDE
-    const distance = chainRadius + radius + theme.organelle.gap
-    // Two neighbours never lie on each other.
-    const step = 2 * Math.asin(Math.min(1, (radius + 6) / distance))
-    return Array.from({ length: count }, (_, i) => {
-      const angle = (i - (count - 1) / 2) * step
-      return { x: this.side * Math.cos(angle) * distance, y: Math.sin(angle) * distance }
-    })
   }
 
   private add(organelle: Organelle, { x, y }: Point): Shown {

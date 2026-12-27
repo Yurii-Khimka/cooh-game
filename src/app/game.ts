@@ -17,13 +17,14 @@ import { lovesOf } from '../hud/loves'
 import { asAcids, Hud } from '../hud/hud'
 import { Intro } from '../hud/intro'
 import { Notices, type Bubble } from '../hud/notices'
-import { PointCard, visitorNeeds, visitorPlan, guestNote } from '../hud/pointCard'
+import { countAtoms, PointCard, visitorNeeds, visitorPlan, guestNote } from '../hud/pointCard'
 import { emptyDiary, writeDown } from '../rules/diary'
 import { ACID_FAMILIES, anyAcid, type AcidName } from '../rules/acids'
 import type { Atom } from '../rules/atoms'
 import { CHAIN, DOOR, ORGANELLE, GUEST, ORGANISM } from '../rules/balance'
 import { priceOf } from '../rules/energy'
 import { isLongAway, liveAway, type AwayStory } from '../rules/away'
+import { forecastGrazing } from '../rules/grazing'
 import { forecast } from '../rules/joining'
 import { reactionOf, stageOf } from '../rules/molecules'
 import type { Body, Lead } from '../rules/motion'
@@ -1077,7 +1078,9 @@ export class Game {
         return this.whispers.say(texts.failed(news.returned), news.x, news.y - 26, quiet)
       case 'noPlace': {
         const isFull = stageOf(this.world.player.molecule) === 'aminoAcid'
-        return this.whispers.say(isFull ? texts.full : texts.noPlace(news.kind), news.x, news.y - 26, quiet)
+        const isEater = this.world.player.organelles.length > 0
+        const words = isEater ? texts.notEaten : isFull ? texts.full : texts.noPlace(news.kind)
+        return this.whispers.say(words, news.x, news.y - 26, quiet)
       }
       case 'grewNearby':
         return this.whispers.say(nameOf(news.one), news.one.x, news.one.y - news.one.radius - 20, pair)
@@ -1148,6 +1151,8 @@ export class Game {
       }
       case 'ate':
         return this.sayAbove(texts.ate(asAcids(news.material)), theme.whispers.good)
+      case 'broken':
+        return this.sayAbove(texts.took(news.energy, countAtoms(news.taken)), theme.whispers.good)
       case 'fed': {
         const colour = news.isLoved ? theme.whispers.spark : theme.whispers.good
         return this.sayAbove(texts.fed(news.energy, news.isLoved), colour)
@@ -1435,11 +1440,20 @@ export class Game {
     return all.find(isNear) ?? null
   }
 
-  /** An amino acid, a protein or an organelle. */
+  /** An amino acid, a protein or an organelle; or the food of an organelle. */
   private aimAtBig(): Target | null {
-    const { player, acids, visitors } = this.world
-    const target = this.nearest([...acids, ...visitors].filter(({ away }) => away <= 0))
+    const { player, acids, visitors, atoms, molecules } = this.world
+    const isHere = ({ away }: { away: number }): boolean => away <= 0
+    const food = [
+      ...atoms.list.filter((atom) => !atom.tied && !atom.held && !atom.pair),
+      ...molecules.filter(isHere),
+    ].filter((one) => forecastGrazing(player, one))
+    const target = this.nearest([...acids.filter(isHere), ...visitors.filter(isHere), ...food])
     if (!target) return null
+    if ('kind' in target || 'molecule' in target) {
+      const plan = forecastGrazing(player, target)
+      return plan && { target, chance: plan.chance, note: texts.took(plan.energy, countAtoms(plan.taken)) }
+    }
     const isAcid = 'name' in target
     const plan = isAcid ? forecastAcid(player) : forecastVisitor(player, target)
     if (typeof plan === 'string') return { target, chance: 0, note: texts.noFit[plan] }

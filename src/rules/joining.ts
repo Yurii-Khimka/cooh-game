@@ -3,6 +3,7 @@ import { CALM, JOINING } from './balance'
 import { fitsCalmly, isCalmReady, restCalmly } from './calm'
 import { chanceOf, priceOf } from './energy'
 import { reactionOf, type Reaction } from './molecules'
+import { eaterOf } from './grazing'
 import type { Lead } from './motion'
 import { addEnergy, become, distanceTo, isBusy, looseAtom, type News, type Player } from './player'
 import { between, type Random } from './random'
@@ -86,6 +87,8 @@ function touch(player: Player, water: Atoms, led: boolean, random: Random, news:
   for (const atom of water.list) {
     if (atom.tied || atom.held || atom.pair || atom.rest > 0) continue
     if (atom.waits && !led) continue
+    // An organelle eats it.
+    if (eaterOf(player, atom.kind)) continue
     const angle = Math.atan2(atom.y - player.y, atom.x - player.x)
     if (distanceTo(player, atom) >= atom.radius) continue
 

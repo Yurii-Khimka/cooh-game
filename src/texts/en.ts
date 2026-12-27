@@ -296,6 +296,11 @@ export const texts = {
   cellSlots: (have: number, need: number, organelles: number) =>
     `Material for a cell: ${have} of ${need} amino acids, ${organelles} of 3 organelles`,
   /** The three ways to collect a cell. */
+  /** The atoms that the organelles love. */
+  eats: (atoms: readonly string[]) => `eats ${atoms.map((atom) => atom.toLowerCase()).join(', ')}`,
+  /** H 5 · O 2 */
+  took: (energy: number, atoms: string) => (energy === 0 ? 'full of energy' : `+${energy} · took ${atoms}`),
+  notEaten: 'your organelle does not eat it',
   ways: {
     atom: 'atom +0.1',
     acid: 'amino acid +1',
@@ -354,11 +359,16 @@ export const texts = {
       absorb: 'If the bonds match, its atoms become yours',
       full: 'An amino acid takes only other amino acids',
     },
+    graze: {
+      atom: (energy: number) => `Your organelle eats it: +${energy} energy`,
+      apart: (atoms: string, energy: number) => `Your organelle may take ${atoms}: +${energy} energy`,
+      rest: 'The other atoms fly away',
+    },
     food: {
       full: 'You have everything for a copy',
       loved: 'Your organism loves it: up to twice as much',
       how: 'Swim to it: the membrane lets in only a part',
-      own: 'Your cell knows it: a better chance',
+      own: 'Your cell loves it: a better chance',
     },
     stranger: {
       note: 'Big and slow: you can swim away',
@@ -410,7 +420,7 @@ export const texts = {
         ],
       ],
       [
-        ['Four kinds', 'Each helps in its own way, as long as you live.'],
+        ['Four kinds', 'Each helps in its own way and eats the atom it loves.'],
         ['Meet another one', 'A whole organelle in the water can join you. It is rare.'],
         ['Three make a cell', 'They come together in one body.'],
       ],

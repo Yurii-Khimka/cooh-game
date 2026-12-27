@@ -10,6 +10,7 @@ import { newPath } from './path'
 import { stepFar, type FarWorld } from './far'
 import { lightTaken, stepGuests, type Guests } from './guests'
 import { stepFolding } from './folding'
+import { stepGrazing } from './grazing'
 import { stepJoining } from './joining'
 import { moleculeOf, reactionOf } from './molecules'
 import { keepInside, stepPlayer, type Body, type Lead, type Size } from './motion'
@@ -75,6 +76,7 @@ export function createWorld(size: Size, random: Random): World {
     birth: null,
     cell: null,
     clinging: [],
+    side: -1,
     division: null,
     rising: null,
     organism: null,
@@ -147,6 +149,8 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   stepArrivals(world, random)
   stepFar(far, player, levelOf(player), size, random)
   stepGuests(guests, player, lead, size, random, news)
+  // Before the others: what an organelle eats does not bounce off.
+  stepGrazing(world, lead, random)
   stepJoining(player, atoms, lead, random, news)
   stepAcids(acids, player, atoms, lead, size, random, news)
   stepVisitors(visitors, player, lead, size, random, news)

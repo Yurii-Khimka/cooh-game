@@ -86,7 +86,6 @@ export const theme = {
     sway: { angle: 0.06, speed: 0.5 },
   },
   organelle: {
-    gap: 14,
     settleTime: 0.5,
     settleInCell: 0.2,
     sway: { angle: 0.09, speed: 0.4 },

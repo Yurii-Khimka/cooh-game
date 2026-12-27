@@ -1,5 +1,6 @@
 import { pullsOf, WAYS } from '../rules/evolution'
-import type { Atom } from '../rules/atoms'
+import type { Atom, AtomKind } from '../rules/atoms'
+import { forecastGrazing } from '../rules/grazing'
 import { JOINING, MEETING, ORGANELLE } from '../rules/balance'
 import { chanceAgainst, type Guest } from '../rules/guests'
 import { forecast } from '../rules/joining'
@@ -179,6 +180,15 @@ export class PointCard {
     this.name.style.color = theme.meeting.colour
     setText(this.gives, words.power(Math.floor(one.energy), Math.floor(powerOf(player))))
     const isFull = isAminoAcid(player)
+    const graze = isFull && forecastGrazing(player, one)
+    if (graze) {
+      const { apart, rest } = texts.card.graze
+      setText(this.gives, apart(countAtoms(graze.taken), graze.energy))
+      setText(this.result, '')
+      setText(this.chance, texts.chance(graze.chance))
+      setText(this.note, graze.taken.length < one.molecule.atoms.length ? rest : '')
+      return this.place(cursor, screen)
+    }
     const absorbs = !isFull && canAbsorb(player, one)
     setText(this.result, isFull ? words.full : words.meeting)
     setText(this.chance, absorbs ? texts.chance(MEETING.absorb.chance) : '')
@@ -203,7 +213,13 @@ export class PointCard {
       setText(this.chance, texts.chance(chance))
       setText(this.note, noteFor(atom, player, price))
     } else {
-      setText(this.result, stageOf(player.molecule) === 'aminoAcid' ? texts.full : texts.noPlace(atom.kind))
+      const graze = forecastGrazing(player, atom)
+      const isFull = stageOf(player.molecule) === 'aminoAcid'
+      const no =
+        player.organelles.length > 0 ? texts.notEaten : isFull ? texts.full : texts.noPlace(atom.kind)
+      if (graze) setText(this.gives, words.graze.atom(graze.energy))
+      else if (player.organelles.length > 0) setText(this.gives, '')
+      setText(this.result, graze ? '' : no)
       setText(this.chance, '')
       setText(this.note, '')
     }
@@ -216,6 +232,12 @@ export class PointCard {
     const y = Math.min(cursor.y + GAP, screen.height - CARD.height - HINT_ROOM)
     this.node.style.transform = `translate(${Math.max(8, x)}px, ${Math.max(8, y)}px)`
   }
+}
+
+/** Hydrogen 5, oxygen 2: as short as in a formula. */
+export function countAtoms(atoms: readonly AtomKind[]): string {
+  const kinds = [...new Set(atoms)]
+  return kinds.map((kind) => `${kind} × ${atoms.filter((one) => one === kind).length}`).join(', ')
 }
 
 /** What the player can do about a guest now. */

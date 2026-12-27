@@ -51,6 +51,21 @@ const GAP = 10
 /** Several organelles together, and those next to a chain, are smaller: the whole player stays easy to steer. */
 export const BESIDE = 0.6
 
+/** Free water between the chain and the organelles next to it. */
+const BESIDE_GAP = 14
+
+/** The organelles next to a chain, from its middle. `side`: 1 is right, -1 is left. */
+export function placesBeside(count: number, chainRadius: number, side: number): { x: number; y: number }[] {
+  const radius = ORGANELLE_RADIUS * BESIDE
+  const distance = chainRadius + radius + BESIDE_GAP
+  // Two neighbours never lie on each other.
+  const step = 2 * Math.asin(Math.min(1, (radius + 6) / distance))
+  return Array.from({ length: count }, (_, i) => {
+    const angle = (i - (count - 1) / 2) * step
+    return { x: side * Math.cos(angle) * distance, y: Math.sin(angle) * distance }
+  })
+}
+
 /** Where the finished organelles stand around the middle of the player, and how far they reach. */
 export function clusterShape(count: number): {
   places: readonly { x: number; y: number }[]
