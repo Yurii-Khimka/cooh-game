@@ -9,3 +9,6 @@ _Date: 2026-12-27_
 ## Checks
 - `npm run check`, `npm run test:browser`: no problems. New tests: `tests/unit/crowd.test.ts`, `tests/unit/help.test.ts`.
 - The space grows as fast as before: the first amino acid in it after 62 minutes on average, before 66 (78 games each; the difference is chance).
+
+## Owner's answer
+«Так, зливай» (2026-12-27)
