@@ -8,7 +8,7 @@ import { chanceOf } from './energy'
 import { anyOrganelle, anyProtein } from './far'
 import { drawCloser, isOutside, swimIn, type Body, type Lead, type Size } from './motion'
 import { ORGANELLE_RADIUS, readOrganelles, type Organelle } from './organelles'
-import { distanceTo, isBusy, isHeld, type News, type Player } from './player'
+import { distanceTo, helped, isBusy, isHeld, type News, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 import { forecastAcid } from './waterAcids'
@@ -52,7 +52,7 @@ export function forecastVisitor(player: Player, { brings, luck = 1 }: Visitor): 
   if (brings.type === 'protein') {
     const plan = forecastAcid(player, luck)
     if (!plan) return player.organelles.length + player.chain.length > 0 ? 'full' : 'notYet'
-    return { ...plan, chance: plan.chance * shareOf(brings.chain.length) }
+    return { ...plan, chance: Math.min(1, plan.chance * shareOf(brings.chain.length)) }
   }
   const { organelles, energy, molecule, folding } = player
   if (organelles.length === 0) return 'notYet'
@@ -61,7 +61,7 @@ export function forecastVisitor(player: Player, { brings, luck = 1 }: Visitor): 
   const price = Math.round(CHAIN.joinPrice * luck)
   return {
     price,
-    chance: chanceOf(energy, price, molecule.atoms) * VISITORS.organelle.share,
+    chance: helped(player, chanceOf(energy, price, molecule.atoms) * VISITORS.organelle.share),
     isEnough: energy >= price,
   }
 }

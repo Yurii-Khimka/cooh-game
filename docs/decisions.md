@@ -408,6 +408,10 @@ Signing in is never forced and never offered by itself. Nothing is lost when two
 A page `cooh.space/privacy.html` in simple words, linked from the card of the account. Deleting the account removes the player from the server and keeps the creatures in the browser. Players write to `sayhi.source@gmail.com`.
 **Owner about the address:** «нехай пишуть на sayhi.source@gmail.com, не потрібно іншої вказувати»
 
+### D-95 · The build may be 400 KB, and a third secret code — `CONFIRMED` 2026-12-27
+**Owner:** «Так, підніми ліміт до 400 КБ. І додай новий чит, який збільшує на 5 хв вірогідність для поглинання мною інших відповідних сутностей в 3 рази і нехай буде таймер»
+**Means:** `08_TECH.md` → *Performance*; `03_MECHANICS.md` → *The secret door*. The rule "no countdowns" stays for players: only who knows the code sees this one.
+
 ### D-94 · An organism can take in a cell for a moment — `CONFIRMED` 2026-12-27
 **Owner:** «1. так звісно» (to: may an organism rarely take in your cell for a few seconds?) · «2. так» (to: "costs" before every price)
 **Means:** `03_MECHANICS.md` → *Other cells*. The chance of 15% is the Game Designer's; the owner approved it.

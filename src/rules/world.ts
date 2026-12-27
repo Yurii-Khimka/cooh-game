@@ -83,6 +83,7 @@ export function createWorld(size: Size, random: Random): World {
     organism: null,
     changeRest: 6,
     caught: null,
+    helpLeft: 0,
     hook: null,
     defence: 0,
     energy: BALANCE.energyAtStart,
@@ -122,6 +123,7 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   world.time += STEP
   const { player, atoms, acids, molecules, visitors, strangers, sparks, far, guests, size, news } = world
   player.meetRest = Math.max(0, player.meetRest - STEP)
+  player.helpLeft = Math.max(0, player.helpLeft - STEP)
   // While the player steers, the calm way is closed.
   player.calmRest = Math.max(lead ? CALM.afterSteering : 0, player.calmRest - STEP)
   if (player.cell && !player.organism) {

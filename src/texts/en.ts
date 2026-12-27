@@ -495,6 +495,10 @@ export const texts = {
     born: (name: string) => `You are ${name} now`,
     bornNote: 'You opened the secret door',
     full: 'Energy is full',
+    help: 'Everything joins you more easily',
+    /** Chance × 3 · 4:59 */
+    helpLeft: (times: number, seconds: number) =>
+      `Chance × ${times} · ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`,
     fullNote: 'A secret word helped',
   },
   journal: {

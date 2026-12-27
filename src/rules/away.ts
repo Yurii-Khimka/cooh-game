@@ -33,6 +33,7 @@ export function liveAway(player: Player, awayMs: number, random: Random): AwaySt
   const story: AwayStory = { energy: 0, atoms: [], acids: [], material: 0, from: player.molecule }
   const seconds = awayMs / 1000
   if (!(seconds >= least)) return story
+  player.helpLeft = 0
   const night = share * Math.min(most, seconds)
   story.energy = player.organism
     ? liveOn(player, night, random)

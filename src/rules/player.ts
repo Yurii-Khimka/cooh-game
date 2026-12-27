@@ -1,7 +1,7 @@
 import { between, type Random } from './random'
 import { isAcidName, type AcidName } from './acids'
 import { createAtom, type Atom, type AtomKind, type Atoms } from './atoms'
-import { BALANCE, CELL, CHAIN, ORGANELLE, ORGANISM } from './balance'
+import { BALANCE, CELL, CHAIN, HELP, ORGANELLE, ORGANISM } from './balance'
 import type { Partner, Plan } from './bonding'
 import { bodyOf, type CreatureBody, type Layout } from './cellShape'
 import type { Division } from './division'
@@ -82,6 +82,8 @@ export interface Player extends Body {
   changeRest: number
   /** Another cell holds the player inside. */
   caught: Caught | null
+  /** Seconds of help from a secret code. It is not saved. */
+  helpLeft: number
   /** Seconds until the drifting player draws atoms and amino acids again. */
   calmRest: number
   /** Seconds until the player can meet a molecule again. */
@@ -153,6 +155,10 @@ export interface Joined {
   to: Molecule
   isDiscovery: boolean
 }
+
+/** The chance that something joins the player or goes in, with the help of a secret code. */
+export const helped = ({ helpLeft }: Player, chance: number): number =>
+  helpLeft > 0 ? Math.min(1, chance * HELP.times) : chance
 
 /** One thing at a time: the answer of a try, a meeting or a big change comes first. */
 export function isBusy(player: Player): boolean {

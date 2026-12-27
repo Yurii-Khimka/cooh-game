@@ -9,10 +9,11 @@ import { taste } from './evolution'
 import { kindOfAcid, readOrganelles, type Organelle, type OrganelleKind } from './organelles'
 import { LOVED_ATOM, mainKinds } from './organism'
 import {
-  bodyOfCreature,
   addEnergy,
+  bodyOfCreature,
   distanceTo,
   fit,
+  helped,
   incomeFor,
   isBusy,
   isHeld,
@@ -220,7 +221,7 @@ export function forecastFood(player: Player, food: Food): FoodPlan | null {
       energy: Math.round(
         incomeFor(player) * ORGANISM.food[type] * (1 + ORGANISM.loves * loved) * worthOf(food),
       ),
-      chance: CELL.tries[type].chance,
+      chance: helped(player, CELL.tries[type].chance),
       price: 0,
       isEnough: true,
       isOwn: loved >= 0.5,
@@ -233,7 +234,7 @@ export function forecastFood(player: Player, food: Food): FoodPlan | null {
   return {
     material: materialOf(food),
     energy: 0,
-    chance: chance * (1 + CELL.own * known),
+    chance: helped(player, chance * (1 + CELL.own * known)),
     price,
     isEnough: player.energy >= price,
     isOwn: known >= 0.5,

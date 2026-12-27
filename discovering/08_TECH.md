@@ -41,7 +41,7 @@ The player can sign in with Google (D-82, D-83). Without it the game works as be
 - **The Privacy Policy** is `public/privacy.html`. Anything new that is kept or sent must be written there first.
 - **Data that this version cannot read is never written over.**
 - **Who may read:** only the player. The guard is `firestore.rules`; the owner publishes it in the Firebase console after every change.
-- The library for signing in (about 28 KB) is loaded only by those who sign in, so it is not in the limit of 350 KB.
+- The library for signing in (about 28 KB) is loaded only by those who sign in, so it is not in the limit of 400 KB.
 - The code: `src/account/`, `src/rules/account.ts`. The check with two computers: `tests/account/check.mjs`.
 - Not yet: energy and births are still counted in the browser, so a player can cheat.
 
@@ -62,7 +62,7 @@ After the first visit the browser keeps all files of the game, so it opens and s
 ## Performance
 - Stable **60 FPS** on an average laptop.
 - No memory leaks in 30 minutes of play.
-- **The whole build is at most 350 KB (gzip).** A script checks it on every pull request. The skeleton took 156 KB, with the water and the atom 209 KB.
+- **The whole build is at most 400 KB (gzip)** (D-95; before: 350). A script checks it on every pull request. The skeleton took 156 KB, with the water and the atom 209 KB.
 
 ## Folders of the code
 | Folder | Job |

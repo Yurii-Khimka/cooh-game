@@ -104,6 +104,14 @@ em {
   font-size: 13px;
 }
 
+/* The time of a secret help. */
+.luck {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
 .drop {
   position: relative;
   flex: none;

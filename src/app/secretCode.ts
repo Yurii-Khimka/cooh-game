@@ -7,6 +7,8 @@ const PRINTS = {
   door: 'd69e548fab48cef44c3fe88956f2cb5155c0a4c292e9020aabdd415fe52ace9c',
   /** Fills the store of energy. */
   energy: '238d612e2d845105183ae19d06e917bc74d8d7b9f34e4026e642a608746e5d70',
+  /** Everything joins and goes in more easily for a few minutes. */
+  help: '0ef8dcff7b4f10a06b37178df335a1d3fdb14938266ea471656246543539a182',
 }
 export type Secret = keyof typeof PRINTS
 const SALT = 'cooh: secret code'

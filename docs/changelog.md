@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-27 — feat(secret): a third code, and more room in the build
+
+- The third secret code: chances × 3 for 5 minutes, with the time on the screen (D-95).
+- The limit of the build is 400 KB, before 350.
+
 ## 2026-12-27 — feat(cell): an organism can hold a cell for a moment
 
 - Rarely an organism from far away takes the player's cell in for a few seconds and keeps a part of the energy (D-94).
