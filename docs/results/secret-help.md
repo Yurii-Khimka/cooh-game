@@ -10,3 +10,6 @@ _Date: 2026-12-27_
 
 ## Checks
 - `npm run check`, `npm run test:browser`: no problems. New tests: `tests/unit/help.test.ts`. The real code was typed in a real browser.
+
+## Owner's answer
+«Так, зливай» (2026-12-27)
