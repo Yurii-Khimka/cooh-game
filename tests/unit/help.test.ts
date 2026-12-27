@@ -4,7 +4,7 @@ import { liveAway } from '../../src/rules/away'
 import { CELL, HELP } from '../../src/rules/balance'
 import { forecastFood } from '../../src/rules/cell'
 import { forecast } from '../../src/rules/joining'
-import { become, helped } from '../../src/rules/player'
+import { become, helped, storeFor } from '../../src/rules/player'
 import { createRandom } from '../../src/rules/random'
 import { createWorld, stepWorld } from '../../src/rules/world'
 
@@ -33,6 +33,21 @@ describe('the help of a secret code', () => {
     expect(forecast(player, 'H')?.chance).toBeCloseTo(Math.min(1, usual * HELP.times))
     player.cell = { look: 0, layout: 'brick', copy: 0, others: [] }
     expect(forecastFood(player, createAtom('H', 0, 0))?.chance).toBeCloseTo(CELL.tries.atom.chance * 3)
+  })
+
+  it('keeps the store full while the other code works', () => {
+    const { world, player, random } = play()
+    player.fullLeft = 1
+    for (let i = 0; i < 30; i++) {
+      player.energy = 0
+      stepWorld(world, null, random)
+      expect(player.energy).toBeGreaterThanOrEqual(storeFor(player))
+    }
+    for (let i = 0; i < 60; i++) stepWorld(world, null, random)
+    expect(player.fullLeft).toBe(0)
+    player.energy = 0
+    stepWorld(world, null, random)
+    expect(player.energy).toBeLessThan(storeFor(player))
   })
 
   it('ends after its time, and does not go on without the player', () => {

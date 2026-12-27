@@ -1,3 +1,4 @@
+import { bounceBoth } from './crowd'
 import type { Traveller } from './far'
 import type { Body } from './motion'
 import { distanceTo, isAminoAcid, isBusy, isHeld, type Player } from './player'
@@ -53,9 +54,16 @@ export function knockBack(player: Player, by: Body): void {
 
 /** Nobody swims through something older. What a touch brings (a hook, a capture) is decided before this. */
 export function stepElders({ player, molecules, acids, visitors, strangers }: World): void {
-  if (isBusy(player) || player.caught) return
+  if (player.caught) return
+  // Two creatures of cells: both bounce, whatever the player is doing.
+  for (const one of strangers) {
+    if (player.organism || one.away > 0 || one.rest <= 0 || distanceTo(player, one) >= one.radius) continue
+    if (isElder(player, one) && !isBusy(player)) continue
+    bounceBoth(player, one)
+  }
+  if (isBusy(player)) return
   for (const one of [...molecules, ...acids, ...visitors, ...strangers]) {
-    if (one.away > 0 || one.rest <= 0 || isHeld(player, one)) continue
+    if (one.away > 0 || one.rest <= 0 || isHeld(player, one) || one.swallowed) continue
     if (distanceTo(player, one) >= one.radius || !isElder(player, one)) continue
     knockBack(player, one)
     if (Math.hypot(one.vx, one.vy) >= ELDER.slowest) continue

@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-27 — feat(water): nobody swims through others
+
+- Other cells and organisms take in what touches them or push it away; big ones bounce off each other and off the player (D-96).
+- The energy code keeps the store full for 5 minutes, with the time on the screen (D-97).
+
 ## 2026-12-27 — feat(secret): a third code, and more room in the build
 
 - The third secret code: chances × 3 for 5 minutes, with the time on the screen (D-95).

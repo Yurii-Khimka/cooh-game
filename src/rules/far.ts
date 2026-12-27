@@ -9,6 +9,7 @@ import { moleculeOf, stageOf } from './molecules'
 import { isOutside, swimIn, type Body, type Size } from './motion'
 import { createOrganelle, ORGANELLE_RADIUS, type Organelle } from './organelles'
 import { bodyFor, createOrganism, FAMILIES, isBall, type Organism } from './organism'
+import { bounceBoth, bounceOff } from './crowd'
 import { isElderTraveller, knockBack } from './elders'
 import { distanceTo, isBusy, type News, type Player } from './player'
 import { between, type Random } from './random'
@@ -189,16 +190,16 @@ export function stepFar(
     if (player.caught?.stranger === one) continue
     const isTouching = distanceTo(player, one) < one.radius
     if (isTouching && isElderTraveller(player, one)) {
-      if (!isBusy(player) && !takesIn(one, player, random, news)) knockBack(player, one)
+      if (isBusy(player) || !takesIn(one, player, random, news)) knockBack(player, one)
     } else if (isTouching) {
-      // A soft touch: it lets the player pass.
-      const angle = Math.atan2(one.y - player.y, one.x - player.x)
-      one.vx += Math.cos(angle) * FAR.push * STEP
-      one.vy += Math.sin(angle) * FAR.push * STEP
-      const speed = Math.hypot(one.vx, one.vy)
-      const slower = Math.min(1, FAR.topSpeed / speed)
-      one.vx *= slower
-      one.vy *= slower
+      // Two groups of cells, or two organisms: both bounce.
+      if (one.kind.type === (player.organism ? 'organism' : 'cells')) bounceBoth(player, one)
+      else bounceOff(one, player)
+    }
+    // After a push it slowly calms down.
+    if (Math.hypot(one.vx, one.vy) > FAR.topSpeed) {
+      one.vx *= FAR.slowDown
+      one.vy *= FAR.slowDown
     }
     one.x += one.vx * STEP
     one.y += one.vy * STEP

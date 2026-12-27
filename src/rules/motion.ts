@@ -1,4 +1,5 @@
 import { CALM } from './balance'
+import type { Swallowed } from './crowd'
 import { between, type Random } from './random'
 import { STEP } from './time'
 
@@ -28,6 +29,8 @@ export interface Body {
   luck?: number
   /** Drawn smaller while a cell takes it in. */
   scale?: number
+  /** Another cell or organism takes it in. */
+  swallowed?: Swallowed
 }
 
 /** Where the player leads the entity, or null when the player lets it drift. */

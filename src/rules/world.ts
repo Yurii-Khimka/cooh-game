@@ -1,3 +1,4 @@
+import { stepCrowd } from './crowd'
 import { stepElders } from './elders'
 import { createAtom, createAtoms, stepAtoms, type AtomKind, type Atoms } from './atoms'
 import { BALANCE, CALM, FAR, GUEST, LUCK, MEETING, RARE } from './balance'
@@ -84,6 +85,7 @@ export function createWorld(size: Size, random: Random): World {
     changeRest: 6,
     caught: null,
     helpLeft: 0,
+    fullLeft: 0,
     hook: null,
     defence: 0,
     energy: BALANCE.energyAtStart,
@@ -124,6 +126,10 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   const { player, atoms, acids, molecules, visitors, strangers, sparks, far, guests, size, news } = world
   player.meetRest = Math.max(0, player.meetRest - STEP)
   player.helpLeft = Math.max(0, player.helpLeft - STEP)
+  if (player.fullLeft > 0) {
+    player.fullLeft = Math.max(0, player.fullLeft - STEP)
+    player.energy = Math.max(player.energy, storeFor(player))
+  }
   // While the player steers, the calm way is closed.
   player.calmRest = Math.max(lead ? CALM.afterSteering : 0, player.calmRest - STEP)
   if (player.cell && !player.organism) {
@@ -165,6 +171,7 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   stepOrganism(player, world.time, random, news)
   stepEvolution(player, isBall(player.organism?.family), random, news)
   stepMolecules(molecules, player, atoms, size, random, news)
+  stepCrowd(world, random)
   stepElders(world)
   // The player may have grown right at the edge.
   keepInside(player, size)

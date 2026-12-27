@@ -47,6 +47,7 @@ export class Hud {
   private readonly said = element('span', 'said glass')
   /** The time that is left of a secret help. */
   private readonly help = element('small', 'luck')
+  private readonly full = element('small', 'luck')
   private readonly steps: HTMLElement[]
   private readonly stageName = element('b')
   private shownPlayer = ''
@@ -62,7 +63,7 @@ export class Hud {
       'div',
       'energy',
       drop,
-      element('div', '', element('span', '', texts.energy), this.amount, this.income, this.help),
+      element('div', '', element('span', '', texts.energy), this.amount, this.income, this.help, this.full),
     )
 
     const steps = element('ol')
@@ -150,6 +151,8 @@ export class Hud {
     this.gains.update(player)
     const left = Math.ceil(player.helpLeft)
     setText(this.help, left > 0 ? texts.door.helpLeft(HELP.times, left) : '')
+    const full = Math.ceil(player.fullLeft)
+    setText(this.full, full > 0 ? texts.door.fullLeft(full) : '')
 
     const now = `${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence} ${spaceLevel} ${player.cell?.copy ?? -1} ${player.cell?.others.length ?? 0} ${player.organism?.name ?? ''} ${player.organism ? changesOf(player.organism.evolution) : ''} ${taken}`
     if (now === this.shownPlayer) return

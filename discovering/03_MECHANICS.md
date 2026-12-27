@@ -105,7 +105,7 @@ The water on the screen is a small window into an endless world (D-70). Most of 
 - **Almost nobody is met twice.** What leaves the screen swims on for good, and another one comes in its place: another molecule, amino acid, protein, organelle or cell.
 - **The space always has what the player's level needs.** If something is missing, it comes from far away and does not have to grow here first.
 - **Travellers show what is ahead.** Every few minutes somebody big swims by: an amino acid, a protein, an organelle, one to four cells or a whole organism. Mostly it is one level ahead of the player, sometimes much more. Even an atom can see an organism.
-- A traveller gives nothing and takes nothing, but an organism can hold a cell for a moment (*Other cells*). One that is older than the player pushes the player away; the others let the player pass after a soft touch. There is one at a time.
+- A traveller gives nothing and takes nothing, but an organism can hold a cell for a moment (*Other cells*). One that is older than the player pushes the player away; the others bounce off the player. There is one at a time.
 - **Very rare organisms never come as travellers:** their look stays a secret.
 - After a break everything swims in within a few minutes.
 
@@ -164,6 +164,14 @@ No thing in the water costs or gives a fixed number (D-93).
 - **Size counts.** A molecule with fewer atoms has less energy, costs a cell less and gives an organism less. The same for a shorter protein.
 - **Luck at the moment:** what comes back after a failed try, what a guest or another cell takes or leaves, what a mutation spends.
 - Steady flows stay simple: the income per second, and the time while the game is closed.
+
+## Nobody swims through others
+Other cells and organisms live by the same rule as the player (D-96): what touches them **goes in or bounces off**.
+
+- **Small things** (atoms, molecules, amino acids, proteins, organelles in the water) go in with the same chances as into the player's cell: `06_ENERGY_MATH.md`. They dive to the middle and melt; another one is on its way, as after a thing that left the screen. All others bounce off slowly.
+- **Big ones among themselves** only bounce: cells, organisms and travellers.
+- **The player and other cells**, of any colour: if nobody takes in anybody, both bounce. This is also true for two to four cells.
+- What the player holds or tries to join is never taken away.
 
 ## Older and stronger things
 What is older or stronger than the player does not give way (D-91). It keeps its course, and **the player bounces off to the side**. The straight way to an atom may be closed: swim around.
@@ -282,7 +290,7 @@ A secret code opens a page where the player chooses a stage and then the look of
 
 - **The code** is some words, typed with Shift held down, then Enter. Nothing happens after a wrong one. The help does not speak about it.
 - **It is not in the project**, because the project is public. The game has only a print of it, from which nobody can read the code back. `scripts/secret-code.mjs` makes the print of a new code.
-- **The second code** fills the store of energy to the top (D-88). It is typed in the same way and kept in the same way. The journal does not write about it.
+- **The second code** keeps the store of energy full for 5 minutes of play, whatever the player spends (D-88, D-97). The time stands under the energy, as with the third code. It is typed in the same way and kept in the same way. The journal does not write about it.
 - **The third code** makes the player's own chances three times bigger for 5 minutes of play, 100% at most (D-95): atoms, amino acids, proteins, organelles and cells that join, and everything that goes in as food. The chances of others do not change. The time that is left stands under the energy; the same code again starts it anew. A pause stops it, and closing the page ends it.
 - **The forms:** 3 first atoms, all stable molecules, 3 amino acids, glycine in a pair with each of the 18 kinds, an almost full protein, 40 organelles, 10 cells, 32 organisms (16 usual and 16 very rare). Cells and organisms have random colours; *Show others* gives new ones.
 - Only what can grow in a real game is there.

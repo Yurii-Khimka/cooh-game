@@ -131,7 +131,7 @@ function playToAminoAcid(seed: number): { tries: number; formula: string } {
     stepWorld(world, target, random)
     if (player.attempt && !wasTrying) tries += 1
     wasTrying = player.attempt !== null
-    const tied = world.atoms.list.filter((atom) => atom.tied).length
+    const tied = world.atoms.list.filter((atom) => atom.tied && !atom.swallowed).length
     expect(tied).toBe(player.latched.length + (player.attempt ? 1 : 0))
     world.news.length = 0
     if (stageOf(player.molecule) === 'aminoAcid') return { tries, formula: player.molecule.formula }
