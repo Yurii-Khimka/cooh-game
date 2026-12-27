@@ -1,6 +1,10 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-27 — feat(organelle): a loved atom is mostly eaten
+
+- The chance is 80%, not 100% (D-90). The card of the atom shows it.
+
 ## 2026-12-27 — feat(organelle): it eats what it loves
 
 - An organelle takes in the atom of its colour and makes energy. Sometimes it takes a molecule or an amino acid apart, very rarely it takes in a whole protein (D-89).

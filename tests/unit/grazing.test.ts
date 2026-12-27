@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ACIDS, shapeOfAcid, type AcidName } from '../../src/rules/acids'
 import { createAtom, type AtomKind } from '../../src/rules/atoms'
-import { CELL, CHAIN } from '../../src/rules/balance'
+import { CELL, CHAIN, ORGANELLE } from '../../src/rules/balance'
 import { forecastFood } from '../../src/rules/cell'
 import { forecastGrazing } from '../../src/rules/grazing'
 import type { OrganelleKind } from '../../src/rules/organelles'
@@ -40,10 +40,19 @@ describe('what an organelle eats', () => {
   it('takes in the atom it loves and gets energy', () => {
     const { world, run, put } = play('mitochondrion')
     const atom = put('O')
-    run(CELL.swallowSeconds + 0.2, UNLUCKY)
+    run(CELL.swallowSeconds + 0.2, LUCKY)
     expect(world.atoms.list).not.toContain(atom)
     const fed = world.news.find((news) => news.type === 'fed')
     expect(fed?.type === 'fed' && fed.energy).toBeGreaterThan(0)
+  })
+
+  it('does not always eat a loved atom: then it bounces off', () => {
+    const { world, player, run, put } = play('mitochondrion')
+    const atom = put('O')
+    expect(forecastGrazing(player, atom)?.chance).toBe(ORGANELLE.atomChance)
+    run(0.05, UNLUCKY)
+    expect(world.atoms.list).toContain(atom)
+    expect([atom.tied, atom.rest > 0, player.clinging.length]).toEqual([false, true, 0])
   })
 
   it('lets other atoms swim by', () => {

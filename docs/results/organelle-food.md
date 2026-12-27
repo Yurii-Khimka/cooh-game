@@ -18,5 +18,8 @@ _Date: 2026-12-27_
 ## Preview
 `docs/previews/organelle-and-music/organelle-eats.jpg`
 
+## After the first merge
+A loved atom goes in with a chance of 80% (D-90). If not, it bounces off and may come again.
+
 ## Owner's answer
 «Так, зливай» (2026-12-27)

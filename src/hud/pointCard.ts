@@ -220,7 +220,7 @@ export class PointCard {
       if (graze) setText(this.gives, words.graze.atom(graze.energy))
       else if (player.organelles.length > 0) setText(this.gives, '')
       setText(this.result, graze ? '' : no)
-      setText(this.chance, '')
+      setText(this.chance, graze ? texts.chance(graze.chance) : '')
       setText(this.note, '')
     }
     this.place(cursor, screen)

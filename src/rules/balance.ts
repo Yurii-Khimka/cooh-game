@@ -53,6 +53,8 @@ export const ORGANELLE = {
   income: 0.5,
   /** An atom that an organelle loves gives so many seconds of the usual income: the rarer it is, the more. */
   atomSeconds: { H: 2, O: 3, C: 4.5, N: 11 },
+  /** Mostly it eats a loved atom, but not always. */
+  atomChance: 0.8,
   /** What each kind gives on top of that; several of one kind add up. */
   mitochondrion: { income: 0.2 },
   vacuole: { store: 0.1 },

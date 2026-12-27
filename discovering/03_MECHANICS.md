@@ -178,7 +178,7 @@ An organelle makes energy from the atoms it loves (D-89). The colour says which 
 
 | It touches | What happens |
 |---|---|
-| a loved atom | it always goes in; without the player such atoms slowly come closer |
+| a loved atom | mostly it goes in, but not always: then it bounces off and may come again (D-90); without the player such atoms slowly come closer |
 | another atom | it swims by |
 | a molecule | sometimes it is taken apart: the loved atoms go in, the rest scatter |
 | an amino acid | the chain comes first. Only when it cannot join now (too little energy), it is sometimes taken apart in the same way, and another one is on its way |

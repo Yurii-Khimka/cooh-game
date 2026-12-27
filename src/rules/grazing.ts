@@ -16,7 +16,7 @@ import { createWaterMolecule, MOLECULE_LIFE, scatter } from './waterMolecules'
 import type { World } from './world'
 
 /**
- * An organelle makes energy from the atoms it loves. A free atom always goes in. A molecule or an amino acid is
+ * An organelle makes energy from the atoms it loves. A free atom mostly goes in. A molecule or an amino acid is
  * sometimes taken apart: the loved atoms go in, the rest scatter. A protein rarely goes in whole.
  * Source: discovering/03_MECHANICS.md → What an organelle eats.
  */
@@ -44,7 +44,7 @@ export function forecastGrazing(player: Player, food: Food): GrazePlan | null {
   return {
     taken,
     energy: Math.round(incomeFor(player) * seconds),
-    chance: type === 'atom' ? 1 : CELL.tries[type].chance,
+    chance: type === 'atom' ? ORGANELLE.atomChance : CELL.tries[type].chance,
   }
 }
 
@@ -58,10 +58,13 @@ export function stepGrazing(world: World, lead: Lead, random: Random): void {
   const isFree = (food: Food): boolean =>
     food.rest <= 0 && !isHeld(player, food) && distanceTo(player, food) < food.radius
   for (const atom of [...atoms.list]) {
-    if (!atom.tied && !atom.held && !atom.pair && isFree(atom) && forecastGrazing(player, atom)) {
+    if (atom.tied || atom.held || atom.pair || !isFree(atom)) continue
+    const plan = forecastGrazing(player, atom)
+    if (!plan) continue
+    if (random() < plan.chance) {
       atom.tied = true
       dive(player, atom, atom.kind)
-    }
+    } else bounce(player, atom)
   }
   const isHere = ({ away }: { away: number }): boolean => away <= 0
   for (const one of molecules.filter((food) => isHere(food) && isFree(food))) {
@@ -74,10 +77,7 @@ export function stepGrazing(world: World, lead: Lead, random: Random): void {
       next.away = between(MOLECULE_LIFE.away, random)
       next.growIn = one.growIn
       molecules[molecules.indexOf(one)] = next
-    } else {
-      const angle = Math.atan2(one.y - player.y, one.x - player.x)
-      letGo(one, angle, MOLECULE_LIFE.bounce.speed, MOLECULE_LIFE.bounce.rest)
-    }
+    } else bounce(player, one)
   }
   // What can join the chain now is not food: the chain comes first.
   const join = forecastAcid(player)
@@ -93,6 +93,12 @@ export function stepGrazing(world: World, lead: Lead, random: Random): void {
     const plan = forecastGrazing(player, visitor)
     if (plan && random() < plan.chance) dive(player, visitor, plan.taken[0] ?? 'H')
   }
+}
+
+/** Not this time: it swims away and may come again. */
+function bounce(player: Player, food: Food): void {
+  const { speed, rest } = MOLECULE_LIFE.bounce
+  letGo(food, Math.atan2(food.y - player.y, food.x - player.x), speed, rest)
 }
 
 /** The loved atoms go in, the others fly to all sides. */

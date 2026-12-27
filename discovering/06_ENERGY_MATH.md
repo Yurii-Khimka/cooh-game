@@ -151,9 +151,9 @@ _Calculated 2026-12-25: 9,000 runs for each number, for a player who has two org
 | What | Value |
 |---|---|
 | Energy of one loved atom, in seconds of income | H 2, O 3, C 4.5, N 11 |
-| Chance to take in | an atom 100%, a molecule 15%, an amino acid 10%, a protein 5%; a try is free |
+| Chance to take in | an atom 80%, a molecule 15%, an amino acid 10%, a protein 5%; a try is free |
 
-**Check with the real rules** (bots, 2026-12-27, one organelle, few games): a bot that hunts all the time gets 11% (mitochondrion) and 17% (ribosome) more energy an hour; without steering about 9–11% more. With the 20 seconds of an organism the way to the second organelle was about three times shorter, so the numbers are small.
+**Check with the real rules** (bots, 2026-12-27, one organelle, few games; made when an atom always went in): a bot that hunts all the time gets 11% (mitochondrion) and 17% (ribosome) more energy an hour; without steering about 9–11% more. With the 20 seconds of an organism the way to the second organelle was about three times shorter, so the numbers are small.
 
 The loved atom of a cell (30% in place of 20%): about 0.8 amino acids of material an hour more for a bot that hunts only small things (2.5 in place of 1.7).
 
