@@ -88,7 +88,7 @@ describe('the folding', () => {
     const { world, player, random } = withOrganelles('vacuole')
     expect(acidPrice(player)).toBe(3600)
     Object.assign(player, { x: 640, y: 400, energy: 4900 })
-    world.acids = [createAcid('valine', 640 + player.radius + 40, 400)]
+    world.acids = [Object.assign(createAcid('valine', 640 + player.radius + 40, 400), { luck: 1 })]
     stepWorld(world, { x: 700, y: 400 }, random)
     expect(player.bonding?.spent).toBe(3600)
     extendChain(player, 'valine')

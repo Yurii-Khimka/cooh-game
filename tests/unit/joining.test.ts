@@ -1,3 +1,4 @@
+import { JOINING } from '../../src/rules/balance'
 import { describe, expect, it } from 'vitest'
 import { createAtom, type Atom, type AtomKind } from '../../src/rules/atoms'
 import { storeOf } from '../../src/rules/energy'
@@ -16,7 +17,7 @@ function meet(formula: string, kind: AtomKind, energy: number, seed = 1) {
   const { player } = world
   become(player, formula)
   Object.assign(player, { x: 640, y: 400, vx: 0, vy: 0, energy, hasTried: true })
-  const atom = createAtom(kind, 640 + player.radius + 10, 400)
+  const atom = Object.assign(createAtom(kind, 640 + player.radius + 10, 400), { luck: 1 })
   world.atoms.list = [atom]
   world.atoms.nextArrival = Number.POSITIVE_INFINITY
   world.sparks.nextBig = Number.POSITIVE_INFINITY
@@ -31,7 +32,7 @@ function finishTry(world: World, random: () => number): News[] {
 }
 
 describe('a try', () => {
-  it('takes the price and ends with a join or with half of the energy back', () => {
+  it('takes the price and ends with a join or with a part of the energy back', () => {
     let joined = 0
     for (let seed = 0; seed < 400; seed++) {
       const { world, player, atom, random } = meet('OH', 'H', 600, seed)
@@ -47,11 +48,14 @@ describe('a try', () => {
         expect(world.atoms.list).not.toContain(atom)
         expect(player.energy).toBeLessThan(390)
       } else {
-        expect(news).toMatchObject({ type: 'failed', returned: 110 })
+        expect(news).toMatchObject({ type: 'failed' })
+        if (news?.type !== 'failed') continue
+        expect(news.returned).toBeGreaterThanOrEqual(220 * JOINING.returned.from)
+        expect(news.returned).toBeLessThanOrEqual(220 * JOINING.returned.to)
         expect(player.molecule.formula).toBe('OH')
         expect(world.atoms.list).toContain(atom)
         expect(atom.tied).toBe(false)
-        expect(player.energy).toBeGreaterThan(490)
+        expect(player.energy).toBeGreaterThan(440)
       }
       expect(plan?.chance).toBeCloseTo(0.56, 2)
     }

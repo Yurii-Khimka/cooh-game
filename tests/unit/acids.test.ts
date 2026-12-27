@@ -27,7 +27,7 @@ function meet(formula: string, energy: number, seed: number, chain = 1) {
   become(player, formula)
   for (let i = 1; i < chain; i++) extendChain(player, 'serine')
   Object.assign(player, { x: 640, y: 400, vx: 0, vy: 0, energy, hasTried: true })
-  const acid = createAcid('valine', 640 + player.radius + 50, 400)
+  const acid = Object.assign(createAcid('valine', 640 + player.radius + 50, 400), { luck: 1 })
   world.acids = [acid]
   world.atoms = { list: [], nextArrival: Number.POSITIVE_INFINITY }
   world.sparks.nextBig = Number.POSITIVE_INFINITY
@@ -149,7 +149,7 @@ describe('a meeting before the player is an amino acid', () => {
 })
 
 describe('a try to join the chain', () => {
-  it('follows the chance and gives half of the energy back', () => {
+  it('follows the chance and gives a part of the energy back', () => {
     let joined = 0
     for (let seed = 0; seed < 300; seed++) {
       const { world, player, acid, random } = meet('NH₂CH₂COOH', 5040, seed)
@@ -165,7 +165,7 @@ describe('a try to join the chain', () => {
         expect(player.energy).toBeLessThan(1450)
       } else {
         expect(world.acids).toContain(acid)
-        expect(player.energy).toBeGreaterThan(3235)
+        expect(player.energy).toBeGreaterThan(5040 - 3600 * 0.7 - 1)
       }
     }
     expect(joined / 300).toBeGreaterThan(0.49)

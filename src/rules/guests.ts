@@ -1,5 +1,5 @@
 import { knockBack } from './elders'
-import { FAR, GUEST } from './balance'
+import { FAR, GUEST, LUCK } from './balance'
 import { mainKindOf } from './cell'
 import { changesOf, strengthOfWay } from './evolution'
 import { createTraveller, type Traveller } from './far'
@@ -139,14 +139,14 @@ function meet(one: Guest, player: Player, lead: Lead, size: Size, random: Random
   if (gap < 0) {
     // In peace only the player pushes, and only on purpose.
     if (one.isOwn && lead) {
-      player.energy -= priceOfWill(player, GUEST.costs)
+      player.energy -= priceOfWill(player, GUEST.costs, one)
       news.push({ type: 'guestLeft', isPushed: true })
       leave(one, player)
       return
     }
     if (!one.isOwn && one.rest === 0 && (one.mood === 'comes' || lead) && !isBusy(player)) {
       // To defend is free.
-      if (lead) player.energy -= priceOfWill(player, GUEST.costs)
+      if (lead) player.energy -= priceOfWill(player, GUEST.costs, one)
       one.stayLeft = one.timeLeft
       one.mood = 'holds'
       one.timeLeft = between(GUEST.holds, random)
@@ -191,7 +191,7 @@ function decide(one: Guest, player: Player, random: Random, news: News[]): void 
     // Energy comes only from the first meeting: a second try just gives the light back.
     if (one.hasWon) news.push({ type: 'guestLeft', isPushed: true })
     else {
-      const energy = addEnergy(player, income * GUEST.gives)
+      const energy = addEnergy(player, income * GUEST.gives * between(LUCK, random))
       news.push({ type: 'guestGave', energy: Math.round(energy) })
     }
     leave(one, player)
@@ -199,7 +199,9 @@ function decide(one: Guest, player: Player, random: Random, news: News[]): void 
   }
   let energy = 0
   if (!one.hasWon) {
-    energy = Math.min(income * GUEST.takes, player.energy * GUEST.mostShare) / strengthOfWay(player, 'keep')
+    energy =
+      Math.min(income * GUEST.takes * between(LUCK, random), player.energy * GUEST.mostShare) /
+      strengthOfWay(player, 'keep')
     player.energy -= energy
     stay(one, random)
   } else {

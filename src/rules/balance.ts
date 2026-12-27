@@ -78,6 +78,12 @@ export const MEETING = {
 } as const
 
 /** Chance and price of a try. `r` is the energy of the player divided by the price. */
+/** Nothing gives or costs the same twice: every thing in the water has its own luck, on average 1. */
+export const LUCK = { from: 0.6, to: 1.4 } as const
+
+/** The usual size of a molecule (atoms) and of a protein (amino acids): a bigger one costs and gives more. */
+export const USUAL = { molecule: 7, protein: 5.5 } as const
+
 export const JOINING = {
   /** Below this r a try is almost hopeless. */
   enoughEnergy: 0.6,
@@ -93,8 +99,8 @@ export const JOINING = {
     least: 0.005,
     most: 0.7,
   },
-  /** Share of the energy that comes back after a failed try. */
-  returned: 0.5,
+  /** Share of the energy that comes back after a failed try: luck decides. */
+  returned: { from: 0.3, to: 0.7 },
 } as const
 
 /** Growth while the player does not steer. Source: 06_ENERGY_MATH.md → The calm way. */

@@ -48,9 +48,9 @@ const shareOf = (length: number): number =>
   Math.min(VISITORS.protein.mostShare, VISITORS.protein.share / length)
 
 /** The price and the chance of a visitor, or the reason why it never joins now. */
-export function forecastVisitor(player: Player, { brings }: Visitor): Plan | NoFit {
+export function forecastVisitor(player: Player, { brings, luck = 1 }: Visitor): Plan | NoFit {
   if (brings.type === 'protein') {
-    const plan = forecastAcid(player)
+    const plan = forecastAcid(player, luck)
     if (!plan) return player.organelles.length + player.chain.length > 0 ? 'full' : 'notYet'
     return { ...plan, chance: plan.chance * shareOf(brings.chain.length) }
   }
@@ -58,7 +58,7 @@ export function forecastVisitor(player: Player, { brings }: Visitor): Plan | NoF
   if (organelles.length === 0) return 'notYet'
   if (organelles.length >= ORGANELLE.most || folding) return 'full'
   if (organelles.some(({ kind }) => kind === brings.organelle.kind)) return 'sameKind'
-  const price = CHAIN.joinPrice
+  const price = Math.round(CHAIN.joinPrice * luck)
   return {
     price,
     chance: chanceOf(energy, price, molecule.atoms) * VISITORS.organelle.share,

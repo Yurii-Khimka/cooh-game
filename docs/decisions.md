@@ -408,6 +408,10 @@ Signing in is never forced and never offered by itself. Nothing is lost when two
 A page `cooh.space/privacy.html` in simple words, linked from the card of the account. Deleting the account removes the player from the server and keeps the creatures in the browser. Players write to `sayhi.source@gmail.com`.
 **Owner about the address:** «нехай пишуть на sayhi.source@gmail.com, не потрібно іншої вказувати»
 
+### D-93 · No fixed numbers — `CONFIRMED` 2026-12-27
+**Owner:** «поглинання усіх молекул дає 1800 енергії, зникає елемент рандому. Немає бути взагалі ніяких стабільних цифр, хіба що їх застосували щоб уникнути надмірного навантаження» · «плюс за логікою де менше атотмів у молекулі там менше має бути енергії»
+**Means:** `03_MECHANICS.md` → *Nothing is the same twice*. The ranges are the Game Designer's; the owner approved them.
+
 ### D-92 · Food circles around an organelle first — `CONFIRMED` 2026-12-27
 **Owner:** «повелінка молекули має бути така ж як у атомів, як тільки ми підлетіли до неї, вона кружляє навколо, поки не спрацює вірогідність - далі або відлітає або поглинається / розсипається»
 **Means:** `03_MECHANICS.md` → *What an organelle eats*. The Game Designer made it the same for amino acids, proteins and loved atoms.

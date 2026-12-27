@@ -70,7 +70,8 @@ describe('a meeting with a molecule', () => {
       absorbed += 1
       expect(world.molecules).toHaveLength(0)
       expect(player.molecule.atoms.length).toBeGreaterThan(4)
-      expect(player.energy).toBeGreaterThan(359)
+      // A small molecule has little energy: 200 × 3 / 7, and 30% of it.
+      expect(player.energy).toBeCloseTo(300 + 25.7, 0)
       expect(countAtoms(world)).toBe(4 + 3)
     }
     expect(absorbed / 600).toBeGreaterThan(0.06)

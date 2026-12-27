@@ -322,7 +322,7 @@ export const texts = {
   firstTips: [
     ['Space stops the world', 'Point at an atom to see its price and chance'],
     ['Energy decides', 'More energy means a better chance. Catch golden sparks'],
-    ['Not every atom stays', 'If it lets go, half of the energy comes back'],
+    ['Not every atom stays', 'If it lets go, a part of the energy comes back'],
   ],
 
   soundIs: { on: 'Sound on', off: 'Sound off' },
@@ -382,7 +382,7 @@ export const texts = {
       always: 'Gives +0.5 energy per second',
       from: (acid: string) => `Most of its chain is the ${acid} family`,
     },
-    halfBack: 'If it lets go, half of the energy comes back',
+    halfBack: 'If it lets go, a part of the energy comes back',
   },
 
   help: {
@@ -404,7 +404,7 @@ export const texts = {
       [
         ['Lead it', 'Hold the mouse to swim. Let go to drift.'],
         ['Catch golden sparks', 'They give energy. More energy means a better chance.'],
-        ['Touch an atom', 'It joins you. If it lets go, half of the energy comes back.'],
+        ['Touch an atom', 'It joins you. If it lets go, a part of the energy comes back.'],
       ],
       [
         ['You never get stuck', 'A new atom can take the place of an old one.'],

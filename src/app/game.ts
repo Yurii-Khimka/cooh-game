@@ -1369,7 +1369,7 @@ export class Game {
     const { player } = this.world
     const isFree = (atom: Atom): boolean => !atom.tied && !atom.held && !atom.pair
     const target = this.nearest(list.filter((atom) => isFree(atom) && forecast(player, atom.kind)))
-    const plan = target && forecast(player, target.kind)
+    const plan = target && forecast(player, target.kind, target.luck)
     if (!target || !plan) return null
     const { chance, price, reaction } = plan
     const note = reaction.out
@@ -1390,7 +1390,7 @@ export class Game {
         target: guest,
         chance,
         title: guest.isOwn ? own : strength(chance),
-        note: guestNote(guest) + this.costOf(GUEST.costs),
+        note: guestNote(guest) + this.costOf(GUEST.costs, guest),
       }
     }
     const prey = lead && player.organism && this.strangerAt(lead)
@@ -1401,7 +1401,7 @@ export class Game {
         target: prey,
         chance: isOwn ? 1 : 0,
         title: isOwn ? own : other,
-        note: (isOwn ? gives : takes) + this.costOf(ORGANISM.prey.costs),
+        note: (isOwn ? gives : takes) + this.costOf(ORGANISM.prey.costs, prey),
       }
     }
     const target = lead && this.foodAt(lead)
@@ -1413,8 +1413,8 @@ export class Game {
     return { target, chance, note }
   }
 
-  private costOf(seconds: number): string {
-    return texts.guest.costs(priceOfWill(this.world.player, seconds))
+  private costOf(seconds: number, one: Body): string {
+    return texts.guest.costs(priceOfWill(this.world.player, seconds, one))
   }
 
   private guestAt({ x, y }: { x: number; y: number }): Guest | null {
@@ -1455,7 +1455,7 @@ export class Game {
       return plan && { target, chance: plan.chance, note: texts.took(plan.energy, countAtoms(plan.taken)) }
     }
     const isAcid = 'name' in target
-    const plan = isAcid ? forecastAcid(player) : forecastVisitor(player, target)
+    const plan = isAcid ? forecastAcid(player, target.luck) : forecastVisitor(player, target)
     if (typeof plan === 'string') return { target, chance: 0, note: texts.noFit[plan] }
     if (!plan) return null
     const { chance, price, isEnough } = plan

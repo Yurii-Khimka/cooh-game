@@ -1,6 +1,6 @@
 import { stepElders } from './elders'
 import { createAtom, createAtoms, stepAtoms, type AtomKind, type Atoms } from './atoms'
-import { BALANCE, CALM, FAR, GUEST, MEETING, RARE } from './balance'
+import { BALANCE, CALM, FAR, GUEST, LUCK, MEETING, RARE } from './balance'
 import { stepBonding } from './bonding'
 import { moodOf } from './calm'
 import { stepCellBirth, stepFeeding } from './cell'
@@ -24,7 +24,7 @@ import {
   type News,
   type Player,
 } from './player'
-import type { Random } from './random'
+import { between, type Random } from './random'
 import { createSparks, stepSparks, type Sparks } from './sparks'
 import { STEP } from './time'
 import { stepStrangers, type Stranger } from './strangers'
@@ -130,14 +130,14 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
     if (player.energy >= storeFor(player) * RARE.ways.fullFrom) player.path.full += STEP
   }
   remember(player)
-  for (const atom of atoms.list) remember(atom)
-  for (const acid of acids) remember(acid)
-  for (const molecule of molecules) remember(molecule)
-  for (const visitor of visitors) remember(visitor)
-  for (const stranger of strangers) remember(stranger)
+  for (const atom of atoms.list) meetAgain(atom, random)
+  for (const acid of acids) meetAgain(acid, random)
+  for (const molecule of molecules) meetAgain(molecule, random)
+  for (const visitor of visitors) meetAgain(visitor, random)
+  for (const stranger of strangers) meetAgain(stranger, random)
   for (const spark of sparks.list) remember(spark)
   for (const one of far.travellers) remember(one)
-  if (guests.now) remember(guests.now)
+  if (guests.now) meetAgain(guests.now, random)
 
   // Inside another cell, or in the arms of another organism, nobody can steer.
   if (!player.caught && guests.now?.mood !== 'holds') stepPlayer(player, lead, size, random)
@@ -174,6 +174,12 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
     news.push({ type: 'spark', energy })
     addEnergy(player, energy)
   }
+}
+
+/** Every new thing gets its own luck. */
+function meetAgain(one: Body, random: Random): void {
+  one.luck ??= between(LUCK, random)
+  remember(one)
 }
 
 /** Before the first minute: the player is alone. */

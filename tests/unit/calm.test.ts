@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createAtom } from '../../src/rules/atoms'
-import { CALM } from '../../src/rules/balance'
+import { CALM, JOINING } from '../../src/rules/balance'
 import { priceOf } from '../../src/rules/energy'
 import { MOLECULE_TABLE } from '../../src/rules/moleculeTable'
 import { moleculeOf } from '../../src/rules/molecules'
@@ -48,14 +48,14 @@ describe('a player who does nothing', () => {
     }
   })
 
-  it('pays for an atom like in a try, and gets half back if it does not hold', () => {
+  it('pays for an atom like in a try, and gets a part back if it does not hold', () => {
     let stayed = 0
     let came = 0
     for (let seed = 0; seed < 300; seed++) {
       const { world, player, random } = rest('OH', seed)
       const before = player.energy
       const price = priceOf('H', player.molecule.atoms)
-      world.atoms.list = [createAtom('H', 640 + player.radius + 10, 400)]
+      world.atoms.list = [Object.assign(createAtom('H', 640 + player.radius + 10, 400), { luck: 1 })]
       stepWorld(world, null, random)
       if (!player.latched[0]?.calmTry) continue
       came += 1
@@ -64,7 +64,7 @@ describe('a player who does nothing', () => {
       expect(saveOf(world, 0).energy).toBeCloseTo(before, 0)
       for (let i = 0; i < 6.1 * 60; i++) stepWorld(world, null, random)
       if (player.molecule.formula === 'H₂O') stayed += 1
-      else expect(player.energy).toBeGreaterThan(before - price / 2 - 1)
+      else expect(player.energy).toBeGreaterThan(before - price * (1 - JOINING.returned.from) - 1)
       expect(player.calmRest).toBeGreaterThan(CALM.rest.from - 10)
     }
     expect(came).toBeGreaterThan(80)

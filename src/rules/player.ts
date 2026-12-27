@@ -180,8 +180,8 @@ export function addEnergy(player: Player, energy: number): number {
 }
 
 /** What the player does by its own will takes a little energy: some seconds of income. */
-export const priceOfWill = (player: Player, seconds: number): number =>
-  Math.round(Math.min(player.energy, incomeFor(player) * seconds))
+export const priceOfWill = (player: Player, seconds: number, { luck = 1 }: Pick<Body, 'luck'>): number =>
+  Math.round(Math.min(player.energy, incomeFor(player) * seconds * luck))
 
 export function become(player: Player, formula: string): void {
   player.molecule = moleculeOf(formula)

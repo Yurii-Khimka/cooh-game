@@ -88,11 +88,11 @@ energy store      = 1.4 × join price
 From r = 0.6 the hydrogen bonus is added. The final chance is always between 0.5% and 70%.
 
 - A try costs the full price, or all the energy the player has if that is less.
-- **A failed try returns 50% of the energy spent.**
+- **A failed try returns 30–70% of the energy spent**, by luck.
 - A temporary bond stays only if r ≥ 0.6, with 35% of the normal chance.
 
 ### Molecules in the water
-Energy of a molecule: 150–500 at random, + 0.4 for every second of its life. For a meeting, the player's power is `energy + 40 × defence`.
+Energy of a molecule of 7 atoms: 150–500 at random (fewer atoms, less energy), + 0.4 for every second of its life. For a meeting, the player's power is `energy + 40 × defence`.
 
 The first meeting comes after 3 minutes of play, then there are 5–11 minutes between two meetings, however many molecules swim around. A molecule can give atoms for free, so more of them would make the way to the amino acid too short. Measured with the real game rules, a bot that catches half of the sparks, 31–38 games each:
 
@@ -156,6 +156,19 @@ _Calculated 2026-12-25: 9,000 runs for each number, for a player who has two org
 **Check with the real rules** (bots, 2026-12-27, one organelle, few games; made when an atom always went in): a bot that hunts all the time gets 11% (mitochondrion) and 17% (ribosome) more energy an hour; without steering about 9–11% more. With the 20 seconds of an organism the way to the second organelle was about three times shorter, so the numbers are small.
 
 The loved atom of a cell (30% in place of 20%): about 0.8 amino acids of material an hour more for a bot that hunts only small things (2.5 in place of 1.7).
+
+### Luck
+All prices and gains in this document are averages (D-93).
+
+| What | Value |
+|---|---|
+| Luck of a thing: its price and its energy | × 0.6–1.4 |
+| A molecule | × its atoms / 7 (its energy in a meeting too) |
+| A protein as food | × its amino acids / 5.5 |
+| Comes back after a failed try | 30–70% |
+| A guest gives or takes, another cell takes, a mutation spends | × 0.6–1.4 |
+
+7 atoms and 5.5 amino acids are the measured averages in the water. **Check** (bots that hunt, hours to the first amino acid): 1.76 ± 0.12 before (38 games), 1.71 ± 0.10 now (41 games).
 
 ### Older and stronger things
 The player flies off at 170 px/s (*prototype*), about 70 px while steering. **Check** (bots, 13–18 games each, hours to the first amino acid, before → now): hunting 1.66 → 1.61, without steering 2.07 → 2.13. The way did not change.
