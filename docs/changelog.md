@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-26 — feat(organism): Recovery makes the next mutation come sooner
+
+- It worked only while the store was low, which is rare. Now it is always useful (D-79).
+- Behind the secret door: glycine in a pair with each of the 18 amino acids (D-80).
+
 ## 2026-12-26 — feat(help): evolution and guests in the help, the check of v0.2
 
 - A new page of the help: mutations, food, guests.

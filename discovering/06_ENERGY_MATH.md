@@ -196,7 +196,8 @@ In these games the space had its first amino acid after 1–1.5 hours, its first
 | A mutation spends | 22,800 energy, a half of the usual store; with less there is no chance |
 | With a full store it comes on average after | 1.5 hours the first time, and 2.5 hours more after each one |
 | With just enough energy | a tenth of that chance; it grows with the square of what is above the price |
-| One mutation | 3–7%; Recovery 9–21%, because it works only below three quarters of the store |
+| One mutation | 3–7%; Recovery 9–21%, because it gives no energy |
+| Recovery | the chance of a mutation × (1 + all its percent) |
 | One meal, in points | an atom 1, a molecule 2, an amino acid 2, a protein or an organelle 3 |
 | A point is divided between the atoms of the meal | each atom counts as 1 / how common it is: H 44, O 29, C 19, N 8 |
 | Memory | about the last 60 points; each way begins with 3 |
@@ -210,9 +211,11 @@ The time while the game is closed counts as a half, for at most 8 hours in a row
 
 | Mutations after | A day | A week | A month | 3 months | A year |
 |---|---|---|---|---|---|
-| A quarter of an hour a day | 1.0 (0–2) | 4.2 (2–7) | 9.2 (4–12) | 17 | 34 |
-| An hour a day | 1.3 (0–3) | 4.6 (3–8) | 10 (6–14) | 18 | 38 |
-| Open for 8 hours a day, nobody steers | 2.4 (1–4) | 7.7 (4–11) | 17 (12–21) | 29 | 58 |
+| A quarter of an hour a day | 1.0 (0–2) | 4.3 (2–8) | 10 (5–17) | 21 | 50 |
+| An hour a day | 1.3 (0–3) | 4.8 (3–8) | 11 (6–17) | 22 | 55 |
+| Open for 8 hours a day, nobody steers | 2.5 (1–5) | 8.4 (4–13) | 20 (13–26) | 39 | 103 |
+
+Without Recovery it would be 10 in a month and 38 in a year with an hour a day.
 
 **Where the next mutation goes** (the real rules, bots, 2026-12-26; 6 games each, after an hour of play without a mutation):
 

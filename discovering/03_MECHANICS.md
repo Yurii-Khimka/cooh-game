@@ -60,7 +60,7 @@ An organism mutates little by little, without an end (D-68, D-74, D-76). It happ
 
 **What else takes energy:** to hunt a cell, to go to a guest or to push it. Food and defence are free. The energy that is left is the strength against guests. The card of the organism stays small: four signs show what the mutations gave. The colour of its atom fills each sign: this is the chance that the next mutation goes there. Under the mouse each one explains itself and tells the chance of the next mutation.
 
-**The food turns the luck.** Each atom pulls the next mutation its own way. Atoms, molecules, amino acids and everything made of them count by the atoms inside; rare atoms count for more. It is only a chance, never a promise: every way always keeps at least 10%. After a mutation the count begins again. The food does not make mutations more frequent. Other cells do not count.
+**The food turns the luck.** Each atom pulls the next mutation its own way. Atoms, molecules, amino acids and everything made of them count by the atoms inside; rare atoms count for more. It is only a chance, never a promise: every way always keeps at least 10%. After a mutation the count begins again. The food itself does not make mutations more frequent; only Recovery does. Other cells do not count.
 
 | Atom | Way |
 |---|---|
@@ -72,7 +72,7 @@ An organism mutates little by little, without an end (D-68, D-74, D-76). It happ
 | Way | What it gives | Drawings (luck chooses one, later it grows) |
 |---|---|---|
 | Speed | more energy from everything | feelers, cilia, long tendrils |
-| Recovery | energy comes back faster while the store is less than three quarters full, for example after a mutation | bubbles of breath, threads of light |
+| Recovery | it rests faster after a mutation, so the next one comes sooner (D-79) | bubbles of breath, threads of light |
 | Store | a bigger store: more strength against guests, and more is left after a mutation | a golden necklace, an inner light, golden bubbles |
 | Protection | loses less to cells of another colour and in anabiosis | a clear shell that becomes thicker, a cloud of grains (a ball always has the cloud) |
 
@@ -242,7 +242,7 @@ A secret code opens a page where the player chooses a stage and then the look of
 
 - **The code** is some words, typed with Shift held down, then Enter. Nothing happens after a wrong one. The help does not speak about it.
 - **It is not in the project**, because the project is public. The game has only a print of it, from which nobody can read the code back. `scripts/secret-code.mjs` makes the print of a new code.
-- **The forms:** 3 first atoms, all stable molecules, 3 amino acids and an almost full protein, 40 organelles, 10 cells, 32 organisms (16 usual and 16 very rare). Cells and organisms have random colours; *Show others* gives new ones.
+- **The forms:** 3 first atoms, all stable molecules, 3 amino acids, glycine in a pair with each of the 18 kinds, an almost full protein, 40 organelles, 10 cells, 32 organisms (16 usual and 16 very rare). Cells and organisms have random colours; *Show others* gives new ones.
 - Only what can grow in a real game is there.
 - **The same game goes on** (D-61): the present creature turns into the chosen one. Its energy begins at 20% of its store and grows from there (D-62). The journal, the discovered molecules, the experience and the sleeping creatures stay. The old form does not come back. To keep it, the player begins a new game first.
 - **The water has the level of the creature** (D-60). In half a minute everything that would have formed around it swims in: molecules for a molecule; amino acids too for an amino acid; proteins and organelles too for an organelle; another cell too for a cell and an organism.

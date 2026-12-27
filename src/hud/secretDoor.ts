@@ -78,7 +78,12 @@ export class SecretDoor {
   private createTile(save: Save): HTMLElement {
     const place = element('span', 'place')
     this.pictures.add(place, () => pictureOf(save, false, SIZE))
-    const name = save.organism ? texts.families[save.organism.family] : nameOf(save)
+    const [second, ...more] = save.chain
+    const name = save.organism
+      ? texts.families[save.organism.family]
+      : second && more.length === 0
+        ? texts.door.pair(nameOf({ ...save, chain: [] }), texts.aminoAcids[second])
+        : nameOf(save)
     const button = element('button', '', place, element('b', '', name))
     button.type = 'button'
     button.addEventListener('click', () => {

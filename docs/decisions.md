@@ -384,6 +384,15 @@ The look of the organelle, cell and organism; the interface and notifications; t
 **Means:** no button in the card of an organism. At its birth a bubble offers a name once.
 **Details:** `discovering/07_UI_UX.md` → *Your creatures*
 
+### D-79 · Recovery makes the next mutation come sooner — `CONFIRMED` 2026-12-26, numbers wait for the play test
+**Owner:** «1. так» (to: let Recovery shorten the time to the next mutation, so it is always useful)
+**Means:** it no longer gives energy. Before, it worked only 7–29% of the time, because the store is almost always full. A dearer mutation was tried and hardly helped: `docs/audits/release-check-v0.2-2026-12-26.md`.
+**Details:** `discovering/06_ENERGY_MATH.md` → *Evolution*
+
+### D-80 · The clear edge of an amino acid stays — `CONFIRMED` 2026-12-26
+**Owner:** «щодо амінокислот - добре» (after two drawings, with the advice to keep the clear edge)
+**Means:** Q-12 is closed. Behind the secret door glycine can also be chosen in a pair with each of the 18 kinds.
+
 ## Dropped
 
 ### X-04 · The map with sectors — dropped 2026-12-26 (D-67)

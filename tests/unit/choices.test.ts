@@ -42,7 +42,7 @@ describe('the choice of a creature', () => {
   it.each(STAGES.map((stage, level) => [stage, level] as const))('gives every %s alive', (stage, level) => {
     const random = createRandom(3)
     const saves = choicesOf(level, random, 5)
-    expect(saves).toHaveLength([3, saves.length, 4, 40, 10, 32][level] ?? 0)
+    expect(saves).toHaveLength([3, saves.length, 22, 40, 10, 32][level] ?? 0)
     for (const save of saves) {
       expect(readSave(save)).toEqual(save)
       const world = createWorld({ width: 1280, height: 800 }, random)

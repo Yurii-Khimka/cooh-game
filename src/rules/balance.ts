@@ -349,8 +349,8 @@ export const EVOLUTION = {
   /** With just enough energy the chance is this part of the full one. */
   least: 0.1,
   gain: { from: 0.03, to: 0.07 },
-  /** Recovery works only while the store is not full enough, so one mutation of it gives so many times more. */
-  recovery: { below: 0.75, times: 3 },
+  /** Recovery only makes the next mutation come sooner, so one mutation of it gives so many times more. */
+  recovery: 3,
   /** What the organism eats turns the next mutation one way. */
   taste: {
     /** Every way keeps at least this chance. */
