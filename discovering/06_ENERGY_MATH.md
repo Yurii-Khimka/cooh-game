@@ -157,6 +157,9 @@ _Calculated 2026-12-25: 9,000 runs for each number, for a player who has two org
 
 The loved atom of a cell (30% in place of 20%): about 0.8 amino acids of material an hour more for a bot that hunts only small things (2.5 in place of 1.7).
 
+### Older and stronger things
+The player flies off at 170 px/s (*prototype*), about 70 px while steering. **Check** (bots, 13–18 games each, hours to the first amino acid, before → now): hunting 1.66 → 1.61, without steering 2.07 → 2.13. The way did not change.
+
 ### The calm way
 A player who does not touch the game at all also reaches the cell. The rules: `03_MECHANICS.md` → *The calm way*. The chance is 25% of the normal one.
 

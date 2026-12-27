@@ -1,3 +1,4 @@
+import { stepElders } from './elders'
 import { createAtom, createAtoms, stepAtoms, type AtomKind, type Atoms } from './atoms'
 import { BALANCE, CALM, FAR, GUEST, MEETING, RARE } from './balance'
 import { stepBonding } from './bonding'
@@ -162,6 +163,7 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   stepOrganism(player, world.time, random, news)
   stepEvolution(player, isBall(player.organism?.family), random, news)
   stepMolecules(molecules, player, atoms, size, random, news)
+  stepElders(world)
   // The player may have grown right at the edge.
   keepInside(player, size)
   earn(world)

@@ -1,5 +1,6 @@
 import { createAtom, type Atoms } from './atoms'
 import { MEETING } from './balance'
+import { isElder } from './elders'
 import { anyMolecule } from './far'
 import { forecast, takeAtom } from './joining'
 import { moleculeOf, withoutAtom, type Molecule } from './molecules'
@@ -118,11 +119,12 @@ function meet(
   // One thing at a time: the answer of a try comes first.
   if (isBusy(player) || player.cell) return
   if (isAminoAcid(player) || player.meetRest > 0) {
+    one.rest = MOLECULE_LIFE.bounce.rest
+    if (isElder(player, one)) return
     // An amino acid takes only other amino acids, and nobody meets molecules all the time.
     const angle = Math.atan2(one.y - player.y, one.x - player.x)
     one.vx = Math.cos(angle) * MOLECULE_LIFE.bounce.speed
     one.vy = Math.sin(angle) * MOLECULE_LIFE.bounce.speed
-    one.rest = MOLECULE_LIFE.bounce.rest
     return
   }
   player.meetRest = between(MEETING.rest, random)

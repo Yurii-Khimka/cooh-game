@@ -408,6 +408,11 @@ Signing in is never forced and never offered by itself. Nothing is lost when two
 A page `cooh.space/privacy.html` in simple words, linked from the card of the account. Deleting the account removes the player from the server and keeps the creatures in the browser. Players write to `sayhi.source@gmail.com`.
 **Owner about the address:** «нехай пишуть на sayhi.source@gmail.com, не потрібно іншої вказувати»
 
+### D-91 · Older and stronger things push the player — `CONFIRMED` 2026-12-27
+**Owner:** «якщо до нас запливає сутність сильніша або старша то не ми її виштовхуємо а вона нас відштовхує, тобто ми не зможемо піти прямим курсом до атома наприклад, треба буде облітати інакше відскочимо в сторону від удару»
+**Means:** `03_MECHANICS.md` → *Older and stronger things*. Another cell can still hold the player inside.
+**Added by the Game Designer (`PROPOSED`):** the table of who is older, and the strength of the push.
+
 ### D-90 · A loved atom is mostly eaten, not always — `CONFIRMED` 2026-12-27
 **Owner:** «Улюблений атом має у більності випадків зїдатися але не завжди, лишаємо фактор рандому»
 **Means:** the chance is 80%. The number is the Game Designer's: `PROPOSED`.

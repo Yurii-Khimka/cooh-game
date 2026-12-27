@@ -1,0 +1,11 @@
+# Result — older and stronger things push the player
+_Date: 2026-12-27_
+
+## Done
+- `src/rules/elders.ts` says who is older and pushes the player. The other one keeps its course.
+- Before, proteins, organelles and strong molecules gave way to the player, and the player could swim through another cell after a touch.
+- Hooks, captures, joining and knocked-out atoms work as before.
+
+## Checks
+- Unit tests: `tests/unit/elders.test.ts` (who is older, the straight way is closed, a way around, never stuck at the edge).
+- Bots: the way to the amino acid did not change (`06_ENERGY_MATH.md` → *Older and stronger things*).

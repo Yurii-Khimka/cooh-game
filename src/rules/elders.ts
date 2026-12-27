@@ -1,0 +1,48 @@
+import type { Body } from './motion'
+import { distanceTo, isAminoAcid, isBusy, isHeld, type Player } from './player'
+import { stageOf } from './molecules'
+import type { Stranger } from './strangers'
+import type { Visitor } from './visitors'
+import type { Acid } from './waterAcids'
+import { powerOf, type WaterMolecule } from './waterMolecules'
+import type { World } from './world'
+
+/**
+ * What is older or stronger than the player does not give way: the player bounces off and has to swim around it.
+ * Source: discovering/03_MECHANICS.md → Older and stronger things.
+ */
+export const ELDER = { push: 170 } as const
+
+type Thing = WaterMolecule | Acid | Visitor | Stranger
+
+export function isElder(player: Player, thing: Thing): boolean {
+  // A creature of two cells or more is not smaller than one cell.
+  if ('look' in thing) return !player.organism && (player.cell?.others.length ?? 0) === 0
+  if (player.cell) return false
+  const isAcid = isAminoAcid(player) || stageOf(player.molecule) === 'aminoAcid'
+  if ('molecule' in thing) return !isAcid && thing.energy > powerOf(player)
+  if ('name' in thing) return !isAcid
+  if (player.organelles.length > 0) return false
+  const { brings } = thing
+  return brings.type === 'organelle' || !isAcid || brings.chain.length > Math.max(1, player.chain.length)
+}
+
+/** The player flies off to the side of the hit; the other one keeps its way. */
+export function knockBack(player: Player, by: Body): void {
+  const [dx, dy] = [player.x - by.x, player.y - by.y]
+  const distance = Math.hypot(dx, dy) || 1
+  const [nx, ny] = [dx / distance, dy / distance]
+  const missing = ELDER.push - (player.vx * nx + player.vy * ny)
+  if (missing <= 0) return
+  player.vx += nx * missing
+  player.vy += ny * missing
+}
+
+/** Nobody swims through something older. What a touch brings (a hook, a capture) is decided before this. */
+export function stepElders({ player, molecules, acids, visitors, strangers }: World): void {
+  if (isBusy(player) || player.caught) return
+  for (const one of [...molecules, ...acids, ...visitors, ...strangers]) {
+    if (one.away > 0 || one.rest <= 0 || isHeld(player, one)) continue
+    if (distanceTo(player, one) < one.radius && isElder(player, one)) knockBack(player, one)
+  }
+}

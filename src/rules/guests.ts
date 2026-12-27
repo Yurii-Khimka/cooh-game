@@ -1,3 +1,4 @@
+import { knockBack } from './elders'
 import { FAR, GUEST } from './balance'
 import { mainKindOf } from './cell'
 import { changesOf, strengthOfWay } from './evolution'
@@ -152,6 +153,8 @@ function meet(one: Guest, player: Player, lead: Lead, size: Size, random: Random
       news.push({ type: 'guestHolds' })
       return
     }
+    // Who has won is stronger: it does not give way.
+    if (one.hasWon) return knockBack(player, one)
     one.vx += nx * GUEST.slide * STEP
     one.vy += ny * GUEST.slide * STEP
   } else {

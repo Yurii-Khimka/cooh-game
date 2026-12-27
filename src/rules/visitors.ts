@@ -3,6 +3,7 @@ import { CHAIN, ORGANELLE, VISITORS } from './balance'
 import { BONDING, letGo, startBonding, type Plan } from './bonding'
 import { isCalmReady } from './calm'
 import { chainShape } from './chain'
+import { isElder } from './elders'
 import { chanceOf } from './energy'
 import { anyOrganelle, anyProtein } from './far'
 import { drawCloser, isOutside, swimIn, type Body, type Lead, type Size } from './motion'
@@ -120,6 +121,10 @@ function meet(
   if (isBusy(player) || player.cell) return
   if (typeof plan === 'object' && startBonding(player, visitor, plan, led, random)) return
   if (led) news.push({ type: 'visitorPassed', visitor, plan })
+  if (isElder(player, visitor)) {
+    visitor.rest = BONDING.bounce.rest
+    return
+  }
   const angle = Math.atan2(visitor.y - player.y, visitor.x - player.x)
   letGo(visitor, angle, BONDING.bounce.speed, BONDING.bounce.rest)
 }
