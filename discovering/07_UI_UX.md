@@ -48,6 +48,8 @@ The owner likes the water, atoms and molecules as they are, and asked for a more
 | Goal | "C 1/2 · H 3/5" | small atoms: full ones are collected, empty ones are missing. It shows the nearest amino acid |
 | Pause, sound, full screen, diary, help | square buttons, words | one round button with the picture of the creature (see *Your creatures*). Pause is the space bar. In a window up to 1500 px wide the goal stands under it |
 
+**Feedback and Support** are two small glass buttons at the bottom right, with an icon and a word (D-87). Each opens a card right over the water; closing it leads back to the water. They are hidden in the dark of the first minute. After 10 minutes of play a bubble offers *Feedback* one time; *Support* never opens by itself.
+
 **Full screen.** One button hides the browser: only the water stays. The same button or Esc brings the browser back. Pressing Esc only leaves full screen; it must not close or restart anything. Where the browser does not allow full screen (for example, Safari on an iPhone), the button is hidden.
 
 On a phone the goal moves under the stages.
@@ -71,7 +73,7 @@ Three levels. The calmer the news, the smaller the sign.
 There is **one button in the water: a round picture of the player's own creature** (D-53). It opens the only other screen of the game. While it is open, the world waits.
 
 - **All creatures drift in the water.** The present one is big and stands in the middle, the sleeping ones are in their shells, the newest first. "New game" is always the first after the present one. The screen scrolls when there are many.
-- **At the bottom are the settings:** sound, music, full screen, help. Each shows its key. **Support** (the wallet of the author) has no key and never opens by itself. **Feedback** has no key; after 10 minutes of play a bubble offers it one time. The last one is **Sign in**, or **Account** for those who are signed in; it has no key. It opens a small card and never opens by itself.
+- **At the bottom are the settings:** sound, music, full screen, help. Each shows its key. The last one is **Sign in**, or **Account** for those who are signed in; it has no key. It opens a small card and never opens by itself.
 - A click on a creature opens its **journal**: a big picture, what it is, its energy, what it loves, and a button to play it. Next to it is what happened to it, with dates, and the molecules it discovered. An organism in the water can get a new name here, and only here: the card in the water has no button (D-78).
 - **When an organism is born, a bubble offers once to name it** (D-78). It stays 12 seconds and goes away by itself; the game goes on. A press opens the page of the organism with the name ready to be changed.
 - **Before another creature or a new game begins, a notice** shows who falls asleep and who comes instead. The player can stay with the present one.

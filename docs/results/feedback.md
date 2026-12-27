@@ -24,3 +24,6 @@ The address was read from the owner's QR code, its checksum is right, and the QR
 
 ## Owner's answer
 «і зливай все» — 2026-12-27.
+
+## Changed later the same day (D-87)
+The owner chose the place from three pictures: *Feedback* and *Support* stand at the bottom right of the game. Picture: `docs/previews/feedback/buttons.jpg`.

@@ -12,6 +12,8 @@ import { coloursOf } from '../view/creatureColours'
 import { theme } from '../view/theme'
 import { element, setText } from './dom'
 import { Gains } from './gains'
+import { icons } from './icons'
+import { svgElement } from './svg'
 
 /** How long the hint about steering stays, in seconds of play. The same as in the prototype. */
 const HINT_TIME = 40
@@ -21,6 +23,9 @@ const STAGES: readonly Stage[] = ['atom', 'molecule', 'aminoAcid', 'organelle', 
 
 interface Actions {
   onCreatures: () => void
+  onSupport: () => void
+  /** Null where the game may not talk to a server. */
+  onFeedback: (() => void) | null
 }
 
 /** Everything around the water: energy, stages, the goal and one button: the player's own creature. */
@@ -44,7 +49,10 @@ export class Hud {
   private shownPlayer = ''
   private shownLevel = -1
 
-  constructor(parent: HTMLElement, { onCreatures }: Actions) {
+  /** Two quiet buttons at the bottom right. */
+  private readonly author = element('div', 'author')
+
+  constructor(parent: HTMLElement, { onCreatures, onFeedback, onSupport }: Actions) {
     const drop = element('div', 'drop', this.level)
     drop.setAttribute('aria-hidden', 'true')
     const energy = element(
@@ -84,7 +92,11 @@ export class Hud {
       this.ways,
     )
     this.panel = element('div', 'hud', energy, ladder, element('div', 'right', goal, button))
-    parent.append(this.panel, this.hint)
+    if (onFeedback) {
+      this.author.append(createAuthorButton('feedback', icons.letter, texts.feedback.name, onFeedback))
+    }
+    this.author.append(createAuthorButton('support', icons.heart, texts.support.name, onSupport))
+    parent.append(this.panel, this.hint, this.author)
     this.showPause(false)
     this.showNews(false)
   }
@@ -96,7 +108,7 @@ export class Hud {
 
   /** A new player first sees only the water. */
   hide(isHidden: boolean): void {
-    for (const part of [this.panel, this.hint]) part.classList.toggle('away', isHidden)
+    for (const part of [this.panel, this.hint, this.author]) part.classList.toggle('away', isHidden)
   }
 
   /** A gold dot says that there is something new in the journal. */
@@ -255,6 +267,28 @@ export class Hud {
       }),
     )
   }
+}
+
+function createAuthorButton(
+  name: string,
+  icon: string,
+  word: string,
+  onPress: () => void,
+): HTMLButtonElement {
+  const drawing = svgElement(
+    'svg',
+    { viewBox: '0 0 24 24', 'aria-hidden': 'true' },
+    svgElement('path', { d: icon }),
+  )
+  const button = element('button', 'glass', drawing, word)
+  button.type = 'button'
+  button.dataset.button = name
+  button.addEventListener('click', (event) => {
+    // A mouse click does not leave the focus here, so the space bar still means "pause".
+    if (event.detail > 0) button.blur()
+    onPress()
+  })
+  return button
 }
 
 /** Material is counted in atoms; the player sees amino acids. */

@@ -230,6 +230,8 @@ export class Game {
     this.shown = { ...world.player }
     this.hud = new Hud(parent, {
       onCreatures: () => this.openHome(),
+      onSupport: () => this.openCard(support),
+      onFeedback: account && (() => this.openCard(this.feedback)),
     })
     this.hud.showNews(this.diary.isNew)
     this.notices = new Notices(parent)
@@ -245,8 +247,6 @@ export class Game {
       onSound: () => this.toggleSound(),
       onMusic: () => this.changeMusic(),
       onHelp: () => this.openHelp(),
-      onSupport: () => support.open(),
-      onFeedback: account && (() => this.feedback.open()),
       onAccount: account && (() => accountCard?.open()),
     })
     const support = new SupportCard(this.home)
@@ -577,16 +577,20 @@ export class Game {
     })
   }
 
+  /** A small card right over the water. */
+  private openCard(card: { open: () => void }): void {
+    if (this.intro || this.isReading) return
+    this.home.openForCard()
+    card.open()
+  }
+
   /** One time, in a bubble that goes away by itself. */
   private askFeedback(): void {
     if (this.hasAsked || !this.account || this.isReading) return
     this.hasAsked = true
     if (!storage.mayAsk()) return
     const { ask, askNote } = texts.feedback
-    const onPress = (): void => {
-      this.openHome()
-      this.feedback.open()
-    }
+    const onPress = (): void => this.openCard(this.feedback)
     this.notices.bubble({ sign: '✎', colour: theme.joy.gold, title: ask, note: askNote, onPress })
   }
 

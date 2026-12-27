@@ -472,6 +472,36 @@ em {
   }
 }
 
+.author {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 10px;
+  transition: opacity 1s;
+}
+
+.author button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.author button:hover {
+  border-color: var(--gold);
+}
+
+.author button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
 .hint {
   position: absolute;
   bottom: 20px;
@@ -486,6 +516,13 @@ em {
   pointer-events: none;
   transform: translateX(-50%);
   transition: opacity 1s;
+}
+
+/* In a narrow window the hint stands above the buttons of the corner. */
+@media (width <= 1200px) {
+  .hint {
+    bottom: 72px;
+  }
 }
 
 .hint.gone:not(.stays) {
@@ -922,6 +959,7 @@ em {
   outline: 2px solid var(--gold);
 }
 
+.author svg,
 .settings svg,
 .change > svg:not(.portrait) {
   width: 20px;
