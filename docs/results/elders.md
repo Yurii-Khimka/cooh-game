@@ -12,3 +12,6 @@ _Date: 2026-12-27_
 - `npm run check` and `npm run test:browser`: no problems.
 - Unit tests: `tests/unit/elders.test.ts` (who is older, the straight way is closed, a way around, never stuck at the edge).
 - Bots: the way to the amino acid did not change (`06_ENERGY_MATH.md` → *Older and stronger things*).
+
+## Owner's answer
+«Так, зливай» (2026-12-27)
