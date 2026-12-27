@@ -408,6 +408,14 @@ Signing in is never forced and never offered by itself. Nothing is lost when two
 A page `cooh.space/privacy.html` in simple words, linked from the card of the account. Deleting the account removes the player from the server and keeps the creatures in the browser. Players write to `sayhi.source@gmail.com`.
 **Owner about the address:** «нехай пишуть на sayhi.source@gmail.com, не потрібно іншої вказувати»
 
+### D-97 · The energy code works for five minutes — `CONFIRMED` 2026-12-27
+**Owner:** «тепер чит про поповнення енергії має бути змінений - тепер при введенні того читу в мене на 5 хв максимальний об'єм енергії на постійній основі»
+**Means:** the store stays full for 5 minutes, before: it was filled once (D-88). `03_MECHANICS.md` → *The secret door*.
+
+### D-96 · Nobody swims through others — `CONFIRMED` 2026-12-27
+**Owner:** «інші організми зливаються з молекулами, а поведінка має бути така сама як у нас, тобто поглинатись або відштовхуватись. Так само ми не можемо зливатися з іншими клітинами навіть нашого кольору, хіба вона нас поглинула або ми її, інакше - відбиватися»
+**Means:** `03_MECHANICS.md` → *Nobody swims through others*. Smaller travellers no longer let the player pass (before: a soft touch).
+
 ### D-95 · The build may be 400 KB, and a third secret code — `CONFIRMED` 2026-12-27
 **Owner:** «Так, підніми ліміт до 400 КБ. І додай новий чит, який збільшує на 5 хв вірогідність для поглинання мною інших відповідних сутностей в 3 рази і нехай буде таймер»
 **Means:** `08_TECH.md` → *Performance*; `03_MECHANICS.md` → *The secret door*. The rule "no countdowns" stays for players: only who knows the code sees this one.

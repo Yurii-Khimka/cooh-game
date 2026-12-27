@@ -112,7 +112,7 @@ export function stepStrangers(
     } else if (
       !player.organism &&
       one.rest === 0 &&
-      distance < one.radius + player.radius * 0.5 &&
+      distanceTo(player, one) < one.radius &&
       !isBusy(player)
     ) {
       // Not every touch ends inside.

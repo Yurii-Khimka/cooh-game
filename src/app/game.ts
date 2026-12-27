@@ -909,11 +909,12 @@ export class Game {
       .catch((error: unknown) => console.warn('The code cannot be checked here', error))
   }
 
-  /** The store of energy becomes full at once. It is not a part of the life of the creature, so the journal is silent. */
+  /** For five minutes the store of energy stays full. It is not a part of the life of the creature, so the journal is silent. */
   private fillEnergy(): void {
     if (this.intro || this.isReading) return
     const { player } = this.world
     player.energy = Math.max(player.energy, storeFor(player))
+    player.fullLeft = HELP.seconds
     this.save()
     const { full, fullNote } = texts.door
     this.notices.bubble({ sign: '○', colour: this.colour, title: full, note: fullNote })

@@ -84,6 +84,8 @@ export interface Player extends Body {
   caught: Caught | null
   /** Seconds of help from a secret code. It is not saved. */
   helpLeft: number
+  /** Seconds in which another secret code keeps the store full. It is not saved. */
+  fullLeft: number
   /** Seconds until the drifting player draws atoms and amino acids again. */
   calmRest: number
   /** Seconds until the player can meet a molecule again. */

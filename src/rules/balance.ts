@@ -81,7 +81,7 @@ export const MEETING = {
 /** Nothing gives or costs the same twice: every thing in the water has its own luck, on average 1. */
 export const LUCK = { from: 0.6, to: 1.4 } as const
 
-/** A secret code: for so many seconds the player's own chances are so many times bigger. */
+/** Secret codes: for so many seconds the player's own chances are so many times bigger, or the store stays full. */
 export const HELP = { seconds: 300, times: 3 } as const
 
 /** The usual size of a molecule (atoms) and of a protein (amino acids): a bigger one costs and gives more. */
@@ -160,8 +160,9 @@ export const FAR = {
   ahead: [6, 3, 1],
   equal: 4,
   speed: { from: 20, to: 32 },
-  push: 90,
+  /** After a push it slows down to this speed. */
   topSpeed: 60,
+  slowDown: 0.98,
   /** Everybody is a little different. */
   size: { from: 0.8, to: 1.2 },
   /** An amino acid and a protein are as big as in the water; `cellUnit` is the radius of a usual single cell. */

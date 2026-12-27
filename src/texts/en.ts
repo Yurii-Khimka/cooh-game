@@ -7,6 +7,10 @@ const span = (hours: number): string => {
 }
 
 /** Every text the player can read. The game speaks English. */
+/** 4:59 */
+const clock = (seconds: number): string =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+
 export const texts = {
   energy: 'Energy',
   income: (perSecond: number) => `+${Number(perSecond.toFixed(2))} per second`,
@@ -494,11 +498,11 @@ export const texts = {
     note: 'Your present creature turns into it, and the game goes on.',
     born: (name: string) => `You are ${name} now`,
     bornNote: 'You opened the secret door',
-    full: 'Energy is full',
+    full: 'Energy stays full',
     help: 'Everything joins you more easily',
     /** Chance × 3 · 4:59 */
-    helpLeft: (times: number, seconds: number) =>
-      `Chance × ${times} · ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`,
+    helpLeft: (times: number, seconds: number) => `Chance × ${times} · ${clock(seconds)}`,
+    fullLeft: (seconds: number) => `Full energy · ${clock(seconds)}`,
     fullNote: 'A secret word helped',
   },
   journal: {
