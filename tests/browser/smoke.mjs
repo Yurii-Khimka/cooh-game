@@ -163,6 +163,38 @@ async function checkOrganelles() {
   await page.close()
 }
 
+/** An organelle without a cell is the player itself, so it must be seen. A card opens only over one that is seen. */
+async function checkOneOrganelle() {
+  const page = await open('one organelle', { width: 1280, height: 800 }, '')
+  await page.evaluate(() => {
+    const chain = Array.from({ length: 10 }, () => 'serine')
+    const save = { version: 1, savedAt: Date.now(), time: 900, formula: 'NH₂CH₂COOH', energy: 900 }
+    const organelles = [{ kind: 'mitochondrion', look: 5, chain }]
+    const all = { ...save, hasTried: true, discovered: [], chain: [], organelles, acids: [] }
+    sessionStorage.setItem('test-save', JSON.stringify(all))
+  })
+  await page.addInitScript(() => {
+    const save = sessionStorage.getItem('test-save')
+    if (save) localStorage.setItem('cooh-save', save)
+    sessionStorage.clear()
+  })
+  await page.reload()
+  await page.waitForSelector('#game[data-ready] canvas')
+  await page.keyboard.press('Space')
+  await page.mouse.move(585, 400)
+  await page
+    .waitForFunction(
+      () => document.querySelector('.point-card')?.textContent.includes('Mitochondrion'),
+      null,
+      {
+        timeout: 8000,
+      },
+    )
+    .catch(() => problems.push('One organelle: it is not seen'))
+  await shoot(page, 'one-organelle')
+  await page.close()
+}
+
 async function checkDiary() {
   const page = await open('diary', { width: 1280, height: 800 }, '')
   await page.evaluate(() => {
@@ -415,7 +447,7 @@ await Promise.all([checkSound(), checkOffline()])
 await Promise.all([checkTwoWindows(), checkNoGraphics()])
 await checkIntro()
 await Promise.all([checkDiary(), checkSecretDoor()])
-await checkOrganelles()
+await Promise.all([checkOrganelles(), checkOneOrganelle()])
 await browser.close()
 await server.close()
 console.log(problems.length ? problems.join('\n') : 'Browser check: no problems')
