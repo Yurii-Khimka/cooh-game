@@ -1,4 +1,4 @@
 # COOH — Current Plan
 _Updated: 2026-12-27_
 
-**Active:** nothing. The owner checks the sign-in on https://cooh.space with a real Google account. Next: the owner chooses between meetings of real players, the donate button and 3.3 protection from cheating.
+**Active:** nothing. The owner publishes the new `firestore.rules`, registers the counter `cooh-space` at goatcounter.com and shows the game to people. Then we read the feedback together. The online part waits (D-85).

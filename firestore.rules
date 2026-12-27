@@ -16,5 +16,17 @@ service cloud.firestore {
       allow get, delete: if isOwn();
       allow create, update: if isOwn() && isGame();
     }
+    // Feedback without a name. Anybody may write a new one; only the owner reads them, in the console.
+    match /letters/{id} {
+      function isLetter() {
+        let letter = request.resource.data;
+        return letter.keys().hasOnly(['text', 'stage', 'minutes', 'at'])
+          && letter.text is string && letter.text.size() > 0 && letter.text.size() <= 2000
+          && letter.stage is string && letter.stage.size() <= 20
+          && letter.minutes is int
+          && letter.at == request.time;
+      }
+      allow create: if isLetter();
+    }
   }
 }

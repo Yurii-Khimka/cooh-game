@@ -1,9 +1,7 @@
 import type { Creatures } from '../rules/account'
-import { PROJECT } from './project'
+import { DOCUMENTS, SERVER } from './project'
 
 /** The place of one player in the database: a single document with all creatures, packed. See firestore.rules. */
-const SERVER = 'https://firestore.googleapis.com/v1/'
-const DOCUMENTS = `projects/${PROJECT}/databases/(default)/documents`
 const PLAYERS = `${DOCUMENTS}/players/`
 const FORMAT = 1
 /** Bytes that a browser agrees to send while the page is closing. */

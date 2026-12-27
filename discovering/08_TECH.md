@@ -45,6 +45,10 @@ The player can sign in with Google (D-82, D-83). Without it the game works as be
 - The code: `src/account/`, `src/rules/account.ts`. The check with two computers: `tests/account/check.mjs`.
 - Not yet: energy and births are still counted in the browser, so a player can cheat.
 
+## Feedback and the counter
+- **Feedback** (D-85): a letter without a name goes to the collection `letters` in Firestore: the words, the stage, the minutes of play, the time. Anybody may write one, nobody may read them; the owner reads them in the Firebase console. Code: `src/account/letters.ts`.
+- **The counter:** https://cooh-space.goatcounter.com, only on cooh.space. `/new` is the first visit, `/again` the same day, `/back` another day, `joined` the first atom. A link can say where it stands: `cooh.space/?from=reddit`. Code: `src/app/counter.ts`.
+
 ## Without the internet
 After the first visit the browser keeps all files of the game, so it opens and saves with no network (D-58).
 
@@ -77,7 +81,7 @@ GitHub Pages serves only files. The address is cooh.space (D-81). The account li
 v0.1 is for computers. Phones come later.
 
 ## Money
-A donate button. It is only support or cosmetics. **Never an advantage in the game.**
+A donate button: *Support* in the settings, USDT in the TRON network (D-86). It is only support or cosmetics. **Never an advantage in the game.**
 
 ## Version plan
 | Version | What the player gets |

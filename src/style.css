@@ -978,7 +978,8 @@ em {
   font-size: 13px;
 }
 
-.who input {
+.who input,
+.notice textarea {
   width: 100%;
   min-height: 44px;
   margin-top: 6px;
@@ -991,7 +992,8 @@ em {
   text-align: center;
 }
 
-.who input:focus-visible {
+.who input:focus-visible,
+.notice textarea:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
@@ -1057,6 +1059,38 @@ em {
 .notice p {
   margin: 10px 0 0;
   color: #c6dae2;
+}
+
+.notice textarea {
+  display: block;
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: 20px;
+  font: inherit;
+  text-align: left;
+  resize: none;
+}
+
+.notice textarea::placeholder {
+  color: var(--muted);
+}
+
+.support svg {
+  display: block;
+  width: 168px;
+  margin: 16px auto 10px;
+  border-radius: 16px;
+  background: #e6f7fa;
+  fill: #06202f;
+}
+
+.support code {
+  color: var(--ink);
+  font:
+    600 14px/1.5 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+  user-select: all;
 }
 
 .notice .end {

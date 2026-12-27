@@ -1,4 +1,8 @@
 import type { Account } from '../account/account'
+import { LONGEST_LETTER, sendLetter } from '../account/letters'
+import { SupportCard } from '../hud/supportCard'
+import { FeedbackCard } from '../hud/feedbackCard'
+import { count } from './counter'
 import { AccountCard } from '../hud/accountCard'
 import { Application } from 'pixi.js'
 import { isSecretCode, SecretCode } from './secretCode'
@@ -97,6 +101,9 @@ const FAST_PLAY = 10
 /** Milliseconds of play between two saves. */
 const SAVE_EVERY = 5000
 
+/** Seconds of play before the player is asked, one time, what they think. */
+const ASK_AFTER = 600
+
 /** Milliseconds of play between two letters to the account: often enough, and the free server is enough. */
 const SEND_EVERY = 300_000
 
@@ -187,6 +194,8 @@ export class Game {
   /** Made only for those who know the code. */
   private door: SecretDoor | null = null
   private readonly home: HomeScreen
+  private readonly feedback: FeedbackCard
+  private hasAsked = false
   private readonly awayCard: AwayCard
   private readonly elsewhere: Elsewhere
   private readonly replay = new Replay()
@@ -236,7 +245,14 @@ export class Game {
       onSound: () => this.toggleSound(),
       onMusic: () => this.changeMusic(),
       onHelp: () => this.openHelp(),
+      onSupport: () => support.open(),
+      onFeedback: account && (() => this.feedback.open()),
       onAccount: account && (() => accountCard?.open()),
+    })
+    const support = new SupportCard(this.home)
+    this.feedback = new FeedbackCard(this.home, LONGEST_LETTER, (text) => {
+      const { time } = this.world
+      return sendLetter(text, texts.stages[levelOf(saveOf(this.world, 0))] ?? '', time / 60)
     })
     const accountCard =
       account &&
@@ -502,6 +518,7 @@ export class Game {
     this.intro.finish()
     this.intro = null
     storage.rememberIntro()
+    count('joined')
     openWater(this.world)
     this.hud.hide(false)
     for (const [title, note] of texts.firstTips) {
@@ -558,6 +575,19 @@ export class Game {
     void this.account.send().then((answer) => {
       if (answer === 'elsewhere') this.elsewhere.show()
     })
+  }
+
+  /** One time, in a bubble that goes away by itself. */
+  private askFeedback(): void {
+    if (this.hasAsked || !this.account || this.isReading) return
+    this.hasAsked = true
+    if (!storage.mayAsk()) return
+    const { ask, askNote } = texts.feedback
+    const onPress = (): void => {
+      this.openHome()
+      this.feedback.open()
+    }
+    this.notices.bubble({ sign: '✎', colour: theme.joy.gold, title: ask, note: askNote, onPress })
   }
 
   private onSignedIn(): void {
@@ -905,7 +935,7 @@ export class Game {
   private onKey(event: KeyboardEvent): void {
     const { code, target } = event
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
-    if (target instanceof HTMLInputElement) return
+    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return
     // With Shift the keys are only for the secret code.
     if (event.shiftKey) return this.tryCode(event)
     if (code !== 'ShiftLeft' && code !== 'ShiftRight') this.secretCode.forget()
@@ -992,6 +1022,7 @@ export class Game {
     const isCovered = this.home.isOpen || this.help.isOpen || (this.door?.isOpen ?? false)
     for (const view of this.lifeViews) view.renderable = !isCovered
     this.showCard()
+    if (time > ASK_AFTER) this.askFeedback()
     this.sinceSave += elapsedMs
     if (this.sinceSave > SAVE_EVERY) this.save()
     this.sinceSent += elapsedMs

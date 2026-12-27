@@ -57,6 +57,7 @@ async function checkRules() {
     less: await write(ann.localId, ann.idToken, { format }),
     words: await write(ann.localId, ann.idToken, { format, game: { stringValue: 'x' } }),
     huge: await write(ann.localId, ann.idToken, { format, game: { bytesValue: 'A'.repeat(1_240_000) } }),
+    letterRead: (await fetch(shelf('').replace('players/', 'letters'))).status,
     ownDelete: await ask(ann.localId, ann.idToken, { method: 'DELETE' }),
   }
   for (const [name, status] of Object.entries(found)) {
@@ -182,6 +183,52 @@ async function sendFrom(page) {
   await page.waitForTimeout(900)
   await hide(page, false)
   await page.waitForTimeout(900)
+}
+
+/** Feedback without a name, and what the guard does not take. */
+async function checkFeedback() {
+  const { open, inStorage } = await computer()
+  let page = await open()
+  await page.waitForTimeout(300)
+  await page.close()
+  await inStorage(grow, { formula: 'H₂O', time: 700 })
+  page = await open()
+  await page.click('.bubble.offer', { timeout: 8000 })
+  await page.fill('.notice textarea', 'Hello, zebra! Fine sea, mmm')
+  await page.keyboard.press('h')
+  expect('the keys of the game do not disturb writing', !(await page.locator('.help[open]').count()))
+  if (shots) await page.screenshot({ path: `${shots}/feedback.png` })
+  await page.click('.notice .gold')
+  await page.waitForFunction(() => document.querySelector('.notice h2')?.textContent === 'Thank you!')
+  const all = await fetch(shelf('').replace('players/', 'letters'), {
+    headers: { Authorization: 'Bearer owner' },
+  })
+  const fields = (await all.json()).documents?.[0]?.fields
+  const isWhole =
+    fields?.text.stringValue.startsWith('Hello, zebra') && fields.stage.stringValue === 'Molecule'
+  expect('the letter arrives', isWhole && fields.minutes.integerValue === '12' && 'at' in fields, fields)
+  const write = async (more) => {
+    const letter = {
+      text: { stringValue: 'x' },
+      stage: { stringValue: 'Atom' },
+      minutes: { integerValue: '1' },
+    }
+    const name = `projects/${PROJECT}/databases/(default)/documents/letters/${crypto.randomUUID()}`
+    const at = { fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }
+    const writes = [{ update: { name, fields: { ...letter, ...more } }, updateTransforms: [at] }]
+    const url = `${BASE}/v1/projects/${PROJECT}/databases/(default)/documents:commit`
+    return (await fetch(url, { method: 'POST', body: JSON.stringify({ writes }) })).status
+  }
+  const found = [
+    await write({}),
+    await write({ text: { stringValue: '' } }),
+    await write({ text: { stringValue: 'x'.repeat(2001) } }),
+    await write({ more: { stringValue: 'x' } }),
+  ]
+  expect('the guard takes only good letters', found.join() === '200,403,403,403', found)
+  await page.reload()
+  await page.waitForTimeout(2500)
+  expect('nobody is asked twice', !(await page.locator('.bubble.offer').count()))
 }
 
 async function checkTwoComputers() {
@@ -321,7 +368,7 @@ async function checkTwoComputers() {
 }
 
 try {
-  await Promise.all([checkRules(), checkTwoComputers()])
+  await Promise.all([checkRules(), checkTwoComputers(), checkFeedback()])
 } catch (error) {
   expect('the check goes to its end', false, error.message.slice(0, 300))
 }

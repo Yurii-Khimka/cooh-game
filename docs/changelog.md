@@ -1,6 +1,16 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-27 — feat(support): a way to thank the author
+
+- *Support* in the settings: the address of the wallet, a QR code, a button to copy (D-86).
+
+## 2026-12-27 — feat(feedback): one field for feedback, a counter of visits, an icon
+
+- *Feedback* in the settings and one calm offer after 10 minutes of play.
+- Visits are counted without cookies (D-85). The Privacy Policy tells about both.
+- The tab of the browser shows a glowing atom.
+
 ## 2026-12-27 — feat(account): Privacy Policy, deleting the account
 
 - A page in simple words, linked where the player signs in.
