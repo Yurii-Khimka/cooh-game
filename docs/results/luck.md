@@ -15,3 +15,6 @@ _Date: 2026-12-27_
 - `npm run check`, `npm run test:browser`: no problems. New tests: `tests/unit/luck.test.ts`.
 - Bots: the way to the amino acid is as long as before (`06_ENERGY_MATH.md` → *Luck*).
 - Frame rate, old and new build in turns: 20.4 and 20.5 FPS on the test machine without a graphics card.
+
+## Owner's answer
+«Так, зливай» (2026-12-27)
