@@ -19,7 +19,7 @@ _Date: 2026-12-27_
 `docs/previews/organelle-and-music/organelle-eats.jpg`
 
 ## After the first merge
-A loved atom goes in with a chance of 80% (D-90). If not, it bounces off and may come again.
+A loved atom goes in with a chance of 80% (D-90). If not, it flies away and may come again. All food circles around the organelle first, 1.4–3.2 s (D-92).
 
 ## Owner's answer
 «Так, зливай» (2026-12-27)

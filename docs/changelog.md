@@ -1,6 +1,10 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-27 — feat(organelle): food circles first
+
+- A molecule or a loved atom circles around the organelle until luck decides: it goes in, falls apart or flies away (D-92).
+
 ## 2026-12-27 — feat(water): older and stronger things push the player
 
 - They keep their course; the player bounces off and has to swim around (D-91). Another cell can still hold the player inside.

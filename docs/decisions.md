@@ -408,6 +408,10 @@ Signing in is never forced and never offered by itself. Nothing is lost when two
 A page `cooh.space/privacy.html` in simple words, linked from the card of the account. Deleting the account removes the player from the server and keeps the creatures in the browser. Players write to `sayhi.source@gmail.com`.
 **Owner about the address:** «нехай пишуть на sayhi.source@gmail.com, не потрібно іншої вказувати»
 
+### D-92 · Food circles around an organelle first — `CONFIRMED` 2026-12-27
+**Owner:** «повелінка молекули має бути така ж як у атомів, як тільки ми підлетіли до неї, вона кружляє навколо, поки не спрацює вірогідність - далі або відлітає або поглинається / розсипається»
+**Means:** `03_MECHANICS.md` → *What an organelle eats*. The Game Designer made it the same for amino acids, proteins and loved atoms.
+
 ### D-91 · Older and stronger things push the player — `CONFIRMED` 2026-12-27
 **Owner:** «якщо до нас запливає сутність сильніша або старша то не ми її виштовхуємо а вона нас відштовхує, тобто ми не зможемо піти прямим курсом до атома наприклад, треба буде облітати інакше відскочимо в сторону від удару»
 **Means:** `03_MECHANICS.md` → *Older and stronger things*. Another cell can still hold the player inside.

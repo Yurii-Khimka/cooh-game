@@ -189,9 +189,11 @@ Amino acids in the prototype: glycine, alanine, serine, valine. Now there are 18
 ## What an organelle eats
 An organelle makes energy from the atoms it loves (D-89). The colour says which one: the table in *The food of an organism*. With two organelles each one takes its own.
 
+**Everything circles first** (D-92): what the organelle touches and may eat circles around it for 1.4–3.2 s, like an atom around a molecule. Then luck decides: it goes in (or falls apart), or it flies away. One thing at a time.
+
 | It touches | What happens |
 |---|---|
-| a loved atom | mostly it goes in, but not always: then it bounces off and may come again (D-90); without the player such atoms slowly come closer |
+| a loved atom | mostly it goes in, but not always: then it flies away and may come again (D-90); without the player such atoms slowly come closer |
 | another atom | it swims by |
 | a molecule | sometimes it is taken apart: the loved atoms go in, the rest scatter |
 | an amino acid | the chain comes first. Only when it cannot join now (too little energy), it is sometimes taken apart in the same way, and another one is on its way |
