@@ -59,7 +59,8 @@ export class CellView extends Container {
     // Two creatures can have the same look, so the organelles are compared too.
     const isOther = look >= 0 && player.organelles[0] !== this.oldest
     if (look !== this.look || isOther) this.rebuild(look, player.organelles)
-    this.first.alpha = look < 0 ? 0 : 1
+    // Without a cell the organelles are the player itself. Only in an organism they are gone.
+    this.first.alpha = player.organism ? 0 : 1
     this.meltAll(seconds, x, y)
     if (!this.single || player.organism) return
 

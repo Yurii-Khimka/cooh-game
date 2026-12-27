@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-27 — fix(organelle): organelles are seen before the cell
+
+- From 2026-12-26 the organelles of a player without a cell were hidden: only an organism may hide them.
+- The browser check now looks at a player with one organelle.
+
 ## 2026-12-27 — feat(secret): a second code fills the energy
 
 - Only the print of the code is in the project (D-88).
