@@ -5,7 +5,7 @@ import { chanceOf, priceOf } from './energy'
 import { reactionOf, type Reaction } from './molecules'
 import { eaterOf } from './grazing'
 import type { Lead } from './motion'
-import { addEnergy, become, distanceTo, isBusy, looseAtom, type News, type Player } from './player'
+import { addEnergy, become, distanceTo, helped, isBusy, looseAtom, type News, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 
@@ -28,7 +28,11 @@ export function forecast(
   if (!reaction) return null
   const { atoms } = player.molecule
   const price = Math.round(priceOf(kind, atoms) * luck)
-  return { price, reaction, chance: player.hasTried ? chanceOf(player.energy, price, atoms) : 1 }
+  return {
+    price,
+    reaction,
+    chance: player.hasTried ? helped(player, chanceOf(player.energy, price, atoms)) : 1,
+  }
 }
 
 /** Moves everything that is tied to the player and looks for new contacts. */

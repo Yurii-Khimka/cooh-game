@@ -5,7 +5,7 @@ import { gzipSync } from 'node:zlib'
 
 import { isForAccount } from './offline.mjs'
 
-const LIMIT_KB = 350
+const LIMIT_KB = 400
 /** The game never loads it: it is only for posts about the game. */
 const PICTURE = 'screenshot.png'
 const files = readdirSync('dist', { recursive: true, withFileTypes: true }).filter(

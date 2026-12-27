@@ -8,7 +8,7 @@ import type { Lead } from './motion'
 import { anyAcid } from './acids'
 import { clusterShape, placesBeside, type Organelle } from './organelles'
 import { LOVED_ATOM } from './organism'
-import { addEnergy, distanceTo, incomeFor, isBusy, isHeld, type Player } from './player'
+import { addEnergy, distanceTo, helped, incomeFor, isBusy, isHeld, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 import { distantAcid, forecastAcid } from './waterAcids'
@@ -45,7 +45,7 @@ export function forecastGrazing(player: Player, food: Food): GrazePlan | null {
   return {
     taken,
     energy: Math.round(incomeFor(player) * seconds * (food.luck ?? 1)),
-    chance: type === 'atom' ? ORGANELLE.atomChance : CELL.tries[type].chance,
+    chance: helped(player, type === 'atom' ? ORGANELLE.atomChance : CELL.tries[type].chance),
   }
 }
 

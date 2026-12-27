@@ -1,5 +1,5 @@
 import type { AcidName } from '../rules/acids'
-import { CELL, CHAIN, ORGANELLE } from '../rules/balance'
+import { CELL, CHAIN, HELP, ORGANELLE } from '../rules/balance'
 import { copyNeeds, allOrganelles, strengthOf, type Cell } from '../rules/cell'
 import { nearestGoal } from '../rules/goals'
 import { lovesOf } from './loves'
@@ -45,6 +45,8 @@ export class Hud {
   private readonly me = element('button', 'me glass')
   /** Said under the button for a moment: the music or the sound changed with a key. */
   private readonly said = element('span', 'said glass')
+  /** The time that is left of a secret help. */
+  private readonly help = element('small', 'luck')
   private readonly steps: HTMLElement[]
   private readonly stageName = element('b')
   private shownPlayer = ''
@@ -60,7 +62,7 @@ export class Hud {
       'div',
       'energy',
       drop,
-      element('div', '', element('span', '', texts.energy), this.amount, this.income),
+      element('div', '', element('span', '', texts.energy), this.amount, this.income, this.help),
     )
 
     const steps = element('ol')
@@ -146,6 +148,8 @@ export class Hud {
     }
     this.hint.classList.toggle('gone', time > HINT_TIME)
     this.gains.update(player)
+    const left = Math.ceil(player.helpLeft)
+    setText(this.help, left > 0 ? texts.door.helpLeft(HELP.times, left) : '')
 
     const now = `${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence} ${spaceLevel} ${player.cell?.copy ?? -1} ${player.cell?.others.length ?? 0} ${player.organism?.name ?? ''} ${player.organism ? changesOf(player.organism.evolution) : ''} ${taken}`
     if (now === this.shownPlayer) return

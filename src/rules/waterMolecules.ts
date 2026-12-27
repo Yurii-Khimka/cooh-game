@@ -5,7 +5,7 @@ import { anyMolecule } from './far'
 import { forecast, takeAtom } from './joining'
 import { moleculeOf, withoutAtom, type Molecule } from './molecules'
 import { isOutside, swimIn, type Body, type Size } from './motion'
-import { addEnergy, isAminoAcid, distanceTo, isBusy, isHeld, type News, type Player } from './player'
+import { addEnergy, distanceTo, helped, isAminoAcid, isBusy, isHeld, type News, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 
@@ -133,7 +133,8 @@ function meet(
     return
   }
   player.meetRest = between(MEETING.rest, random)
-  if (canAbsorb(player, one) && random() < MEETING.absorb.chance) return absorb(one, all, player, water, news)
+  if (canAbsorb(player, one) && random() < helped(player, MEETING.absorb.chance))
+    return absorb(one, all, player, water, news)
   player.hook = {
     partner: one,
     dx: player.x - one.x,

@@ -7,7 +7,7 @@ import { forecast } from '../rules/joining'
 import { stageOf } from '../rules/molecules'
 import type { Size } from '../rules/motion'
 import { familyOfKind, kindOfAcid, type Organelle } from '../rules/organelles'
-import { isAminoAcid, type Player } from '../rules/player'
+import { helped, isAminoAcid, type Player } from '../rules/player'
 import { enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
 import { canAbsorb, energyOf, powerOf, type WaterMolecule } from '../rules/waterMolecules'
 import type { Traveller } from '../rules/far'
@@ -192,7 +192,7 @@ export class PointCard {
     }
     const absorbs = !isFull && canAbsorb(player, one)
     setText(this.result, isFull ? words.full : words.meeting)
-    setText(this.chance, absorbs ? texts.chance(MEETING.absorb.chance) : '')
+    setText(this.chance, absorbs ? texts.chance(helped(player, MEETING.absorb.chance)) : '')
     setText(this.note, absorbs ? words.absorb : '')
     this.place(cursor, screen)
   }

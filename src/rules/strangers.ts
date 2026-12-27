@@ -7,7 +7,17 @@ import { isOutside, swimIn, type Body, type Lead, type Size } from './motion'
 import { mainKinds } from './organism'
 import { strengthOfWay } from './evolution'
 import { createOrganelle, ORGANELLE_OF, type Organelle } from './organelles'
-import { addEnergy, distanceTo, fit, incomeFor, isBusy, priceOfWill, type News, type Player } from './player'
+import {
+  addEnergy,
+  distanceTo,
+  fit,
+  helped,
+  incomeFor,
+  isBusy,
+  priceOfWill,
+  type News,
+  type Player,
+} from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 
@@ -107,7 +117,7 @@ export function stepStrangers(
     ) {
       // Not every touch ends inside.
       one.rest = STRANGER.rest
-      if (random() < joinChance(player.cell)) {
+      if (random() < helped(player, joinChance(player.cell))) {
         joinPlayer(one, strangers, player, news)
         continue
       }

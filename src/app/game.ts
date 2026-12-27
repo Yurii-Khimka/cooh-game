@@ -21,7 +21,7 @@ import { countAtoms, PointCard, visitorNeeds, visitorPlan, guestNote } from '../
 import { emptyDiary, writeDown } from '../rules/diary'
 import { ACID_FAMILIES, anyAcid, type AcidName } from '../rules/acids'
 import type { Atom } from '../rules/atoms'
-import { CHAIN, DOOR, ORGANELLE, GUEST, ORGANISM } from '../rules/balance'
+import { CHAIN, DOOR, GUEST, HELP, ORGANELLE, ORGANISM } from '../rules/balance'
 import { priceOf } from '../rules/energy'
 import { isLongAway, liveAway, type AwayStory } from '../rules/away'
 import { forecastGrazing } from '../rules/grazing'
@@ -904,6 +904,7 @@ export class Game {
       .then((secret) => {
         if (secret === 'door') this.openDoor()
         if (secret === 'energy') this.fillEnergy()
+        if (secret === 'help') this.giveHelp()
       })
       .catch((error: unknown) => console.warn('The code cannot be checked here', error))
   }
@@ -916,6 +917,14 @@ export class Game {
     this.save()
     const { full, fullNote } = texts.door
     this.notices.bubble({ sign: '○', colour: this.colour, title: full, note: fullNote })
+  }
+
+  /** For five minutes everything joins the player more easily. The same code again starts the time anew. */
+  private giveHelp(): void {
+    if (this.intro || this.isReading) return
+    this.world.player.helpLeft = HELP.seconds
+    const { help, fullNote } = texts.door
+    this.notices.bubble({ sign: '○', colour: this.colour, title: help, note: fullNote })
   }
 
   /** The player may take any creature. */

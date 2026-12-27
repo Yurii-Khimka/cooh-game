@@ -11,9 +11,10 @@ import { countOf } from './organelles'
 import {
   acidPrice,
   distanceTo,
+  helped,
+  isAminoAcid,
   isBusy,
   isHeld,
-  isAminoAcid,
   looseAtom,
   type News,
   type Player,
@@ -78,7 +79,7 @@ export function forecastAcid(player: Player, luck = 1): Plan | null {
   const bonus = ORGANELLE.ribosome.chance * countOf(organelles, 'ribosome')
   return {
     price,
-    chance: Math.min(JOINING.chance.most, chance + (isEnough ? bonus : 0)),
+    chance: helped(player, Math.min(JOINING.chance.most, chance + (isEnough ? bonus : 0))),
     isEnough,
   }
 }
