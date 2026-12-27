@@ -60,6 +60,8 @@ export interface Cling {
   chance: number
   /** Null until it is let in; then where it began to dive and the middle of the cell that eats it. */
   dive: { from: CellPlace; to: CellPlace } | null
+  /** Its energy was already given, together with the other atoms of a molecule. */
+  isPaid?: boolean
 }
 
 export const CELL_LOOKS = 10
@@ -152,17 +154,19 @@ export function ownAcids(player: Player): AcidName[] {
   return ACIDS.filter((name) => organelles.some(({ kind }) => kind === kindOfAcid(name)))
 }
 
+/** The atoms that the cell loves: each of its organelles loves one kind. */
+const ownAtoms = (player: Player): AtomKind[] => allOrganelles(player).map(({ kind }) => LOVED_ATOM[kind])
+
 /** Which part of the food the cell knows, from 0 to 1. */
 export function knownShare(player: Player, food: Food): number {
+  if ('molecule' in food) return 0
+  if ('kind' in food) return ownAtoms(player).includes(food.kind) ? 1 : 0
   const names =
     'name' in food
       ? [food.name]
-      : !('brings' in food)
-        ? []
-        : food.brings.type === 'protein'
-          ? food.brings.chain
-          : food.brings.organelle.chain
-  if (names.length === 0) return 0
+      : food.brings.type === 'protein'
+        ? food.brings.chain
+        : food.brings.organelle.chain
   const own = ownAcids(player)
   return names.filter((name) => own.includes(name)).length / names.length
 }

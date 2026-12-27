@@ -1,6 +1,12 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-27 — feat(organelle): it eats what it loves
+
+- An organelle takes in the atom of its colour and makes energy. Sometimes it takes a molecule or an amino acid apart, very rarely it takes in a whole protein (D-89).
+- A cell lets in the atoms that its organelles love more often.
+- An organelle has the colour of its kind.
+
 ## 2026-12-27 — fix(organelle): organelles are seen before the cell
 
 - From 2026-12-26 the organelles of a player without a cell were hidden: only an organism may hide them.

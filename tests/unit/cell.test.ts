@@ -108,14 +108,15 @@ describe('a cell', () => {
       createVisitor({ type: 'organelle', organelle: organelleOf(name) }, 0, 0)
     const protein = createVisitor({ type: 'protein', chain: ['alanine', 'alanine'] }, 0, 0)
     const all = [
-      createAtom('O', 0, 0),
+      createAtom('H', 0, 0),
       createWaterMolecule('H₂O', 100, 0, 0),
       createAcid('alanine', 0, 0),
       protein,
       organelle('alanine'),
     ].map(chance)
     expect(all).toEqual([0.2, 0.15, 0.1, 0.05, 0.03])
-    // The organelles of this cell are made of glycine, serine and valine.
+    // The organelles of this cell are made of glycine, serine and valine: they love O, N and C.
+    expect(chance(createAtom('O', 0, 0))).toBeCloseTo(0.3)
     expect(chance(createAcid('serine', 0, 0))).toBeCloseTo(0.15)
     expect(chance(createVisitor({ type: 'protein', chain: ['alanine', 'serine'] }, 0, 0))).toBeCloseTo(0.0625)
     expect(chance(organelle('serine'))).toBeCloseTo(0.045)

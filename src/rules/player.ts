@@ -72,6 +72,8 @@ export interface Player extends Body {
   cell: Cell | null
   /** What holds on to the membrane of the cell now. */
   clinging: Cling[]
+  /** The side of the chain where the organelles swim, away from the edge of the screen: 1 is right, -1 is left. */
+  side: 1 | -1
   division: Division | null
   /** Four cells that become an organism now; `time` in seconds from the start. */
   rising: { organism: Organism; time: number } | null
@@ -124,6 +126,7 @@ export type News =
   | { type: 'organismBorn'; name: string }
   | { type: 'changed'; energy: number; way: Way; gain: number; mark: Mark; isFirst: boolean }
   | { type: 'cellJoined'; organelles: readonly Organelle[]; count: number }
+  | { type: 'broken'; x: number; y: number; energy: number; taken: readonly AtomKind[] }
   | { type: 'ate'; x: number; y: number; material: number; isBig: boolean }
   | { type: 'fed'; x: number; y: number; energy: number; isBig: boolean; isLoved: boolean }
   | { type: 'ateCell'; energy: number; isOwn: boolean }

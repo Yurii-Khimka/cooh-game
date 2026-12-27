@@ -26,7 +26,6 @@ interface Brush {
 interface Look {
   /** Half width, half height and how square the capsule is. */
   body: readonly [number, number, number]
-  colours: readonly [string, string]
   paint: (brush: Brush) => void
 }
 
@@ -37,30 +36,32 @@ const round = (angle: number, distance: number): Point => [
 
 /** Ten looks from the approved concept: docs/research/concepts-v1. The names are in 11_ORGANISMS.md. */
 const LOOKS: readonly Look[] = [
-  { body: [1.25, 0.72, 3], colours: ['#FFC56B', '#62D2F0'], paint: paintRibbon },
-  { body: [1.3, 0.68, 2.4], colours: ['#F0A35A', '#F59AA3'], paint: paintFolds },
-  { body: [0.98, 0.98, 2], colours: ['#9BE0B0', '#62D2F0'], paint: paintShell },
-  { body: [1.22, 0.7, 4], colours: ['#9BE0B0', '#FFC56B'], paint: paintDiscs },
-  { body: [1, 0.95, 2.3], colours: ['#A57BF0', '#62D2F0'], paint: paintClusters },
-  { body: [1.05, 0.92, 2], colours: ['#62D2F0', '#B8A6F5'], paint: paintBeads },
-  { body: [1.32, 0.6, 2.6], colours: ['#B8A6F5', '#F2B880'], paint: paintDoubleThread },
-  { body: [0.98, 0.98, 2], colours: ['#FFC56B', '#F0A35A'], paint: paintSun },
-  { body: [1.05, 0.86, 3.4], colours: ['#8FE3F0', '#9BE0B0'], paint: paintNet },
-  { body: [1, 0.94, 2], colours: ['#F59AA3', '#B8A6F5'], paint: paintPetals },
+  { body: [1.25, 0.72, 3], paint: paintRibbon },
+  { body: [1.3, 0.68, 2.4], paint: paintFolds },
+  { body: [0.98, 0.98, 2], paint: paintShell },
+  { body: [1.22, 0.7, 4], paint: paintDiscs },
+  { body: [1, 0.95, 2.3], paint: paintClusters },
+  { body: [1.05, 0.92, 2], paint: paintBeads },
+  { body: [1.32, 0.6, 2.6], paint: paintDoubleThread },
+  { body: [0.98, 0.98, 2], paint: paintSun },
+  { body: [1.05, 0.86, 3.4], paint: paintNet },
+  { body: [1, 0.94, 2], paint: paintPetals },
 ]
 
-export const colourOfLook = (look: number): string => LOOKS[look]?.colours[0] ?? theme.player.shell.colour
-
-/** A soft glass capsule with the ten amino acids of its chain inside. The caller owns the texture. */
-export function drawOrganelle({ look, chain }: Organelle): Texture {
+/**
+ * A soft glass capsule with the ten amino acids of its chain inside. Its form is the look, its colour is the kind:
+ * so the colour also says which atom it loves. The caller owns the texture.
+ */
+export function drawOrganelle({ kind, look, chain }: Organelle): Texture {
   const r = ORGANELLE_RADIUS
   const half = Math.ceil(r * REACH)
   return drawTexture(half * 2, half * 2, 2, (ctx) => {
     ctx.translate(half, half)
     const style = LOOKS[look]
     if (!style) return
-    const [main, second] = style.colours
-    paintCapsule(ctx, r, style)
+    const main = theme.organelle.kinds[kind]
+    const second = theme.organelle.deepKinds[kind]
+    paintCapsule(ctx, r, style, [main, second])
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
     style.paint({
@@ -96,8 +97,12 @@ const edgeOf =
     return (x + y) ** (-1 / square) * wave
   }
 
-function paintCapsule(ctx: CanvasRenderingContext2D, r: number, { body, colours }: Look): void {
-  const [main, second] = colours
+function paintCapsule(
+  ctx: CanvasRenderingContext2D,
+  r: number,
+  { body }: Look,
+  [main, second]: readonly [string, string],
+): void {
   const halo = ctx.createRadialGradient(0, 0, r * 0.3, 0, 0, r * REACH)
   halo.addColorStop(0, withAlpha(main, 0.24))
   halo.addColorStop(1, withAlpha(main, 0))

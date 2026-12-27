@@ -173,6 +173,19 @@ To absorb a molecule is very hard: its atoms must match by their bonds.
 
 Amino acids in the prototype: glycine, alanine, serine, valine. Now there are 18: `02_STAGES.md` → *Amino acids*.
 
+## What an organelle eats
+An organelle makes energy from the atoms it loves (D-89). The colour says which one: the table in *The food of an organism*. With two organelles each one takes its own.
+
+| It touches | What happens |
+|---|---|
+| a loved atom | it always goes in; without the player such atoms slowly come closer |
+| another atom | it swims by |
+| a molecule | sometimes it is taken apart: the loved atoms go in, the rest scatter |
+| an amino acid | the chain comes first. Only when it cannot join now (too little energy), it is sometimes taken apart in the same way, and another one is on its way |
+| a protein | the same, but it goes in whole and very rarely |
+
+It gives only energy, never material: the way to the cell stays the same. Rare atoms give more, so all four colours get about the same. While the game is closed an organelle does not eat. Numbers: `06_ENERGY_MATH.md` → *An organelle eats*.
+
 ## The cell
 Three organelles pull together by themselves, and a membrane grows around them (7 seconds). The look is one of ten, random. Amino acids of an unfinished chain are not lost: they become the first material.
 
@@ -181,7 +194,7 @@ Three organelles pull together by themselves, and a membrane grows around them (
 2. Then it dives to the middle and melts, or it swims away.
 3. **The bigger it is, the smaller the chance, and the bigger the gain.** From an atom (20%) to a whole organelle (3%).
 4. A try is cheap and is not paid back: a full store is enough for hundreds of atoms.
-5. **The cell knows its own.** An amino acid that its organelles are mostly made of has a chance ½ bigger. A protein or an organelle gets this for the part that the cell knows.
+5. **The cell knows its own.** An atom that one of its organelles loves has a chance ½ bigger (D-89). An amino acid that its organelles are mostly made of has a chance ½ bigger. A protein or an organelle gets this for the part that the cell knows.
 6. The material is counted in amino acids; ten atoms are one amino acid. A copy needs as much as three organelles: 30.
 
 Without the player the chances are the same, but there is a rest of 200–400 seconds after each try. While the game is closed the cell takes in at most 10 amino acids for each absence.

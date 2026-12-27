@@ -150,7 +150,11 @@ function absorb(one: WaterMolecule, all: WaterMolecule[], player: Player, water:
 }
 
 /** Atoms fly to all sides from the place of the molecule. */
-export function scatter(one: WaterMolecule, kinds: Molecule['atoms'], water: Atoms): void {
+export function scatter(
+  one: Pick<WaterMolecule, 'x' | 'y' | 'turn' | 'radius'>,
+  kinds: Molecule['atoms'],
+  water: Atoms,
+): void {
   const { speed, rest } = MOLECULE_LIFE.scatter
   kinds.forEach((kind, i) => {
     const angle = one.turn + (i / kinds.length) * Math.PI * 2
