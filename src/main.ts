@@ -1,6 +1,8 @@
 // Lets PixiJS work on pages that forbid eval.
 import 'pixi.js/unsafe-eval'
 import { Account } from './account/account'
+import { count, visitOf } from './app/counter'
+import { storage } from './app/storage'
 import { Game } from './app/game'
 import { texts } from './texts/en'
 import { theme } from './view/theme'
@@ -35,6 +37,7 @@ async function main(parent: HTMLElement): Promise<void> {
   await Promise.allSettled(fonts.map(({ name, weight }) => document.fonts.load(`${weight} 20px ${name}`)))
 
   const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 1
+  count(visitOf(storage.read()?.savedAt, Date.now()))
   const game = await Game.start(parent, seed, await openAccount())
   parent.dataset.ready = 'true'
   keepForOffline()
@@ -44,7 +47,7 @@ async function main(parent: HTMLElement): Promise<void> {
   if (import.meta.env.DEV || import.meta.env.VITE_PLAY_TEST) {
     window.addEventListener('keydown', ({ code, repeat, shiftKey, target }) => {
       // With Shift the letters are only for the secret code.
-      if (shiftKey || target instanceof HTMLInputElement) return
+      if (shiftKey || target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return
       if (code === 'KeyT' && !repeat) game.toggleFastPlay()
       if (code === 'KeyG' && !repeat) game.skipAhead()
       if (code === 'KeyL' && !repeat) game.callMolecules()

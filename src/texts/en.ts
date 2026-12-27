@@ -516,6 +516,21 @@ export const texts = {
     return `${all} joined · ${now}`
   },
   chainPart: (length: number, all: number) => `${length} of ${all}`,
+  feedback: {
+    name: 'Feedback',
+    ask: 'How do you like it here?',
+    askNote: 'Press here to tell the author',
+    question: 'What did you like, and what not?',
+    hint: 'A few words are enough. Nobody sees who wrote them.',
+    send: 'Send',
+    later: 'Not now',
+    wait: 'One moment…',
+    thanks: 'Thank you!',
+    thanksNote: 'The author reads every letter.',
+    failed: 'It was not sent',
+    failedNote: 'Your words are still here. Try again when you are online.',
+    close: 'Back',
+  },
   account: {
     closed: 'Sign in',
     open: 'Account',

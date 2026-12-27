@@ -10,5 +10,6 @@ export const icons = {
   mouse: 'M5 3l14 8-6 2-3 6z',
   arrow: 'M5 12h14M13 6l6 6-6 6',
   person: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4.5 20a7.5 7.5 0 0 1 15 0',
+  letter: 'M4 6h16v12H4zM4 7l8 6 8-6',
   help: 'M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5v.01',
 } as const

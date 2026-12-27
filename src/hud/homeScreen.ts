@@ -29,7 +29,8 @@ interface Actions {
   onSound: () => void
   onMusic: () => void
   onHelp: () => void
-  /** Null where the game has no accounts. */
+  /** Null where the game may not talk to a server, like the next one. */
+  onFeedback: (() => void) | null
   onAccount: (() => void) | null
 }
 
@@ -74,6 +75,11 @@ export class HomeScreen {
     const fullScreen = createFullScreen()
     if (fullScreen) settings.append(fullScreen.node)
     settings.append(help.node)
+    if (actions.onFeedback) {
+      const feedback = new Setting('feedback', null, actions.onFeedback)
+      feedback.show(icons.letter, texts.feedback.name)
+      settings.append(feedback.node)
+    }
     this.account = actions.onAccount && new Setting('account', null, actions.onAccount)
     if (this.account) settings.append(this.account.node)
     this.list = element(
@@ -310,7 +316,7 @@ export class HomeScreen {
   /** The first button has the focus. */
   showNotice(
     title: string,
-    note: string,
+    note: string | HTMLElement,
     choice: readonly HTMLButtonElement[],
     picture?: Element,
     end?: Element,
@@ -320,7 +326,7 @@ export class HomeScreen {
       'glass',
       picture ?? '',
       element('h2', '', title),
-      element('p', '', note),
+      typeof note === 'string' ? element('p', '', note) : note,
       element('div', 'choice', ...choice),
       end ?? '',
     )

@@ -408,6 +408,11 @@ Signing in is never forced and never offered by itself. Nothing is lost when two
 A page `cooh.space/privacy.html` in simple words, linked from the card of the account. Deleting the account removes the player from the server and keeps the creatures in the browser. Players write to `sayhi.source@gmail.com`.
 **Owner about the address:** «нехай пишуть на sayhi.source@gmail.com, не потрібно іншої вказувати»
 
+### D-85 · First people, then the online part — `CONFIRMED` 2026-12-27
+**Owner:** «онлайн ми поки не розглядаємо, поки я не побачу, що ця гра заходить людям» · «Це гра для фану а не для повноцінного розвитку, хіба вона вистрелить.»
+**Means:** no meetings of real players now. The game gets one field for feedback and a small counter of visits; the owner shows the game to people. Everything stays free and simple.
+**Added by the Planner:** the counter is GoatCounter in place of Google Analytics: no cookies, so no banner. The player is asked for feedback one time, after 10 minutes of play, by a bubble that goes away by itself.
+
 ## Dropped
 
 ### X-04 · The map with sectors — dropped 2026-12-26 (D-67)

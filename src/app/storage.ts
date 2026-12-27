@@ -11,6 +11,7 @@ const DIARY_KEY = 'cooh-diary'
 const SOUND_KEY = 'cooh-sound'
 const MUSIC_KEY = 'cooh-music'
 const INTRO_KEY = 'cooh-intro'
+const ASKED_KEY = 'cooh-asked'
 const ACCOUNT_KEY = 'cooh-account'
 
 /** Which account this browser belongs to, and how they last met. */
@@ -117,6 +118,17 @@ export const storage = {
       localStorage.setItem(INTRO_KEY, 'seen')
     } catch {
       // Then the player sees it again.
+    }
+  },
+
+  /** Returns true only once in this browser: the player is asked for feedback one time. */
+  mayAsk(): boolean {
+    try {
+      if (localStorage.getItem(ASKED_KEY) !== null) return false
+      localStorage.setItem(ASKED_KEY, 'yes')
+      return true
+    } catch {
+      return false
     }
   },
 
