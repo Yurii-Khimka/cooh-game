@@ -71,7 +71,7 @@ export function stepBonding(
   player.bonding = null
   if (isCalm) restCalmly(player, random)
   if (random() < chance) return join(player, partner, water, news)
-  const returned = Math.round(spent * JOINING.returned)
+  const returned = Math.round(spent * between(JOINING.returned, random))
   addEnergy(player, returned)
   letGo(partner, bonding.angle, flyAway, rest)
   news.push({ type: 'failed', x: partner.x, y: partner.y, returned })

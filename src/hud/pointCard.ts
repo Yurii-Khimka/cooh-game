@@ -9,7 +9,7 @@ import type { Size } from '../rules/motion'
 import { familyOfKind, kindOfAcid, type Organelle } from '../rules/organelles'
 import { isAminoAcid, type Player } from '../rules/player'
 import { enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
-import { canAbsorb, powerOf, type WaterMolecule } from '../rules/waterMolecules'
+import { canAbsorb, energyOf, powerOf, type WaterMolecule } from '../rules/waterMolecules'
 import type { Traveller } from '../rules/far'
 import { forecastVisitor, takenFrom, type Visitor } from '../rules/visitors'
 import { asAcids } from './hud'
@@ -122,9 +122,9 @@ export class PointCard {
     this.place(cursor, screen)
   }
 
-  showAcid({ name }: Acid, player: Player, cursor: Point, screen: Size): void {
+  showAcid({ name, luck }: Acid, player: Player, cursor: Point, screen: Size): void {
     const words = texts.card.acid
-    const plan = forecastAcid(player)
+    const plan = forecastAcid(player, luck)
     setText(this.name, `${words.title} · ${texts.aminoAcids[name]}`)
     this.name.style.color = theme.acids[name]
     setText(this.gives, words.gives(texts.organelles[kindOfAcid(name)].name.toLowerCase()))
@@ -178,7 +178,7 @@ export class PointCard {
     const { name, formula } = one.molecule
     setText(this.name, `${name} · ${formula}`)
     this.name.style.color = theme.meeting.colour
-    setText(this.gives, words.power(Math.floor(one.energy), Math.floor(powerOf(player))))
+    setText(this.gives, words.power(Math.floor(energyOf(one)), Math.floor(powerOf(player))))
     const isFull = isAminoAcid(player)
     const graze = isFull && forecastGrazing(player, one)
     if (graze) {
@@ -197,7 +197,7 @@ export class PointCard {
   }
 
   showAtom(atom: Atom, player: Player, cursor: Point, screen: Size): void {
-    const plan = forecast(player, atom.kind)
+    const plan = forecast(player, atom.kind, atom.luck)
     const words = texts.card
     setText(this.name, `${texts.atoms[atom.kind]} · ${atom.kind}`)
     this.name.style.color = theme.atoms[atom.kind]

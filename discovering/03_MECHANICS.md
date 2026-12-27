@@ -144,7 +144,7 @@ The creature also grows when the player does nothing, only slower. Active play m
 
 - It begins when the player has 1.4 of the price (or a full store) and has not steered for 20 seconds. So nobody takes the energy a player saves for a try.
 - Atoms that are needed, or amino acids, proteins and organelles for the chain, slowly come closer by themselves.
-- What touches the player starts the same try with the same price, but with a quarter of the normal chance. If it fails, half of the energy comes back.
+- What touches the player starts the same try with the same price, but with a quarter of the normal chance. If it fails, 30–70% of the energy comes back.
 - Then the player rests for 1–2 minutes.
 - An atom takes a free place. It pushes another atom out only when the molecule has no free place, so the calm way never ends.
 
@@ -156,6 +156,14 @@ With real molecules, a player could build one that cannot become an amino acid. 
 - So **the player can always reach the amino acid.**
 
 The exact rule, checked by a program for every molecule: `10_MOLECULES.md`. It is not in the prototype.
+
+## Nothing is the same twice
+No thing in the water costs or gives a fixed number (D-93).
+
+- **Every thing has its own luck**, from 0.6 to 1.4 of the usual price and energy. It gets it when it appears and keeps it, so the card tells the truth. On average it is 1.
+- **Size counts.** A molecule with fewer atoms has less energy, costs a cell less and gives an organism less. The same for a shorter protein.
+- **Luck at the moment:** what comes back after a failed try, what a guest or another cell takes or leaves, what a mutation spends.
+- Steady flows stay simple: the income per second, and the time while the game is closed.
 
 ## Older and stronger things
 What is older or stronger than the player does not give way (D-91). It keeps its course, and **the player bounces off to the side**. The straight way to an atom may be closed: swim around.

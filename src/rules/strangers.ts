@@ -1,6 +1,6 @@
 import { anyOrganelle } from './far'
 import { ACID_FAMILIES, acidFrom } from './acids'
-import { CHAIN, ORGANELLE, ORGANISM, STRANGER } from './balance'
+import { CHAIN, LUCK, ORGANELLE, ORGANISM, STRANGER } from './balance'
 import { mainKindOf, randomLook, type Cell } from './cell'
 import { MOST_CELLS } from './cellShape'
 import { isOutside, swimIn, type Body, type Lead, type Size } from './motion'
@@ -131,7 +131,7 @@ function meetOrganism(one: Stranger, player: Player, lead: Lead): void {
     const closing = (player.vx - one.vx) * nx + (player.vy - one.vy) * ny
     const isHunt = isHunted(one, player, lead)
     if (isHunt || closing >= prey.crash) {
-      if (isHunt) player.energy -= priceOfWill(player, prey.costs)
+      if (isHunt) player.energy -= priceOfWill(player, prey.costs, one)
       one.eaten = prey.swallowSeconds
       return
     }
@@ -216,7 +216,7 @@ function stepCaught(player: Player, caught: Caught, size: Size, random: Random, 
   player.caught = null
   const eaten = random() < eatChance(player) && loseCell(player)
   // It is full: it leaves the energy alone.
-  const energy = eaten ? 0 : Math.round(lossOf(player))
+  const energy = eaten ? 0 : Math.round(lossOf(player) * between(LUCK, random))
   player.energy -= energy
   const lost = eaten ? 'cell' : random() < STRANGER.takesPart ? losePart(player) : null
   // The player leaves to the side with more water.

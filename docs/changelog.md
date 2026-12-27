@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-27 — feat(balance): no fixed numbers
+
+- Every thing in the water has its own price and energy; a molecule with fewer atoms has less (D-93).
+- What comes back, what others take and what a mutation spends is decided by luck.
+
 ## 2026-12-27 — fix(water): travellers push the player too
 
 - Organisms and bigger groups of cells from far away gave way to the player. Now the player bounces off (D-91). Found by the owner.

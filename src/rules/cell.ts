@@ -1,6 +1,6 @@
 import { ACIDS, shapeOfAcid, type AcidName } from './acids'
 import type { Atom, AtomKind } from './atoms'
-import { CELL, CHAIN, EVOLUTION, ORGANELLE, ORGANISM } from './balance'
+import { CELL, CHAIN, EVOLUTION, ORGANELLE, ORGANISM, USUAL } from './balance'
 import { BONDING, letGo } from './bonding'
 import { isCalmReady, restCalmly } from './calm'
 import { LAYOUTS, MOST_CELLS, type CellPlace, type Layout } from './cellShape'
@@ -188,6 +188,16 @@ export function lovedShare(player: Player, food: Food): number {
   return share(food.brings.type === 'protein' ? food.brings.chain : food.brings.organelle.chain, isAcid)
 }
 
+/** Every piece of food is different: its own luck, and a big one costs and gives more than a small one. */
+export function worthOf(food: Food): number {
+  const luck = food.luck ?? 1
+  if ('molecule' in food) return (luck * food.molecule.atoms.length) / USUAL.molecule
+  if ('brings' in food && food.brings.type === 'protein') {
+    return (luck * food.brings.chain.length) / USUAL.protein
+  }
+  return luck
+}
+
 export interface FoodPlan {
   /** For a copy of a cell. */
   material: number
@@ -207,7 +217,9 @@ export function forecastFood(player: Player, food: Food): FoodPlan | null {
     const loved = lovedShare(player, food)
     return {
       material: 0,
-      energy: Math.round(incomeFor(player) * ORGANISM.food[type] * (1 + ORGANISM.loves * loved)),
+      energy: Math.round(
+        incomeFor(player) * ORGANISM.food[type] * (1 + ORGANISM.loves * loved) * worthOf(food),
+      ),
       chance: CELL.tries[type].chance,
       price: 0,
       isEnough: true,
@@ -215,7 +227,8 @@ export function forecastFood(player: Player, food: Food): FoodPlan | null {
     }
   }
   if (!player.cell || player.cell.copy >= copyNeeds(player.cell)) return null
-  const { chance, price } = CELL.tries[typeOf(food)]
+  const { chance, price: usual } = CELL.tries[typeOf(food)]
+  const price = Math.round(usual * worthOf(food))
   const known = knownShare(player, food)
   return {
     material: materialOf(food),

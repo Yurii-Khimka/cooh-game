@@ -44,7 +44,7 @@ export function forecastGrazing(player: Player, food: Food): GrazePlan | null {
   const seconds = taken.reduce((sum, kind) => sum + ORGANELLE.atomSeconds[kind], 0)
   return {
     taken,
-    energy: Math.round(incomeFor(player) * seconds),
+    energy: Math.round(incomeFor(player) * seconds * (food.luck ?? 1)),
     chance: type === 'atom' ? ORGANELLE.atomChance : CELL.tries[type].chance,
   }
 }

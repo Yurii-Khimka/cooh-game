@@ -5,7 +5,7 @@ import { stageOf } from './molecules'
 import type { Stranger } from './strangers'
 import type { Visitor } from './visitors'
 import type { Acid } from './waterAcids'
-import { powerOf, type WaterMolecule } from './waterMolecules'
+import { energyOf, powerOf, type WaterMolecule } from './waterMolecules'
 import type { World } from './world'
 
 /**
@@ -21,7 +21,7 @@ export function isElder(player: Player, thing: Thing): boolean {
   if ('look' in thing) return !player.organism && (player.cell?.others.length ?? 0) === 0
   if (player.cell) return false
   const isAcid = isAminoAcid(player) || stageOf(player.molecule) === 'aminoAcid'
-  if ('molecule' in thing) return !isAcid && thing.energy > powerOf(player)
+  if ('molecule' in thing) return !isAcid && energyOf(thing) > powerOf(player)
   if ('name' in thing) return !isAcid
   if (player.organelles.length > 0) return false
   const { brings } = thing

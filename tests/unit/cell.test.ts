@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { AcidName } from '../../src/rules/acids'
 import { liveAway } from '../../src/rules/away'
-import { CELL, STRANGER } from '../../src/rules/balance'
+import { CELL, LUCK, STRANGER } from '../../src/rules/balance'
 import { createAtom } from '../../src/rules/atoms'
 import { bodyOf } from '../../src/rules/cellShape'
 import { COPY_NEEDS, forecastFood, strengthOf, type Food } from '../../src/rules/cell'
@@ -86,7 +86,7 @@ describe('a cell', () => {
         expect(Math.hypot(acid.x - player.x, acid.y - player.y)).toBeGreaterThan(player.radius)
         expect(player.cell?.copy).toBe(0)
       }
-      expect(player.energy).toBeLessThan(10000 - CELL.tries.acid.price + 50)
+      expect(player.energy).toBeLessThan(10000 - CELL.tries.acid.price * LUCK.from + 50)
     }
     expect(taken / 300).toBeGreaterThan(0.04)
     expect(taken / 300).toBeLessThan(0.18)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { EVOLUTION } from '../../src/rules/balance'
+import { EVOLUTION, LUCK } from '../../src/rules/balance'
 import { choicesOf } from '../../src/rules/choices'
 import { liveAway } from '../../src/rules/away'
 import {
@@ -76,12 +76,15 @@ describe('evolution', () => {
   it('happens by itself and takes its price out of the store', () => {
     const { player, random, evolution } = organism()
     const news: News[] = []
+    const full = storeFor(player)
     for (let i = 0; i < 20 * 3600 * 60 && news.length === 0; i++) {
       player.energy = storeFor(player)
       stepEvolution(player, false, random, news)
     }
-    expect(news).toMatchObject([{ type: 'changed', energy: EVOLUTION.price }])
-    expect(player.energy).toBe(storeFor(player) - EVOLUTION.price)
+    const spent = news[0]?.type === 'changed' ? news[0].energy : 0
+    expect(spent).toBeGreaterThan(EVOLUTION.price * LUCK.from - 1)
+    expect(spent).toBeLessThan(EVOLUTION.price * LUCK.to + 1)
+    expect(player.energy).toBe(full - spent)
     expect(changesOf(evolution)).toBe(1)
   })
 

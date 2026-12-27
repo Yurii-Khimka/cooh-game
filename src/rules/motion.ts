@@ -24,6 +24,8 @@ export interface Body {
   vx: number
   vy: number
   radius: number
+  /** Its price and its energy are so many times the usual ones. */
+  luck?: number
   /** Drawn smaller while a cell takes it in. */
   scale?: number
 }

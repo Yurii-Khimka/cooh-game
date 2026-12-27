@@ -7,7 +7,7 @@ import { chanceOf, priceOf } from './energy'
 import { mutates } from './evolution'
 import { reactionOf, type Molecule } from './molecules'
 import { addEnergy, become, extendChain, incomeFor, isAminoAcid, storeFor, type Player } from './player'
-import type { Random } from './random'
+import { between, type Random } from './random'
 import { forecastAcid } from './waterAcids'
 
 /** What happened to the creature while the game was closed. */
@@ -101,7 +101,7 @@ function tryAcid(player: Player, story: AwayStory, random: Random): void {
 function holds(player: Player, price: number, chance: number, random: Random): boolean {
   const spent = Math.min(player.energy, price)
   const isJoined = random() < chance
-  player.energy -= isJoined ? spent : spent * (1 - JOINING.returned)
+  player.energy -= isJoined ? spent : spent * (1 - between(JOINING.returned, random))
   return isJoined
 }
 

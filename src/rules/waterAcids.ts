@@ -69,10 +69,10 @@ export function distantAcid(name: AcidName, random: Random): Acid {
 export const enoughFor = (price: number): number => Math.ceil(price * JOINING.enoughEnergy)
 
 /** What a try to add one more amino acid costs, and its chance. Null when the chain takes no more. */
-export function forecastAcid(player: Player): Plan | null {
+export function forecastAcid(player: Player, luck = 1): Plan | null {
   const { chain, organelles } = player
   if (!isAminoAcid(player) || chain.length >= CHAIN.length || organelles.length >= ORGANELLE.most) return null
-  const price = acidPrice(player)
+  const price = Math.round(acidPrice(player) * luck)
   const isEnough = player.energy >= price * JOINING.enoughEnergy
   const chance = chanceOf(player.energy, price, player.molecule.atoms)
   const bonus = ORGANELLE.ribosome.chance * countOf(organelles, 'ribosome')
@@ -92,8 +92,6 @@ export function stepAcids(
   random: Random,
   news: News[],
 ): void {
-  const plan = forecastAcid(player)
-  const isDrawn = !lead && plan !== null && isCalmReady(player, plan.price)
   for (const [i, acid] of acids.entries()) {
     if (isHeld(player, acid)) continue
     if (acid.away > 0) {
@@ -102,7 +100,8 @@ export function stepAcids(
       continue
     }
     acid.rest = Math.max(0, acid.rest - STEP)
-    if (isDrawn && acid.rest === 0) drawCloser(acid, player)
+    const plan = !lead && acid.rest === 0 ? forecastAcid(player, acid.luck) : null
+    if (plan && isCalmReady(player, plan.price)) drawCloser(acid, player)
     acid.x += acid.vx * STEP
     acid.y += acid.vy * STEP
     if (isOutside(acid, size)) acids[i] = { ...distantAcid(anyAcid(random), random), growIn: acid.growIn }
@@ -141,7 +140,7 @@ function meet(acid: Acid, player: Player, water: Atoms, led: boolean, random: Ra
   const angle = Math.atan2(acid.y - player.y, acid.x - player.x)
   if (stageOf(player.molecule) !== 'aminoAcid') return pushAway(acid, player, water, angle, led, random, news)
 
-  const plan = forecastAcid(player)
+  const plan = forecastAcid(player, acid.luck)
   if (plan && startBonding(player, acid, plan, led, random)) return
   if (plan && !plan.isEnough) {
     news.push({ type: 'acidTooDear', x: acid.x, y: acid.y, energy: enoughFor(plan.price) })

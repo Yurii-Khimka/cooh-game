@@ -1,5 +1,5 @@
 import { createAtom, type Atoms } from './atoms'
-import { MEETING } from './balance'
+import { MEETING, USUAL } from './balance'
 import { isElder } from './elders'
 import { anyMolecule } from './far'
 import { forecast, takeAtom } from './joining'
@@ -24,6 +24,7 @@ export const MOLECULE_LIFE = {
 
 export interface WaterMolecule extends Body {
   molecule: Molecule
+  /** As if it had the usual size: see `energyOf`. */
   energy: number
   /** How far it has turned, in radians. */
   turn: number
@@ -64,12 +65,16 @@ export function createWaterMolecule(formula: string, energy: number, x: number, 
   }
 }
 
+/** The fewer atoms, the less energy. */
+export const energyOf = ({ molecule, energy }: WaterMolecule): number =>
+  (energy * molecule.atoms.length) / USUAL.molecule
+
 /** The player's power in a meeting. */
 export const powerOf = ({ energy, defence }: Player): number => energy + MEETING.powerPerDefence * defence
 
 /** True when the molecule is weaker and has at least one atom that the player can add. */
-export function canAbsorb(player: Player, { molecule, energy }: WaterMolecule): boolean {
-  return powerOf(player) > energy && molecule.atoms.some((kind) => canAdd(player, kind))
+export function canAbsorb(player: Player, one: WaterMolecule): boolean {
+  return powerOf(player) > energyOf(one) && one.molecule.atoms.some((kind) => canAdd(player, kind))
 }
 
 const canAdd = (player: Player, kind: Molecule['atoms'][number]): boolean =>
@@ -141,7 +146,7 @@ function meet(
 /** The player takes the atoms that have a place; the rest scatter. */
 function absorb(one: WaterMolecule, all: WaterMolecule[], player: Player, water: Atoms, news: News[]): void {
   all.splice(all.indexOf(one), 1)
-  const energy = Math.round(addEnergy(player, one.energy * MEETING.absorb.energy))
+  const energy = Math.round(addEnergy(player, energyOf(one) * MEETING.absorb.energy))
   const angle = Math.atan2(one.y - player.y, one.x - player.x)
   const rest = one.molecule.atoms.filter(
     (kind) => !(canAdd(player, kind) && takeAtom(player, water, kind, angle, news)),

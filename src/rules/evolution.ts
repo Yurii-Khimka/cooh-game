@@ -1,5 +1,5 @@
 import type { AtomKind } from './atoms'
-import { EVOLUTION } from './balance'
+import { EVOLUTION, LUCK } from './balance'
 import { storeFor, type News, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
@@ -83,12 +83,13 @@ export function mutationRate(player: Player): number {
 /** The same as a chance from 0 to 1. */
 export const chanceInHour = (player: Player): number => 1 - Math.exp(-mutationRate(player))
 
-/** Luck decides, and the energy is spent. `seconds`: the time that has passed. */
-export function mutates(player: Player, seconds: number, random: Random): boolean {
+/** Luck decides. Returns the energy that is spent, 0 without a mutation. `seconds`: the time that has passed. */
+export function mutates(player: Player, seconds: number, random: Random): number {
   const rate = mutationRate(player)
-  if (rate === 0 || random() >= 1 - Math.exp((-rate * seconds) / 3600)) return false
-  player.energy -= EVOLUTION.price
-  return true
+  if (rate === 0 || random() >= 1 - Math.exp((-rate * seconds) / 3600)) return 0
+  const spent = Math.round(Math.min(player.energy, EVOLUTION.price * between(LUCK, random)))
+  player.energy -= spent
+  return spent
 }
 
 /** A meal: each of its atoms pulls its own way. Rare atoms count for more. */
@@ -160,10 +161,11 @@ export function stepEvolution(player: Player, isBall: boolean, random: Random, n
   player.changeRest = Math.max(0, player.changeRest - STEP)
   const { evolution } = organism
   const isOld = evolution.waiting > 0
-  if (player.changeRest > 0 || !(isOld || mutates(player, STEP, random))) return
+  if (player.changeRest > 0) return
+  const energy = isOld ? 0 : mutates(player, STEP, random)
+  if (!isOld && energy === 0) return
   if (isOld) evolution.waiting -= 1
   player.changeRest = EVOLUTION.rest
-  const energy = isOld ? 0 : EVOLUTION.price
   news.push({ type: 'changed', energy, ...change(evolution, isBall, random) })
 }
 

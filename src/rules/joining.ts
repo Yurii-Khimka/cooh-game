@@ -22,11 +22,12 @@ export const TIE = {
 export function forecast(
   player: Player,
   kind: AtomKind,
+  luck = 1,
 ): { chance: number; price: number; reaction: Reaction } | null {
   const reaction = reactionOf(player.molecule, kind)
   if (!reaction) return null
   const { atoms } = player.molecule
-  const price = priceOf(kind, atoms)
+  const price = Math.round(priceOf(kind, atoms) * luck)
   return { price, reaction, chance: player.hasTried ? chanceOf(player.energy, price, atoms) : 1 }
 }
 
@@ -49,7 +50,7 @@ function stepAttempt(player: Player, water: Atoms, random: Random, news: News[])
   player.attempt = null
   const { atom, chance, spent } = attempt
   if (random() < chance && join(player, water, atom, news)) return
-  const returned = Math.round(spent * JOINING.returned)
+  const returned = Math.round(spent * between(JOINING.returned, random))
   addEnergy(player, returned)
   letGo(atom, attempt.angle, flyAway, TIE.rest.failed)
   news.push({ type: 'failed', x: atom.x, y: atom.y, returned })
@@ -71,7 +72,7 @@ function stepLatched(player: Player, water: Atoms, random: Random, news: News[])
       const { chance, spent } = tie.calmTry
       restCalmly(player, random)
       if (canStay && random() < chance && join(player, water, atom, news)) continue
-      const returned = Math.round(spent * JOINING.returned)
+      const returned = Math.round(spent * between(JOINING.returned, random))
       addEnergy(player, returned)
       letGo(atom, tie.angle, flyAway, TIE.rest.left)
       news.push({ type: 'failed', x: atom.x, y: atom.y, returned })
@@ -92,7 +93,7 @@ function touch(player: Player, water: Atoms, led: boolean, random: Random, news:
     const angle = Math.atan2(atom.y - player.y, atom.x - player.x)
     if (distanceTo(player, atom) >= atom.radius) continue
 
-    const plan = forecast(player, atom.kind)
+    const plan = forecast(player, atom.kind, atom.luck)
     if (plan && led) return startTry(player, atom, angle, plan, random)
     if (plan && fitsCalmly(player, atom.kind) && random() < TIE.latch.chance) {
       atom.tied = true

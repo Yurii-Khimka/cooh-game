@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GUEST } from '../../src/rules/balance'
+import { GUEST, LUCK } from '../../src/rules/balance'
 import { choicesOf } from '../../src/rules/choices'
 import { changesOf } from '../../src/rules/evolution'
 import { chanceAgainst, createGuest, lightTaken, nextGuest, type Guest } from '../../src/rules/guests'
@@ -102,7 +102,9 @@ describe('meetings with other organisms', () => {
     const { player } = world
     const took = news.find((item) => item.type === 'guestTook')
     expect(took?.energy).toBeGreaterThan(0)
-    expect(took?.energy).toBeLessThanOrEqual(Math.ceil(Math.min(before * 0.1, incomeFor(player) * 240)))
+    expect(took?.energy).toBeLessThanOrEqual(
+      Math.ceil(Math.min(before * 0.1, incomeFor(player) * 240 * LUCK.to)),
+    )
     expect(guest.mood).toBe('stays')
     expect(lightTaken(world.guests, player)).toBe(0.5)
     expect(guest.timeLeft).toBeGreaterThan(110)
