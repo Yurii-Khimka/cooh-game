@@ -151,6 +151,8 @@ export const FAR = {
   back: { from: 15, to: 60 },
   every: { from: 100, to: 260 },
   most: 1,
+  /** An organism that a cell touches takes it in: more rarely than another cell does. */
+  swallows: 0.15,
   /** Shares of the kinds that are one, two, or three and more levels ahead of the player, and of cells and organisms that are not ahead. */
   ahead: [6, 3, 1],
   equal: 4,

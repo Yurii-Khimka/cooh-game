@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-27 — feat(cell): an organism can hold a cell for a moment
+
+- Rarely an organism from far away takes the player's cell in for a few seconds and keeps a part of the energy (D-94).
+- Every price says "costs", so it does not look like a gain.
+
 ## 2026-12-27 — feat(balance): no fixed numbers
 
 - Every thing in the water has its own price and energy; a molecule with fewer atoms has less (D-93).

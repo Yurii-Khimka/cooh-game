@@ -1017,7 +1017,7 @@ export class Game {
     const guest = guests.now
     const guestPlace = this.guestView.update(guest, player, this.shown, between, time, shownSeconds)
     this.water.update(time, shownSeconds, this.shown, size, guest?.mood === 'stays' ? guestPlace : null)
-    this.farView.update(far.travellers, between, time, shownSeconds)
+    this.farView.update(far.travellers, between, time, shownSeconds, this.world.player.caught?.stranger)
     this.sparksView.update(sparks.list, between)
     this.atomsView.update(atoms.list, between)
     this.moleculesView.update(molecules, between)
@@ -1177,10 +1177,15 @@ export class Game {
         this.joyView.celebrate(x, y, theme.joy.gold, true)
         return this.announce(...texts.copyReady)
       case 'caught':
-        return this.whispers.say(texts.caught, x, y - radius - 30, theme.meeting.colour)
+        return this.whispers.say(texts.caught(this.isInOrganism()), x, y - radius - 30, theme.meeting.colour)
       case 'released': {
         const note = texts.releasedNote(news.energy, news.lost)
-        return this.report({ sign: '○', colour: theme.meeting.colour, title: texts.released, note })
+        return this.report({
+          sign: '○',
+          colour: theme.meeting.colour,
+          title: texts.released(news.isOrganism),
+          note,
+        })
       }
       case 'hooked': {
         const { name, shape } = news.molecule
@@ -1417,6 +1422,11 @@ export class Game {
     return texts.guest.costs(priceOfWill(this.world.player, seconds, one))
   }
 
+  private isInOrganism(): boolean {
+    const { caught } = this.world.player
+    return caught !== null && 'kind' in caught.stranger
+  }
+
   private guestAt({ x, y }: { x: number; y: number }): Guest | null {
     const { now } = this.world.guests
     return now && Math.hypot(now.x - x, now.y - y) < now.radius ? now : null
@@ -1503,7 +1513,7 @@ export class Game {
     const organelle = this.organellesView.at(hover)
     if (organelle) return this.card.showOrganelle(organelle, hover, size)
     const traveller = this.world.far.travellers.find(isNear)
-    if (traveller) this.card.showTraveller(traveller, hover, size)
+    if (traveller) this.card.showTraveller(traveller, player, hover, size)
     else this.card.hide()
   }
 

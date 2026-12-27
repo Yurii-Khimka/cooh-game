@@ -88,13 +88,14 @@ export class PointCard {
   }
 
   /** Someone on a long way through the big world. */
-  showTraveller({ kind }: Traveller, cursor: Point, screen: Size): void {
+  showTraveller({ kind }: Traveller, player: Player, cursor: Point, screen: Size): void {
     const { names, note } = texts.traveller
     const count = kind.type === 'cells' ? 1 + kind.cell.others.length : 1
     setText(this.name, count > 1 ? texts.traveller.cells(count) : names[kind.type])
     this.name.style.color = theme.meeting.colour
     for (const line of [this.gives, this.result, this.chance]) setText(line, '')
-    setText(this.note, note)
+    const isDanger = kind.type === 'organism' && player.cell && !player.organism
+    setText(this.note, isDanger ? texts.card.stranger.takes : note)
     this.place(cursor, screen)
   }
 

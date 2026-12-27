@@ -79,6 +79,35 @@ describe('older and stronger things', () => {
     }
   })
 
+  it('an organism rarely takes a cell in: it keeps a part of the energy and nothing else', () => {
+    let caught = 0
+    for (let seed = 0; seed < 600; seed++) {
+      const { world, player } = play('NH₂CH₂COOH')
+      const random = createRandom(seed)
+      player.organelles = [organelle, organelle, organelle]
+      const mate = { look: 0, organelles: [organelle] }
+      player.cell = { look: 0, layout: 'brick', copy: 7, others: [mate] }
+      fit(player)
+      player.energy = 9000
+      const one = createTraveller('organism', createRandom(4), 0)
+      Object.assign(one, { x: player.x + 100, y: 400, vx: 0, vy: 15 })
+      world.far = { travellers: [one], next: 1000 }
+      world.news = []
+      for (let i = 0; i < 60 * 8; i++) stepWorld(world, i < 60 ? one : null, random)
+      const released = world.news.filter((news) => news.type === 'released')
+      expect(released.length).toBeLessThanOrEqual(1)
+      expect(player.caught).toBeNull()
+      expect(player.cell).toMatchObject({ copy: 7, others: [mate] })
+      if (!released[0]) continue
+      caught += 1
+      expect(released[0]).toMatchObject({ lost: null, isOrganism: true })
+      expect(released[0].energy).toBeGreaterThan(0)
+      expect(player.energy).toBeLessThan(9000)
+    }
+    expect(caught / 600).toBeGreaterThan(0.11)
+    expect(caught / 600).toBeLessThan(0.19)
+  })
+
   it('lets smaller travellers give way', () => {
     const { player } = play('NH₂CH₂COOH')
     const mate = { look: 0, organelles: [organelle] }

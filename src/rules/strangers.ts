@@ -1,4 +1,4 @@
-import { anyOrganelle } from './far'
+import { anyOrganelle, type Traveller } from './far'
 import { ACID_FAMILIES, acidFrom } from './acids'
 import { CHAIN, LUCK, ORGANELLE, ORGANISM, STRANGER } from './balance'
 import { mainKindOf, randomLook, type Cell } from './cell'
@@ -25,7 +25,8 @@ export interface Stranger extends Body {
 
 /** The player is inside another cell for a few seconds. */
 export interface Caught {
-  stranger: Stranger
+  /** Another cell, or an organism from far away. */
+  stranger: Stranger | Traveller
   timeLeft: number
 }
 
@@ -214,11 +215,13 @@ function stepCaught(player: Player, caught: Caught, size: Size, random: Random, 
   if (caught.timeLeft > 0) return
 
   player.caught = null
-  const eaten = random() < eatChance(player) && loseCell(player)
+  // An organism takes only a part of the energy.
+  const isOrganism = 'kind' in stranger
+  const eaten = !isOrganism && random() < eatChance(player) && loseCell(player)
   // It is full: it leaves the energy alone.
   const energy = eaten ? 0 : Math.round(lossOf(player) * between(LUCK, random))
   player.energy -= energy
-  const lost = eaten ? 'cell' : random() < STRANGER.takesPart ? losePart(player) : null
+  const lost = eaten ? 'cell' : !isOrganism && random() < STRANGER.takesPart ? losePart(player) : null
   // The player leaves to the side with more water.
   const angle = Math.atan2(size.height / 2 - player.y, size.width / 2 - player.x) + (random() - 0.5)
   player.vx = Math.cos(angle) * STRANGER.partingSpeed
@@ -226,7 +229,7 @@ function stepCaught(player: Player, caught: Caught, size: Size, random: Random, 
   stranger.vx = -Math.cos(angle) * STRANGER.topSpeed
   stranger.vy = -Math.sin(angle) * STRANGER.topSpeed
   stranger.rest = STRANGER.rest
-  news.push({ type: 'released', energy, lost })
+  news.push({ type: 'released', energy, lost, isOrganism })
 }
 
 /** Part of the energy, never more than a few minutes of income. Defence makes it smaller. */

@@ -105,7 +105,7 @@ The water on the screen is a small window into an endless world (D-70). Most of 
 - **Almost nobody is met twice.** What leaves the screen swims on for good, and another one comes in its place: another molecule, amino acid, protein, organelle or cell.
 - **The space always has what the player's level needs.** If something is missing, it comes from far away and does not have to grow here first.
 - **Travellers show what is ahead.** Every few minutes somebody big swims by: an amino acid, a protein, an organelle, one to four cells or a whole organism. Mostly it is one level ahead of the player, sometimes much more. Even an atom can see an organism.
-- A traveller gives nothing and takes nothing. One that is older than the player pushes the player away; the others let the player pass after a soft touch. There is one at a time.
+- A traveller gives nothing and takes nothing, but an organism can hold a cell for a moment (*Other cells*). One that is older than the player pushes the player away; the others let the player pass after a soft touch. There is one at a time.
 - **Very rare organisms never come as travellers:** their look stays a secret.
 - After a break everything swims in within a few minutes.
 
@@ -244,6 +244,8 @@ When the space has three organelles, they become a cell too. When the player has
   - after a touch it **joins** the player's cells. It keeps its look and brings its own organelles;
   - after it held the player, it **keeps one cell**, the youngest. Then it takes no energy, and the material stays. Defence makes this chance smaller.
 - One cell alone is never eaten. Four cells hold together: nobody joins them or takes one.
+
+**An organism from far away** can also take in a cell, or a creature of two to four cells (D-94). It is rare: 15% of first touches, at most once in a visit. It holds the player for 3.5–6 seconds, keeps a part of the energy, as another cell does, and lets go. It never keeps a cell, material or amino acids. Mostly the player just bounces off.
 
 ## The food of an organism
 An organism needs no material any more. **It makes energy from everything it eats** (D-50): atoms, molecules, amino acids, proteins, organelles. Things hold on to its edge, then dive in or swim away, like with a cell. The bigger the food, the smaller the chance and the bigger the gain. A try is free.

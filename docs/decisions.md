@@ -408,6 +408,10 @@ Signing in is never forced and never offered by itself. Nothing is lost when two
 A page `cooh.space/privacy.html` in simple words, linked from the card of the account. Deleting the account removes the player from the server and keeps the creatures in the browser. Players write to `sayhi.source@gmail.com`.
 **Owner about the address:** «нехай пишуть на sayhi.source@gmail.com, не потрібно іншої вказувати»
 
+### D-94 · An organism can take in a cell for a moment — `CONFIRMED` 2026-12-27
+**Owner:** «1. так звісно» (to: may an organism rarely take in your cell for a few seconds?) · «2. так» (to: "costs" before every price)
+**Means:** `03_MECHANICS.md` → *Other cells*. The chance of 15% is the Game Designer's; the owner approved it.
+
 ### D-93 · No fixed numbers — `CONFIRMED` 2026-12-27
 **Owner:** «поглинання усіх молекул дає 1800 енергії, зникає елемент рандому. Немає бути взагалі ніяких стабільних цифр, хіба що їх застосували щоб уникнути надмірного навантаження» · «плюс за логікою де менше атотмів у молекулі там менше має бути енергії»
 **Means:** `03_MECHANICS.md` → *Nothing is the same twice*. The ranges are the Game Designer's; the owner approved them.

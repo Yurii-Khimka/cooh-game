@@ -21,12 +21,20 @@ interface Picture {
 
 /** Travellers are painted less often than the player: they are slow, and the frame stays free. */
 const FRAME = 1 / 20
+/** An organism is so many times bigger while it holds the player. */
+const HOLDING = 1.5
 
 /** Travellers from the big world. They swim behind the player. */
 export class FarView extends Container {
   private readonly shown = new Map<Traveller, Picture>()
 
-  update(travellers: readonly Traveller[], between: number, time: number, seconds: number): void {
+  update(
+    travellers: readonly Traveller[],
+    between: number,
+    time: number,
+    seconds: number,
+    holds?: object,
+  ): void {
     for (const one of travellers) {
       const picture = this.shown.get(one) ?? this.add(one)
       picture.body.position.set(
@@ -34,6 +42,11 @@ export class FarView extends Container {
         one.fromY + (one.y - one.fromY) * between,
       )
       picture.update(time, seconds)
+      // It opens around the player that it holds.
+      if (one.kind.type === 'organism') {
+        const { scale } = picture.body
+        scale.set(scale.x + ((one === holds ? HOLDING : 1) - scale.x) * Math.min(1, seconds * 3))
+      }
     }
     for (const [one, picture] of this.shown) {
       if (travellers.includes(one)) continue

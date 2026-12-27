@@ -139,7 +139,7 @@ export type News =
   | { type: 'foodTooDear'; x: number; y: number; energy: number }
   | { type: 'copyReady' }
   | { type: 'caught' }
-  | { type: 'released'; energy: number; lost: Lost }
+  | { type: 'released'; energy: number; lost: Lost; isOrganism: boolean }
   | { type: 'hooked'; x: number; y: number; molecule: Molecule }
   | { type: 'absorbed'; molecule: Molecule; atoms: number; energy: number }
   | { type: 'parted'; molecule: Molecule; how: 'gave' | 'fellApart' | 'swamOn'; kind: AtomKind | null }
