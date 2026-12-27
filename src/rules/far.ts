@@ -9,7 +9,8 @@ import { moleculeOf, stageOf } from './molecules'
 import { isOutside, swimIn, type Body, type Size } from './motion'
 import { createOrganelle, ORGANELLE_RADIUS, type Organelle } from './organelles'
 import { bodyFor, createOrganism, FAMILIES, isBall, type Organism } from './organism'
-import { distanceTo, type Player } from './player'
+import { isElderTraveller, knockBack } from './elders'
+import { distanceTo, isBusy, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 
@@ -166,7 +167,10 @@ export function stepFar(far: FarWorld, player: Player, level: number, size: Size
     }
   }
   for (const one of [...travellers]) {
-    if (distanceTo(player, one) < one.radius) {
+    const isTouching = distanceTo(player, one) < one.radius
+    if (isTouching && isElderTraveller(player, one)) {
+      if (!isBusy(player) && !player.caught) knockBack(player, one)
+    } else if (isTouching) {
       // A soft touch: it lets the player pass.
       const angle = Math.atan2(one.y - player.y, one.x - player.x)
       one.vx += Math.cos(angle) * FAR.push * STEP

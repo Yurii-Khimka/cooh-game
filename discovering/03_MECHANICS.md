@@ -105,7 +105,7 @@ The water on the screen is a small window into an endless world (D-70). Most of 
 - **Almost nobody is met twice.** What leaves the screen swims on for good, and another one comes in its place: another molecule, amino acid, protein, organelle or cell.
 - **The space always has what the player's level needs.** If something is missing, it comes from far away and does not have to grow here first.
 - **Travellers show what is ahead.** Every few minutes somebody big swims by: an amino acid, a protein, an organelle, one to four cells or a whole organism. Mostly it is one level ahead of the player, sometimes much more. Even an atom can see an organism.
-- A traveller gives nothing and takes nothing. After a soft touch it lets the player pass. There is one at a time.
+- A traveller gives nothing and takes nothing. One that is older than the player pushes the player away; the others let the player pass after a soft touch. There is one at a time.
 - **Very rare organisms never come as travellers:** their look stays a secret.
 - After a break everything swims in within a few minutes.
 
@@ -164,9 +164,11 @@ What is older or stronger than the player does not give way (D-91). It keeps its
 |---|---|
 | an atom, a molecule | a molecule with more power, amino acids, proteins, organelles, other cells |
 | an amino acid, a chain | a longer protein, organelles, other cells |
-| organelles, one cell | other cells |
-| two cells or more | nothing |
+| organelles, one cell | other cells, an organism |
+| two cells or more | a bigger group of cells, an organism |
 | an organism | a guest that won the meeting |
+
+This is also true for travellers from far away (*The big world*).
 
 A bounce takes nothing. What a touch could do before stays: a molecule hooks, an amino acid may knock out an atom, a chain tries to join first, another cell may hold the player inside. A bounce comes only when nothing of this happens. Things that are equal or weaker give way to the player.
 

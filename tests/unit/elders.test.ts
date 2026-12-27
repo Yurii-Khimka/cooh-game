@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { AcidName } from '../../src/rules/acids'
-import { isElder } from '../../src/rules/elders'
+import { createTraveller } from '../../src/rules/far'
+import { isElder, isElderTraveller } from '../../src/rules/elders'
 import type { Organelle } from '../../src/rules/organelles'
 import { become, extendChain, fit } from '../../src/rules/player'
 import { createRandom } from '../../src/rules/random'
@@ -59,6 +60,34 @@ describe('older and stronger things', () => {
     run(3, { x: 950, y: 400 })
     expect(player.x).toBeLessThan(700)
     expect([one.vx, one.vy, one.x]).toEqual([0, 15, 700])
+  })
+
+  it('is the same for travellers: an organism does not give way to a cell', () => {
+    const { world, player, run } = play('NH₂CH₂COOH')
+    const mate = { look: 0, organelles: [organelle] }
+    player.organelles = [organelle, organelle, organelle]
+    for (const others of [[], [mate], [mate, mate]]) {
+      player.cell = { look: 0, layout: 'brick', copy: 0, others }
+      fit(player)
+      Object.assign(player, { x: 300, y: 400, vx: 0, vy: 0 })
+      const one = createTraveller('organism', createRandom(4), 0)
+      Object.assign(one, { x: 750, y: 400, vx: 0, vy: 15 })
+      world.far = { travellers: [one], next: 1000 }
+      run(3, { x: 1100, y: 400 })
+      expect(player.x).toBeLessThan(750)
+      expect([one.vx, one.vy]).toEqual([0, 15])
+    }
+  })
+
+  it('lets smaller travellers give way', () => {
+    const { player } = play('NH₂CH₂COOH')
+    const mate = { look: 0, organelles: [organelle] }
+    player.cell = { look: 0, layout: 'brick', copy: 0, others: [mate, mate, mate] }
+    const groups = Array.from({ length: 20 }, (_, i) => createTraveller('cells', createRandom(i), 0))
+    expect(groups.some((one) => isElderTraveller(player, one))).toBe(false)
+    expect(isElderTraveller(player, createTraveller('acid', createRandom(1), 0))).toBe(false)
+    player.cell.others = []
+    expect(groups.every((one) => isElderTraveller(player, one))).toBe(true)
   })
 
   it('lets the player swim around', () => {

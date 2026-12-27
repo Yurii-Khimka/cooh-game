@@ -1,6 +1,10 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-27 — fix(water): travellers push the player too
+
+- Organisms and bigger groups of cells from far away gave way to the player. Now the player bounces off (D-91). Found by the owner.
+
 ## 2026-12-27 — feat(organelle): food circles first
 
 - A molecule or a loved atom circles around the organelle until luck decides: it goes in, falls apart or flies away (D-92).

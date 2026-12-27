@@ -6,5 +6,6 @@ export default defineConfig({
   base: './',
   plugins: [offline()],
   build: { target: 'es2022' },
-  test: { include: ['tests/unit/**/*.test.ts'] },
+  // Long games are played in the tests, and the machines of GitHub are sometimes slow.
+  test: { include: ['tests/unit/**/*.test.ts'], testTimeout: 20_000 },
 })

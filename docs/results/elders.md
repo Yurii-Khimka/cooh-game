@@ -13,5 +13,10 @@ _Date: 2026-12-27_
 - Unit tests: `tests/unit/elders.test.ts` (who is older, the straight way is closed, a way around, never stuck at the edge).
 - Bots: the way to the amino acid did not change (`06_ENERGY_MATH.md` → *Older and stronger things*).
 
+## Fix after the merge
+Travellers from far away (organisms, groups of cells) still gave way. Found by the owner. Now they push the player too, with a test.
+
 ## Owner's answer
 «Так, зливай» (2026-12-27)
+
+The fix: «Так, зливай» (2026-12-27)
