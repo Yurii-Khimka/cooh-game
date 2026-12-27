@@ -21,3 +21,6 @@ _Date: 2026-12-27_
 
 ## Preview
 Local build. Pictures: `docs/previews/account/`.
+
+## Owner's answer
+«Так, зливай» — 2026-12-27.
