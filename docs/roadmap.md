@@ -57,7 +57,7 @@ _The task list for v0.1 is a proposal of the first session. The Planner may chan
 - [x] **1.28 One pace: a month to the first organism** (Game Designer → Developer) — D-56. Sparks of different size: D-57. Merged 2026-12-26.
 - [x] **1.36 Play without the internet** (Developer) — after the first visit the game opens and saves with no network. Asked by the owner 2026-12-26; next after the balance. D-58. Merged 2026-12-26.
 - [x] **1.37 The secret door** (Developer) — a secret code opens the choice of a stage and of a creature. D-59. Merged 2026-12-26.
-- [ ] **1.21 Donate button** (Developer) — support or cosmetics only. **Later: everything with a server waits (D-63).**
+- [x] **1.21 Donate button** (Developer) — D-86. Merged 2026-12-27.
 - [x] **1.20 Release check** (QA) — full matrix, 30-minute memory test, performance audit. Done 2026-12-26: `docs/audits/release-check-2026-12-26.md`. Merged 2026-12-26 with new music (D-65) and smaller organisms (D-66).
 
 ---
@@ -78,7 +78,7 @@ A server, sign-up, meetings between organisms of real players, then the donate b
 - [x] **3.0 The address cooh.space** (Planner) — D-81. HTTPS works since 2026-12-27.
 - [x] **3.1 Sign-in with Google and saving in the account** (Developer) — D-82, D-83. Merged 2026-12-27.
 - [x] **3.2 Privacy Policy, and deleting the account in the game** (Planner → Developer) — before other people are invited. D-84. Merged 2026-12-27.
-- [ ] **3.2a Feedback, a counter of visits, an icon of the page** (Developer) — D-85. In review.
+- [x] **3.2a Feedback, a counter of visits, an icon of the page** (Developer) — D-85. Merged 2026-12-27.
 - [ ] **3.3 Protection from cheating** (Developer) — last; may need a paid plan.
 
 ## Phase 4 — v1.0: the title

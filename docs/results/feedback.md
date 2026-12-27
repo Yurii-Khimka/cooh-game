@@ -18,3 +18,9 @@ _Date: 2026-12-27_
 
 ## Preview
 Local build. Pictures: `docs/previews/feedback/`.
+
+## Added: the donate button
+The address was read from the owner's QR code, its checksum is right, and the QR code of the game was read back from a picture of the page: the same address.
+
+## Owner's answer
+«і зливай все» — 2026-12-27.

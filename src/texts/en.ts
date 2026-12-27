@@ -516,6 +516,17 @@ export const texts = {
     return `${all} joined · ${now}`
   },
   chainPart: (length: number, all: number) => `${length} of ${all}`,
+  support: {
+    name: 'Support',
+    title: 'Support COOH',
+    note: 'The game is free. If you like it, you can thank the author. It gives nothing in the game, only our thanks.',
+    code: 'QR code with the address',
+    network: 'Send only USDT, and only in the TRON network (TRC-20). A transfer cannot be taken back.',
+    copy: 'Copy the address',
+    copied: 'Copied',
+    marked: 'Press Ctrl+C or ⌘C',
+    close: 'Back',
+  },
   feedback: {
     name: 'Feedback',
     ask: 'How do you like it here?',

@@ -14,7 +14,6 @@ _For the next Planner. Read this first, then `docs/planner.md`, `docs/roadmap.md
 - v0.3 as told to the owner: sign-in with Google and saves (3.1, merged; the owner checks the real window of Google), the domain cooh.space (bought at Namecheap, D-81), Privacy Policy with deleting the account (3.2, merged), protection from cheating last. The server is Firebase, project `cooh-97afb`, plan Spark (D-82). The owner does the settings in the consoles with Claude in the browser: write a ready prompt.
 - The owner shows the game to people first; the online part waits (D-85). Feedback: Firestore → `letters`. Visits: cooh-space.goatcounter.com.
 - After every change of `firestore.rules` the owner must publish it in the Firebase console.
-- The donate button (1.21) waits for the owner's links.
 
 ## Your first steps
 1. Read `docs/plan.md` and the last decisions, D-56 and later.

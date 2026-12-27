@@ -1,5 +1,6 @@
 import type { Account } from '../account/account'
 import { LONGEST_LETTER, sendLetter } from '../account/letters'
+import { SupportCard } from '../hud/supportCard'
 import { FeedbackCard } from '../hud/feedbackCard'
 import { count } from './counter'
 import { AccountCard } from '../hud/accountCard'
@@ -244,9 +245,11 @@ export class Game {
       onSound: () => this.toggleSound(),
       onMusic: () => this.changeMusic(),
       onHelp: () => this.openHelp(),
+      onSupport: () => support.open(),
       onFeedback: account && (() => this.feedback.open()),
       onAccount: account && (() => accountCard?.open()),
     })
+    const support = new SupportCard(this.home)
     this.feedback = new FeedbackCard(this.home, LONGEST_LETTER, (text) => {
       const { time } = this.world
       return sendLetter(text, texts.stages[levelOf(saveOf(this.world, 0))] ?? '', time / 60)

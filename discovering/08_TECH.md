@@ -81,7 +81,7 @@ GitHub Pages serves only files. The address is cooh.space (D-81). The account li
 v0.1 is for computers. Phones come later.
 
 ## Money
-A donate button. It is only support or cosmetics. **Never an advantage in the game.**
+A donate button: *Support* in the settings, USDT in the TRON network (D-86). It is only support or cosmetics. **Never an advantage in the game.**
 
 ## Version plan
 | Version | What the player gets |

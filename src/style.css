@@ -1075,6 +1075,24 @@ em {
   color: var(--muted);
 }
 
+.support svg {
+  display: block;
+  width: 168px;
+  margin: 16px auto 10px;
+  border-radius: 16px;
+  background: #e6f7fa;
+  fill: #06202f;
+}
+
+.support code {
+  color: var(--ink);
+  font:
+    600 14px/1.5 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
 .notice .end {
   display: flex;
   justify-content: center;

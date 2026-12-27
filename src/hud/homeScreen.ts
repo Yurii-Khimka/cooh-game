@@ -29,6 +29,7 @@ interface Actions {
   onSound: () => void
   onMusic: () => void
   onHelp: () => void
+  onSupport: () => void
   /** Null where the game may not talk to a server, like the next one. */
   onFeedback: (() => void) | null
   onAccount: (() => void) | null
@@ -75,6 +76,9 @@ export class HomeScreen {
     const fullScreen = createFullScreen()
     if (fullScreen) settings.append(fullScreen.node)
     settings.append(help.node)
+    const support = new Setting('support', null, actions.onSupport)
+    support.show(icons.heart, texts.support.name)
+    settings.append(support.node)
     if (actions.onFeedback) {
       const feedback = new Setting('feedback', null, actions.onFeedback)
       feedback.show(icons.letter, texts.feedback.name)
