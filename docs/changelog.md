@@ -1,6 +1,10 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-27 — feat(secret): a second code fills the energy
+
+- Only the print of the code is in the project (D-88).
+
 ## 2026-12-27 — feat(hud): Feedback and Support at the bottom right
 
 - Two buttons on the screen of the game in place of the settings (D-87).

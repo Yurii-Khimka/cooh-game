@@ -1,8 +1,14 @@
 /**
- * The code itself is not in the project: the project is public. Here is only its print, made in a slow way,
- * so nobody can read the code back or guess it quickly. Source: discovering/03_MECHANICS.md → The secret door.
+ * The codes themselves are not in the project: the project is public. Here are only their prints, made in a slow way,
+ * so nobody can read a code back or guess it quickly. Source: discovering/03_MECHANICS.md → The secret door.
  */
-const PRINT = 'd69e548fab48cef44c3fe88956f2cb5155c0a4c292e9020aabdd415fe52ace9c'
+const PRINTS = {
+  /** Opens the page with all creatures. */
+  door: 'd69e548fab48cef44c3fe88956f2cb5155c0a4c292e9020aabdd415fe52ace9c',
+  /** Fills the store of energy. */
+  energy: '238d612e2d845105183ae19d06e917bc74d8d7b9f34e4026e642a608746e5d70',
+}
+export type Secret = keyof typeof PRINTS
 const SALT = 'cooh: secret code'
 const ROUNDS = 600_000
 const SHORTEST = 12
@@ -36,4 +42,8 @@ export async function printOf(typed: string): Promise<string> {
   return [...new Uint8Array(bits)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
-export const isSecretCode = async (typed: string): Promise<boolean> => (await printOf(typed)) === PRINT
+/** What the typed letters do. Null after a wrong code. */
+export async function secretOf(typed: string): Promise<Secret | null> {
+  const print = await printOf(typed)
+  return (Object.keys(PRINTS) as Secret[]).find((name) => PRINTS[name] === print) ?? null
+}

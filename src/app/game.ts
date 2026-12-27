@@ -5,7 +5,7 @@ import { FeedbackCard } from '../hud/feedbackCard'
 import { count } from './counter'
 import { AccountCard } from '../hud/accountCard'
 import { Application } from 'pixi.js'
-import { isSecretCode, SecretCode } from './secretCode'
+import { SecretCode, secretOf } from './secretCode'
 import { SecretDoor } from '../hud/secretDoor'
 import { choicesOf } from '../rules/choices'
 import { fillWater } from '../rules/fullWater'
@@ -899,9 +899,22 @@ export class Game {
     const typed = this.secretCode.press(event.code)
     if (!typed) return
     event.preventDefault()
-    isSecretCode(typed)
-      .then((isRight) => isRight && this.openDoor())
+    secretOf(typed)
+      .then((secret) => {
+        if (secret === 'door') this.openDoor()
+        if (secret === 'energy') this.fillEnergy()
+      })
       .catch((error: unknown) => console.warn('The code cannot be checked here', error))
+  }
+
+  /** The store of energy becomes full at once. It is not a part of the life of the creature, so the journal is silent. */
+  private fillEnergy(): void {
+    if (this.intro || this.isReading) return
+    const { player } = this.world
+    player.energy = Math.max(player.energy, storeFor(player))
+    this.save()
+    const { full, fullNote } = texts.door
+    this.notices.bubble({ sign: '○', colour: this.colour, title: full, note: fullNote })
   }
 
   /** The player may take any creature. */
