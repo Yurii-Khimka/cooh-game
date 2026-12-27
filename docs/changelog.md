@@ -1,6 +1,10 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-27 — feat(organism): try your strength with travellers
+
+- An organism can steer at any organism of another colour that swims by, and a meeting begins (D-98).
+
 ## 2026-12-27 — feat(water): nobody swims through others
 
 - Other cells and organisms take in what touches them or push it away; big ones bounce off each other and off the player (D-96).

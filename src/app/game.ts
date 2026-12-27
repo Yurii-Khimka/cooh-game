@@ -58,7 +58,7 @@ import { restore, saveOf, type Save } from '../rules/save'
 import { chainOf, wake, type Sleeper } from '../rules/sleep'
 import { STEP, StepClock, toSeconds } from '../rules/time'
 import { createTraveller } from '../rules/far'
-import { chanceAgainst, createGuest, lightTaken, type Guest } from '../rules/guests'
+import { chanceAgainst, createGuest, lightTaken, rivalPower, type Guest } from '../rules/guests'
 import { createVisitor, forecastVisitor, type Visitor } from '../rules/visitors'
 import { createAcid, enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
 import { createWaterMolecule, type WaterMolecule } from '../rules/waterMolecules'
@@ -1395,7 +1395,7 @@ export class Game {
 
   /** What the cursor chooses for the cell. */
   private aimAtFood(): Target | null {
-    const { player } = this.world
+    const { player, guests, far } = this.world
     const { lead } = this.pointer
     const guest = lead && this.guestAt(lead)
     if (guest && guest.mood !== 'leaves' && guest.mood !== 'holds') {
@@ -1407,6 +1407,16 @@ export class Game {
         title: guest.isOwn ? own : strength(chance),
         note: guestNote(guest) + this.costOf(GUEST.costs, guest),
       }
+    }
+    const rival =
+      lead &&
+      !guests.now &&
+      far.travellers.find((one) => Math.hypot(one.x - lead.x, one.y - lead.y) < one.radius)
+    const power = rival ? rivalPower(rival, player) : null
+    if (rival && power !== null) {
+      const { strength, rival: note } = texts.guest
+      const chance = chanceAgainst({ power }, player)
+      return { target: rival, chance, title: strength(chance), note: note + this.costOf(GUEST.costs, rival) }
     }
     const prey = lead && player.organism && this.strangerAt(lead)
     if (prey) {

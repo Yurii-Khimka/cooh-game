@@ -2,7 +2,7 @@ import { knockBack } from './elders'
 import { FAR, GUEST, LUCK } from './balance'
 import { mainKindOf } from './cell'
 import { changesOf, strengthOfWay } from './evolution'
-import { createTraveller, type Traveller } from './far'
+import { createTraveller, type FarWorld, type Traveller } from './far'
 import { isOutside, keepInside, swimIn, type Lead, type Size } from './motion'
 import { mainKinds } from './organism'
 import {
@@ -37,6 +37,8 @@ export interface Guest extends Traveller {
   rest: number
   /** It has already pushed the player away once. */
   hasWon: boolean
+  /** It only swam by; the player went to it. */
+  isTraveller: boolean
 }
 
 export interface Guests {
@@ -75,17 +77,62 @@ export function createGuest(player: Player, random: Random): Guest {
   const own = player.organism ? changesOf(player.organism.evolution) : 0
   const changes = Math.min(GUEST.mostChanges, Math.round(own * between(GUEST.changes, random)))
   const one = createTraveller('organism', random, changes)
-  const organelles = one.kind.type === 'organism' ? one.kind.organelles : []
+  return asGuest(one, player, false)
+}
+
+function asGuest(one: Traveller, player: Player, isTraveller: boolean): Guest {
   return {
     ...one,
-    power: usualStore(player) * between(GUEST.power, random),
-    isOwn: mainKinds(organelles)[0] === mainKindOf(player),
+    power: usualStore(player) * one.force,
+    isOwn: isOwnColour(one, player),
+    isTraveller,
     mood: 'comes',
     timeLeft: GUEST.patience,
     stayLeft: 0,
     rest: 0,
     hasWon: false,
   }
+}
+
+function isOwnColour({ kind }: Traveller, player: Player): boolean {
+  return kind.type === 'organism' && mainKinds(kind.organelles)[0] === mainKindOf(player)
+}
+
+/** The power of a traveller that the organism of the player can meet by its own will, or null. */
+export function rivalPower(one: Traveller, player: Player): number | null {
+  if (!player.organism || one.kind.type !== 'organism' || isOwnColour(one, player)) return null
+  return usualStore(player) * one.force
+}
+
+/** The player steers right at an organism that only swims by: a meeting begins, by the rules of guests. */
+export function stepRivals(
+  { travellers }: FarWorld,
+  guests: Guests,
+  player: Player,
+  lead: Lead,
+  random: Random,
+  news: News[],
+): void {
+  if (!lead || guests.now || isBusy(player)) return
+  for (const one of travellers) {
+    if (rivalPower(one, player) === null || distanceTo(player, one) >= one.radius) continue
+    const towards = Math.atan2(one.y - player.y, one.x - player.x)
+    const steers = Math.atan2(lead.y - player.y, lead.x - player.x)
+    const isOnIt = Math.hypot(lead.x - one.x, lead.y - one.y) < one.radius
+    if (!isOnIt && Math.cos(steers - towards) < GUEST.aims) continue
+    travellers.splice(travellers.indexOf(one), 1)
+    guests.now = asGuest(one, player, true)
+    player.energy -= priceOfWill(player, GUEST.costs, one)
+    hold(guests.now, random, news)
+    return
+  }
+}
+
+function hold(one: Guest, random: Random, news: News[]): void {
+  one.stayLeft = one.timeLeft
+  one.mood = 'holds'
+  one.timeLeft = between(GUEST.holds, random)
+  news.push({ type: 'guestHolds' })
 }
 
 export function stepGuests(
@@ -115,7 +162,11 @@ export function stepGuests(
   one.y += one.vy * STEP
   if (one.mood === 'leaves') {
     speedUpTo(one, GUEST.leaveSpeed)
-    if (isOutside(one, size)) Object.assign(guests, { now: null, next: GUEST.rest + nextGuest(random) })
+    if (isOutside(one, size)) {
+      guests.now = null
+      // A traveller changes nothing for the next guest.
+      if (!one.isTraveller) guests.next = GUEST.rest + nextGuest(random)
+    }
     return
   }
   if (one.timeLeft <= 0) {
@@ -147,10 +198,7 @@ function meet(one: Guest, player: Player, lead: Lead, size: Size, random: Random
     if (!one.isOwn && one.rest === 0 && (one.mood === 'comes' || lead) && !isBusy(player)) {
       // To defend is free.
       if (lead) player.energy -= priceOfWill(player, GUEST.costs, one)
-      one.stayLeft = one.timeLeft
-      one.mood = 'holds'
-      one.timeLeft = between(GUEST.holds, random)
-      news.push({ type: 'guestHolds' })
+      hold(one, random, news)
       return
     }
     // Who has won is stronger: it does not give way.

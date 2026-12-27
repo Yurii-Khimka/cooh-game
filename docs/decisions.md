@@ -408,6 +408,11 @@ Signing in is never forced and never offered by itself. Nothing is lost when two
 A page `cooh.space/privacy.html` in simple words, linked from the card of the account. Deleting the account removes the player from the server and keeps the creatures in the browser. Players write to `sayhi.source@gmail.com`.
 **Owner about the address:** «нехай пишуть на sayhi.source@gmail.com, не потрібно іншої вказувати»
 
+### D-98 · An organism can try its strength with any organism of another colour — `CONFIRMED` 2026-12-27
+**Owner:** «я усі орнанізми виштовхував, ніразу не боровся» · «Так, зроби» (to: a traveller does not attack, but a touch begins a meeting by the same rules, with a smaller reward)
+**Why:** of 13 organisms in an hour only 2 were guests of another colour, 10 were travellers.
+**Means:** `03_MECHANICS.md` → *Meetings with other organisms*. "About 3 guests in an hour" (D-75) stays for those that come by themselves. **Changed after a check:** the reward is the same as from a guest. With a smaller one a player who goes to every traveller loses energy even with a full store.
+
 ### D-97 · The energy code works for five minutes — `CONFIRMED` 2026-12-27
 **Owner:** «тепер чит про поповнення енергії має бути змінений - тепер при введенні того читу в мене на 5 хв максимальний об'єм енергії на постійній основі»
 **Means:** the store stays full for 5 minutes, before: it was filled once (D-88). `03_MECHANICS.md` → *The secret door*.

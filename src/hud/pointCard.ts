@@ -2,7 +2,7 @@ import { pullsOf, WAYS } from '../rules/evolution'
 import type { Atom, AtomKind } from '../rules/atoms'
 import { forecastGrazing } from '../rules/grazing'
 import { JOINING, MEETING, ORGANELLE } from '../rules/balance'
-import { chanceAgainst, type Guest } from '../rules/guests'
+import { chanceAgainst, rivalPower, type Guest } from '../rules/guests'
 import { forecast } from '../rules/joining'
 import { stageOf } from '../rules/molecules'
 import type { Size } from '../rules/motion'
@@ -88,14 +88,17 @@ export class PointCard {
   }
 
   /** Someone on a long way through the big world. */
-  showTraveller({ kind }: Traveller, player: Player, cursor: Point, screen: Size): void {
+  showTraveller(traveller: Traveller, player: Player, cursor: Point, screen: Size): void {
+    const { kind } = traveller
     const { names, note } = texts.traveller
     const count = kind.type === 'cells' ? 1 + kind.cell.others.length : 1
     setText(this.name, count > 1 ? texts.traveller.cells(count) : names[kind.type])
     this.name.style.color = theme.meeting.colour
     for (const line of [this.gives, this.result, this.chance]) setText(line, '')
     const isDanger = kind.type === 'organism' && player.cell && !player.organism
-    setText(this.note, isDanger ? texts.card.stranger.takes : note)
+    const power = rivalPower(traveller, player)
+    if (power !== null) setText(this.gives, texts.guest.strength(chanceAgainst({ power }, player)))
+    setText(this.note, power !== null ? texts.guest.rival : isDanger ? texts.card.stranger.takes : note)
     this.place(cursor, screen)
   }
 
