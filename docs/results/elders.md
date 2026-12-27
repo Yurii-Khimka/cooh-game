@@ -18,3 +18,5 @@ Travellers from far away (organisms, groups of cells) still gave way. Found by t
 
 ## Owner's answer
 «Так, зливай» (2026-12-27)
+
+The fix: «Так, зливай» (2026-12-27)
