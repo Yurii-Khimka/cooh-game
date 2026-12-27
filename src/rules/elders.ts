@@ -1,3 +1,4 @@
+import type { Traveller } from './far'
 import type { Body } from './motion'
 import { distanceTo, isAminoAcid, isBusy, isHeld, type Player } from './player'
 import { stageOf } from './molecules'
@@ -25,6 +26,18 @@ export function isElder(player: Player, thing: Thing): boolean {
   if (player.organelles.length > 0) return false
   const { brings } = thing
   return brings.type === 'organelle' || !isAcid || brings.chain.length > Math.max(1, player.chain.length)
+}
+
+/** Someone from far away: a bigger group of cells is older than a smaller one, an organism is older than all cells. */
+export function isElderTraveller(player: Player, { kind }: Traveller): boolean {
+  if (player.organism) return false
+  if (kind.type === 'organism') return true
+  const others = player.cell?.others.length ?? 0
+  if (kind.type === 'cells') return others === 0 || kind.cell.others.length > others
+  if (player.cell || player.organelles.length > 0) return false
+  if (kind.type === 'organelle') return true
+  const isAcid = isAminoAcid(player) || stageOf(player.molecule) === 'aminoAcid'
+  return !isAcid || (kind.type === 'protein' && kind.chain.length > Math.max(1, player.chain.length))
 }
 
 /** The player flies off to the side of the hit; the other one keeps its way. */
