@@ -242,12 +242,13 @@ A secret code opens a page where the player chooses a stage and then the look of
 
 - **The code** is some words, typed with Shift held down, then Enter. Nothing happens after a wrong one. The help does not speak about it.
 - **It is not in the project**, because the project is public. The game has only a print of it, from which nobody can read the code back. `scripts/secret-code.mjs` makes the print of a new code.
+- **The second code** fills the store of energy to the top (D-88). It is typed in the same way and kept in the same way. The journal does not write about it.
 - **The forms:** 3 first atoms, all stable molecules, 3 amino acids, glycine in a pair with each of the 18 kinds, an almost full protein, 40 organelles, 10 cells, 32 organisms (16 usual and 16 very rare). Cells and organisms have random colours; *Show others* gives new ones.
 - Only what can grow in a real game is there.
 - **The same game goes on** (D-61): the present creature turns into the chosen one. Its energy begins at 20% of its store and grows from there (D-62). The journal, the discovered molecules, the experience and the sleeping creatures stay. The old form does not come back. To keep it, the player begins a new game first.
 - **The water has the level of the creature** (D-60). In half a minute everything that would have formed around it swims in: molecules for a molecule; amino acids too for an amino acid; proteins and organelles too for an organelle; another cell too for a cell and an organism.
 
-A person who can change programs can get around any code in a browser. When there are accounts, the server must know which creatures came through the door.
+A person who can change programs can get around any code in a browser. When there are accounts, the server must know which creatures came through the door or got energy from a code.
 
 ## Anabiosis
 The player can put a creature aside, begin a new one, and come back to the old one at any time (D-52). A creature that waits is in **anabiosis**: life almost stops, like in a spore or a dried water bear.

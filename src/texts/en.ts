@@ -484,6 +484,8 @@ export const texts = {
     note: 'Your present creature turns into it, and the game goes on.',
     born: (name: string) => `You are ${name} now`,
     bornNote: 'You opened the secret door',
+    full: 'Energy is full',
+    fullNote: 'A secret word helped',
   },
   journal: {
     name: 'Journal',
