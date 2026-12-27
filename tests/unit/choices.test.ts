@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SecretCode, isSecretCode } from '../../src/app/secretCode'
+import { SecretCode, secretOf } from '../../src/app/secretCode'
 import { choicesOf } from '../../src/rules/choices'
 import { fillWater } from '../../src/rules/fullWater'
 import { familyOf } from '../../src/rules/organism'
@@ -34,7 +34,7 @@ describe('a secret code', () => {
   })
 
   it('does not open to other letters', async () => {
-    expect(await isSecretCode('abcdefghijklm')).toBe(false)
+    expect(await secretOf('abcdefghijklm')).toBeNull()
   })
 })
 
