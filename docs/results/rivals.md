@@ -18,3 +18,6 @@ So it pays to choose the weaker ones and to have energy first.
 
 ## Checks
 - `npm run check`, `npm run test:browser`: no problems. New tests in `tests/unit/guests.test.ts`.
+
+## Owner's answer
+«Так, зливай» (2026-12-27)
