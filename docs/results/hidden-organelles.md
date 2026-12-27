@@ -12,3 +12,6 @@ The picture of the cell tells the organelles whether they are seen. Without a ce
 
 ## Checks
 - `npm run check`: 250 tests. `npm run test:browser`: no problems. Picture: `docs/previews/organelle-and-music/organelle-seen.jpg`.
+
+## Owner's answer
+«Так, зливай» — 2026-12-27.
