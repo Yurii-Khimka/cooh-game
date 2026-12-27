@@ -10,6 +10,7 @@ _Last updated: 2026-12-27_
 - Live: https://cooh.space (GitHub Pages, updates after every merge that changes the game)
 
 ## Completed
+- [2026-12-27] Privacy Policy and deleting the account
 - [2026-12-27] Account — sign-in with Google, all creatures on the server and on every computer
 - [2026-12-26] Release check — three browser engines, saves, memory, speed; five fixes
 - [2026-12-26] Help about evolution and guests, naming at birth, the check of v0.2

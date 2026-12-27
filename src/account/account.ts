@@ -1,7 +1,7 @@
 import { storage } from '../app/storage'
 import { markOf, meetingOf, readCreatures, unite } from '../rules/account'
 import type * as Firebase from './firebase'
-import { Overtaken, put, take, type Kept } from './shelf'
+import { clear, Overtaken, put, take, type Kept } from './shelf'
 
 /** `elsewhere`: the same player goes on with the game on another computer. */
 export type Sent = 'kept' | 'elsewhere' | 'failed'
@@ -13,6 +13,8 @@ export type Sent = 'kept' | 'elsewhere' | 'failed'
 export class Account {
   /** The server sent creatures that this browser did not have. */
   onNews: () => void = () => undefined
+  /** The account was deleted on another computer. */
+  onGone: () => void = () => undefined
   private google: Promise<typeof Firebase> | null = null
   private person: Firebase.Person | null = null
   /** One conversation with the server at a time. */
@@ -92,10 +94,32 @@ export class Account {
     return true
   }
 
+  /** Deletes the player from the server for good. The creatures stay in this browser. Returns false when the player changed their mind. */
+  async erase(): Promise<boolean> {
+    return this.inTurn(async () => {
+      const { id, token } = await this.who()
+      const google = await this.google
+      if (!google || !(await google.askAgain())) return false
+      await clear(id, await token())
+      // If the next step fails, the player is still here and the creatures go back to the server later.
+      storage.writeAccount({ id, edition: null, last: null, sent: null })
+      await google.erase()
+      this.person = null
+      storage.closeAccount()
+      return true
+    })
+  }
+
   private meet(): Promise<void> {
     return this.inTurn(async () => {
       const { id, token } = await this.who()
       const kept = await take(id, await token())
+      if (!kept && storage.readAccount()?.edition) {
+        await (await this.google)?.forget()
+        this.person = null
+        storage.closeAccount()
+        return this.onGone()
+      }
       if (!kept || this.isOwn(kept)) {
         this.isFine = true
         // The place on the server is empty: everything goes there now.

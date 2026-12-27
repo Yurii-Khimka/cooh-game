@@ -172,6 +172,11 @@ export const storage = {
     }
   },
 
+  /** From now on the creatures live only in this browser. */
+  closeAccount(): void {
+    localStorage.removeItem(ACCOUNT_KEY)
+  },
+
   /** The browser forgets the player: the creatures are safe on the server. */
   leaveAccount(): void {
     for (const key of [ACCOUNT_KEY, SAVE_KEY, DIARY_KEY, SLEEPERS_KEY]) localStorage.removeItem(key)

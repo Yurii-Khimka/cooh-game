@@ -245,9 +245,13 @@ export class Game {
         account,
         () => this.onSignedIn(),
         () => this.signOut(account),
+        () => this.onAccountGone(),
       )
     this.home.showAccount(account?.isOpen ?? false)
-    if (account) account.onNews = () => this.takeNews()
+    if (account) {
+      account.onNews = () => this.takeNews()
+      account.onGone = () => this.onAccountGone()
+    }
     this.home.showSound(this.sound.on)
     this.home.showMusic(this.sound.track)
     this.help = new HelpCard(parent)
@@ -561,6 +565,14 @@ export class Game {
     this.home.showAccount(true)
     const { welcome, welcomeNote } = texts.account
     this.notices.bubble({ sign: '✓', colour: theme.joy.gold, title: welcome, note: welcomeNote })
+  }
+
+  /** The account was deleted, here or on another computer. The game goes on in this browser. */
+  private onAccountGone(): void {
+    this.home.close()
+    this.home.showAccount(false)
+    const { erased, erasedNote } = texts.account
+    this.notices.bubble({ sign: '✓', colour: theme.joy.gold, title: erased, note: erasedNote })
   }
 
   private async signOut(account: Account): Promise<boolean> {

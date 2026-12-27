@@ -1059,6 +1059,36 @@ em {
   color: #c6dae2;
 }
 
+.notice .end {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px 0 -10px;
+}
+
+.notice .end > * {
+  min-height: 44px;
+  padding: 12px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.notice .end > :hover {
+  color: var(--ink);
+}
+
+.notice .end > :focus-visible {
+  outline: 2px solid var(--gold);
+  border-radius: 12px;
+}
+
 .notice h2 {
   font-size: 20px;
 }

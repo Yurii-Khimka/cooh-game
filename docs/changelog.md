@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-27 — feat(account): Privacy Policy, deleting the account
+
+- A page in simple words, linked where the player signs in.
+- The player can delete the account in the game; the creatures stay in the browser (D-84).
+
 ## 2026-12-27 — feat(account): sign-in with Google, creatures on the server
 
 - A small card in the settings: sign in and sign out. Without an account nothing changes.
