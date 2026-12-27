@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest'
+import type { AcidName } from '../../src/rules/acids'
+import { isElder } from '../../src/rules/elders'
+import type { Organelle } from '../../src/rules/organelles'
+import { become, extendChain, fit } from '../../src/rules/player'
+import { createRandom } from '../../src/rules/random'
+import { createStranger } from '../../src/rules/strangers'
+import { createVisitor } from '../../src/rules/visitors'
+import { createAcid } from '../../src/rules/waterAcids'
+import { createWaterMolecule } from '../../src/rules/waterMolecules'
+import { createWorld, stepWorld } from '../../src/rules/world'
+
+const glycines = (count: number): AcidName[] => Array.from({ length: count }, () => 'glycine')
+const organelle: Organelle = { kind: 'mitochondrion', look: 0, chain: glycines(10) }
+const theirs = createVisitor({ type: 'organelle', organelle }, 700, 400)
+const protein = (length: number) => createVisitor({ type: 'protein', chain: glycines(length) }, 700, 400)
+
+function play(formula: string) {
+  const random = createRandom(3)
+  const world = createWorld({ width: 1280, height: 800 }, random)
+  const { player } = world
+  become(player, formula)
+  Object.assign(player, { x: 500, y: 400, vx: 0, vy: 0, hasTried: true, meetRest: 10_000 })
+  world.atoms = { list: [], nextArrival: Number.POSITIVE_INFINITY }
+  const run = (seconds: number, lead: { x: number; y: number } | null) => {
+    for (let i = 0; i < seconds * 60; i++) stepWorld(world, lead, random)
+  }
+  return { world, player, run }
+}
+
+describe('older and stronger things', () => {
+  it('knows who is older at each step', () => {
+    const { player } = play('H₂O')
+    const molecule = (energy: number) => createWaterMolecule('CO₂', energy, 0, 0)
+    player.energy = 50
+    expect([molecule(10), molecule(500)].map((one) => isElder(player, one))).toEqual([false, true])
+    expect([createAcid('serine', 0, 0), protein(2), theirs].every((one) => isElder(player, one))).toBe(true)
+
+    become(player, 'NH₂CH₂COOH')
+    extendChain(player, 'glycine')
+    extendChain(player, 'serine')
+    const { length } = player.chain
+    expect(isElder(player, molecule(9999))).toBe(false)
+    expect([protein(length), protein(length + 1)].map((one) => isElder(player, one))).toEqual([false, true])
+    expect(isElder(player, theirs)).toBe(true)
+
+    const cell = createStranger(0, [organelle], createRandom(1))
+    player.organelles = [organelle]
+    fit(player)
+    expect([theirs, protein(9), cell].map((one) => isElder(player, one))).toEqual([false, false, true])
+    player.cell = { look: 0, layout: 'brick', copy: 0, others: [{ look: 0, organelles: [organelle] }] }
+    expect(isElder(player, cell)).toBe(false)
+  })
+
+  it('closes the straight way: the player bounces, the other keeps its course', () => {
+    const { world, player, run } = play('H₂O')
+    const one = { ...theirs, vx: 0, vy: 15, y: 380 }
+    world.visitors = [one]
+    run(3, { x: 950, y: 400 })
+    expect(player.x).toBeLessThan(700)
+    expect([one.vx, one.vy, one.x]).toEqual([0, 15, 700])
+  })
+
+  it('lets the player swim around', () => {
+    const { world, player, run } = play('H₂O')
+    world.visitors = [{ ...theirs, vx: 0, vy: 0 }]
+    run(3, { x: 600, y: 150 })
+    run(4, { x: 950, y: 200 })
+    run(4, { x: 950, y: 400 })
+    expect(player.x).toBeGreaterThan(850)
+  })
+
+  it('never holds a player at the edge for good', () => {
+    const { world, player, run } = play('H₂O')
+    player.x = 40
+    world.visitors = [{ ...theirs, x: 200, vx: -20, vy: 0 }]
+    run(25, null)
+    run(6, { x: 900, y: 400 })
+    expect(player.x).toBeGreaterThan(600)
+  })
+})

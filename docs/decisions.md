@@ -408,6 +408,19 @@ Signing in is never forced and never offered by itself. Nothing is lost when two
 A page `cooh.space/privacy.html` in simple words, linked from the card of the account. Deleting the account removes the player from the server and keeps the creatures in the browser. Players write to `sayhi.source@gmail.com`.
 **Owner about the address:** «нехай пишуть на sayhi.source@gmail.com, не потрібно іншої вказувати»
 
+### D-92 · Food circles around an organelle first — `CONFIRMED` 2026-12-27
+**Owner:** «повелінка молекули має бути така ж як у атомів, як тільки ми підлетіли до неї, вона кружляє навколо, поки не спрацює вірогідність - далі або відлітає або поглинається / розсипається»
+**Means:** `03_MECHANICS.md` → *What an organelle eats*. The Game Designer made it the same for amino acids, proteins and loved atoms.
+
+### D-91 · Older and stronger things push the player — `CONFIRMED` 2026-12-27
+**Owner:** «якщо до нас запливає сутність сильніша або старша то не ми її виштовхуємо а вона нас відштовхує, тобто ми не зможемо піти прямим курсом до атома наприклад, треба буде облітати інакше відскочимо в сторону від удару»
+**Means:** `03_MECHANICS.md` → *Older and stronger things*. Another cell can still hold the player inside.
+**Added by the Game Designer, approved by the owner:** the table of who is older, and the strength of the push.
+
+### D-90 · A loved atom is mostly eaten, not always — `CONFIRMED` 2026-12-27
+**Owner:** «Улюблений атом має у більності випадків зїдатися але не завжди, лишаємо фактор рандому»
+**Means:** the chance is 80%. The number is the Game Designer's; the owner approved it.
+
 ### D-89 · An organelle and a cell love their atom — `CONFIRMED` 2026-12-27
 **Owner:** «якщо в мене вона синя, то, мабуть, кисень має вона поглинати… Клітина так само має поглинати. Те, що їй найбільше підходить.» · «Так, роби» · «плюс має бути ймовірність поглинути молекули чи амінокислоти, білки, забравши тільки необхідне умовно кажучи а все інше розсипати. Окрім білків, має бути маленька ймовірність поглинути білки»
 **Means:** `03_MECHANICS.md` → *What an organelle eats*.

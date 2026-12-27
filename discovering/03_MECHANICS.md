@@ -157,6 +157,19 @@ With real molecules, a player could build one that cannot become an amino acid. 
 
 The exact rule, checked by a program for every molecule: `10_MOLECULES.md`. It is not in the prototype.
 
+## Older and stronger things
+What is older or stronger than the player does not give way (D-91). It keeps its course, and **the player bounces off to the side**. The straight way to an atom may be closed: swim around.
+
+| The player | Bounces off |
+|---|---|
+| an atom, a molecule | a molecule with more power, amino acids, proteins, organelles, other cells |
+| an amino acid, a chain | a longer protein, organelles, other cells |
+| organelles, one cell | other cells |
+| two cells or more | nothing |
+| an organism | a guest that won the meeting |
+
+A bounce takes nothing. What a touch could do before stays: a molecule hooks, an amino acid may knock out an atom, a chain tries to join first, another cell may hold the player inside. A bounce comes only when nothing of this happens. Things that are equal or weaker give way to the player.
+
 ## Meeting a molecule
 To absorb a molecule is very hard: its atoms must match by their bonds.
 
@@ -168,7 +181,7 @@ To absorb a molecule is very hard: its atoms must match by their bonds.
 - The player who is an amino acid already does not hook to molecules; they bounce off softly.
 
 ## Meeting an amino acid
-- **The player is not an amino acid yet:** it pushes the player away. If the player **steered** into it, it may also knock out one atom (10%). A drifting player only gets the push. *(Prototype: 25%, always. It closed the way to the amino acid: D-36.)*
+- **The player is not an amino acid yet:** the player bounces off. If the player **steered** into it, it may also knock out one atom (10%). A drifting player only gets the push. *(Prototype: 25%, always. It closed the way to the amino acid: D-36.)*
 - **The player is an amino acid:** they can join by a peptide bond. It is a try with a chance, like joining an atom (2–3.5 s, *prototype*).
 
 Amino acids in the prototype: glycine, alanine, serine, valine. Now there are 18: `02_STAGES.md` → *Amino acids*.
@@ -176,9 +189,11 @@ Amino acids in the prototype: glycine, alanine, serine, valine. Now there are 18
 ## What an organelle eats
 An organelle makes energy from the atoms it loves (D-89). The colour says which one: the table in *The food of an organism*. With two organelles each one takes its own.
 
+**Everything circles first** (D-92): what the organelle touches and may eat circles around it for 1.4–3.2 s, like an atom around a molecule. Then luck decides: it goes in (or falls apart), or it flies away. One thing at a time.
+
 | It touches | What happens |
 |---|---|
-| a loved atom | it always goes in; without the player such atoms slowly come closer |
+| a loved atom | mostly it goes in, but not always: then it flies away and may come again (D-90); without the player such atoms slowly come closer |
 | another atom | it swims by |
 | a molecule | sometimes it is taken apart: the loved atoms go in, the rest scatter |
 | an amino acid | the chain comes first. Only when it cannot join now (too little energy), it is sometimes taken apart in the same way, and another one is on its way |

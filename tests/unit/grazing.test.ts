@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { ACIDS, shapeOfAcid, type AcidName } from '../../src/rules/acids'
 import { createAtom, type AtomKind } from '../../src/rules/atoms'
-import { CELL, CHAIN } from '../../src/rules/balance'
+import { CELL, CHAIN, ORGANELLE } from '../../src/rules/balance'
 import { forecastFood } from '../../src/rules/cell'
 import { forecastGrazing } from '../../src/rules/grazing'
 import type { OrganelleKind } from '../../src/rules/organelles'
+import { TIE } from '../../src/rules/joining'
 import { become, fit } from '../../src/rules/player'
 import { createRandom } from '../../src/rules/random'
 import { createVisitor } from '../../src/rules/visitors'
@@ -14,6 +15,8 @@ import { createWorld, stepWorld } from '../../src/rules/world'
 
 const LUCKY = () => 0.001
 const UNLUCKY = () => 0.999
+/** Everything circles around the organelle first. */
+const { from: SHORTEST, to: LONGEST } = TIE.attempt.lasts
 
 function play(...kinds: OrganelleKind[]) {
   const world = createWorld({ width: 1280, height: 800 }, createRandom(1))
@@ -40,10 +43,21 @@ describe('what an organelle eats', () => {
   it('takes in the atom it loves and gets energy', () => {
     const { world, run, put } = play('mitochondrion')
     const atom = put('O')
-    run(CELL.swallowSeconds + 0.2, UNLUCKY)
+    run(SHORTEST + CELL.swallowSeconds + 0.2, LUCKY)
     expect(world.atoms.list).not.toContain(atom)
     const fed = world.news.find((news) => news.type === 'fed')
     expect(fed?.type === 'fed' && fed.energy).toBeGreaterThan(0)
+  })
+
+  it('does not always eat a loved atom: then it flies away', () => {
+    const { world, player, run, put } = play('mitochondrion')
+    const atom = put('O')
+    expect(forecastGrazing(player, atom)?.chance).toBe(ORGANELLE.atomChance)
+    run(LONGEST - 0.2, UNLUCKY)
+    expect(player.clinging).toHaveLength(1)
+    run(0.3, UNLUCKY)
+    expect(world.atoms.list).toContain(atom)
+    expect([atom.tied, atom.rest > 0, player.clinging.length]).toEqual([false, true, 0])
   })
 
   it('lets other atoms swim by', () => {
@@ -65,7 +79,10 @@ describe('what an organelle eats', () => {
   it('sometimes takes a molecule apart: its atoms go in, the rest scatter', () => {
     const { world, player, run } = play('mitochondrion')
     world.molecules = [createWaterMolecule('CO₂', 10, player.x + player.radius, player.y)]
-    run(0.05, LUCKY)
+    const { angle } = (run(0.05, LUCKY), player.clinging[0] ?? { angle: 0 })
+    run(SHORTEST - 0.2, LUCKY)
+    expect(player.clinging[0]?.angle).toBeGreaterThan(angle + 1)
+    run(0.2, LUCKY)
     const broken = world.news.find((news) => news.type === 'broken')
     expect(broken?.type === 'broken' && broken.taken).toEqual(['O', 'O'])
     expect(player.clinging).toHaveLength(2)
@@ -78,7 +95,8 @@ describe('what an organelle eats', () => {
     const { world, player, run } = play('mitochondrion')
     const one = createWaterMolecule('CO₂', 10, player.x + player.radius, player.y)
     world.molecules = [one]
-    run(0.05, UNLUCKY)
+    run(LONGEST + 0.1, UNLUCKY)
+    expect(player.clinging).toHaveLength(0)
     expect(world.molecules).toContain(one)
     expect(world.news.some(({ type }) => type === 'broken')).toBe(false)
   })
@@ -88,7 +106,7 @@ describe('what an organelle eats', () => {
     const acid = createAcid('alanine', player.x + player.radius, player.y)
     world.acids = [acid]
     player.energy = 0
-    run(0.05, LUCKY)
+    run(SHORTEST + 0.1, LUCKY)
     const hydrogen = shapeOfAcid('alanine').atoms.filter(({ kind }) => kind === 'H').length
     const broken = world.news.find((news) => news.type === 'broken')
     expect(broken?.type === 'broken' && broken.taken).toHaveLength(hydrogen)
@@ -106,7 +124,7 @@ describe('what an organelle eats', () => {
     world.visitors = [protein]
     player.energy = 0
     expect(forecastGrazing(player, protein)?.chance).toBe(CELL.tries.protein.chance)
-    run(CELL.swallowSeconds + 0.2, LUCKY)
+    run(SHORTEST + CELL.swallowSeconds + 0.2, LUCKY)
     expect(world.visitors).not.toContain(protein)
     expect(world.news).toContainEqual(expect.objectContaining({ type: 'fed', isBig: true }))
   })

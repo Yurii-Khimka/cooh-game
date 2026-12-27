@@ -1,3 +1,4 @@
+import { knockBack } from './elders'
 import { anyAcid, type AcidName } from './acids'
 import type { Atoms } from './atoms'
 import { CHAIN, JOINING, ORGANELLE } from './balance'
@@ -30,7 +31,7 @@ export const ACID_LIFE = {
   away: { from: 15, to: 55 },
   speed: { from: 12, to: 22 },
   /** A meeting with a player who is not an amino acid yet. */
-  push: { player: 170, acid: 25, rest: 2.5, knockOut: 0.1 },
+  push: { rest: 2.5, knockOut: 0.1 },
 } as const
 
 export interface Acid extends Body {
@@ -158,9 +159,9 @@ function pushAway(
   news: News[],
 ): void {
   const { push } = ACID_LIFE
-  player.vx = -Math.cos(angle) * push.player
-  player.vy = -Math.sin(angle) * push.player
-  letGo(acid, angle, push.acid, push.rest)
+  // It keeps its way; the player flies off.
+  knockBack(player, acid)
+  acid.rest = push.rest
   const plan = led && random() < push.knockOut ? knockOutPlan(player.molecule, random()) : null
   if (plan) looseAtom(player, water, plan.result, plan.out, angle)
   news.push({ type: 'pushed', x: acid.x, y: acid.y, name: acid.name, out: plan?.out ?? null })

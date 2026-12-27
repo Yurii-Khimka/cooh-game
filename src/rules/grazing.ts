@@ -1,6 +1,7 @@
 import { createAtom, type AtomKind } from './atoms'
 import { CELL, ORGANELLE } from './balance'
-import { letGo } from './bonding'
+import { BONDING, letGo } from './bonding'
+import { TIE } from './joining'
 import { isCalmReady } from './calm'
 import { atomsOf, typeOf, type Cling, type Food } from './cell'
 import type { Lead } from './motion'
@@ -16,7 +17,7 @@ import { createWaterMolecule, MOLECULE_LIFE, scatter } from './waterMolecules'
 import type { World } from './world'
 
 /**
- * An organelle makes energy from the atoms it loves. A free atom always goes in. A molecule or an amino acid is
+ * An organelle makes energy from the atoms it loves. What it touches circles around it first. A free atom mostly goes in. A molecule or an amino acid is
  * sometimes taken apart: the loved atoms go in, the rest scatter. A protein rarely goes in whole.
  * Source: discovering/03_MECHANICS.md → What an organelle eats.
  */
@@ -44,7 +45,7 @@ export function forecastGrazing(player: Player, food: Food): GrazePlan | null {
   return {
     taken,
     energy: Math.round(incomeFor(player) * seconds),
-    chance: type === 'atom' ? 1 : CELL.tries[type].chance,
+    chance: type === 'atom' ? ORGANELLE.atomChance : CELL.tries[type].chance,
   }
 }
 
@@ -53,45 +54,70 @@ export function stepGrazing(world: World, lead: Lead, random: Random): void {
   if (player.cell || player.organelles.length === 0) return
   if (player.x < size.width * 0.35) player.side = 1
   else if (player.x > size.width * 0.65) player.side = -1
-  for (const cling of [...player.clinging]) stepDive(world, cling)
-  if (isBusy(player)) return
-  const isFree = (food: Food): boolean =>
-    food.rest <= 0 && !isHeld(player, food) && distanceTo(player, food) < food.radius
-  for (const atom of [...atoms.list]) {
-    if (!atom.tied && !atom.held && !atom.pair && isFree(atom) && forecastGrazing(player, atom)) {
-      atom.tied = true
-      dive(player, atom, atom.kind)
-    }
+  for (const cling of [...player.clinging]) {
+    if (cling.dive) stepDive(world, cling)
+    else stepCircle(world, cling, random)
   }
-  const isHere = ({ away }: { away: number }): boolean => away <= 0
-  for (const one of molecules.filter((food) => isHere(food) && isFree(food))) {
-    const plan = forecastGrazing(player, one)
-    if (!plan) continue
-    if (random() < plan.chance) {
-      takeApart(world, one, one.turn, plan)
-      // Another one is on its way.
-      const next = createWaterMolecule(anyMolecule(one.molecule.atoms.length, random), one.energy, 0, 0)
-      next.away = between(MOLECULE_LIFE.away, random)
-      next.growIn = one.growIn
-      molecules[molecules.indexOf(one)] = next
-    } else {
-      const angle = Math.atan2(one.y - player.y, one.x - player.x)
-      letGo(one, angle, MOLECULE_LIFE.bounce.speed, MOLECULE_LIFE.bounce.rest)
-    }
-  }
+  // One thing at a time, as with atoms.
+  if (isBusy(player) || player.clinging.some(({ dive }) => !dive)) return
   // What can join the chain now is not food: the chain comes first.
   const join = forecastAcid(player)
-  if (join?.isEnough && (lead !== null || isCalmReady(player, join.price))) return
-  for (const acid of acids.filter((food) => isHere(food) && isFree(food))) {
-    const plan = forecastGrazing(player, acid)
-    if (!plan || random() >= plan.chance) continue
-    takeApart(world, acid, 0, plan)
+  const isChainFirst = join?.isEnough && (lead !== null || isCalmReady(player, join.price))
+  const isHere = ({ away }: { away: number }): boolean => away <= 0
+  const food = [
+    ...atoms.list.filter((atom) => !atom.tied && !atom.held && !atom.pair),
+    ...molecules.filter(isHere),
+    ...(isChainFirst ? [] : [...acids.filter(isHere), ...visitors.filter(isHere)]),
+  ].find(
+    (one) =>
+      one.rest <= 0 &&
+      !isHeld(player, one) &&
+      distanceTo(player, one) < one.radius &&
+      forecastGrazing(player, one),
+  )
+  if (!food) return
+  if ('tied' in food) food.tied = true
+  player.clinging.push({
+    food,
+    angle: Math.atan2(food.y - player.y, food.x - player.x),
+    timeLeft: between(TIE.attempt.lasts, random),
+    chance: forecastGrazing(player, food)?.chance ?? 0,
+    dive: null,
+  })
+}
+
+/** Everything circles around the player like an atom, until luck decides. */
+function stepCircle(world: World, cling: Cling, random: Random): void {
+  const { player, molecules, acids, news } = world
+  const { food } = cling
+  const { spin, gap, shake, flyAway } = TIE.attempt
+  cling.timeLeft -= STEP
+  cling.angle += ('kind' in food ? spin : BONDING.spin) * STEP
+  const distance = player.radius + food.radius + gap + Math.sin(cling.timeLeft * shake.speed) * shake.size
+  food.x = player.x + Math.cos(cling.angle) * distance
+  food.y = player.y + Math.sin(cling.angle) * distance
+  food.vx = food.vy = 0
+  if (cling.timeLeft > 0) return
+
+  player.clinging = player.clinging.filter((one) => one !== cling)
+  const plan = forecastGrazing(player, food)
+  if (!plan || random() >= cling.chance) {
+    if ('tied' in food) food.tied = false
+    letGo(food, cling.angle, 'kind' in food ? flyAway : BONDING.flyAway, BONDING.rest)
+    news.push({ type: 'refused', x: food.x, y: food.y, isBig: !('kind' in food) })
+  } else if ('kind' in food) dive(player, food, food.kind)
+  else if ('brings' in food) dive(player, food, plan.taken[0] ?? 'H')
+  else if ('molecule' in food) {
+    takeApart(world, food, food.turn, plan)
+    // Another one is on its way.
+    const next = createWaterMolecule(anyMolecule(food.molecule.atoms.length, random), food.energy, 0, 0)
+    next.away = between(MOLECULE_LIFE.away, random)
+    next.growIn = food.growIn
+    molecules[molecules.indexOf(food)] = next
+  } else {
+    takeApart(world, food, 0, plan)
     // Some amino acids always stay for the player.
-    acids[acids.indexOf(acid)] = { ...distantAcid(anyAcid(random), random), growIn: acid.growIn }
-  }
-  for (const visitor of visitors.filter((food) => isHere(food) && isFree(food))) {
-    const plan = forecastGrazing(player, visitor)
-    if (plan && random() < plan.chance) dive(player, visitor, plan.taken[0] ?? 'H')
+    acids[acids.indexOf(food)] = { ...distantAcid(anyAcid(random), random), growIn: food.growIn }
   }
 }
 
