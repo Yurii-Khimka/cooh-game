@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { GUEST, LUCK } from '../../src/rules/balance'
 import { choicesOf } from '../../src/rules/choices'
 import { changesOf } from '../../src/rules/evolution'
-import { chanceAgainst, createGuest, lightTaken, nextGuest, type Guest } from '../../src/rules/guests'
+import {
+  chanceAgainst,
+  createGuest,
+  lightTaken,
+  nextGuest,
+  rivalPower,
+  type Guest,
+} from '../../src/rules/guests'
+import { createTraveller } from '../../src/rules/far'
 import type { Lead } from '../../src/rules/motion'
 import { isRare } from '../../src/rules/path'
 import { incomeFor, storeFor, type News } from '../../src/rules/player'
@@ -161,5 +169,47 @@ describe('meetings with other organisms', () => {
     call(world, random, false, 1)
     restore(world, saveOf(world, 0), random)
     expect(world.guests.now).toBeNull()
+  })
+
+  describe('with a traveller', () => {
+    /** An organism that swims by, to the right of the player. */
+    function pass(seed: number, isOwn: boolean) {
+      const { world, random } = organism(seed)
+      const { player } = world
+      let one = createTraveller('organism', random)
+      while ((rivalPower(one, player) === null) !== isOwn) one = createTraveller('organism', random)
+      Object.assign(player, { x: 500, y: 425, vx: 0, vy: 0 })
+      Object.assign(one, { x: 760, y: 425, fromX: 760, fromY: 425 })
+      world.far = { travellers: [one], next: 1000 }
+      world.guests.next = 10_000
+      return { world, random, one }
+    }
+
+    it('begins only when the player steers at it, and ends as with a guest', () => {
+      const answers = new Set<string>()
+      for (let seed = 0; seed < 12; seed++) {
+        const { world, random, one } = pass(seed, false)
+        const news = play(world, random, 12, () => (world.guests.now ? null : { x: one.x, y: one.y }))
+        expect(news[0]?.type).toBe('guestHolds')
+        expect(world.far.travellers).toHaveLength(0)
+        for (const { type } of news) answers.add(type)
+        const gave = news.find((item) => item.type === 'guestGave')
+        if (gave?.type === 'guestGave') {
+          expect(gave.energy).toBeLessThanOrEqual(incomeFor(world.player) * GUEST.gives * LUCK.to + 1)
+        }
+        // The next guest is not later because of it.
+        expect(world.guests.next).toBeGreaterThan(9900)
+      }
+      expect(answers).toContain('guestGave')
+      expect(answers).toContain('guestTook')
+    })
+
+    it('never begins by itself, or with one of the same colour', () => {
+      const quiet = pass(1, false)
+      Object.assign(quiet.one, { x: 640, vx: -20 })
+      expect(play(quiet.world, quiet.random, 12)).toEqual([])
+      const own = pass(2, true)
+      expect(play(own.world, own.random, 12, () => ({ x: own.one.x, y: own.one.y }))).toEqual([])
+    })
   })
 })

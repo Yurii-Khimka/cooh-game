@@ -1,5 +1,5 @@
 import { acidFrom, anyAcid, anyFamily, type AcidName } from './acids'
-import { CHAIN, FAR, ORGANELLE, ORGANISM, STRANGER } from './balance'
+import { CHAIN, FAR, GUEST, ORGANELLE, ORGANISM, STRANGER } from './balance'
 import { randomLayout, randomLook, type Cell, type CellBody } from './cell'
 import { bodyOf, GROUP_UNIT, MOST_CELLS } from './cellShape'
 import { change } from './evolution'
@@ -69,6 +69,8 @@ export interface Traveller extends Body {
   size: number
   /** An organism takes a cell in at most once in a visit: above 0 when its luck was tried. */
   rest: number
+  /** How strong it is for its age, by luck. It matters only when an organism goes to it. */
+  force: number
 }
 
 export interface FarWorld {
@@ -155,7 +157,9 @@ export function createTraveller(
 ): Traveller {
   const kind = kindOf(type, random, changes)
   const size = between(FAR.size, random)
-  return { kind, size, rest: 0, radius: radiusOf(kind) * size, x: 0, y: 0, fromX: 0, fromY: 0, vx: 0, vy: 0 }
+  const force = between(GUEST.power, random)
+  const place = { x: 0, y: 0, fromX: 0, fromY: 0, vx: 0, vy: 0 }
+  return { kind, size, rest: 0, force, radius: radiusOf(kind) * size, ...place }
 }
 
 /** An organism rarely takes a cell in for a few seconds. Source: discovering/03_MECHANICS.md → Other cells. */

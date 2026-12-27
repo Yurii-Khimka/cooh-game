@@ -10,7 +10,7 @@ import { stepEvolution } from './evolution'
 import { isBall, stepOrganism } from './organism'
 import { newPath } from './path'
 import { stepFar, type FarWorld } from './far'
-import { lightTaken, stepGuests, type Guests } from './guests'
+import { lightTaken, stepGuests, stepRivals, type Guests } from './guests'
 import { stepFolding } from './folding'
 import { stepGrazing } from './grazing'
 import { stepJoining } from './joining'
@@ -156,6 +156,8 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   // Pairs of atoms are looked at before the next step parts them.
   stepSpace(world, random, news)
   stepArrivals(world, random)
+  // Before the far world: there the two only bounce.
+  stepRivals(far, guests, player, lead, random, news)
   stepFar(far, player, levelOf(player), size, random, news)
   stepGuests(guests, player, lead, size, random, news)
   // Before the others: what an organelle eats does not bounce off.

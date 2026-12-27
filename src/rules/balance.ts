@@ -209,6 +209,8 @@ export const GUEST = {
   /** To go to a guest by one's own will, for a try or a push: seconds of income. */
   costs: 60,
   holds: { from: 4, to: 6 },
+  /** The player steers at a traveller when the cosine of the angle is above this. */
+  aims: 0.8,
   /** Whiskers of light hold the two together; they almost touch, in pixels. */
   holdGap: 6,
   /** It looks for the player so long, then it swims on. */

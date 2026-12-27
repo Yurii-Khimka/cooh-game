@@ -125,6 +125,7 @@ export const texts = {
       chance > 0.6 ? 'it is weaker than you' : chance < 0.4 ? 'it is stronger than you' : 'as strong as you',
     peace: 'it came in peace, for a little light',
     takesLight: 'It takes half of the light',
+    rival: 'Swim at it to try your strength, or let it swim on',
     comes: 'It is slower than you: swim away or go to meet it',
     push: 'Swim at it to push it away',
     again: 'Swim at it to try again',

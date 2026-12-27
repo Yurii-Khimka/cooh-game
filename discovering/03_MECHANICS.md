@@ -84,7 +84,7 @@ Numbers: `06_ENERGY_MATH.md` → *Evolution*.
 Only an organism meets them (D-48, D-75). The game leads the guests; real players come later (D-63). There are no fights: energy decides, always with luck.
 
 1. **A guest comes** about three times in an hour, at random moments: sometimes two soon one after another, sometimes nobody for an hour. Very rare forms never come. While the game is closed, nobody comes.
-2. **Its glow shows its energy:** a bright one is strong, a pale one is weak. An organism without a glow is a traveller and only swims by.
+2. **Its glow shows its energy:** a bright one is strong, a pale one is weak. An organism without a glow is a traveller: it never begins a meeting itself (*Travellers*, below).
 3. **It is slower than a player who steers.** Swim away, and it swims on after a while. Swim to it, or stay, and the two almost touch, and thin whiskers of light hold them together for some seconds. They grow out and melt softly: nothing flashes. Then energy and luck decide.
 
 | Who | What happens |
@@ -95,6 +95,7 @@ Only an organism meets them (D-48, D-75). The game leads the guests; real player
 
 - While a guest takes the light, a stream of light goes to it, and the number *per second* shows the half. Food stays with the player.
 - The player can try again to send a stronger guest away. For a second try the guest gives and takes nothing; it only leaves or stays.
+- **Travellers** (D-98): an organism of another colour that only swims by can be met too, but only when the player steers right at it. Then it follows the same rules, and the try has its price. Its card shows how strong it is. One of the player's colour only bounces off, and so does one that the player touches without steering at it. Everything about guests that come by themselves stays the same.
 - The organism never dies and never loses its changes or the energy for the next one.
 
 Numbers: `06_ENERGY_MATH.md` → *Meetings*.
