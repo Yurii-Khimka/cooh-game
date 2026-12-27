@@ -17,3 +17,6 @@ _Date: 2026-12-27_
 
 ## Preview
 `docs/previews/organelle-and-music/organelle-eats.jpg`
+
+## Owner's answer
+«Так, зливай» (2026-12-27)

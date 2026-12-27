@@ -408,7 +408,7 @@ Signing in is never forced and never offered by itself. Nothing is lost when two
 A page `cooh.space/privacy.html` in simple words, linked from the card of the account. Deleting the account removes the player from the server and keeps the creatures in the browser. Players write to `sayhi.source@gmail.com`.
 **Owner about the address:** «нехай пишуть на sayhi.source@gmail.com, не потрібно іншої вказувати»
 
-### D-89 · An organelle and a cell love their atom — `PROPOSED` 2026-12-27
+### D-89 · An organelle and a cell love their atom — `CONFIRMED` 2026-12-27
 **Owner:** «якщо в мене вона синя, то, мабуть, кисень має вона поглинати… Клітина так само має поглинати. Те, що їй найбільше підходить.» · «Так, роби» · «плюс має бути ймовірність поглинути молекули чи амінокислоти, білки, забравши тільки необхідне умовно кажучи а все інше розсипати. Окрім білків, має бути маленька ймовірність поглинути білки»
 **Means:** `03_MECHANICS.md` → *What an organelle eats*.
 **Added by the Game Designer:** it gives energy, not material; the chain comes first; an organelle has the colour of its kind (before, the colour came from its look by chance).
