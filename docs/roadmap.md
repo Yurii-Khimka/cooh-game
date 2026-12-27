@@ -75,9 +75,9 @@ No server is needed (D-67).
 
 ## Phase 3 — v0.3: real players
 A server, sign-up, meetings between organisms of real players, then the donate button (1.21).
-- [x] **3.0 The address cooh.space** (Planner) — D-81. Left: HTTPS, when GitHub gives the certificate.
+- [x] **3.0 The address cooh.space** (Planner) — D-81. HTTPS works since 2026-12-27.
 - [x] **3.1 Sign-in with Google and saving in the account** (Developer) — D-82, D-83. Merged 2026-12-27.
-- [ ] **3.2 Privacy Policy, and deleting the account in the game** (Planner → Developer) — before other people are invited.
+- [x] **3.2 Privacy Policy, and deleting the account in the game** (Planner → Developer) — before other people are invited. D-84. Merged 2026-12-27.
 - [ ] **3.3 Protection from cheating** (Developer) — last; may need a paid plan.
 
 ## Phase 4 — v1.0: the title

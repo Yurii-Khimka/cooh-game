@@ -2,8 +2,10 @@ import { initializeApp } from 'firebase/app'
 import {
   browserLocalPersistence,
   browserPopupRedirectResolver,
+  deleteUser,
   GoogleAuthProvider,
   initializeAuth,
+  reauthenticateWithPopup,
   signInWithPopup,
   signOut,
 } from 'firebase/auth'
@@ -34,11 +36,39 @@ export async function askGoogle(): Promise<Person | null> {
   try {
     await signInWithPopup(auth, google, browserPopupRedirectResolver)
   } catch (error) {
-    const { code } = error as { code?: string }
-    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return null
+    if (isClosed(error)) return null
     throw error
   }
   return whoIsHere()
+}
+
+/** Milliseconds. Google deletes a person only soon after they signed in. */
+const FRESH = 4 * 60_000
+
+/** Asks once more who it is, before something that cannot be undone. Returns false when the player closed the window. */
+export async function askAgain(): Promise<boolean> {
+  const user = auth.currentUser
+  if (!user) throw new Error('Nobody is signed in')
+  if (Date.now() - Date.parse(user.metadata.lastSignInTime ?? '') < FRESH) return true
+  const google = new GoogleAuthProvider()
+  google.setCustomParameters({ login_hint: user.email ?? '' })
+  try {
+    await reauthenticateWithPopup(user, google, browserPopupRedirectResolver)
+    return true
+  } catch (error) {
+    if (isClosed(error)) return false
+    throw error
+  }
+}
+
+/** The person is gone from the server and from this browser. */
+export async function erase(): Promise<void> {
+  if (auth.currentUser) await deleteUser(auth.currentUser)
+}
+
+function isClosed(error: unknown): boolean {
+  const { code } = error as { code?: string }
+  return code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request'
 }
 
 export const forget = (): Promise<void> => signOut(auth)

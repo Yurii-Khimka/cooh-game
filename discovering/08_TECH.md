@@ -37,6 +37,8 @@ The player can sign in with Google (D-82, D-83). Without it the game works as be
 - **One computer at a time.** Each write names the edition it knows. If another computer wrote later, the game here is covered with *The game goes on in another place*; a click brings the newest creatures.
 - **When two computers meet,** the creature from the account is in the water. The one from this browser falls asleep if it was played for more than 10 minutes since the last meeting. So a creature can be there twice, but is never lost.
 - **Signing out** works only after everything is on the server. Then the browser is empty and begins with a new atom.
+- **Deleting the account** removes the document and the sign-in from the server. The creatures stay in this browser. Another computer learns about it at its next visit and goes on without the account. If the last sign-in was more than 4 minutes ago, Google asks once more.
+- **The Privacy Policy** is `public/privacy.html`. Anything new that is kept or sent must be written there first.
 - **Data that this version cannot read is never written over.**
 - **Who may read:** only the player. The guard is `firestore.rules`; the owner publishes it in the Firebase console after every change.
 - The library for signing in (about 28 KB) is loaded only by those who sign in, so it is not in the limit of 350 KB.

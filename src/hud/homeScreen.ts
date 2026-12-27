@@ -308,14 +308,21 @@ export class HomeScreen {
   }
 
   /** The first button has the focus. */
-  showNotice(title: string, note: string, choice: readonly HTMLButtonElement[], ...picture: Element[]): void {
+  showNotice(
+    title: string,
+    note: string,
+    choice: readonly HTMLButtonElement[],
+    picture?: Element,
+    end?: Element,
+  ): void {
     const card = element(
       'div',
       'glass',
-      ...picture,
+      picture ?? '',
       element('h2', '', title),
       element('p', '', note),
       element('div', 'choice', ...choice),
+      end ?? '',
     )
     card.setAttribute('role', 'alertdialog')
     card.setAttribute('aria-label', title)

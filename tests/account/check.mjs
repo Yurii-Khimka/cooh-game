@@ -148,7 +148,7 @@ const belong = ({ user, key }) => {
         expirationTime: Date.now() + 3600_000,
       },
       createdAt: '1',
-      lastLoginAt: '1',
+      lastLoginAt: String(Date.now()),
       apiKey: key,
       appName: '[DEFAULT]',
     }),
@@ -276,6 +276,43 @@ async function checkTwoComputers() {
   await sendFrom(second)
   found = await look(second)
   expect('and the account is not', found.now === 'H₂O' && found.asleep.length === 1, found)
+
+  // The second computer deletes the account; a third one learns about it later.
+  const third = await computer()
+  await third.inStorage(belong, { user, key: KEY })
+  const far = await third.open()
+  await far.waitForTimeout(900)
+  await second.keyboard.press('KeyZ')
+  await second.click('[data-button=account]')
+  await second.click('.notice .end button')
+  if (shots) await second.screenshot({ path: `${shots}/account-delete.png` })
+  await second.click('.notice .quiet')
+  await second.waitForFunction(() => localStorage.getItem('cooh-account') === null)
+  found = await look(second)
+  const left = await second.evaluate(() =>
+    Object.keys(localStorage).filter((key) => key.startsWith('firebase')),
+  )
+  expect(
+    'a deleted account leaves the creatures here',
+    found.now === 'H₂O' && found.asleep.length === 1,
+    found,
+  )
+  expect('and no trace of the person', left.length === 0, left)
+  const status = (await fetch(shelf(user.localId), { headers: { Authorization: 'Bearer owner' } })).status
+  const again = await fetch(`${AUTH}/securetoken.googleapis.com/v1/token?key=${KEY}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ grant_type: 'refresh_token', refresh_token: user.refreshToken }),
+  })
+  expect('nothing stays on the server', status === 404 && !again.ok, [status, again.status])
+  await sendFrom(far)
+  await sendFrom(far)
+  found = await look(far)
+  expect(
+    'another computer goes on without the account',
+    found.account === null && found.now === 'H₂O' && !found.isCovered,
+    found,
+  )
 
   await last.keyboard.press('KeyZ')
   await last.click('[data-button=account]')

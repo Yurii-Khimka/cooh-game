@@ -404,6 +404,10 @@ The look of the organelle, cell and organism; the interface and notifications; t
 ### D-83 · How the account works — `CONFIRMED` 2026-12-27
 Signing in is never forced and never offered by itself. Nothing is lost when two computers meet: a creature that was played on both stays twice. After signing out the browser begins with a new atom. Rules: `discovering/08_TECH.md` → *The account*.
 
+### D-84 · Privacy Policy and deleting the account — `CONFIRMED` 2026-12-27
+A page `cooh.space/privacy.html` in simple words, linked from the card of the account. Deleting the account removes the player from the server and keeps the creatures in the browser. Players write to `sayhi.source@gmail.com`.
+**Owner about the address:** «нехай пишуть на sayhi.source@gmail.com, не потрібно іншої вказувати»
+
 ## Dropped
 
 ### X-04 · The map with sectors — dropped 2026-12-26 (D-67)

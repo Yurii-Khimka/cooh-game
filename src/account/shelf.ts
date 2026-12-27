@@ -77,6 +77,16 @@ export async function put(
   throw new Error(`The account does not keep the creatures: ${answer.status}`)
 }
 
+/** Nothing of this player stays in the database. */
+export async function clear(id: string, token: string): Promise<void> {
+  const answer = await fetch(SERVER + PLAYERS + id, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(PATIENCE),
+  })
+  if (!answer.ok) throw new Error(`The account does not delete the creatures: ${answer.status}`)
+}
+
 export async function pack(data: unknown): Promise<string> {
   const stream = new Blob([JSON.stringify(data)]).stream().pipeThrough(new CompressionStream('gzip'))
   const bytes = new Uint8Array(await new Response(stream).arrayBuffer())
