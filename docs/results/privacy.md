@@ -23,3 +23,6 @@ Sources: https://firebase.google.com/support/privacy · https://docs.github.com/
 
 ## Preview
 Local build. Pictures: `docs/previews/account/`.
+
+## Owner's answer
+«Так, зливай» — 2026-12-27.
