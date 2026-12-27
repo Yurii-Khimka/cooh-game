@@ -410,7 +410,7 @@ A page `cooh.space/privacy.html` in simple words, linked from the card of the ac
 
 ### D-94 · An organism can take in a cell for a moment — `CONFIRMED` 2026-12-27
 **Owner:** «1. так звісно» (to: may an organism rarely take in your cell for a few seconds?) · «2. так» (to: "costs" before every price)
-**Means:** `03_MECHANICS.md` → *Other cells*. The chance of 15% is the Game Designer's: `PROPOSED`.
+**Means:** `03_MECHANICS.md` → *Other cells*. The chance of 15% is the Game Designer's; the owner approved it.
 
 ### D-93 · No fixed numbers — `CONFIRMED` 2026-12-27
 **Owner:** «поглинання усіх молекул дає 1800 енергії, зникає елемент рандому. Немає бути взагалі ніяких стабільних цифр, хіба що їх застосували щоб уникнути надмірного навантаження» · «плюс за логікою де менше атотмів у молекулі там менше має бути енергії»

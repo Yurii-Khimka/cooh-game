@@ -1,4 +1,4 @@
 # COOH — Current Plan
 _Updated: 2026-12-27_
 
-**Active:** an organism can hold a cell for a moment, "costs" before prices (D-94) — `docs/results/organism-holds.md`, waits for the owner's yes. Last: no fixed numbers (D-93); travellers push the player too (D-91); food circles first, older things push the player (D-90, D-91, D-92) and an organelle eats what it loves (D-89), approved on 2026-12-27. The owner publishes the new `firestore.rules` and shows the game to people. Then we read the feedback together. The online part waits (D-85).
+**Active:** nothing. Next: make room in the build (350 of 350 KB) before any new feature. Last: an organism can hold a cell for a moment (D-94); no fixed numbers (D-93); travellers push the player too (D-91); food circles first, older things push the player (D-90, D-91, D-92) and an organelle eats what it loves (D-89), approved on 2026-12-27. The owner publishes the new `firestore.rules` and shows the game to people. Then we read the feedback together. The online part waits (D-85).

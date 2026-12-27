@@ -8,3 +8,6 @@ _Date: 2026-12-27_
 
 ## Checks
 - `npm run check`, `npm run test:browser`: no problems. New test in `tests/unit/elders.test.ts`: 600 touches. A longer check: 15.2% of 4,500 touches.
+
+## Owner's answer
+«Так, зливай» (2026-12-27)
