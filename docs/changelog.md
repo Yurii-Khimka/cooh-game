@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-27 — feat(hud): Feedback and Support at the bottom right
+
+- Two buttons on the screen of the game in place of the settings (D-87).
+- Fixed: the picture of the creature stood to the right of the middle of its button.
+
 ## 2026-12-27 — feat(support): a way to thank the author
 
 - *Support* in the settings: the address of the wallet, a QR code, a button to copy (D-86).

@@ -408,6 +408,10 @@ Signing in is never forced and never offered by itself. Nothing is lost when two
 A page `cooh.space/privacy.html` in simple words, linked from the card of the account. Deleting the account removes the player from the server and keeps the creatures in the browser. Players write to `sayhi.source@gmail.com`.
 **Owner about the address:** «нехай пишуть на sayhi.source@gmail.com, не потрібно іншої вказувати»
 
+### D-87 · Feedback and Support are on the screen of the game — `CONFIRMED` 2026-12-27
+**Owner:** «Додай фідбек і донат десь на видному місці» · «Варіант А» (of three pictures: two buttons with words at the bottom right)
+**Means:** `07_UI_UX.md`. They are no longer in the settings.
+
 ### D-86 · The donate button — `CONFIRMED` 2026-12-27
 **Owner:** «Додай ще кнопку донату» (with the address of a wallet: USDT, TRC-20)
 **Means:** *Support* in the settings opens a small card with the address, a QR code and a warning about the network. It gives nothing in the game and never opens by itself.

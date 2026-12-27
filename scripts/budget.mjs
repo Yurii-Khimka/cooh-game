@@ -6,8 +6,10 @@ import { gzipSync } from 'node:zlib'
 import { isForAccount } from './offline.mjs'
 
 const LIMIT_KB = 350
+/** The game never loads it: it is only for posts about the game. */
+const PICTURE = 'screenshot.png'
 const files = readdirSync('dist', { recursive: true, withFileTypes: true }).filter(
-  (f) => f.isFile() && !isForAccount(f.name),
+  (f) => f.isFile() && f.name !== PICTURE && !isForAccount(f.name),
 )
 const total =
   files.reduce((sum, f) => sum + gzipSync(readFileSync(join(f.parentPath, f.name))).length, 0) / 1024
