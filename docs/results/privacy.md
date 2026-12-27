@@ -11,7 +11,7 @@ _Date: 2026-12-27_
 - The page has its own small style and the fonts of the system: it opens without the game.
 
 ## Warnings
-- **`hello@cooh.space` must work before the merge.** The owner turns on Email Forwarding at Namecheap.
+- The address for letters is `sayhi.source@gmail.com`, chosen by the owner. Everybody can see it.
 - The text was written by an agent from the pages of Google and GitHub. It is not the advice of a lawyer. The owner reads it.
 - The second question of Google (a sign-in older than 4 minutes) was not tested: it needs a real Google account.
 
