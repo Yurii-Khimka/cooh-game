@@ -1,6 +1,10 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-28 — feat(hud): a lower card of the organism
+
+- The next mutation is seen when the mouse is on one of the four signs, not on the card itself (D-102).
+
 ## 2026-12-28 — feat(organism): it throws out unloved atoms, a clear next mutation
 
 - An organism throws the atom that it does not use out of a molecule, and may eat a single one (D-101).

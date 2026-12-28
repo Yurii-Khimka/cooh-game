@@ -19,64 +19,55 @@ function pictureOf(way: Way): SVGSVGElement {
   return picture
 }
 
-const tipOf = (id: string, ...parts: HTMLElement[]): HTMLElement => {
-  const tip = element('div', 'tip', ...parts)
-  tip.id = id
-  tip.setAttribute('role', 'tooltip')
-  return tip
-}
-
 /**
- * Three different things, each in its own place: the signs show what the mutations gave,
- * the words under them how soon the next one may come, and the coloured line which one it may be.
- * More is seen under the mouse or the focus.
+ * What the mutations gave: a small sign for each way. Under the mouse or the focus one card tells what the way gives,
+ * how soon the next mutation may come, and which one it may be.
  */
 export class Gains {
   readonly root = element('div', 'gains')
+  private readonly title = element('strong')
+  private readonly about = element('span')
   private readonly when = element('em')
+  private shown: Way = 'collect'
   private readonly ways = WAYS.map((way) => {
-    const { names, about, feeds, eat } = texts.evolution
-    const atom = texts.atoms[atomOfWay(way)]
-    const title = element('strong')
     const part = element('b')
-    const tip = tipOf(
-      `gain-${way}`,
-      title,
-      element('span', '', about[way]),
-      element('span', 'feeds', feeds(atom)),
-    )
-    const sign = element('div', 'gain', pictureOf(way), part, tip)
+    const sign = element('div', 'gain', pictureOf(way), part)
     sign.tabIndex = 0
     sign.setAttribute('role', 'img')
-    sign.setAttribute('aria-describedby', tip.id)
-    const piece = element('i', '', pictureOf(way))
+    sign.setAttribute('aria-describedby', 'gain-tip')
+    for (const event of ['pointerenter', 'focus']) sign.addEventListener(event, () => this.show(way))
+    const line = element('i')
     const share = element('b')
-    const row = element('div', 'row', pictureOf(way), names[way], element('span', '', eat(atom)), share)
-    for (const node of [sign, piece, row]) node.style.setProperty('--atom', theme.atoms[atomOfWay(way)])
-    return { way, sign, title, part, piece, row, share }
+    const row = element(
+      'div',
+      'row',
+      pictureOf(way),
+      element('span', '', texts.evolution.names[way]),
+      line,
+      share,
+    )
+    for (const node of [sign, row]) node.style.setProperty('--atom', theme.atoms[atomOfWay(way)])
+    return { way, sign, part, row, line, share }
   })
 
   constructor() {
-    const { next, when, which } = texts.evolution
-    const tip = tipOf(
-      'next-mutation',
-      ...[when, which].flatMap(([ask, answer]) => [element('strong', '', ask), element('span', '', answer)]),
-      ...this.ways.map(({ row }) => row),
-    )
-    const line = element('div', 'odds', ...this.ways.map(({ piece }) => piece))
-    const node = element(
-      'div',
-      'next',
-      element('div', 'when', element('span', '', next), this.when),
-      line,
-      tip,
-    )
-    node.tabIndex = 0
-    node.setAttribute('role', 'group')
-    node.setAttribute('aria-label', next)
-    node.setAttribute('aria-describedby', tip.id)
-    this.root.append(element('div', 'signs', ...this.ways.map(({ sign }) => sign)), node)
+    const next = element('div', 'when', element('span', '', texts.evolution.next), this.when)
+    const tip = element('div', 'tip', this.title, this.about, next, ...this.ways.map(({ row }) => row))
+    tip.id = 'gain-tip'
+    tip.setAttribute('role', 'tooltip')
+    this.root.append(element('div', 'signs', ...this.ways.map(({ sign }) => sign)), tip)
     this.root.hidden = true
+    this.show(this.shown)
+  }
+
+  private show(way: Way): void {
+    this.shown = way
+    const { about, eat } = texts.evolution
+    setText(this.about, `${about[way]} ${eat(texts.atoms[atomOfWay(way)])}`)
+    for (const one of this.ways) {
+      one.row.classList.toggle('shown', one.way === way)
+      if (one.way === way) setText(this.title, one.sign.getAttribute('aria-label') ?? '')
+    }
   }
 
   update(player: Player): void {
@@ -87,17 +78,17 @@ export class Gains {
     const now = chanceInHour(player)
     setText(this.when, now > 0 ? whenNow(Math.max(1, Math.round(now * 100))) : whenPoor(EVOLUTION.price))
     const odds = oddsOf(organism.evolution)
-    for (const { way, sign, title, part, piece, share } of this.ways) {
+    for (const { way, sign, part, line, share } of this.ways) {
       const percent = `${Math.round(odds[way] * 100)}%`
-      if (share.textContent !== percent) piece.style.flexGrow = String(odds[way] * 100)
+      if (share.textContent !== percent) line.style.setProperty('--part', percent)
       setText(share, percent)
       const gain = Math.round(organism.evolution.ways[way].gain * 100)
       const words = gain > 0 ? gainOf(names[way], gain) : names[way]
-      if (title.textContent === words) continue
-      setText(title, words)
+      if (way === this.shown) setText(this.title, words)
+      if (sign.getAttribute('aria-label') === words) continue
+      sign.setAttribute('aria-label', words)
       setText(part, gain > 0 ? `+${gain}%` : '')
       sign.classList.toggle('empty', gain === 0)
-      sign.setAttribute('aria-label', words)
     }
   }
 }
