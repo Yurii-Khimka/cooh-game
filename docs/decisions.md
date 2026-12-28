@@ -408,19 +408,19 @@ Signing in is never forced and never offered by itself. Nothing is lost when two
 A page `cooh.space/privacy.html` in simple words, linked from the card of the account. Deleting the account removes the player from the server and keeps the creatures in the browser. Players write to `sayhi.source@gmail.com`.
 **Owner about the address:** «нехай пишуть на sayhi.source@gmail.com, не потрібно іншої вказувати»
 
-### D-107 · Other organisms live as the player's does — `PROPOSED` 2026-12-28
+### D-107 · Other organisms live as the player's does — `CONFIRMED` 2026-12-28
 **Owner:** «інші організми можуть з'їдати все ж те саме, що і мій організм. І поведінка у них має бути така ж сама» · «дуже рідко, але я думаю, буде з'являтися два організми, які між собою зцепилися і будуть іще й битися. Один із них відлетить, інший залишиться, і потім я полечу битися»
 **Means:** `03_MECHANICS.md` → *Meetings with other organisms*, *Nobody swims through others*.
 
-### D-106 · Everything bounces off everything — `PROPOSED` 2026-12-28
+### D-106 · Everything bounces off everything — `CONFIRMED` 2026-12-28
 **Owner:** «Всі компоненти мають між собою ударятися, відбиватися, відлітати» · «нічого не напливає на іншого»
 **Means:** `03_MECHANICS.md` → *Nobody swims through others*. A protein takes only amino acids, as before.
 
-### D-105 · A cell is never sure food — `PROPOSED` 2026-12-28
+### D-105 · A cell is never sure food — `CONFIRMED` 2026-12-28
 **Owner:** the organism must not eat every cell of its colour, only with a chance, and «чим більше клітин, тим менше ймовірніше, що я їх з'їм»
 **Means:** the numbers in `06_ENERGY_MATH.md` → *The organism eats*. Groups of two to four cells are food now.
 
-### D-104 · A colour is the colour of the loved atom; green is rare — `PROPOSED` 2026-12-28
+### D-104 · A colour is the colour of the loved atom; green is rare — `CONFIRMED` 2026-12-28
 **Owner:** orange must go with carbon, violet with nitrogen, white with hydrogen; green is a unique, very rare colour that eats everything and any cells, but with a smaller chance and less energy. «Так, роби за планом»
 **Means:** `02_STAGES.md` → *Organelles*, `03_MECHANICS.md` → *The food of an organism*. Replaces the colours of D-47 and D-89.
 **Added by the Planner:** the fat droplet as the orange organelle: fat is made mostly of carbon.

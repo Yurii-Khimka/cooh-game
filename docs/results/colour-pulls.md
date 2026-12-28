@@ -24,3 +24,6 @@ They took every colour, so the colours pulled against each other, and mutations 
 
 ## Checks
 - `npm run check`, `npm run test:browser`: no problems. The tests of cells and meetings now check the points too.
+
+## Owner's answer
+«Так, зливай» (2026-12-28)

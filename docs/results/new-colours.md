@@ -20,3 +20,6 @@ The table is in `06_ENERGY_MATH.md` → *The organism eats*.
 
 ## Checks
 - `npm run check`, `npm run test:browser`: no problems. New tests: `colours`, `collisions`, `duels`.
+
+## Owner's answer
+«Так, зливай» (2026-12-28)
