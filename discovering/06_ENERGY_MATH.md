@@ -151,6 +151,7 @@ _Calculated 2026-12-25: 9,000 runs for each number, for a player who has two org
 | What | Value |
 |---|---|
 | Energy of one loved atom, in seconds of income | H 2, O 3, C 4.5, N 11 |
+| A usual atom of a molecule or an amino acid that is taken apart | 0.5 |
 | Chance to take in | an atom 80%, a molecule 15%, an amino acid 10%, a protein 5%; a try is free |
 
 **Check with the real rules** (bots, 2026-12-27, one organelle, few games; made when an atom always went in): a bot that hunts all the time gets 11% (mitochondrion) and 17% (ribosome) more energy an hour; without steering about 9–11% more. With the 20 seconds of an organism the way to the second organelle was about three times shorter, so the numbers are small.
@@ -226,7 +227,8 @@ In these games the space had its first amino acid after 1–1.5 hours, its first
 | Recovery | the chance of a mutation × (1 + all its percent) |
 | One meal, in points | an atom 1, a molecule 2, an amino acid 2, a protein or an organelle 3 |
 | A point is divided between the atoms of the meal | each atom counts as 1 / how common it is: H 44, O 29, C 19, N 8 |
-| Memory | about the last 60 points; each way begins with 3 |
+| Memory | about the last 600 points; each way begins with 40 (before D-100: 60 and 3) |
+| One loved atom after another, from 25% | 4: 27%, 20: 35%, 80: 53%, 300: 66%. A bot that hunts them eats about 80 in an hour |
 | Chance of a way | 10% + 60% × its points² / the sum of all points² |
 | Between two mutations after a break | 12 s |
 | An organism that swims by has changed | 0–11 times |
@@ -367,6 +369,8 @@ Untouched it is more than two times slower.
 | Energy of an atom, molecule, amino acid, protein, organelle | 10 s, 30 s, 1 min, 5 min, 10 min of income |
 | Chance | as for a cell; a try is free |
 | Food of its colour | up to × 2 |
+| An unloved atom, alone or in a molecule | × ½ |
+| Ten unloved atoms, with nothing loved between them | take 2 min of income, never more than 5% of the energy; *Protection* makes it smaller |
 | Rest after a try without the player | 20–40 s |
 | A new cell comes | about once in 5 minutes (D-70); half of them have the organism's colour |
 | A cell flees at | 50 px/s at most (a player who steers: about 104) |

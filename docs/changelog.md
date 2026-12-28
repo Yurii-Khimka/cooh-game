@@ -1,6 +1,12 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-28 — feat(food): loved and unloved atoms
+
+- Every colour has an atom that it does not use: organelles and cells throw it out, an organism may eat it, but ten in a row take some energy (D-99).
+- The more loved atoms in a molecule, the more it gives.
+- The food turns the next mutation slowly (D-100).
+
 ## 2026-12-27 — feat(organism): try your strength with travellers
 
 - An organism can steer at any organism of another colour that swims by, and a meeting begins (D-98).

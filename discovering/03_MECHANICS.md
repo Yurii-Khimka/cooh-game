@@ -60,7 +60,7 @@ An organism mutates little by little, without an end (D-68, D-74, D-76). It happ
 
 **What else takes energy:** to hunt a cell, to go to a guest or to push it. Food and defence are free. The energy that is left is the strength against guests. The card of the organism stays small: four signs show what the mutations gave. The colour of its atom fills each sign: this is the chance that the next mutation goes there. Under the mouse each one explains itself and tells the chance of the next mutation.
 
-**The food turns the luck.** Each atom pulls the next mutation its own way. Atoms, molecules, amino acids and everything made of them count by the atoms inside; rare atoms count for more. It is only a chance, never a promise: every way always keeps at least 10%. After a mutation the count begins again. The food itself does not make mutations more frequent; only Recovery does. Other cells do not count.
+**The food turns the luck.** Each atom pulls the next mutation its own way. Atoms, molecules, amino acids and everything made of them count by the atoms inside; rare atoms count for more. **It grows slowly** (D-100): the first bites are almost not seen, a long time of the same food brings it near 70%. It is only a chance, never a promise: every way always keeps at least 10%. After a mutation the count begins again. The food itself does not make mutations more frequent; only Recovery does. Other cells do not count.
 
 | Atom | Way |
 |---|---|
@@ -214,7 +214,7 @@ An organelle makes energy from the atoms it loves (D-89). The colour says which 
 |---|---|
 | a loved atom | mostly it goes in, but not always: then it flies away and may come again (D-90); without the player such atoms slowly come closer |
 | another atom | it swims by |
-| a molecule | sometimes it is taken apart: the loved atoms go in, the rest scatter |
+| a molecule with a loved atom | sometimes it is taken apart: the loved atoms go in, the usual ones too for a little energy, the unloved ones scatter |
 | an amino acid | the chain comes first. Only when it cannot join now (too little energy), it is sometimes taken apart in the same way, and another one is on its way |
 | a protein | the same, but it goes in whole and very rarely |
 
@@ -228,8 +228,9 @@ Three organelles pull together by themselves, and a membrane grows around them (
 2. Then it dives to the middle and melts, or it swims away.
 3. **The bigger it is, the smaller the chance, and the bigger the gain.** From an atom (20%) to a whole organelle (3%).
 4. A try is cheap and is not paid back: a full store is enough for hundreds of atoms.
-5. **The cell knows its own.** An atom that one of its organelles loves has a chance ½ bigger (D-89). An amino acid that its organelles are mostly made of has a chance ½ bigger. A protein or an organelle gets this for the part that the cell knows.
-6. The material is counted in amino acids; ten atoms are one amino acid. A copy needs as much as three organelles: 30.
+5. **The cell knows its own.** An atom that one of its organelles loves has a chance ½ bigger (D-89); a molecule gets this for the part that is loved. An amino acid that its organelles are mostly made of has a chance ½ bigger. A protein or an organelle gets this for the part that the cell knows.
+6. **It throws out what it does not use** (D-99): *Loved and unloved atoms*. A molecule falls apart at the membrane, and only the atoms that go in are material.
+7. The material is counted in amino acids; ten atoms are one amino acid. A copy needs as much as three organelles: 30.
 
 Without the player the chances are the same, but there is a rest of 200–400 seconds after each try. While the game is closed the cell takes in at most 10 amino acids for each absence.
 
@@ -259,7 +260,7 @@ When the space has three organelles, they become a cell too. When the player has
 ## The food of an organism
 An organism needs no material any more. **It makes energy from everything it eats** (D-50): atoms, molecules, amino acids, proteins, organelles. Things hold on to its edge, then dive in or swim away, like with a cell. The bigger the food, the smaller the chance and the bigger the gain. A try is free.
 
-**It loves the food of its own colour**, which gives twice as much; a part of its colour gives a part of that.
+**It loves the food of its own colour**, which gives twice as much; a part of its colour gives a part of that. An unloved atom gives a half of a usual one: every atom gives something. So a molecule is worth its size and what is in it.
 
 | Colour | Loves | Why |
 |---|---|---|
@@ -267,6 +268,22 @@ An organism needs no material any more. **It makes energy from everything it eat
 | green, chloroplast | carbon, valine | it takes carbon from CO₂ |
 | violet, ribosome | nitrogen, serine | it builds proteins, and they have nitrogen |
 | orange, vacuole | hydrogen, alanine | it keeps water |
+
+### Loved and unloved atoms
+Every colour also has one atom that it does not use (D-99). The biology is simple, but real.
+
+| Colour | Does not use | Why |
+|---|---|---|
+| blue, mitochondrion | carbon | it breathes it out as CO₂ |
+| green, chloroplast | oxygen | it gives it back to the air |
+| violet, ribosome | hydrogen | building a protein gives water away |
+| orange, vacuole | nitrogen | it keeps water, and water has none |
+
+- **Organelles and cells throw it out:** from a molecule it flies to all sides, a single one bounces off. The main colour decides; but if another organelle of the creature loves this atom, it goes in. Other cells in the water do the same.
+- **An organism eats everything**, also this atom: it is the way to one of the mutations. For blue it is Store, for green Recovery, for violet Speed, for orange Protection.
+- **But not too much at once.** After ten unloved atoms the organism feels unwell: it becomes pale for a moment and loses a little energy. Something loved begins the count again; usual atoms change nothing. The count is seen at each bite (*N 6 of 10*) and on the card.
+- Without the player an organism never eats what brings this count up.
+- Amino acids and proteins have all kinds of atoms, so they are always good food, and go in whole.
 
 **Other cells do not want to be eaten.** They are a little smaller than the organism and swim away when they see it.
 - The player catches one only by steering at it, or in a real crash. After a soft touch the two slide apart.

@@ -85,6 +85,7 @@ export function createWorld(size: Size, random: Random): World {
     changeRest: 6,
     caught: null,
     helpLeft: 0,
+    unlovedRow: 0,
     fullLeft: 0,
     hook: null,
     defence: 0,

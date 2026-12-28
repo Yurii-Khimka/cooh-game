@@ -46,11 +46,19 @@ import {
 } from '../rules/player'
 import { MOST_CELLS } from '../rules/cellShape'
 import { createPrey, createStranger, isOfColour, joinPlayer, type Stranger } from '../rules/strangers'
-import { allOrganelles, copyNeeds, forecastFood, randomLook, strengthOf, type Food } from '../rules/cell'
+import {
+  allOrganelles,
+  copyNeeds,
+  forecastFood,
+  mainKindOf,
+  randomLook,
+  strengthOf,
+  type Food,
+} from '../rules/cell'
 import { coloursOf } from '../view/creatureColours'
 import { looksOf } from '../view/evolutionMarks'
 import { OrganismView } from '../view/organismView'
-import { FAMILIES } from '../rules/organism'
+import { FAMILIES, UNLOVED_ATOM } from '../rules/organism'
 import { createOrganelle, type Organelle, ORGANELLE_OF, familyOfKind } from '../rules/organelles'
 import { isRare } from '../rules/path'
 import { createRandom } from '../rules/random'
@@ -1164,9 +1172,18 @@ export class Game {
       case 'broken':
         return this.sayAbove(texts.took(news.energy, countAtoms(news.taken)), theme.whispers.good)
       case 'fed': {
+        // Then only the loss is said.
+        if (news.row >= ORGANISM.unwell.after) return
+        if (news.row > 0 && news.energy > 0) {
+          const words = texts.fedUnloved(news.energy, this.unlovedName(), news.row, ORGANISM.unwell.after)
+          return this.sayAbove(words, theme.whispers.quiet)
+        }
         const colour = news.isLoved ? theme.whispers.spark : theme.whispers.good
         return this.sayAbove(texts.fed(news.energy, news.isLoved), colour)
       }
+      case 'unwell':
+        this.organismView.feelUnwell()
+        return this.sayAbove(texts.unwell(texts.atoms[news.kind], news.energy), theme.meeting.colour)
       case 'changed':
         return this.tellChange(news)
       case 'guestHolds':
@@ -1348,6 +1365,10 @@ export class Game {
     if (isOwn) this.joyView.celebrate(this.shown.x, this.shown.y, this.colour, false)
     const note = energy > 0 ? texts.grownAway(energy) : isOwn ? full : `−${-energy} energy`
     this.report({ sign: '○', colour, title: isOwn ? ate : ateOther, note })
+  }
+
+  private unlovedName(): string {
+    return texts.atoms[UNLOVED_ATOM[mainKindOf(this.world.player)]]
   }
 
   private sayAbove(words: string, colour: string): void {

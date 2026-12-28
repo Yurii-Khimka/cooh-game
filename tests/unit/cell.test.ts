@@ -114,8 +114,9 @@ describe('a cell', () => {
       protein,
       organelle('alanine'),
     ].map(chance)
-    expect(all).toEqual([0.2, 0.15, 0.1, 0.05, 0.03])
     // The organelles of this cell are made of glycine, serine and valine: they love O, N and C.
+    // One of three atoms of water is loved.
+    expect(all.map((one) => Number(one.toFixed(4)))).toEqual([0.2, 0.175, 0.1, 0.05, 0.03])
     expect(chance(createAtom('O', 0, 0))).toBeCloseTo(0.3)
     expect(chance(createAcid('serine', 0, 0))).toBeCloseTo(0.15)
     expect(chance(createVisitor({ type: 'protein', chain: ['alanine', 'serine'] }, 0, 0))).toBeCloseTo(0.0625)

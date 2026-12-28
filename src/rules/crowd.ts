@@ -1,12 +1,15 @@
+import { createAtom, type AtomKind, type Atoms } from './atoms'
 import { CELL, FAR, ORGANISM } from './balance'
 import { typeOf, type Food } from './cell'
 import { bodyOf, GROUP_UNIT } from './cellShape'
 import { organismBody } from './organismShape'
 import type { Kind } from './far'
 import type { Body } from './motion'
+import { thrownOut } from './organism'
 import { isHeld } from './player'
 import type { Random } from './random'
 import { STEP } from './time'
+import { scatter, type WaterMolecule } from './waterMolecules'
 import type { World } from './world'
 
 /**
@@ -31,6 +34,8 @@ export interface Swallowed {
 
 interface Big {
   body: Body
+  /** The atom that a cell throws out. An organism eats everything. */
+  out: AtomKind | null
   edge: (angle: number) => number
 }
 
@@ -71,10 +76,16 @@ export function stepCrowd(world: World, random: Random): void {
   const small: Food[] = [...atoms.list, ...molecules, ...acids, ...visitors]
   for (const food of small) if (food.swallowed) stepSwallowed(world, food, food.swallowed)
 
-  const all: Big[] = far.travellers.map((body) => ({ body, edge: edgeOf(body.kind, body, body.size) }))
-  if (guests.now) all.push({ body: guests.now, edge: edgeOf(guests.now.kind, guests.now, guests.now.size) })
+  const all: Big[] = far.travellers.map((body) => ({
+    body,
+    edge: edgeOf(body.kind, body, body.size),
+    out: body.kind.type === 'cells' ? thrownOut(body.kind.organelles) : null,
+  }))
+  if (guests.now)
+    all.push({ body: guests.now, edge: edgeOf(guests.now.kind, guests.now, guests.now.size), out: null })
   for (const body of strangers) {
-    if (body.away <= 0 && body.eaten === undefined) all.push({ body, edge: () => body.radius })
+    if (body.away <= 0 && body.eaten === undefined)
+      all.push({ body, edge: () => body.radius, out: thrownOut(body.organelles) })
   }
   const touches = ({ body, edge }: Big, { x, y }: Body, radius: number): boolean =>
     Math.hypot(x - body.x, y - body.y) < edge(Math.atan2(y - body.y, x - body.x)) + radius
@@ -98,11 +109,36 @@ export function stepCrowd(world: World, random: Random): void {
         'kind' in food && food.held ? (atoms.list.find((a) => a.pair?.partner === food) ?? food) : food
       if (!bounceOff(moves, big.body, CROWD.small) || isPair) continue
       if (random() >= CELL.tries[typeOf(food)].chance) continue
-      const { x, y } = big.body
-      food.swallowed = { by: big.body, timeLeft: CELL.swallowSeconds, x: food.x - x, y: food.y - y }
-      if ('tied' in food) food.tied = true
+      if ('kind' in food && food.kind === big.out) continue
+      if ('molecule' in food && big.out && food.molecule.atoms.includes(big.out)) {
+        fallApart(food, big, big.out, atoms)
+      } else swallow(food, big.body)
     }
   })
+}
+
+function swallow(food: Food, by: Body): void {
+  food.swallowed = { by, timeLeft: CELL.swallowSeconds, x: food.x - by.x, y: food.y - by.y }
+  if ('tied' in food) food.tied = true
+}
+
+/** As at the player's membrane: the atoms that the cell does not use fly to all sides. */
+function fallApart(one: WaterMolecule, { body }: Big, out: AtomKind, atoms: Atoms): void {
+  const { atoms: all } = one.molecule
+  const taken = all.filter((kind) => kind !== out)
+  scatter(
+    one,
+    all.filter((kind) => kind === out),
+    atoms,
+  )
+  taken.forEach((kind, i) => {
+    const angle = one.turn + (i / taken.length) * Math.PI * 2
+    const [dx, dy] = [Math.cos(angle) * one.radius * 0.5, Math.sin(angle) * one.radius * 0.5]
+    const atom = createAtom(kind, one.x + dx, one.y + dy)
+    swallow(atom, body)
+    atoms.list.push(atom)
+  })
+  one.x = one.fromX = GONE
 }
 
 /** It dives to the middle and melts. After that the water treats it as gone: another one is on its way. */

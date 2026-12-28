@@ -66,6 +66,8 @@ function nameOf(news: News): MelodyName | null {
       return news.isBig ? 'joined' : 'spark'
     case 'ateCell':
       return news.isOwn ? 'absorbed' : 'left'
+    case 'unwell':
+      return 'left'
     case 'refused':
       return news.isBig ? 'left' : null
     case 'broken':

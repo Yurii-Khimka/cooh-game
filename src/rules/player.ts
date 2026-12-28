@@ -78,6 +78,8 @@ export interface Player extends Body {
   /** Four cells that become an organism now; `time` in seconds from the start. */
   rising: { organism: Organism; time: number } | null
   organism: Organism | null
+  /** How many atoms that it does not use the organism ate, with nothing loved between them. It is not saved. */
+  unlovedRow: number
   /** Seconds until the next change of the organism can come. */
   changeRest: number
   /** Another cell holds the player inside. */
@@ -132,7 +134,8 @@ export type News =
   | { type: 'cellJoined'; organelles: readonly Organelle[]; count: number }
   | { type: 'broken'; x: number; y: number; energy: number; taken: readonly AtomKind[] }
   | { type: 'ate'; x: number; y: number; material: number; isBig: boolean }
-  | { type: 'fed'; x: number; y: number; energy: number; isBig: boolean; isLoved: boolean }
+  | { type: 'fed'; x: number; y: number; energy: number; isBig: boolean; isLoved: boolean; row: number }
+  | { type: 'unwell'; energy: number; kind: AtomKind }
   | { type: 'ateCell'; energy: number; isOwn: boolean }
   | { type: 'guestHolds' }
   | { type: 'guestStays' }

@@ -55,6 +55,8 @@ export const ORGANELLE = {
   atomSeconds: { H: 2, O: 3, C: 4.5, N: 11 },
   /** Mostly it eats a loved atom, but not always. */
   atomChance: 0.8,
+  /** A usual atom of something that it takes apart: a little energy, in seconds. */
+  usualSeconds: 0.5,
   /** What each kind gives on top of that; several of one kind add up. */
   mitochondrion: { income: 0.2 },
   vacuole: { store: 0.1 },
@@ -279,6 +281,10 @@ export const ORGANISM = {
   food: { atom: 10, molecule: 30, acid: 60, protein: 300, organelle: 600 },
   /** Food of its own colour gives so much more. */
   loves: 1,
+  /** An atom that it does not use gives this part of a usual one. */
+  unloved: 0.5,
+  /** So many of them, with nothing loved between them, make it unwell: it loses some energy, in seconds of income. */
+  unwell: { after: 10, takes: 120, mostShare: 0.05 },
   /** Without the player: a rest after each try, in seconds. */
   calmRest: { from: 20, to: 40 },
   /** Other cells are smaller than an organism. They see it and swim away, slower than a player who steers. */
@@ -376,9 +382,9 @@ export const EVOLUTION = {
     /** One meal, in points. They are divided between its atoms. */
     points: { atom: 1, molecule: 2, acid: 2, protein: 3, organelle: 3 },
     /** Each way begins with so many points, so the first bites do not decide everything. */
-    before: 3,
+    before: 40,
     /** It remembers about so many last points. */
-    memory: 60,
+    memory: 600,
     /** Rare atoms count for more: a point is divided by how common the atom is in food (measured, in percent). */
     common: { H: 44, O: 29, C: 19, N: 8 },
   },
