@@ -7,7 +7,7 @@ import { atomsOf, typeOf, type Cling, type Food } from './cell'
 import type { Lead } from './motion'
 import { anyAcid } from './acids'
 import { clusterShape, placesBeside, type Organelle } from './organelles'
-import { LOVED_ATOM } from './organism'
+import { LOVED_ATOM, thrownOut } from './organism'
 import { addEnergy, distanceTo, helped, incomeFor, isBusy, isHeld, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
@@ -18,7 +18,7 @@ import type { World } from './world'
 
 /**
  * An organelle makes energy from the atoms it loves. What it touches circles around it first. A free atom mostly goes in. A molecule or an amino acid is
- * sometimes taken apart: the loved atoms go in, the rest scatter. A protein rarely goes in whole.
+ * sometimes taken apart: the loved and the usual atoms go in, the unloved ones scatter. A protein rarely goes in whole.
  * Source: discovering/03_MECHANICS.md → What an organelle eats.
  */
 
@@ -39,9 +39,14 @@ export interface GrazePlan {
 export function forecastGrazing(player: Player, food: Food): GrazePlan | null {
   const type = typeOf(food)
   if (player.organelles.length === 0 || type === 'organelle') return null
-  const taken = atomsOf(food).filter((kind) => eaterOf(player, kind))
-  if (taken.length === 0) return null
-  const seconds = taken.reduce((sum, kind) => sum + ORGANELLE.atomSeconds[kind], 0)
+  const loved = atomsOf(food).filter((kind) => eaterOf(player, kind))
+  if (loved.length === 0) return null
+  // What falls apart gives its usual atoms too; only what the organelles do not use flies away.
+  const out = thrownOut(player.organelles)
+  const taken = type === 'molecule' || type === 'acid' ? atomsOf(food).filter((kind) => kind !== out) : loved
+  const seconds =
+    loved.reduce((sum, kind) => sum + ORGANELLE.atomSeconds[kind], 0) +
+    (taken.length - loved.length) * ORGANELLE.usualSeconds
   return {
     taken,
     energy: Math.round(incomeFor(player) * seconds * (food.luck ?? 1)),
@@ -121,7 +126,7 @@ function stepCircle(world: World, cling: Cling, random: Random): void {
   }
 }
 
-/** The loved atoms go in, the others fly to all sides. */
+/** What the organelles use goes in, the rest flies to all sides. */
 function takeApart(
   { player, atoms, news }: World,
   food: Food,
@@ -163,7 +168,8 @@ function placeOf(
 ): { x: number; y: number } {
   const { length } = organelles
   const places = chain.length > 0 ? placesBeside(length, radius, side) : clusterShape(length).places
-  return (organelle && places[organelles.indexOf(organelle)]) ?? { x: 0, y: 0 }
+  // A usual atom goes to the first one.
+  return places[organelle ? organelles.indexOf(organelle) : 0] ?? { x: 0, y: 0 }
 }
 
 function stepDive(world: World, cling: Cling): void {
@@ -183,5 +189,5 @@ function stepDive(world: World, cling: Cling): void {
   if (cling.isPaid) return
   const energy = Math.round(addEnergy(player, plan?.energy ?? 0))
   const isBig = typeOf(food) !== 'atom'
-  news.push({ type: 'fed', x: food.x, y: food.y, energy, isBig, isLoved: true })
+  news.push({ type: 'fed', x: food.x, y: food.y, energy, isBig, isLoved: true, row: 0 })
 }

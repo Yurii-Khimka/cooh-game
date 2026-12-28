@@ -107,9 +107,10 @@ describe('what an organelle eats', () => {
     world.acids = [acid]
     player.energy = 0
     run(SHORTEST + 0.1, LUCKY)
-    const hydrogen = shapeOfAcid('alanine').atoms.filter(({ kind }) => kind === 'H').length
+    // Everything but nitrogen, which a vacuole does not use.
+    const used = shapeOfAcid('alanine').atoms.filter(({ kind }) => kind !== 'N').length
     const broken = world.news.find((news) => news.type === 'broken')
-    expect(broken?.type === 'broken' && broken.taken).toHaveLength(hydrogen)
+    expect(broken?.type === 'broken' && broken.taken).toHaveLength(used)
     expect(world.acids).toHaveLength(1)
     expect(world.acids).not.toContain(acid)
   })
@@ -143,7 +144,9 @@ describe('what a cell loves', () => {
     player.cell = { look: 0, layout: 'brick', copy: 0, others: [] }
     const chance = (kind: AtomKind) => forecastFood(player, put(kind))?.chance
     expect(chance('O')).toBeCloseTo(CELL.tries.atom.chance * (1 + CELL.own))
-    expect(chance('C')).toBeCloseTo(CELL.tries.atom.chance)
+    expect(chance('H')).toBeCloseTo(CELL.tries.atom.chance * (1 + CELL.own))
+    // Its main colour does not use carbon.
+    expect(chance('C')).toBeUndefined()
     expect(forecastGrazing(player, put('O'))).toBeNull()
   })
 })

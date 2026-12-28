@@ -18,11 +18,21 @@ export function organismColours(cell: Cell, organelles: readonly Organelle[]): O
   return { main, deep, mothers: cells.map((one) => (one.isGuest ? coloursOf(one.organelles)[0] : null)) }
 }
 
+const PALE = { seconds: 3, alpha: 0.5, size: 0.08 } as const
+
 /** The whole organism: a soft body that is painted again and again. */
 export class OrganismView extends Container {
   /** The form and the seed of the picture. */
   private drawn = ''
   private body: { picture: LivePicture; painter: OrganismPainter; colours: OrganismColours } | null = null
+
+  /** Seconds in which it still looks pale. */
+  private pale = 0
+
+  /** It ate too much of what it does not use: for a moment it becomes paler and a little smaller. */
+  feelUnwell(): void {
+    this.pale = PALE.seconds
+  }
 
   update(player: Player, time: number, seconds: number, { x, y }: Spot): void {
     const { rising } = player
@@ -36,8 +46,10 @@ export class OrganismView extends Container {
     const grown = rising ? soft((birthPart(rising.time) - 0.45) / 0.55) : 1
     const { sway } = theme.organism
     picture.position.set(x, y)
-    picture.alpha = Math.min(1, grown * 1.6)
-    picture.scale.set(0.3 + 0.7 * grown)
+    this.pale = Math.max(0, this.pale - seconds)
+    const pale = Math.sin((this.pale / PALE.seconds) * Math.PI)
+    picture.alpha = Math.min(1, grown * 1.6) * (1 - PALE.alpha * pale)
+    picture.scale.set((0.3 + 0.7 * grown) * (1 - PALE.size * pale))
     picture.rotation = Math.sin(time * sway.speed) * sway.angle
     if (grown > 0) picture.paint(seconds, ORGANISM.radius, (ctx) => painter(ctx, colours, time))
   }

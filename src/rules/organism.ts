@@ -120,6 +120,22 @@ export const LOVED_ATOM = {
   vacuole: 'H',
 } as const satisfies Record<OrganelleKind, AtomKind>
 
+/** The atom that each colour does not use: one breathes carbon out, another gives oxygen back, a third gives water away. */
+export const UNLOVED_ATOM = {
+  mitochondrion: 'C',
+  chloroplast: 'O',
+  ribosome: 'H',
+  vacuole: 'N',
+} as const satisfies Record<OrganelleKind, AtomKind>
+
+/** What organelles or a cell throw out: the main colour decides, but not if another organelle loves this atom. */
+export function thrownOut(organelles: readonly Organelle[]): AtomKind | null {
+  const [main] = mainKinds(organelles)
+  if (!main) return null
+  const kind = UNLOVED_ATOM[main]
+  return organelles.some((one) => LOVED_ATOM[one.kind] === kind) ? null : kind
+}
+
 /** The kinds of organelles from the most common one. If two are equal, the older one is first. They give the colour. */
 export function mainKinds(organelles: readonly Organelle[]): OrganelleKind[] {
   const count = new Map<OrganelleKind, number>()

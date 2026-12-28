@@ -69,6 +69,10 @@ export const texts = {
   fedPlan: (energy: number) => `+${energy} energy · a try is free`,
   fed: (energy: number, isLoved: boolean) =>
     energy === 0 ? 'full of energy' : `+${energy}${isLoved ? ' · it loves this' : ''}`,
+  /** How many in a row: N 6 of 10. */
+  fedUnloved: (energy: number, atom: string, row: number, most: number) =>
+    `+${energy} · ${atom} ${Math.min(row, most)} of ${most}`,
+  unwell: (atom: string, energy: number) => `too much ${atom.toLowerCase()} · −${energy} energy`,
   prey: {
     own: 'A cell of your colour',
     other: 'A cell of another colour',
@@ -232,7 +236,8 @@ export const texts = {
   copyDone: 'dividing now',
   allCellsNote: 'an organism is being born',
   colourOf: (organelle: string) => `colour of the ${organelle.toLowerCase()}`,
-  loves: (atom: string, acid: string) => `loves ${atom.toLowerCase()} and the ${acid} family`,
+  loves: (atom: string, acid: string, unloved: string) =>
+    `loves ${atom.toLowerCase()} and the ${acid} family, not ${unloved.toLowerCase()}`,
   lovesNote: 'Food of its colour gives twice as much energy',
   /** Offered once, when the organism is born. */
   nameIt: (name: string) => `Its name is ${name}`,
@@ -367,13 +372,16 @@ export const texts = {
     graze: {
       atom: (energy: number) => `Your organelle eats it: +${energy} energy`,
       apart: (atoms: string, energy: number) => `Your organelle may take ${atoms}: +${energy} energy`,
-      rest: 'The other atoms fly away',
+      out: (atoms: string) => `It throws out ${atoms}`,
     },
     food: {
       full: 'You have everything for a copy',
       loved: 'Your organism loves it: up to twice as much',
       how: 'Swim to it: the membrane lets in only a part',
       own: 'Your cell loves it: a better chance',
+      notUsed: 'Your cell does not use it',
+      out: (atoms: string) => `Your cell throws out ${atoms}`,
+      unloved: (row: number, most: number) => `Hard for your organism: ${row} of ${most} in a row`,
     },
     stranger: {
       note: 'Big and slow: you can swim away',
@@ -425,19 +433,25 @@ export const texts = {
         ],
       ],
       [
-        ['Four kinds', 'Each helps in its own way and eats the atom it loves.'],
+        [
+          'Four kinds',
+          'Each helps in its own way, eats the atom it loves and throws out one that it does not use.',
+        ],
         ['Meet another one', 'A whole organelle in the water can join you. It is rare.'],
         ['Three make a cell', 'They come together in one body.'],
       ],
       [
-        ['The membrane chooses', 'Small things come in easily, big ones more rarely. The rest swims away.'],
+        [
+          'The membrane chooses',
+          'Small things come in easily, big ones more rarely. What the cell does not use flies away.',
+        ],
         ['It divides', 'With enough material one becomes two, and two become four.'],
         ['Other cells', 'One can take you in for a while. Later it may join you, or keep one of yours.'],
       ],
       [
         [
           'It loves its colour',
-          'Food of its colour gives twice as much energy. Point at food to see what it feeds.',
+          'Food of its colour gives twice as much energy. One atom is hard for it: ten in a row take energy away.',
         ],
         ['Catch a cell', 'It flees, so steer right at it. Your colour gives energy, another takes some.'],
         ['Let it sleep', 'Begin a new life at any time. The old one waits in its shell and never dies.'],

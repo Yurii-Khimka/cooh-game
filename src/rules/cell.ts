@@ -1,13 +1,13 @@
 import { ACIDS, shapeOfAcid, type AcidName } from './acids'
-import type { Atom, AtomKind } from './atoms'
-import { CELL, CHAIN, EVOLUTION, ORGANELLE, ORGANISM, USUAL } from './balance'
+import { createAtom, type Atom, type AtomKind } from './atoms'
+import { CELL, CHAIN, EVOLUTION, LUCK, ORGANELLE, ORGANISM, USUAL } from './balance'
 import { BONDING, letGo } from './bonding'
 import { isCalmReady, restCalmly } from './calm'
 import { LAYOUTS, MOST_CELLS, type CellPlace, type Layout } from './cellShape'
 import { drawCloser, type Lead } from './motion'
-import { taste } from './evolution'
+import { strengthOfWay, taste } from './evolution'
 import { kindOfAcid, readOrganelles, type Organelle, type OrganelleKind } from './organelles'
-import { LOVED_ATOM, mainKinds } from './organism'
+import { LOVED_ATOM, mainKinds, thrownOut, UNLOVED_ATOM } from './organism'
 import {
   addEnergy,
   bodyOfCreature,
@@ -24,7 +24,7 @@ import { between, type Random } from './random'
 import { STEP } from './time'
 import type { Visitor } from './visitors'
 import type { Acid } from './waterAcids'
-import type { WaterMolecule } from './waterMolecules'
+import { scatter, type WaterMolecule } from './waterMolecules'
 import type { World } from './world'
 
 /**
@@ -127,6 +127,24 @@ export function typeOf(food: Food): keyof typeof CELL.tries {
   return 'kind' in food ? 'atom' : food.brings.type
 }
 
+/** The atoms of a molecule that a cell throws out; an atom that it does not take at all. An organism eats everything. */
+export function rejectedBy(player: Player, food: Food): AtomKind[] {
+  const type = typeOf(food)
+  if (player.organism || !player.cell || (type !== 'molecule' && type !== 'atom')) return []
+  const out = thrownOut(allOrganelles(player))
+  return atomsOf(food).filter((kind) => kind === out)
+}
+
+/** How many atoms the organism eats that it does not use, when nothing loved comes with them. */
+export function unlovedIn(player: Player, food: Food): number {
+  const main = mainKindOf(player)
+  const type = typeOf(food)
+  if (!player.organism || (type !== 'molecule' && type !== 'atom')) return 0
+  const atoms = atomsOf(food)
+  if (atoms.includes(LOVED_ATOM[main])) return 0
+  return atoms.filter((kind) => kind === UNLOVED_ATOM[main]).length
+}
+
 /** How much material it gives, in atoms. */
 export function materialOf(food: Food): number {
   if ('molecule' in food) return food.molecule.atoms.length
@@ -160,7 +178,11 @@ const ownAtoms = (player: Player): AtomKind[] => allOrganelles(player).map(({ ki
 
 /** Which part of the food the cell knows, from 0 to 1. */
 export function knownShare(player: Player, food: Food): number {
-  if ('molecule' in food) return 0
+  if ('molecule' in food) {
+    const own = ownAtoms(player)
+    const { atoms } = food.molecule
+    return atoms.filter((kind) => own.includes(kind)).length / atoms.length
+  }
   if ('kind' in food) return ownAtoms(player).includes(food.kind) ? 1 : 0
   const names =
     'name' in food
@@ -187,6 +209,13 @@ export function lovedShare(player: Player, food: Food): number {
   if ('name' in food) return share([food.name], isAcid)
   if ('kind' in food) return share([food.kind], isAtom)
   return share(food.brings.type === 'protein' ? food.brings.chain : food.brings.organelle.chain, isAcid)
+}
+
+/** Which part of an atom or a molecule the organism does not use. */
+function unlovedShare(player: Player, food: Food): number {
+  if (!('molecule' in food) && !('kind' in food)) return 0
+  const atoms = atomsOf(food)
+  return atoms.filter((kind) => kind === UNLOVED_ATOM[mainKindOf(player)]).length / atoms.length
 }
 
 /** Every piece of food is different: its own luck, and a big one costs and gives more than a small one. */
@@ -219,7 +248,10 @@ export function forecastFood(player: Player, food: Food): FoodPlan | null {
     return {
       material: 0,
       energy: Math.round(
-        incomeFor(player) * ORGANISM.food[type] * (1 + ORGANISM.loves * loved) * worthOf(food),
+        incomeFor(player) *
+          ORGANISM.food[type] *
+          (1 + ORGANISM.loves * loved - (1 - ORGANISM.unloved) * unlovedShare(player, food)) *
+          worthOf(food),
       ),
       chance: helped(player, CELL.tries[type].chance),
       price: 0,
@@ -228,11 +260,13 @@ export function forecastFood(player: Player, food: Food): FoodPlan | null {
     }
   }
   if (!player.cell || player.cell.copy >= copyNeeds(player.cell)) return null
+  const material = materialOf(food) - rejectedBy(player, food).length
+  if (material === 0) return null
   const { chance, price: usual } = CELL.tries[typeOf(food)]
   const price = Math.round(usual * worthOf(food))
   const known = knownShare(player, food)
   return {
-    material: materialOf(food),
+    material,
     energy: 0,
     chance: helped(player, chance * (1 + CELL.own * known)),
     price,
@@ -252,7 +286,9 @@ export function stepFeeding(world: World, lead: Lead, random: Random): void {
   const drawn = led ? [] : best(foods)
   for (const food of foods) {
     const plan = forecastFood(player, food)
-    const isReady = plan !== null && plan.isEnough && (led || isCalmReady(player, plan.price))
+    // Without the player an organism leaves alone what is not good for it.
+    const isWise = led || unlovedIn(player, food) === 0
+    const isReady = plan !== null && plan.isEnough && isWise && (led || isCalmReady(player, plan.price))
     if (distanceTo(player, food) >= food.radius) {
       if (isReady && drawn.includes(food)) drawCloser(food, player)
       continue
@@ -333,6 +369,7 @@ function stepCling(world: World, cling: Cling, random: Random): void {
 
   const isHungry = player.organism !== null || cell.copy < copyNeeds(cell)
   if (!dive && isHungry && random() < cling.chance) {
+    if ('molecule' in food && rejectedBy(player, food).length > 0) return fallApart(world, cling, food)
     const from = { x: food.x - player.x, y: food.y - player.y }
     const far = ({ x, y }: CellPlace): number => Math.hypot(x - from.x, y - from.y)
     const to = body.places.reduce((best, place) => (far(place) < far(best) ? place : best))
@@ -341,6 +378,7 @@ function stepCling(world: World, cling: Cling, random: Random): void {
     return
   }
   player.clinging = player.clinging.filter((one) => one !== cling)
+  if (cling.isPaid) return remove(world, food)
   const isBig = !('kind' in food)
   if (!dive) {
     if ('tied' in food) food.tied = false
@@ -353,16 +391,71 @@ function stepCling(world: World, cling: Cling, random: Random): void {
     taste(player.organism.evolution, atomsOf(food), EVOLUTION.taste.points[typeOf(food)])
     remove(world, food)
     const energy = Math.round(addEnergy(player, plan?.energy ?? 0))
-    news.push({ type: 'fed', x: food.x, y: food.y, energy, isBig, isLoved: plan?.isOwn ?? false })
+    const row = countUnloved(player, food)
+    news.push({ type: 'fed', x: food.x, y: food.y, energy, isBig, isLoved: plan?.isOwn ?? false, row })
+    if (row >= ORGANISM.unwell.after) feelUnwell(player, random, news)
     return
   }
-  const material = Math.min(materialOf(food), copyNeeds(cell) - cell.copy)
+  remove(world, food)
+  gainMaterial(player, cell, food, news)
+}
+
+function gainMaterial(player: Player, cell: Cell, food: Food, news: News[]): void {
+  const whole = materialOf(food) - rejectedBy(player, food).length
+  const material = Math.min(whole, copyNeeds(cell) - cell.copy)
   cell.copy += material
   tasted(player, food)
-  remove(world, food)
   if (material === 0) return
-  news.push({ type: 'ate', x: food.x, y: food.y, material, isBig })
+  news.push({ type: 'ate', x: food.x, y: food.y, material, isBig: !('kind' in food) })
   if (cell.copy >= copyNeeds(cell)) news.push({ type: 'copyReady' })
+}
+
+/** At the membrane the molecule falls apart: what the cell uses dives in atom by atom, the rest flies to all sides. */
+function fallApart(world: World, cling: Cling, food: WaterMolecule): void {
+  const { player, atoms, news } = world
+  const { cell } = player
+  if (!cell) return
+  const out = rejectedBy(player, food)
+  const { places } = bodyOfCreature(player, cell)
+  player.clinging = player.clinging.filter((one) => one !== cling)
+  remove(world, food)
+  const taken = food.molecule.atoms.filter((kind) => !out.includes(kind))
+  taken.forEach((kind, i) => {
+    const angle = food.turn + (i / taken.length) * Math.PI * 2
+    const atom = createAtom(
+      kind,
+      food.x + Math.cos(angle) * food.radius * 0.5,
+      food.y + Math.sin(angle) * food.radius * 0.5,
+    )
+    atom.tied = true
+    atoms.list.push(atom)
+    const from = { x: atom.x - player.x, y: atom.y - player.y }
+    const far = ({ x, y }: CellPlace): number => Math.hypot(x - from.x, y - from.y)
+    const to = places.reduce((best, place) => (far(place) < far(best) ? place : best))
+    const dive = { from, to }
+    const timeLeft = CELL.swallowSeconds
+    player.clinging.push({ food: atom, angle, timeLeft, chance: 1, dive, isPaid: true })
+  })
+  scatter(food, out, atoms)
+  gainMaterial(player, cell, food, news)
+}
+
+/** Something loved begins the row again; usual atoms change nothing. */
+function countUnloved(player: Player, food: Food): number {
+  if (lovedShare(player, food) > 0) player.unlovedRow = 0
+  const count = unlovedIn(player, food)
+  player.unlovedRow += count
+  return count > 0 ? player.unlovedRow : 0
+}
+
+/** Too much of what it does not use: the organism loses some energy, and the row begins again. */
+function feelUnwell(player: Player, random: Random, news: News[]): void {
+  const { takes, mostShare } = ORGANISM.unwell
+  player.unlovedRow = 0
+  const loss = Math.min(incomeFor(player) * takes * between(LUCK, random), player.energy * mostShare)
+  const energy = Math.round(loss / strengthOfWay(player, 'keep'))
+  player.energy -= energy
+  news.push({ type: 'unwell', energy, kind: UNLOVED_ATOM[mainKindOf(player)] })
 }
 
 /** The path of the creature remembers what it ate. */
@@ -371,7 +464,7 @@ function tasted(player: Player, food: Food): void {
   const type = typeOf(food)
   const taste = 'kind' in food ? food.kind : type === 'atom' ? null : type
   if (taste && !path.tastes.includes(taste)) path.tastes.push(taste)
-  const material = materialOf(food)
+  const material = materialOf(food) - rejectedBy(player, food).length
   path.eaten += material
   path.ownEaten += material * lovedShare(player, food)
   if (type !== 'atom' && type !== 'molecule') path.bigEaten += material

@@ -1,7 +1,7 @@
 import { pullsOf, WAYS } from '../rules/evolution'
 import type { Atom, AtomKind } from '../rules/atoms'
 import { forecastGrazing } from '../rules/grazing'
-import { JOINING, MEETING, ORGANELLE } from '../rules/balance'
+import { JOINING, MEETING, ORGANELLE, ORGANISM } from '../rules/balance'
 import { chanceAgainst, rivalPower, type Guest } from '../rules/guests'
 import { forecast } from '../rules/joining'
 import { stageOf } from '../rules/molecules'
@@ -13,7 +13,7 @@ import { canAbsorb, energyOf, powerOf, type WaterMolecule } from '../rules/water
 import type { Traveller } from '../rules/far'
 import { forecastVisitor, takenFrom, type Visitor } from '../rules/visitors'
 import { asAcids } from './hud'
-import { atomsOf, forecastFood, type Food } from '../rules/cell'
+import { atomsOf, forecastFood, rejectedBy, unlovedIn, type Food } from '../rules/cell'
 import { texts } from '../texts/en'
 import { theme } from '../view/theme'
 import { element, setText } from './dom'
@@ -58,20 +58,37 @@ export class PointCard {
   /** Everything in the space is food for a cell. */
   showFood(food: Food, name: string, player: Player, cursor: Point, screen: Size): void {
     const plan = forecastFood(player, food)
-    const { full, loved, own } = texts.card.food
+    const { full, loved, own, notUsed, out, unloved } = texts.card.food
+    const rejected = rejectedBy(player, food)
+    const isUnloved = unlovedIn(player, food) > 0
     setText(this.name, name)
     this.name.style.color = theme.joy.gold
     setText(
       this.gives,
       !plan
-        ? full
+        ? rejected.length > 0
+          ? notUsed
+          : full
         : player.organism
           ? texts.fedPlan(plan.energy)
           : texts.foodPlan(asAcids(plan.material), plan.price),
     )
-    setText(this.result, plan?.isOwn ? (player.organism ? loved : own) : '')
+    setText(
+      this.result,
+      isUnloved
+        ? unloved(player.unlovedRow, ORGANISM.unwell.after)
+        : plan?.isOwn
+          ? player.organism
+            ? loved
+            : own
+          : '',
+    )
     setText(this.chance, plan ? texts.chance(plan.chance) : '')
-    const how = player.organism ? feedsOf(food) : texts.card.food.how
+    const how = player.organism
+      ? feedsOf(food)
+      : rejected.length > 0
+        ? out(countAtoms(rejected))
+        : texts.card.food.how
     setText(this.note, !plan ? '' : plan.isEnough ? how : texts.foodPoor(plan.price))
     this.place(cursor, screen)
   }
@@ -186,11 +203,12 @@ export class PointCard {
     const isFull = isAminoAcid(player)
     const graze = isFull && forecastGrazing(player, one)
     if (graze) {
-      const { apart, rest } = texts.card.graze
+      const { apart, out } = texts.card.graze
+      const thrown = one.molecule.atoms.filter((kind) => !graze.taken.includes(kind))
       setText(this.gives, apart(countAtoms(graze.taken), graze.energy))
       setText(this.result, '')
       setText(this.chance, texts.chance(graze.chance))
-      setText(this.note, graze.taken.length < one.molecule.atoms.length ? rest : '')
+      setText(this.note, thrown.length > 0 ? out(countAtoms(thrown)) : '')
       return this.place(cursor, screen)
     }
     const absorbs = !isFull && canAbsorb(player, one)
@@ -240,8 +258,8 @@ export class PointCard {
 
 /** Hydrogen 5, oxygen 2: as short as in a formula. */
 export function countAtoms(atoms: readonly AtomKind[]): string {
-  const kinds = [...new Set(atoms)]
-  return kinds.map((kind) => `${kind} × ${atoms.filter((one) => one === kind).length}`).join(', ')
+  const count = (kind: AtomKind): number => atoms.filter((one) => one === kind).length
+  return [...new Set(atoms)].map((kind) => (count(kind) > 1 ? `${kind} × ${count(kind)}` : kind)).join(', ')
 }
 
 /** What the player can do about a guest now. */

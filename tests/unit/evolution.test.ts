@@ -171,7 +171,7 @@ describe('evolution', () => {
   it('goes where the food pulls, but never surely', () => {
     const evolution = noEvolution()
     for (const way of WAYS) expect(oddsOf(evolution)[way]).toBeCloseTo(0.25)
-    for (let i = 0; i < 30; i++) taste(evolution, ['N'], 1)
+    for (let i = 0; i < 300; i++) taste(evolution, ['N'], 1)
     const odds = oddsOf(evolution)
     expect(odds.keep).toBeGreaterThan(0.6)
     for (const way of WAYS) expect(odds[way]).toBeGreaterThanOrEqual(EVOLUTION.taste.least)

@@ -408,6 +408,15 @@ Signing in is never forced and never offered by itself. Nothing is lost when two
 A page `cooh.space/privacy.html` in simple words, linked from the card of the account. Deleting the account removes the player from the server and keeps the creatures in the browser. Players write to `sayhi.source@gmail.com`.
 **Owner about the address:** «нехай пишуть на sayhi.source@gmail.com, не потрібно іншої вказувати»
 
+### D-100 · The food turns the next mutation slowly — `CONFIRMED` 2026-12-28
+**Owner:** «Головне зробити так, що треба нормально так кисень наїстися, щоб він піднявся до 70 … але не так, що я з'їв 4 кисня і в мене вже 20, не знаю, там або 30%»
+**Means:** each way begins with 40 points (before 3), and the organism remembers about 600 (before 60). `06_ENERGY_MATH.md` → *Evolution*. The numbers are the Game Designer's: `PROPOSED`.
+
+### D-99 · Loved and unloved atoms — `CONFIRMED` 2026-12-28
+**Owner:** «він поглинає тільки улюблені і звичайні атоми, а не найменш улюблені, які ми оберемо, він виштовхує» · «нелюбимий атом буде давати найменше енергії … Якщо ти зібрав 10 підряд атомів нелюбимих атомів, то в тебе зменшується енергія, типу як отравився» · «органела або клітина, не обов'язково їм їсти той нітроген … А от організм може вже його їсти для того, щоб отримати мутацію»
+**Means:** `03_MECHANICS.md` → *Loved and unloved atoms*. The pairs of colours and atoms were shown to the owner. "In a row" means: with nothing loved between them. The numbers are the Game Designer's: `PROPOSED`.
+**Dropped:** unloved atoms that give nothing.
+
 ### D-98 · An organism can try its strength with any organism of another colour — `CONFIRMED` 2026-12-27
 **Owner:** «я усі орнанізми виштовхував, ніразу не боровся» · «Так, зроби» (to: a traveller does not attack, but a touch begins a meeting by the same rules, with a smaller reward)
 **Why:** of 13 organisms in an hour only 2 were guests of another colour, 10 were travellers.
