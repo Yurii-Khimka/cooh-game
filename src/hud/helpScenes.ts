@@ -1,3 +1,4 @@
+import { COLOURS } from '../rules/save'
 import type { AcidName } from '../rules/acids'
 import type { AtomKind } from '../rules/atoms'
 import type { CellBody } from '../rules/cell'
@@ -92,10 +93,10 @@ const ORGANELLES = {
   energy: made('mitochondrion', 1, 'glycine'),
   room: made('vacuole', 2, 'alanine'),
   chance: made('ribosome', 3, 'serine'),
-  sparks: made('chloroplast', 4, 'valine'),
+  sparks: made('droplet', 4, 'valine'),
 }
 const OWN = [ORGANELLES.energy, ORGANELLES.room, ORGANELLES.chance]
-const FOREIGN = [ORGANELLES.sparks, made('chloroplast', 1, 'valine'), made('chloroplast', 2, 'valine')]
+const FOREIGN = [ORGANELLES.sparks, made('droplet', 1, 'valine'), made('droplet', 2, 'valine')]
 const JELLYFISH: Organism = { family: 'jellyfish', seed: 7, version: 1, name: '', evolution: noEvolution() }
 const EVOLVED: Evolution = {
   ...noEvolution(),
@@ -118,6 +119,7 @@ function creature(
   const others: CellBody[] = Array.from({ length: Math.max(0, count - 1) }, () => ({ look, organelles }))
   const save: Save = {
     version: 1,
+    colours: COLOURS,
     savedAt: 0,
     time: 0,
     formula: 'NH₂CH₂COOH',

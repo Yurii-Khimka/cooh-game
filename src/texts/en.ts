@@ -76,11 +76,14 @@ export const texts = {
   prey: {
     own: 'A cell of your colour',
     other: 'A cell of another colour',
-    gives: 'gives you energy',
-    takes: 'takes some of your energy',
+    more: (count: number, isOwn: boolean) => `${count} cells of ${isOwn ? 'your' : 'another'} colour`,
+    gives: (count: number) => (count > 1 ? 'give you energy' : 'gives you energy'),
+    takes: (count: number) => (count > 1 ? 'take some of your energy' : 'takes some of your energy'),
     flees: 'It swims away from you. Steer at it to catch it',
-    ate: 'You ate a cell of your colour',
-    ateOther: 'You ate a cell of another colour',
+    group: 'The more cells, the harder to take them in',
+    escaped: 'got away',
+    ate: 'You took it in, and it gave you energy',
+    ateOther: 'You took in another colour',
     full: 'You were full of energy already',
   },
   copyReady: ['Everything for a copy', 'It begins to divide'],
@@ -96,6 +99,9 @@ export const texts = {
     },
     gain: (name: string, part: number) => `${name} +${part}%`,
     eat: (atom: string) => `Eat ${atom.toLowerCase()} for it.`,
+    /** Another creature pulls the next mutation to the way of its colour. */
+    pullsTo: (name: string) => `pulls to ${name}`,
+    winPulls: (name: string) => `A win pulls to ${name}`,
     /** How soon the next mutation may come. */
     next: 'Next mutation',
     whenNow: (chance: number) => `${chance}% every hour`,
@@ -161,6 +167,7 @@ export const texts = {
     },
     cells: (count: number) => `${count} cells together`,
     note: 'It comes from far away and swims on',
+    fights: 'The two try who is stronger. One will stay',
   },
   caught: (isOrganism: boolean) => `you are inside ${isOrganism ? 'an organism' : 'another cell'}`,
   released: (isOrganism: boolean) => `The ${isOrganism ? 'organism' : 'other cell'} let you go`,
@@ -173,7 +180,8 @@ export const texts = {
   allCells: 'Everything for an organism is here',
   cellJoined: 'Another cell joined you',
 
-  organelleBorn: (gives: string, acid: string) => `mostly the ${acid} family · ${gives}`,
+  organelleBorn: (gives: string, acid: string | null) =>
+    `${acid ? `mostly the ${acid} family` : 'green and very rare: it eats everything'} · ${gives}`,
 
   hooked: (name: string) => `you hold on to ${name}`,
   parted: {
@@ -230,6 +238,7 @@ export const texts = {
     mitochondrion: { name: 'Mitochondrion', gives: '+0.2 energy per second' },
     vacuole: { name: 'Vacuole', gives: '10% more room for energy' },
     ribosome: { name: 'Ribosome', gives: '+4% to every chance' },
+    droplet: { name: 'Fat droplet', gives: '20% more from golden sparks' },
     chloroplast: { name: 'Chloroplast', gives: '20% more from golden sparks' },
   },
   cellNote: (have: number, need: number) => `for a cell: ${have} of ${need} amino acids`,
@@ -241,6 +250,8 @@ export const texts = {
   loves: (atom: string, acid: string, unloved: string) =>
     `loves ${atom.toLowerCase()} and the ${acid} family, not ${unloved.toLowerCase()}`,
   lovesNote: 'Food of its colour gives twice as much energy',
+  lovesAll: 'is green and very rare: it eats everything',
+  lovesAllNote: 'All food and all cells give it energy, but nothing gives twice as much',
   /** Offered once, when the organism is born. */
   nameIt: (name: string) => `Its name is ${name}`,
   nameItNote: 'Press here to give it your own',
@@ -309,6 +320,7 @@ export const texts = {
     `Material for a cell: ${have} of ${need} amino acids, ${organelles} of 3 organelles`,
   /** The three ways to collect a cell. */
   /** The atoms that the organelles love. */
+  eatsAll: 'eats every atom',
   eats: (atoms: readonly string[]) => `eats ${atoms.map((atom) => atom.toLowerCase()).join(', ')}`,
   /** H 5 · O 2 */
   took: (energy: number, atoms: string) => (energy === 0 ? 'full of energy' : `+${energy} · took ${atoms}`),
@@ -396,6 +408,7 @@ export const texts = {
     organelle: {
       always: 'Gives +0.5 energy per second',
       from: (acid: string) => `Most of its chain is the ${acid} family`,
+      green: 'Very rare: it comes only by luck and eats every atom',
     },
     halfBack: 'If it lets go, a part of the energy comes back',
   },
@@ -437,7 +450,7 @@ export const texts = {
       [
         [
           'Four kinds',
-          'Each helps in its own way, eats the atom it loves and throws out one that it does not use.',
+          'Each has the colour of the atom it loves, and throws out one that it does not use. A green one is very rare and eats everything.',
         ],
         ['Meet another one', 'A whole organelle in the water can join you. It is rare.'],
         ['Three make a cell', 'They come together in one body.'],
@@ -455,7 +468,10 @@ export const texts = {
           'It loves its colour',
           'Food of its colour gives twice as much energy. One atom it does not use: ten of them in a row take energy away.',
         ],
-        ['Catch a cell', 'It flees, so steer right at it. Your colour gives energy, another takes some.'],
+        [
+          'Catch a cell',
+          'It flees, so steer right at it, and it can still get away. Your colour gives energy. Another takes some, but pulls more to its mutation.',
+        ],
         ['Let it sleep', 'Begin a new life at any time. The old one waits in its shell and never dies.'],
       ],
       [
@@ -469,7 +485,7 @@ export const texts = {
         ],
         [
           'Guests come for light',
-          'The more energy you have, the better you hold your place. Push away one of your colour.',
+          'The more energy you have, the better you hold your place. A win pulls to the mutation of its colour.',
         ],
       ],
     ],

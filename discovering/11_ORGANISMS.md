@@ -40,7 +40,7 @@ Living examples: `docs/research/concepts-v2` (organisms and divided cells), `doc
 | a thread | long mosaic |
 | all other bricks | mosaic |
 
-- **The colour says what it is made of** (D-47). A single organelle has the colour of its kind too (D-89). The most common kind of organelle in all four cells gives it: mitochondrion blue, vacuole orange, ribosome violet, chloroplast green. If two are equal, the older one decides. The second colour is a deeper one of the same kind. A cell gets its colour in the same way, from its own organelles.
+- **The colour says what it is made of** (D-47). A single organelle has the colour of its kind too (D-89). The most common kind of organelle in all four cells gives it: mitochondrion blue, vacuole white, ribosome violet, fat droplet orange: the colours of the atoms that they love (D-104). If two are equal, the older one decides. The very rare green chloroplast is stronger: a third is enough. The second colour is a deeper one of the same kind. A cell gets its colour in the same way, from its own organelles.
 - Always inside: **the four first cells**, bigger than the others and warm gold. A cell that joined keeps its own colour. Never two lights alone: two look like eyes.
 - It is made of the same liquid glass as the atoms: light at the top left, bright edge, soft glow.
 

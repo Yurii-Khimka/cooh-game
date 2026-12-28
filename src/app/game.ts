@@ -17,7 +17,7 @@ import { lovesOf } from '../hud/loves'
 import { asAcids, Hud } from '../hud/hud'
 import { Intro } from '../hud/intro'
 import { Notices, type Bubble } from '../hud/notices'
-import { countAtoms, PointCard, visitorNeeds, visitorPlan, guestNote } from '../hud/pointCard'
+import { countAtoms, PointCard, preyTitle, visitorNeeds, visitorPlan, guestNote } from '../hud/pointCard'
 import { emptyDiary, writeDown } from '../rules/diary'
 import { ACID_FAMILIES, anyAcid, type AcidName } from '../rules/acids'
 import type { Atom } from '../rules/atoms'
@@ -45,7 +45,7 @@ import {
   priceOfWill,
 } from '../rules/player'
 import { MOST_CELLS } from '../rules/cellShape'
-import { createPrey, createStranger, isOfColour, joinPlayer, type Stranger } from '../rules/strangers'
+import { createPrey, createStranger, joinPlayer, type Stranger } from '../rules/strangers'
 import {
   allOrganelles,
   copyNeeds,
@@ -56,16 +56,18 @@ import {
   type Food,
 } from '../rules/cell'
 import { coloursOf } from '../view/creatureColours'
+import { atomOfWay, type Way } from '../rules/evolution'
 import { looksOf } from '../view/evolutionMarks'
 import { OrganismView } from '../view/organismView'
-import { FAMILIES, UNLOVED_ATOM } from '../rules/organism'
+import { FAMILIES, isGreen, unlovedAtom } from '../rules/organism'
+import { cellsIn, forecastPrey } from '../rules/prey'
 import { createOrganelle, type Organelle, ORGANELLE_OF, familyOfKind } from '../rules/organelles'
 import { isRare } from '../rules/path'
 import { createRandom } from '../rules/random'
 import { restore, saveOf, type Save } from '../rules/save'
 import { chainOf, wake, type Sleeper } from '../rules/sleep'
 import { STEP, StepClock, toSeconds } from '../rules/time'
-import { createTraveller } from '../rules/far'
+import { createTraveller, type Traveller } from '../rules/far'
 import { chanceAgainst, createGuest, lightTaken, rivalPower, type Guest } from '../rules/guests'
 import { createVisitor, forecastVisitor, type Visitor } from '../rules/visitors'
 import { createAcid, enoughFor, forecastAcid, type Acid } from '../rules/waterAcids'
@@ -1154,7 +1156,7 @@ export class Game {
           sign: '♡',
           colour: this.colour,
           title: `${news.name} ${lovesOf(this.world.player)}`,
-          note: texts.lovesNote,
+          note: isGreen(mainKindOf(this.world.player)) ? texts.lovesAllNote : texts.lovesNote,
         })
         this.notices.bubble({
           sign: 'Aa',
@@ -1195,7 +1197,12 @@ export class Game {
       case 'guestLeft':
         return this.tellGuest(news)
       case 'ateCell':
+        if (news.way) this.tellPull(news.way)
         return this.tellAteCell(news.energy, news.isOwn)
+      case 'escaped':
+        return this.whispers.say(texts.prey.escaped, news.x, news.y - 60, quiet)
+      case 'pulled':
+        return this.tellPull(news.way)
       case 'refused':
         return news.isBig ? this.whispers.say(texts.refused, news.x, news.y - 40, quiet) : undefined
       case 'foodTooDear':
@@ -1325,11 +1332,12 @@ export class Game {
     const [title, note] = texts.newStage.organelle
     this.announce(title, note)
     const { name, gives } = texts.organelles[kind]
+    const family = familyOfKind(kind)
     this.report({
       sign: name.charAt(0),
       colour,
       title: name,
-      note: texts.organelleBorn(gives, texts.aminoAcids[familyOfKind(kind)]),
+      note: texts.organelleBorn(gives, family && texts.aminoAcids[family]),
     })
   }
 
@@ -1367,8 +1375,14 @@ export class Game {
     this.report({ sign: '○', colour, title: isOwn ? ate : ateOther, note })
   }
 
+  private tellPull(way: Way): void {
+    const { names, pullsTo } = texts.evolution
+    this.sayAbove(pullsTo(names[way]), theme.atoms[atomOfWay(way)])
+  }
+
   private unlovedName(): string {
-    return texts.atoms[UNLOVED_ATOM[mainKindOf(this.world.player)]]
+    const atom = unlovedAtom(mainKindOf(this.world.player))
+    return atom ? texts.atoms[atom] : ''
   }
 
   private sayAbove(words: string, colour: string): void {
@@ -1439,16 +1453,12 @@ export class Game {
       const chance = chanceAgainst({ power }, player)
       return { target: rival, chance, title: strength(chance), note: note + this.costOf(GUEST.costs, rival) }
     }
-    const prey = lead && player.organism && this.strangerAt(lead)
-    if (prey) {
-      const isOwn = isOfColour(prey, player)
-      const { own, other, gives, takes } = texts.prey
-      return {
-        target: prey,
-        chance: isOwn ? 1 : 0,
-        title: isOwn ? own : other,
-        note: (isOwn ? gives : takes) + this.costOf(ORGANISM.prey.costs, prey),
-      }
+    const prey = lead && player.organism ? this.preyAt(lead) : undefined
+    const hunt = prey && forecastPrey(player, prey)
+    if (prey && hunt) {
+      const { gives, takes } = texts.prey
+      const note = (hunt.isGood ? gives : takes)(hunt.cells) + this.costOf(ORGANISM.prey.costs, prey)
+      return { target: prey, chance: hunt.chance, title: preyTitle(hunt), note }
     }
     const target = lead && this.foodAt(lead)
     const plan = target && forecastFood(player, target)
@@ -1475,10 +1485,16 @@ export class Game {
 
   private strangerAt({ x, y }: { x: number; y: number }): Stranger | undefined {
     return this.world.strangers.find(
-      (one) =>
-        one.away <= 0 &&
-        one.eaten === undefined &&
-        Math.hypot(one.x - x, one.y - y) < one.radius + POINT_MARGIN,
+      (one) => one.away <= 0 && !one.eaten && Math.hypot(one.x - x, one.y - y) < one.radius + POINT_MARGIN,
+    )
+  }
+
+  /** A cell, or some cells together, that the organism can take in. */
+  private preyAt(place: { x: number; y: number }): Stranger | Traveller | undefined {
+    const isNear = ({ x, y, radius }: Body): boolean => Math.hypot(x - place.x, y - place.y) < radius
+    return (
+      this.strangerAt(place) ??
+      this.world.far.travellers.find((one) => cellsIn(one) > 0 && !one.eaten && isNear(one))
     )
   }
 
@@ -1537,7 +1553,8 @@ export class Game {
     const guest = this.guestAt(hover)
     if (guest) return this.card.showGuest(guest, player, hover, size)
     const stranger = this.strangerAt(hover)
-    if (stranger && player.organism) return this.card.showPrey(isOfColour(stranger, player), hover, size)
+    const prey = player.organism && this.preyAt(hover)
+    if (prey) return this.card.showPrey(prey, player, hover, size)
     if (stranger) return this.card.showStranger(hover, size)
     const food = player.cell && this.foodAt(hover)
     if (food) return this.card.showFood(food, titleOf(food), player, hover, size)

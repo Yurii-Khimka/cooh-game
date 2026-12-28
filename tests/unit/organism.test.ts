@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { ACIDS, type AcidName } from '../../src/rules/acids'
-import { CHAIN, ORGANELLE, ORGANISM } from '../../src/rules/balance'
+import { CHAIN, EVOLUTION, ORGANELLE, ORGANISM } from '../../src/rules/balance'
 import { createAtom, type AtomKind } from '../../src/rules/atoms'
-import { forecastFood, mainKindOf, type Cell } from '../../src/rules/cell'
+import { forecastFood, mainKindOf, wayOfColour, type Cell } from '../../src/rules/cell'
 import { LAYOUTS, type Layout } from '../../src/rules/cellShape'
 import { cleanName, FAMILIES, familyOf, mainKinds, readOrganism, type Family } from '../../src/rules/organism'
 import { createOrganelle, type Organelle } from '../../src/rules/organelles'
 import { become, fit, incomeFor, playerStage, type News, storeFor } from '../../src/rules/player'
 import { noEvolution } from '../../src/rules/evolution'
+import { forecastPrey } from '../../src/rules/prey'
 import { createRandom } from '../../src/rules/random'
 import { readSave, restore, saveOf } from '../../src/rules/save'
-import { createPrey, isOfColour, type Stranger } from '../../src/rules/strangers'
+import { createPrey, type Stranger } from '../../src/rules/strangers'
 import { STEP } from '../../src/rules/time'
 import { createWorld, stepWorld, type World } from '../../src/rules/world'
 
@@ -167,13 +168,13 @@ describe('the food of an organism', () => {
     }
     expect(fed.length).toBeGreaterThan(3)
     expect(fed.length).toBeLessThan(30)
-    expect(fed[0]).toMatchObject({ isLoved: true, isBig: false })
+    expect(fed.filter((one) => one.type === 'fed' && one.isLoved && !one.isBig).length).toBeGreaterThan(3)
   })
 
   function preyOf(world: World, isOwn: boolean): Stranger {
     for (;;) {
       const one = createPrey(world.player, random)
-      if (isOfColour(one, world.player) !== isOwn) continue
+      if (forecastPrey(world.player, one)?.isOwn !== isOwn) continue
       const place = { x: 850, y: 350 }
       Object.assign(one, place, { fromX: place.x, fromY: place.y, away: 0 })
       world.strangers = [one]
@@ -192,13 +193,24 @@ describe('the food of an organism', () => {
 
   it('catches a cell on purpose: its own colour gives energy, another one takes some', () => {
     for (const isOwn of [true, false]) {
-      const world = grown()
-      preyOf(world, isOwn)
-      const eaten = ateIn(world, 20, true)
+      // It is never sure: a cell can get away, but another one comes.
+      let [world, one] = [grown(), null as Stranger | null]
+      let eaten: ReturnType<typeof ateIn> = null
+      for (let i = 0; i < 20 && !eaten; i++) {
+        world = grown()
+        one = preyOf(world, isOwn)
+        eaten = ateIn(world, 20, true)
+      }
       expect(eaten).toMatchObject({ isOwn })
       expect(Math.sign(eaten?.energy ?? 0)).toBe(isOwn ? 1 : -1)
       expect(world.player.energy).toBeGreaterThan(0)
       expect(world.strangers).toHaveLength(0)
+      // It pulls the next mutation to the way of its colour, another colour more than the own one.
+      expect(eaten?.way).toBe(wayOfColour(one?.organelles ?? []))
+      const { ownCell, otherCell } = EVOLUTION.taste.colour
+      const { tastes } = world.player.organism?.evolution ?? noEvolution()
+      expect(tastes[eaten?.way ?? 'collect']).toBeGreaterThan((isOwn ? ownCell : otherCell) * 0.97)
+      if (isOwn) expect(tastes[eaten?.way ?? 'collect']).toBeLessThan(otherCell)
     }
   })
 
@@ -215,10 +227,15 @@ describe('the food of an organism', () => {
   })
 
   it('a real crash is a catch without steering', () => {
-    const world = grown()
-    const one = preyOf(world, true)
-    Object.assign(one, { x: 780, vx: -30 })
-    world.player.vx = 100
-    expect(ateIn(world, 6, false)).not.toBeNull()
+    let caught = 0
+    for (let i = 0; i < 40; i++) {
+      const world = grown()
+      const one = preyOf(world, true)
+      Object.assign(one, { x: 780, vx: -30 })
+      world.player.vx = 100
+      if (ateIn(world, 6, false)) caught += 1
+    }
+    const [chance = 0] = ORGANISM.prey.chance
+    expect(Math.abs(caught / 40 - chance)).toBeLessThan(0.25)
   })
 })

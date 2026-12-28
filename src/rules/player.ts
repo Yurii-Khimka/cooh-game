@@ -136,7 +136,10 @@ export type News =
   | { type: 'ate'; x: number; y: number; material: number; isBig: boolean }
   | { type: 'fed'; x: number; y: number; energy: number; isBig: boolean; isLoved: boolean; row: number }
   | { type: 'unwell'; energy: number; kind: AtomKind }
-  | { type: 'ateCell'; energy: number; isOwn: boolean }
+  | { type: 'ateCell'; energy: number; isOwn: boolean; way: Way | null }
+  /** A won meeting pulls the next mutation. */
+  | { type: 'escaped'; x: number; y: number }
+  | { type: 'pulled'; way: Way }
   | { type: 'guestHolds' }
   | { type: 'guestStays' }
   | { type: 'guestGave'; energy: number }
@@ -265,7 +268,10 @@ export function incomeFor(player: Player): number {
 export function sparkFor({ organelles }: Player, random: Random): number {
   const { rare, energy } = BALANCE.spark
   const found = between(random() < rare.chance ? rare.energy : energy, random)
-  const more = 1 + ORGANELLE.chloroplast.spark * countOf(organelles, 'chloroplast')
+  const more =
+    1 +
+    ORGANELLE.droplet.spark * countOf(organelles, 'droplet') +
+    ORGANELLE.chloroplast.spark * countOf(organelles, 'chloroplast')
   return Math.round(found * more)
 }
 

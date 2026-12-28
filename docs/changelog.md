@@ -1,6 +1,19 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-28 — feat(world): new colours, chances with cells, hits, fights of others
+
+- Every colour is the colour of the atom that it loves: white, blue, orange, violet. Green is very rare and eats everything (D-104).
+- A cell goes in only with luck; groups of cells are food too, but harder (D-105).
+- Molecules, amino acids, proteins, organelles and atoms hit each other and fly apart (D-106).
+- Other organisms eat cells, and two of them sometimes fight; the winner stays (D-107).
+- The card of an amino acid always says which mutations it feeds.
+
+## 2026-12-28 — feat(evolution): other creatures pull the next mutation
+
+- An eaten cell and a won meeting pull the next mutation to the way of their colour; another colour pulls more (D-103).
+- The cards of cells and organisms say where they pull.
+
 ## 2026-12-28 — feat(hud): a lower card of the organism
 
 - The next mutation is seen when the mouse is on one of the four signs, not on the card itself (D-102).

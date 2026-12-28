@@ -141,7 +141,7 @@ Every organelle gives +0.5 energy per second (the table above). Each kind adds i
 | Mitochondrion | +0.2 energy per second | 5–10% |
 | Vacuole | +10% to the energy store | 6–8% |
 | Ribosome | +4% to the chance (never over 70%) | about 6% |
-| Chloroplast | +20% from a big spark (48 on average, not 40) | 7–11%; nothing for a player who catches no sparks |
+| Fat droplet, chloroplast | +20% from a big spark (48 on average, not 40) | 7–11%; nothing for a player who catches no sparks |
 
 _Calculated 2026-12-25: 9,000 runs for each number, for a player who has two organelles of one kind. The names and the rule: `02_STAGES.md` → *Organelles*._
 
@@ -227,6 +227,8 @@ In these games the space had its first amino acid after 1–1.5 hours, its first
 | Recovery | the chance of a mutation × (1 + all its percent) |
 | One meal, in points | an atom 1, a molecule 2, an amino acid 2, a protein or an organelle 3 |
 | A point is divided between the atoms of the meal | each atom counts as 1 / how common it is: H 44, O 29, C 19, N 8 |
+| Another creature, in points to the way of its colour | a cell of the own colour 5, of another colour 15, a won meeting 25 |
+| The chance of that way after one, two, three of them, from 25% | own cell 28, 31, 33%; other cell 33, 40, 46%; win 38, 47, 53% |
 | Memory | about the last 600 points; each way begins with 40 (before D-100: 60 and 3) |
 | One loved atom after another, from 25% | 4: 27%, 20: 35%, 80: 53%, 300: 66%. A bot that hunts them eats about 80 in an hour |
 | Chance of a way | 10% + 60% × its points² / the sum of all points² |
@@ -369,6 +371,9 @@ Untouched it is more than two times slower.
 | Energy of an atom, molecule, amino acid, protein, organelle | 10 s, 30 s, 1 min, 5 min, 10 min of income |
 | Chance | as for a cell; a try is free |
 | Food of its colour | up to × 2 |
+| All food of a green organism | × 1.25 |
+| A green cell | knows everything by a half: the chance × 1.25 |
+| A green organelle | 31% of the usual energy of each loved atom, but it eats all four |
 | A single unloved atom | × ½ |
 | An unloved atom of a molecule | is thrown out and gives nothing |
 | Ten unloved atoms, with nothing loved between them | take 2 min of income, never more than 5% of the energy; *Protection* makes it smaller |
@@ -376,13 +381,29 @@ Untouched it is more than two times slower.
 | A new cell comes | about once in 5 minutes (D-70); half of them have the organism's colour |
 | A cell flees at | 50 px/s at most (a player who steers: about 104) |
 | A hunt costs | 30 s of income; a crash without steering is free |
+| The chance to take in one, two, three, four cells | 60, 35, 20, 10%; for a green organism 40, 23, 13, 7% |
+| After a cell got away | 4 s until the next try |
 | A crash without steering | the two come closer at 45 px/s or faster |
-| A cell of its own colour gives | 5–15 min of income |
-| A cell of another colour takes | 1–4 min of income, never more than 20% of the energy |
+| A cell of its own colour gives | 5–15 min of income for each cell; to a green organism any cell gives a quarter of it |
+| A cell of another colour takes | 1–4 min of income for each cell, never more than 20% of the energy |
 
 **Check with the real rules** (bots, 2026-12-26): in an hour of active play food gives about 14,500 energy next to an income of 23,200. Without the player about 2,400. Hunting right at a cell succeeds in 77% of cases; without steering 0 of 60 were caught.
 
 **Smaller organisms (D-66), the same rules** (bots, 2026-12-26, 6–8 hours each): income and food together are 41,400 an hour in active play, 43,800 before; 26,700 and 28,000 without the player. The difference of 5% needs no other number.
+
+**Chances with cells and hits between things (D-104 – D-107)**, bots, 2026-12-28, 12–18 hours for the cell, 2–9 hours for the others, before and after:
+
+| | Before | After |
+|---|---|---|
+| The space grows, events in an hour: amino acid, organelle, cell | 11, 5, 14 | 10, 8, 14 |
+| Energy of an organelle from food in an hour | 824 | 791 |
+| Material of a cell in an hour | 575 | 510 |
+| Energy from cells for an organism that hunts, in seconds of income an hour | 3,700 | 3,200 |
+| Two small things lie on each other, times in a second | 0.17 | 0.00 |
+
+Green against blue, both eat all that is good for them, 11–12 hours each: with a half for each cell green got 24% more in all (6,380 and 5,150 seconds of income an hour), so it gets a quarter: measured 5,280, about the same as blue.
+
+Two others fight about two or three times in an hour.
 
 ### Anabiosis
 The rules: `03_MECHANICS.md` → *Anabiosis*. A sleeping cell or organism spends 1% of the energy it fell asleep with each day, and stops at 50%, so after 50 days. No income.

@@ -7,7 +7,7 @@ import { atomsOf, typeOf, type Cling, type Food } from './cell'
 import type { Lead } from './motion'
 import { anyAcid } from './acids'
 import { clusterShape, placesBeside, type Organelle } from './organelles'
-import { LOVED_ATOM, thrownOut } from './organism'
+import { isGreen, lovedAtom, thrownOut } from './organism'
 import { addEnergy, distanceTo, helped, incomeFor, isBusy, isHeld, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
@@ -22,10 +22,14 @@ import type { World } from './world'
  * Source: discovering/03_MECHANICS.md → What an organelle eats.
  */
 
-/** The organelle that eats this kind of atom. In a cell and an organism everything is different: see cell.ts. */
+/** The organelle that eats this kind of atom: the one that loves it, or the green one. In a cell and an organism everything is different: see cell.ts. */
 export function eaterOf({ organelles, cell, birth }: Player, kind: AtomKind): Organelle | null {
   if (cell || birth) return null
-  return organelles.find((organelle) => LOVED_ATOM[organelle.kind] === kind) ?? null
+  return (
+    organelles.find((organelle) => lovedAtom(organelle.kind) === kind) ??
+    organelles.find((organelle) => isGreen(organelle.kind)) ??
+    null
+  )
 }
 
 export interface GrazePlan {
@@ -44,9 +48,10 @@ export function forecastGrazing(player: Player, food: Food): GrazePlan | null {
   // What falls apart gives its usual atoms too; only what the organelles do not use flies away.
   const out = thrownOut(player.organelles)
   const taken = type === 'molecule' || type === 'acid' ? atomsOf(food).filter((kind) => kind !== out) : loved
+  const worth = (kind: AtomKind): number =>
+    ORGANELLE.atomSeconds[kind] * (isGreen(eaterOf(player, kind)?.kind) ? ORGANELLE.greenShare : 1)
   const seconds =
-    loved.reduce((sum, kind) => sum + ORGANELLE.atomSeconds[kind], 0) +
-    (taken.length - loved.length) * ORGANELLE.usualSeconds
+    loved.reduce((sum, kind) => sum + worth(kind), 0) + (taken.length - loved.length) * ORGANELLE.usualSeconds
   return {
     taken,
     energy: Math.round(incomeFor(player) * seconds * (food.luck ?? 1)),

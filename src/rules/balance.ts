@@ -61,7 +61,12 @@ export const ORGANELLE = {
   mitochondrion: { income: 0.2 },
   vacuole: { store: 0.1 },
   ribosome: { chance: 0.04 },
+  droplet: { spark: 0.2 },
   chloroplast: { spark: 0.2 },
+  /** Very rarely a full chain folds into a green one, whatever it is made of: about one cell in seventeen is green. */
+  greenChance: 0.02,
+  /** It eats every atom, so each gives less: together a quarter more than the one loved atom of the others. */
+  greenShare: 1.25 / 4,
 } as const
 
 /** Meetings with molecules. Source: 06_ENERGY_MATH.md → Molecules in the water. */
@@ -156,6 +161,8 @@ export const FAR = {
   back: { from: 15, to: 60 },
   every: { from: 100, to: 260 },
   most: 1,
+  /** To an organism two others sometimes come together. If their colours are different, they fight, and the winner stays for so many seconds. */
+  duel: { chance: 0.25, stays: { from: 40, to: 80 } },
   /** An organism that a cell touches takes it in: more rarely than another cell does. */
   swallows: 0.15,
   /** Shares of the kinds that are one, two, or three and more levels ahead of the player, and of cells and organisms that are not ahead. */
@@ -260,6 +267,8 @@ export const CELL = {
   },
   /** An amino acid that the cell knows from its own organelles is let in more often. */
   own: 0.5,
+  /** A green cell knows everything by a half. */
+  greenKnows: 0.5,
   store: 45600,
   /** Things hold on to the membrane for so many seconds; no more of them at once. */
   clings: { from: 1, to: 2, most: 5 },
@@ -281,6 +290,8 @@ export const ORGANISM = {
   food: { atom: 10, molecule: 30, acid: 60, protein: 300, organelle: 600 },
   /** Food of its own colour gives so much more. */
   loves: 1,
+  /** A green one eats everything, and everything gives it so much more; nothing gives it twice as much. */
+  green: 0.25,
   /** An atom that it does not use gives this part of a usual one. */
   unloved: 0.5,
   /** So many of them, with nothing loved between them, make it unwell: it loses some energy, in seconds of income. */
@@ -303,7 +314,14 @@ export const ORGANISM = {
     /** A hunt, in seconds of income. A crash without steering is free. */
     costs: 30,
     swallowSeconds: 2.2,
-    /** In seconds of income: one of its own colour gives, another one takes. */
+    /** Nothing is sure: the chance to take in one cell, and two, three or four that live together. */
+    chance: [0.6, 0.35, 0.2, 0.1],
+    /** A cell that got away flies off, and for some seconds nothing happens between the two. */
+    escapes: 130,
+    rest: 4,
+    /** A green organism eats any cell, but more rarely, and gets less from it. */
+    green: { chance: 2 / 3, gives: 0.25 },
+    /** In seconds of income, for each cell: one of its own colour gives, another one takes. */
     gives: { from: 300, to: 900 },
     takes: { from: 60, to: 240 },
     /** It never takes more than this share of the energy. */
@@ -381,6 +399,8 @@ export const EVOLUTION = {
     least: 0.1,
     /** One meal, in points. They are divided between its atoms. */
     points: { atom: 1, molecule: 2, acid: 2, protein: 3, organelle: 3 },
+    /** A whole cell of the organism's colour or of another one, and a won meeting: all of it pulls to the way of that colour. */
+    colour: { ownCell: 5, otherCell: 15, won: 25 },
     /** Each way begins with so many points, so the first bites do not decide everything. */
     before: 40,
     /** It remembers about so many last points. */

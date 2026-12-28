@@ -6,11 +6,13 @@ import { change } from './evolution'
 import { chainShape } from './chain'
 import { MOLECULE_TABLE } from './moleculeTable'
 import { moleculeOf, stageOf } from './molecules'
-import { isOutside, swimIn, type Body, type Size } from './motion'
+import { isOutside, swimIn, type Body, type Lead, type Size } from './motion'
 import { createOrganelle, ORGANELLE_RADIUS, type Organelle } from './organelles'
-import { bodyFor, createOrganism, FAMILIES, isBall, type Organism } from './organism'
+import { bodyFor, createOrganism, FAMILIES, isBall, mainKinds, type Organism } from './organism'
 import { bounceBoth, bounceOff } from './crowd'
+import { stepDuels, type Duel } from './duels'
 import { isElderTraveller, knockBack } from './elders'
+import { digest, stepEaten, tryToEat, type Eaten } from './prey'
 import { distanceTo, isBusy, type News, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
@@ -71,6 +73,13 @@ export interface Traveller extends Body {
   rest: number
   /** How strong it is for its age, by luck. It matters only when an organism goes to it. */
   force: number
+  /** An organism takes it in. */
+  eaten?: Eaten
+  /** It holds another organism from far away, or has done it already. */
+  duel?: Duel
+  hasFought?: boolean
+  /** The winner stays for so many seconds more. */
+  stays?: number
 }
 
 export interface FarWorld {
@@ -162,6 +171,15 @@ export function createTraveller(
   return { kind, size, rest: 0, force, radius: radiusOf(kind) * size, ...place }
 }
 
+/** Another organism of another colour. */
+export function rivalOf({ kind }: Traveller, random: Random): Traveller {
+  const colourOf = (one: Kind) => (one.type === 'organism' ? mainKinds(one.organelles)[0] : null)
+  for (;;) {
+    const rival = createTraveller('organism', random)
+    if (colourOf(rival.kind) !== colourOf(kind)) return rival
+  }
+}
+
 /** An organism rarely takes a cell in for a few seconds. Source: discovering/03_MECHANICS.md → Other cells. */
 function takesIn(one: Traveller, player: Player, random: Random, news: News[]): boolean {
   if (one.kind.type !== 'organism' || !player.cell || one.rest > 0) return false
@@ -179,6 +197,7 @@ export function stepFar(
   size: Size,
   random: Random,
   news: News[],
+  lead: Lead = null,
 ): void {
   const { travellers } = far
   far.next -= STEP
@@ -188,11 +207,30 @@ export function stepFar(
       const one = createTraveller(pickType(player.organism ? LEVELS.organism : level, random), random)
       swimIn(one, size, FAR.speed, random)
       travellers.push(one)
+      if (player.organism && one.kind.type === 'organism' && random() < FAR.duel.chance) {
+        const rival = rivalOf(one, random)
+        swimIn(rival, size, FAR.speed, random)
+        travellers.push(rival)
+      }
     }
   }
+  stepDuels(far, size, random)
   for (const one of [...travellers]) {
     if (player.caught?.stranger === one) continue
+    if (one.eaten) {
+      if (!stepEaten(one, one.eaten)) continue
+      travellers.splice(travellers.indexOf(one), 1)
+      if (one.eaten.by === player) digest(one, player, random, news)
+      continue
+    }
     const isTouching = distanceTo(player, one) < one.radius
+    if (one.duel) {
+      // Nobody parts these two.
+      if (isTouching) bounceOff(player, one)
+      continue
+    }
+    if (player.organism) one.rest = Math.max(0, one.rest - STEP)
+    if (isTouching && !isBusy(player) && tryToEat(one, player, lead, random, news)) continue
     if (isTouching && isElderTraveller(player, one)) {
       if (isBusy(player) || !takesIn(one, player, random, news)) knockBack(player, one)
     } else if (isTouching) {

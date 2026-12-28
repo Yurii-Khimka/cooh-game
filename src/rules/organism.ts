@@ -3,7 +3,7 @@ import type { AtomKind } from './atoms'
 import { ORGANISM } from './balance'
 import { allOrganelles, CELL_LOOKS, randomLayout, randomLook, type Cell } from './cell'
 import { MOST_CELLS } from './cellShape'
-import type { Organelle, OrganelleKind } from './organelles'
+import type { Organelle, OrganelleKind, UsualKind } from './organelles'
 import { isRare, RARE_FAMILIES, rareFormOf } from './path'
 import { fit, isBusy, type News, type Player } from './player'
 import type { Random } from './random'
@@ -112,35 +112,46 @@ export function stepOrganism(player: Player, time: number, random: Random, news:
 export const birthPart = (time: number): number =>
   Math.min(1, Math.max(0, (time - ORGANISM.waits) / ORGANISM.birthSeconds))
 
-/** The atom that each colour loves: a mitochondrion breathes oxygen, a chloroplast takes carbon from CO₂, a ribosome builds proteins, a vacuole keeps water. */
+/** The atom that each colour loves: a mitochondrion breathes oxygen, a fat droplet is made of long chains of carbon, a ribosome builds proteins, a vacuole keeps water. */
 export const LOVED_ATOM = {
   mitochondrion: 'O',
-  chloroplast: 'C',
+  droplet: 'C',
   ribosome: 'N',
   vacuole: 'H',
-} as const satisfies Record<OrganelleKind, AtomKind>
+} as const satisfies Record<UsualKind, AtomKind>
 
-/** The atom that each colour does not use: one breathes carbon out, another gives oxygen back, a third gives water away. */
+/** The atom that each colour does not use: one breathes carbon out, fat has almost no oxygen, a third gives water away. */
 export const UNLOVED_ATOM = {
   mitochondrion: 'C',
-  chloroplast: 'O',
+  droplet: 'O',
   ribosome: 'H',
   vacuole: 'N',
-} as const satisfies Record<OrganelleKind, AtomKind>
+} as const satisfies Record<UsualKind, AtomKind>
+
+/** The green one eats everything: it loves no atom more than the others, and there is none that it does not use. */
+export const isGreen = (kind: OrganelleKind | undefined): kind is 'chloroplast' => kind === 'chloroplast'
+export const lovedAtom = (kind: OrganelleKind): AtomKind | null => (isGreen(kind) ? null : LOVED_ATOM[kind])
+export const unlovedAtom = (kind: OrganelleKind): AtomKind | null =>
+  isGreen(kind) ? null : UNLOVED_ATOM[kind]
 
 /** What organelles or a cell throw out: the main colour decides, but not if another organelle loves this atom. */
 export function thrownOut(organelles: readonly Organelle[]): AtomKind | null {
   const [main] = mainKinds(organelles)
-  if (!main) return null
-  const kind = UNLOVED_ATOM[main]
-  return organelles.some((one) => LOVED_ATOM[one.kind] === kind) ? null : kind
+  if (!main || organelles.some((one) => isGreen(one.kind))) return null
+  const kind = unlovedAtom(main)
+  return organelles.some((one) => lovedAtom(one.kind) === kind) ? null : kind
 }
 
-/** The kinds of organelles from the most common one. If two are equal, the older one is first. They give the colour. */
+/**
+ * The kinds of organelles from the most common one. If two are equal, the older one is first. They give the colour.
+ * Green is stronger than the others: one of three is enough.
+ */
 export function mainKinds(organelles: readonly Organelle[]): OrganelleKind[] {
   const count = new Map<OrganelleKind, number>()
   for (const { kind } of organelles) count.set(kind, (count.get(kind) ?? 0) + 1)
-  return [...count].sort(([, a], [, b]) => b - a).map(([kind]) => kind)
+  const weight = (kind: OrganelleKind, own: number): number =>
+    isGreen(kind) && own * 3 >= organelles.length ? Infinity : own
+  return [...count].sort(([a, own], [b, other]) => weight(b, other) - weight(a, own)).map(([kind]) => kind)
 }
 
 /** A good name, or null when nothing is left of it. */

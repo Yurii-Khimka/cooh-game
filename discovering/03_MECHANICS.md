@@ -60,7 +60,9 @@ An organism mutates little by little, without an end (D-68, D-74, D-76). It happ
 
 **What else takes energy:** to hunt a cell, to go to a guest or to push it. Food and defence are free. The energy that is left is the strength against guests. The card of the organism stays small: four signs show what the mutations gave. Nothing more is on the card (D-102). Under the mouse each sign opens the same small card: what this way gives, how likely the next mutation is in an hour, and four lines that show which one it may be. The more of an atom the organism ate, the longer is its line.
 
-**The food turns the luck.** Each atom pulls the next mutation its own way. Atoms, molecules, amino acids and everything made of them count by the atoms inside; rare atoms count for more. **It grows slowly** (D-100): the first bites are almost not seen, a long time of the same food brings it near 70%. It is only a chance, never a promise: every way always keeps at least 10%. After a mutation the count begins again. The food itself does not make mutations more frequent; only Recovery does. Other cells do not count.
+**The food turns the luck.** Each atom pulls the next mutation its own way. Atoms, molecules, amino acids and everything made of them count by the atoms inside; rare atoms count for more. **It grows slowly** (D-100): the first bites are almost not seen, a long time of the same food brings it near 70%. It is only a chance, never a promise: every way always keeps at least 10%. After a mutation the count begins again. The food itself does not make mutations more frequent; only Recovery does.
+
+**Other creatures pull too** (D-103). Each colour has the way of the atom that it loves: blue Recovery, orange Store, violet Protection, white Speed; a green creature pulls nowhere. A cell of another colour takes energy, but pulls three times more than one of the organism's own colour; a won meeting with an organism pulls the most. So the player can give some energy to turn the luck. A lost meeting pulls nowhere. In a creature of several colours the main one counts. The card of a cell or an organism says where it pulls, before the player goes to it.
 
 | Atom | Way |
 |---|---|
@@ -89,13 +91,14 @@ Only an organism meets them (D-48, D-75). The game leads the guests; real player
 
 | Who | What happens |
 |---|---|
-| The player is stronger | The guest leaves some energy and swims away |
+| The player is stronger | The guest leaves some energy and swims away. The win pulls the next mutation to the way of its colour, also at a second try (D-103) |
 | The guest is stronger | It always takes a part of the energy at once. Then it stays for 2–4 minutes and takes half of the light from the source |
 | The guest has the player's colour | It comes in peace, does not hold on and takes no energy. It swims near and takes half of the light. The player pushes it off the screen by steering at it; this always works |
 
 - While a guest takes the light, a stream of light goes to it, and the number *per second* shows the half. Food stays with the player.
 - The player can try again to send a stronger guest away. For a second try the guest gives and takes nothing; it only leaves or stays.
 - **Travellers** (D-98): an organism of another colour that only swims by can be met too, but only when the player steers right at it. Then it follows the same rules, and the try has its price. Its card shows how strong it is. One of the player's colour only bounces off, and so does one that the player touches without steering at it. Everything about guests that come by themselves stays the same.
+- **Two others meet** (D-107): to an organism two travellers of different colours sometimes come together. They hold each other with the same whiskers of light, turn around for some seconds, and energy and luck decide. One flies away, the other one stays for about a minute, and the player can go to it. Each does it once. Nobody can part them, and the player loses nothing by looking.
 - The organism never dies and never loses its changes or the energy for the next one.
 
 Numbers: `06_ENERGY_MATH.md` → *Meetings*.
@@ -106,7 +109,7 @@ The water on the screen is a small window into an endless world (D-70). Most of 
 - **Almost nobody is met twice.** What leaves the screen swims on for good, and another one comes in its place: another molecule, amino acid, protein, organelle or cell.
 - **The space always has what the player's level needs.** If something is missing, it comes from far away and does not have to grow here first.
 - **Travellers show what is ahead.** Every few minutes somebody big swims by: an amino acid, a protein, an organelle, one to four cells or a whole organism. Mostly it is one level ahead of the player, sometimes much more. Even an atom can see an organism.
-- A traveller gives nothing and takes nothing, but an organism can hold a cell for a moment (*Other cells*). One that is older than the player pushes the player away; the others bounce off the player. There is one at a time.
+- A traveller gives nothing and takes nothing, but an organism can hold a cell for a moment (*Other cells*). One that is older than the player pushes the player away; the others bounce off the player. There is one at a time, or rarely two organisms that fight (*Meetings with other organisms*).
 - **Very rare organisms never come as travellers:** their look stays a secret.
 - After a break everything swims in within a few minutes.
 
@@ -170,7 +173,8 @@ No thing in the water costs or gives a fixed number (D-93).
 Other cells and organisms live by the same rule as the player (D-96): what touches them **goes in or bounces off**.
 
 - **Small things** (atoms, molecules, amino acids, proteins, organelles in the water) go in with the same chances as into the player's cell: `06_ENERGY_MATH.md`. They dive to the middle and melt; another one is on its way, as after a thing that left the screen. All others bounce off slowly.
-- **Big ones among themselves** only bounce: cells, organisms and travellers.
+- **Small things among themselves** bounce too (D-106): molecules, amino acids, proteins, organelles and single atoms hit each other and fly apart, the lighter one faster. A protein has the edges of its balls. What can join does it at the touch, as before: a protein takes only amino acids, never atoms or molecules.
+- **Big ones among themselves** bounce. An organism can take in a cell, or some cells together, with the same chance as the player's (D-107).
 - **The player and other cells**, of any colour: if nobody takes in anybody, both bounce. This is also true for two to four cells.
 - What the player holds or tries to join is never taken away.
 
@@ -206,7 +210,7 @@ To absorb a molecule is very hard: its atoms must match by their bonds.
 Amino acids in the prototype: glycine, alanine, serine, valine. Now there are 18: `02_STAGES.md` → *Amino acids*.
 
 ## What an organelle eats
-An organelle makes energy from the atoms it loves (D-89). The colour says which one: the table in *The food of an organism*. With two organelles each one takes its own.
+An organelle makes energy from the atoms it loves (D-89). The colour says which one: the table in *The food of an organism*. With two organelles each one takes its own. A green one takes what is left: all atoms, but each gives it less.
 
 **Everything circles first** (D-92): what the organelle touches and may eat circles around it for 1.4–3.2 s, like an atom around a molecule. Then luck decides: it goes in (or falls apart), or it flies away. One thing at a time.
 
@@ -265,9 +269,18 @@ An organism needs no material any more. **It makes energy from everything it eat
 | Colour | Loves | Why |
 |---|---|---|
 | blue, mitochondrion | oxygen, glycine | it breathes oxygen |
-| green, chloroplast | carbon, valine | it takes carbon from CO₂ |
+| orange, fat droplet | carbon, valine | fat is long chains of carbon |
 | violet, ribosome | nitrogen, serine | it builds proteins, and they have nitrogen |
-| orange, vacuole | hydrogen, alanine | it keeps water |
+| white, vacuole | hydrogen, alanine | it keeps water |
+| green, chloroplast | everything, nothing more than the rest | it can live anywhere |
+
+**A colour is the colour of the atom that it loves** (D-104).
+
+### The rare green one
+It comes only by luck (`02_STAGES.md` → *Organelles*). One green organelle of three makes a cell green; an organism is green when at least a third of its organelles are.
+- **It eats every atom and every cell**, throws nothing out and never feels unwell. Cells of any colour give it energy.
+- **Its price:** nothing gives it twice as much, it takes in cells more rarely and gets only a quarter from them, because all colours are good for it. Together it gets about the same as the others.
+- Creatures from before this rule: the green ones stay green, the orange ones became white. In a creature of another colour its old green organelles became fat droplets.
 
 ### Loved and unloved atoms
 Every colour also has one atom that it does not use (D-99). The biology is simple, but real.
@@ -275,19 +288,21 @@ Every colour also has one atom that it does not use (D-99). The biology is simpl
 | Colour | Does not use | Why |
 |---|---|---|
 | blue, mitochondrion | carbon | it breathes it out as CO₂ |
-| green, chloroplast | oxygen | it gives it back to the air |
+| orange, fat droplet | oxygen | fat has almost none |
 | violet, ribosome | hydrogen | building a protein gives water away |
-| orange, vacuole | nitrogen | it keeps water, and water has none |
+| white, vacuole | nitrogen | it keeps water, and water has none |
 
 - **Everybody throws it out of a molecule** (organisms since D-101): the molecule falls apart, the rest goes in, and this atom flies to all sides. Other cells and organisms in the water do the same. A molecule that has nothing else bounces off.
 - **From a single one an organelle and a cell bounce off.** In them the main colour decides; but if another organelle of the creature loves this atom, it goes in.
-- **An organism may eat a single one:** it is the player's choice, and the way to one of the mutations. For blue it is Store, for green Recovery, for violet Speed, for orange Protection.
+- **An organism may eat a single one:** it is the player's choice, and the way to one of the mutations. For blue it is Store, for orange Recovery, for violet Speed, for white Protection.
 - **But not too much at once.** After ten single unloved atoms the organism feels unwell: it becomes pale for a moment and loses a little energy. Something loved begins the count again; usual atoms change nothing. The count is seen at each bite (*N 6 of 10*) and on the card.
 - Without the player an organism never eats a single unloved atom.
 - Amino acids and proteins have all kinds of atoms, so they are always good food, and go in whole.
 
 **Other cells do not want to be eaten.** They are a little smaller than the organism and swim away when they see it.
-- The player catches one only by steering at it, or in a real crash. After a soft touch the two slide apart.
+- The player tries to take one in only by steering at it, or in a real crash. After a soft touch the two slide apart.
+- **It is never sure** (D-105): one cell mostly goes in, but the more cells live together, the more rarely. If it fails, they bounce off, the price is lost, and after some seconds the player can try again.
+- Two to four cells that swim by together are food too. All that they give, take and pull is so many times bigger.
 - A cell of the organism's colour gives some energy. A cell of another colour takes some. How much is luck.
 - Half of the cells that come have the organism's colour. Pointing at a cell shows which one it is.
 

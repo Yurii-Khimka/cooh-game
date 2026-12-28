@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { GUEST, LUCK } from '../../src/rules/balance'
+import { EVOLUTION, GUEST, LUCK } from '../../src/rules/balance'
 import { choicesOf } from '../../src/rules/choices'
-import { changesOf } from '../../src/rules/evolution'
+import { wayOfColour } from '../../src/rules/cell'
+import { changesOf, noEvolution } from '../../src/rules/evolution'
 import {
   chanceAgainst,
   createGuest,
@@ -44,7 +45,7 @@ function play(world: World, random: Random, seconds: number, lead: () => Lead = 
   const news: News[] = []
   for (let i = 0; i < seconds * 60; i++) {
     stepWorld(world, lead(), random)
-    news.push(...world.news.splice(0).filter(({ type }) => type.startsWith('guest')))
+    news.push(...world.news.splice(0).filter(({ type }) => type.startsWith('guest') || type === 'pulled'))
   }
   return news
 }
@@ -98,7 +99,7 @@ describe('meetings with other organisms', () => {
 
   it('the player holds the place: the guest leaves energy and swims away', () => {
     const { world, random, guest, news } = meeting(false, 0.4, 'guestGave')
-    expect(news.map(({ type }) => type)).toEqual(['guestHolds', 'guestGave'])
+    expect(news.map(({ type }) => type)).toEqual(['guestHolds', 'pulled', 'guestGave'])
     expect(guest.mood).toBe('leaves')
     expect(lightTaken(world.guests, world.player)).toBe(0)
     play(world, random, 40)
@@ -194,7 +195,13 @@ describe('meetings with other organisms', () => {
         expect(world.far.travellers).toHaveLength(0)
         for (const { type } of news) answers.add(type)
         const gave = news.find((item) => item.type === 'guestGave')
+        const pulled = news.find((item) => item.type === 'pulled')
+        expect(pulled !== undefined).toBe(gave !== undefined)
         if (gave?.type === 'guestGave') {
+          const way = one.kind.type === 'organism' ? wayOfColour(one.kind.organelles) : null
+          expect(pulled).toEqual({ type: 'pulled', way })
+          const { tastes } = world.player.organism?.evolution ?? noEvolution()
+          expect(tastes[way ?? 'collect']).toBeGreaterThan(EVOLUTION.taste.colour.won * 0.95)
           expect(gave.energy).toBeLessThanOrEqual(incomeFor(world.player) * GUEST.gives * LUCK.to + 1)
         }
         // The next guest is not later because of it.
