@@ -31,3 +31,6 @@ The chance of one way with one kind of atom, from 25%: 4 atoms 27%, 20 atoms 36%
 
 ## Checks
 - `npm run check`, `npm run test:browser`: no problems. New tests: `tests/unit/unloved.test.ts`.
+
+## Owner's answer
+«Так, зливай» (2026-12-28)
