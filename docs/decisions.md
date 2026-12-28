@@ -408,6 +408,11 @@ Signing in is never forced and never offered by itself. Nothing is lost when two
 A page `cooh.space/privacy.html` in simple words, linked from the card of the account. Deleting the account removes the player from the server and keeps the creatures in the browser. Players write to `sayhi.source@gmail.com`.
 **Owner about the address:** «нехай пишуть на sayhi.source@gmail.com, не потрібно іншої вказувати»
 
+### D-101 · Organisms throw out unloved atoms too; the next mutation is shown in one place — `CONFIRMED` 2026-12-28
+**Owner:** «Коли я організмом намагаюсь поглинути молекули, у мене всі вони поглинаються. У мене вуглець не розсипається.» · «щоб було чітко зрозуміло, що таке вірогідність наступного мутації і вірогідність самої мутації … це конфюзить зараз досить»
+**Means:** `03_MECHANICS.md` → *Loved and unloved atoms*, *Evolution*. From a molecule the unloved atoms fly away at every stage; a single one an organism may still eat, for its mutation. The card shows separately what the mutations gave, how likely the next one is, and which one. The owner approved the way of showing it.
+**Changes:** D-99, "an organism eats everything". The chances themselves are the same.
+
 ### D-100 · The food turns the next mutation slowly — `CONFIRMED` 2026-12-28
 **Owner:** «Головне зробити так, що треба нормально так кисень наїстися, щоб він піднявся до 70 … але не так, що я з'їв 4 кисня і в мене вже 20, не знаю, там або 30%»
 **Means:** each way begins with 40 points (before 3), and the organism remembers about 600 (before 60). `06_ENERGY_MATH.md` → *Evolution*. The numbers are the Game Designer's; the owner approved them.

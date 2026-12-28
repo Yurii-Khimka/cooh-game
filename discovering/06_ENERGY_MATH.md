@@ -369,7 +369,8 @@ Untouched it is more than two times slower.
 | Energy of an atom, molecule, amino acid, protein, organelle | 10 s, 30 s, 1 min, 5 min, 10 min of income |
 | Chance | as for a cell; a try is free |
 | Food of its colour | up to × 2 |
-| An unloved atom, alone or in a molecule | × ½ |
+| A single unloved atom | × ½ |
+| An unloved atom of a molecule | is thrown out and gives nothing |
 | Ten unloved atoms, with nothing loved between them | take 2 min of income, never more than 5% of the energy; *Protection* makes it smaller |
 | Rest after a try without the player | 20–40 s |
 | A new cell comes | about once in 5 minutes (D-70); half of them have the organism's colour |
