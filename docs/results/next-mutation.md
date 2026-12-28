@@ -18,3 +18,6 @@ _Date: 2026-12-28_
 
 ## Checks
 - `npm run check`, `npm run test:browser`: no problems. One new test in `tests/unit/unloved.test.ts`.
+
+## Owner's answer
+«Так, зливай» (2026-12-28)
