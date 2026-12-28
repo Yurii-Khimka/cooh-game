@@ -273,8 +273,6 @@ em {
 
 /* What the mutations of an organism gave. */
 .gains {
-  display: flex;
-  gap: 5px;
   margin-top: 8px;
 }
 
@@ -283,18 +281,34 @@ em {
   display: none;
 }
 
-.gain {
-  --fill: color-mix(in srgb, var(--atom) 38%, transparent);
+.gains .signs {
+  display: flex;
+  gap: 5px;
+}
 
+.gain {
   display: flex;
   align-items: center;
   gap: 3px;
-  padding: 2px 7px 2px 6px;
+  padding: 2px 8px 2px 7px;
   border: 1px solid color-mix(in srgb, var(--atom) 45%, transparent);
   border-radius: 12px;
-  background: linear-gradient(90deg, var(--fill) var(--part), transparent var(--part));
   color: #eaf6f8;
   pointer-events: auto;
+}
+
+/* Nothing was given here yet. */
+.gain.empty > svg {
+  opacity: 0.55;
+}
+
+.gain > b {
+  font: inherit;
+  font-size: 13px;
+}
+
+.gain > b:empty {
+  display: none;
 }
 
 .gain:hover,
@@ -303,16 +317,8 @@ em {
   outline: none;
 }
 
-.gain > b {
-  font: inherit;
-  font-size: 13px;
-}
-
-.gain .tip .feeds {
-  color: var(--atom);
-}
-
-.gain svg {
+.gains svg {
+  flex: none;
   width: 13px;
   height: 13px;
   fill: none;
@@ -321,20 +327,66 @@ em {
   stroke-linejoin: round;
 }
 
-.gain .tip {
+/* The next mutation: the words say when, the coloured line says which. */
+.next {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgb(255 255 255 / 12%);
+  outline: none;
+  font-size: 13px;
+  pointer-events: auto;
+}
+
+.next .when {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.next .when em {
+  color: #ffd58f;
+  font-style: normal;
+}
+
+.next .odds {
+  display: flex;
+  gap: 2px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 9px;
+}
+
+.next .odds i {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 18px;
+  background: color-mix(in srgb, var(--atom) 38%, transparent);
+  transition: flex-grow 0.8s;
+}
+
+.next:hover .odds i,
+.next:focus-visible .odds i {
+  background: color-mix(in srgb, var(--atom) 55%, transparent);
+}
+
+.gains .tip {
   position: absolute;
   z-index: 2;
   top: calc(100% + 8px);
   right: 0;
   left: 0;
   display: grid;
-  gap: 3px;
+  gap: 5px;
   padding: 11px 18px;
   border: 1px solid var(--edge);
   border-radius: 16px;
   background: rgb(9 38 56 / 96%);
   color: #c6dae2;
   font-size: 13px;
+  text-align: left;
   white-space: normal;
   opacity: 0;
   visibility: hidden;
@@ -343,19 +395,37 @@ em {
 }
 
 .gain:hover .tip,
-.gain:focus-visible .tip {
+.gain:focus-visible .tip,
+.next:hover .tip,
+.next:focus-visible .tip {
   opacity: 1;
   visibility: visible;
 }
 
-.gain .tip strong {
+.gains .tip strong {
   color: #fff;
   font-weight: 600;
 }
 
-.gain .tip em {
-  color: #ffd58f;
-  font-style: normal;
+.gains .tip .feeds {
+  color: var(--atom);
+}
+
+.gains .tip .row {
+  display: grid;
+  grid-template-columns: 13px 1fr auto 38px;
+  gap: 8px;
+  align-items: center;
+}
+
+.gains .tip .row b {
+  color: #fff;
+  font: inherit;
+  text-align: right;
+}
+
+.gains .tip .row span {
+  color: var(--atom);
 }
 
 .slots .capsule {

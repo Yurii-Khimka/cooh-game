@@ -13,7 +13,7 @@ import { canAbsorb, energyOf, powerOf, type WaterMolecule } from '../rules/water
 import type { Traveller } from '../rules/far'
 import { forecastVisitor, takenFrom, type Visitor } from '../rules/visitors'
 import { asAcids } from './hud'
-import { atomsOf, forecastFood, rejectedBy, unlovedIn, type Food } from '../rules/cell'
+import { forecastFood, isUnloved, rejectedBy, takenBy, type Food } from '../rules/cell'
 import { texts } from '../texts/en'
 import { theme } from '../view/theme'
 import { element, setText } from './dom'
@@ -60,14 +60,14 @@ export class PointCard {
     const plan = forecastFood(player, food)
     const { full, loved, own, notUsed, out, unloved } = texts.card.food
     const rejected = rejectedBy(player, food)
-    const isUnloved = unlovedIn(player, food) > 0
+    const body = player.organism ? 'organism' : 'cell'
     setText(this.name, name)
     this.name.style.color = theme.joy.gold
     setText(
       this.gives,
       !plan
         ? rejected.length > 0
-          ? notUsed
+          ? notUsed(body)
           : full
         : player.organism
           ? texts.fedPlan(plan.energy)
@@ -75,7 +75,7 @@ export class PointCard {
     )
     setText(
       this.result,
-      isUnloved
+      isUnloved(player, food)
         ? unloved(player.unlovedRow, ORGANISM.unwell.after)
         : plan?.isOwn
           ? player.organism
@@ -84,11 +84,10 @@ export class PointCard {
           : '',
     )
     setText(this.chance, plan ? texts.chance(plan.chance) : '')
+    const thrown = rejected.length > 0 ? out(countAtoms(rejected)) : ''
     const how = player.organism
-      ? feedsOf(food)
-      : rejected.length > 0
-        ? out(countAtoms(rejected))
-        : texts.card.food.how
+      ? [feedsOf(takenBy(player, food)), thrown].filter(Boolean).join(' · ')
+      : thrown || texts.card.food.how
     setText(this.note, !plan ? '' : plan.isEnough ? how : texts.foodPoor(plan.price))
     this.place(cursor, screen)
   }
@@ -289,8 +288,9 @@ function noteFor(atom: Atom, player: Player, price: number): string {
 }
 
 /** Which mutations this food brings closer. */
-function feedsOf(food: Food): string {
-  const pulls = pullsOf(atomsOf(food))
+function feedsOf(atoms: readonly AtomKind[]): string {
+  if (atoms.length === 0) return ''
+  const pulls = pullsOf(atoms)
   const { pulls: words, names } = texts.evolution
   const strong = WAYS.filter((way) => pulls[way] >= 0.3).sort((a, b) => pulls[b] - pulls[a])
   return words(strong.map((way) => names[way]))

@@ -71,6 +71,21 @@ describe('loved and unloved atoms', () => {
     expect(player.clinging).toHaveLength(0)
   })
 
+  it('an organism throws them out of a molecule too, and gets energy from the rest', () => {
+    const { world, player, eat } = play(true)
+    const molecule = createWaterMolecule('NH₂OH', 10, 0, 0)
+    molecule.luck = 1
+    expect(rejectedBy(player, molecule)).toEqual(['N'])
+
+    expect(eat(molecule)).toContainEqual(expect.objectContaining({ type: 'fed', row: 0 }))
+    expect(world.atoms.list.map(({ kind }) => kind)).toEqual(['N'])
+    expect(player.clinging).toHaveLength(0)
+    expect(player.unlovedRow).toBe(0)
+    const { tastes } = player.organism?.evolution ?? noEvolution()
+    expect(tastes.keep).toBe(0)
+    expect(tastes.collect).toBeGreaterThan(0)
+  })
+
   it('give an organism the least energy, but always something', () => {
     const { player, atom } = play(true)
     const energy = (kind: AtomKind) => forecastFood(player, atom(kind))?.energy ?? 0

@@ -5,7 +5,7 @@ import { bodyOf, GROUP_UNIT } from './cellShape'
 import { organismBody } from './organismShape'
 import type { Kind } from './far'
 import type { Body } from './motion'
-import { thrownOut } from './organism'
+import { mainKinds, thrownOut, UNLOVED_ATOM } from './organism'
 import { isHeld } from './player'
 import type { Random } from './random'
 import { STEP } from './time'
@@ -71,6 +71,14 @@ export function bounceBoth(a: Body, b: Body): void {
   b.vy -= dy
 }
 
+/** The atom that it throws out of a molecule. */
+function outOf(kind: Kind): AtomKind | null {
+  if (kind.type === 'cells') return thrownOut(kind.organelles)
+  if (kind.type !== 'organism') return null
+  const [main] = mainKinds(kind.organelles)
+  return main ? UNLOVED_ATOM[main] : null
+}
+
 export function stepCrowd(world: World, random: Random): void {
   const { player, atoms, molecules, acids, visitors, strangers, far, guests } = world
   const small: Food[] = [...atoms.list, ...molecules, ...acids, ...visitors]
@@ -79,10 +87,14 @@ export function stepCrowd(world: World, random: Random): void {
   const all: Big[] = far.travellers.map((body) => ({
     body,
     edge: edgeOf(body.kind, body, body.size),
-    out: body.kind.type === 'cells' ? thrownOut(body.kind.organelles) : null,
+    out: outOf(body.kind),
   }))
   if (guests.now)
-    all.push({ body: guests.now, edge: edgeOf(guests.now.kind, guests.now, guests.now.size), out: null })
+    all.push({
+      body: guests.now,
+      edge: edgeOf(guests.now.kind, guests.now, guests.now.size),
+      out: outOf(guests.now.kind),
+    })
   for (const body of strangers) {
     if (body.away <= 0 && body.eaten === undefined)
       all.push({ body, edge: () => body.radius, out: thrownOut(body.organelles) })
@@ -110,6 +122,7 @@ export function stepCrowd(world: World, random: Random): void {
       if (!bounceOff(moves, big.body, CROWD.small) || isPair) continue
       if (random() >= CELL.tries[typeOf(food)].chance) continue
       if ('kind' in food && food.kind === big.out) continue
+      if ('molecule' in food && food.molecule.atoms.every((kind) => kind === big.out)) continue
       if ('molecule' in food && big.out && food.molecule.atoms.includes(big.out)) {
         fallApart(food, big, big.out, atoms)
       } else swallow(food, big.body)

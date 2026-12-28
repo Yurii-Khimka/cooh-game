@@ -86,7 +86,7 @@ export const texts = {
   copyReady: ['Everything for a copy', 'It begins to divide'],
   stranger: 'Another cell',
   evolution: {
-    /** Four signs in the card. The words are seen under the mouse. */
+    /** Four signs in the card: what the mutations gave. The words are seen under the mouse. */
     names: { collect: 'Speed', recover: 'Recovery', hold: 'Store', keep: 'Protection' },
     about: {
       collect: 'It collects more energy from everything.',
@@ -94,11 +94,16 @@ export const texts = {
       hold: 'More energy fits in. A fuller store is stronger against guests.',
       keep: 'It loses less energy to cells of another colour and in anabiosis.',
     },
-    /** Which atom turns the next mutation to it, and how far. */
-    feeds: (atom: string, odds: number) => `${atom} feeds it · ${odds}% for the next one`,
+    gain: (name: string, part: number) => `${name} +${part}%`,
+    feeds: (atom: string) => `${atom} pulls the next mutation here`,
+    /** The next mutation: when it comes and which one it is are two different things. */
+    next: 'Next mutation',
+    whenNow: (chance: number) => `${chance}% every hour`,
+    whenPoor: (price: number) => `from ${price} energy`,
+    when: ['When will it come?', 'By luck. The more energy you have, the better the chance.'],
+    which: ['Which one will it be?', 'What you eat decides:'],
+    eat: (atom: string) => `eat ${atom.toLowerCase()}`,
     pulls: (names: readonly string[]) => `Feeds ${names.join(' and ')}`,
-    chance: (chance: number) => `Chance of the next mutation: ${chance}% an hour`,
-    needs: (price: number) => `The next mutation is possible from ${price} energy`,
     spent: (energy: number) => ` · −${energy} energy`,
     marks: {
       feelers: 'Feelers',
@@ -379,8 +384,8 @@ export const texts = {
       loved: 'Your organism loves it: up to twice as much',
       how: 'Swim to it: the membrane lets in only a part',
       own: 'Your cell loves it: a better chance',
-      notUsed: 'Your cell does not use it',
-      out: (atoms: string) => `Your cell throws out ${atoms}`,
+      notUsed: (body: string) => `Your ${body} does not use it`,
+      out: (atoms: string) => `It throws out ${atoms}`,
       unloved: (row: number, most: number) => `Hard for your organism: ${row} of ${most} in a row`,
     },
     stranger: {
@@ -451,7 +456,7 @@ export const texts = {
       [
         [
           'It loves its colour',
-          'Food of its colour gives twice as much energy. One atom is hard for it: ten in a row take energy away.',
+          'Food of its colour gives twice as much energy. One atom it does not use: ten of them in a row take energy away.',
         ],
         ['Catch a cell', 'It flees, so steer right at it. Your colour gives energy, another takes some.'],
         ['Let it sleep', 'Begin a new life at any time. The old one waits in its shell and never dies.'],
@@ -463,7 +468,7 @@ export const texts = {
         ],
         [
           'Food turns the luck',
-          'Each atom pulls the next mutation its way. It is a chance, never a promise.',
+          'The coloured line shows which mutation is next. What you eat makes its part longer.',
         ],
         [
           'Guests come for light',

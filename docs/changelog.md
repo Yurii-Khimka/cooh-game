@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-28 — feat(organism): it throws out unloved atoms, a clear next mutation
+
+- An organism throws the atom that it does not use out of a molecule, and may eat a single one (D-101).
+- The card of the organism shows the next mutation in one place: how likely it is, and a coloured line for which one.
+
 ## 2026-12-28 — feat(food): loved and unloved atoms
 
 - Every colour has an atom that it does not use: organelles and cells throw it out, an organism may eat it, but ten in a row take some energy (D-99).
