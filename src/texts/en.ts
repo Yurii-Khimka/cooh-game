@@ -95,14 +95,11 @@ export const texts = {
       keep: 'It loses less energy to cells of another colour and in anabiosis.',
     },
     gain: (name: string, part: number) => `${name} +${part}%`,
-    feeds: (atom: string) => `${atom} pulls the next mutation here`,
-    /** The next mutation: when it comes and which one it is are two different things. */
+    eat: (atom: string) => `Eat ${atom.toLowerCase()} for it.`,
+    /** How soon the next mutation may come. */
     next: 'Next mutation',
     whenNow: (chance: number) => `${chance}% every hour`,
     whenPoor: (price: number) => `from ${price} energy`,
-    when: ['When will it come?', 'By luck. The more energy you have, the better the chance.'],
-    which: ['Which one will it be?', 'What you eat decides:'],
-    eat: (atom: string) => `eat ${atom.toLowerCase()}`,
     pulls: (names: readonly string[]) => `Feeds ${names.join(' and ')}`,
     spent: (energy: number) => ` · −${energy} energy`,
     marks: {
@@ -468,7 +465,7 @@ export const texts = {
         ],
         [
           'Food turns the luck',
-          'The coloured line shows which mutation is next. What you eat makes its part longer.',
+          'Each atom pulls the next mutation its way. Point at the signs in the card to see how far.',
         ],
         [
           'Guests come for light',

@@ -408,6 +408,12 @@ Signing in is never forced and never offered by itself. Nothing is lost when two
 A page `cooh.space/privacy.html` in simple words, linked from the card of the account. Deleting the account removes the player from the server and keeps the creatures in the browser. Players write to `sayhi.source@gmail.com`.
 **Owner about the address:** «нехай пишуть на sayhi.source@gmail.com, не потрібно іншої вказувати»
 
+### D-102 · The next mutation is seen under the mouse — `CONFIRMED` 2026-12-28
+**Owner:** «при наведенні на speed, або recovery, або store, або protection у нас оце з'являється next mutation з градацією … Мені не подобається, що ця картка стала занадто великою» · «Роби варіант A»
+**Means:** the card has only the four signs. Each sign opens what it gives, the chance of the next mutation and four lines for which one. `03_MECHANICS.md` → *Evolution*.
+**Changes:** D-101, the coloured line on the card.
+**Dropped:** a thin line under the signs; signs as wide as their chances.
+
 ### D-101 · Organisms throw out unloved atoms too; the next mutation is shown in one place — `CONFIRMED` 2026-12-28
 **Owner:** «Коли я організмом намагаюсь поглинути молекули, у мене всі вони поглинаються. У мене вуглець не розсипається.» · «щоб було чітко зрозуміло, що таке вірогідність наступного мутації і вірогідність самої мутації … це конфюзить зараз досить»
 **Means:** `03_MECHANICS.md` → *Loved and unloved atoms*, *Evolution*. From a molecule the unloved atoms fly away at every stage; a single one an organism may still eat, for its mutation. The card shows separately what the mutations gave, how likely the next one is, and which one. The owner approved the way of showing it.
