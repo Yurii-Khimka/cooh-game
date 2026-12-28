@@ -52,7 +52,7 @@ describe('what an organelle becomes', () => {
     ['glycine', 'mitochondrion'],
     ['alanine', 'vacuole'],
     ['serine', 'ribosome'],
-    ['valine', 'chloroplast'],
+    ['valine', 'droplet'],
   ] as const)('most %s gives a %s', (name, kind) => {
     const chain = [
       ...repeat(name, 4),
@@ -65,7 +65,13 @@ describe('what an organelle becomes', () => {
   it('lets luck decide between equal numbers, and gives all ten looks', () => {
     const chain = [...repeat('glycine', 5), ...repeat('serine', 5)]
     const all = Array.from({ length: 400 }, () => createOrganelle(chain, random))
-    expect(new Set(all.map(({ kind }) => kind))).toEqual(new Set(['mitochondrion', 'ribosome']))
+    expect(new Set(all.map(({ kind }) => kind))).toEqual(
+      new Set(['mitochondrion', 'ribosome', 'chloroplast']),
+    )
+    // The green one comes only by luck.
+    const green = all.filter(({ kind }) => kind === 'chloroplast').length
+    expect(green).toBeGreaterThan(0)
+    expect(green).toBeLessThan(20)
     expect(new Set(all.map(({ look }) => look)).size).toBe(ORGANELLE_LOOKS)
   })
 })

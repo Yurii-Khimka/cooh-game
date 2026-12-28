@@ -4,16 +4,19 @@ import { CELL_LOOKS, randomLayout, type CellBody } from './cell'
 import { MOST_CELLS } from './cellShape'
 import { MOLECULE_TABLE } from './moleculeTable'
 import { moleculeOf, stageOf, type Stage } from './molecules'
-import { createOrganelle, ORGANELLE_LOOKS, type Organelle } from './organelles'
+import { ORGANELLE_LOOKS, ORGANELLE_OF, type Organelle } from './organelles'
 import { bodyFor, createOrganism, familyOf, FAMILIES, type Family } from './organism'
 import { newPath } from './path'
 import type { Random } from './random'
-import { VERSION, type Save } from './save'
+import { COLOURS, VERSION, type Save } from './save'
 import { FIRST_ATOMS } from './world'
 
 /** The order of the stages, as on the ladder. */
 const STAGES = ['atom', 'molecule', 'aminoAcid', 'organelle', 'cell', 'organism'] as const
 const GLYCINE = 'NH₂CH₂COOH'
+
+/** The look of the green cell. */
+const GREEN = 3
 
 const range = (length: number): number[] => Array.from({ length }, (_, i) => i)
 
@@ -24,6 +27,7 @@ const range = (length: number): number[] => Array.from({ length }, (_, i) => i)
 export function choicesOf(level: number, random: Random, now: number): Save[] {
   const creature = (parts: Partial<Save>): Save => ({
     version: VERSION,
+    colours: COLOURS,
     savedAt: now,
     time: 0,
     formula: GLYCINE,
@@ -59,27 +63,37 @@ export function choicesOf(level: number, random: Random, now: number): Save[] {
         creature({ chain: range(CHAIN.length - 2).map(() => anyAcid(random)) }),
       ]
     case 'organelle':
-      return ACID_FAMILIES.flatMap((family) =>
-        range(ORGANELLE_LOOKS).map((look) => creature({ organelles: [organelleOf(family, look, random)] })),
-      )
+      return [
+        ...ACID_FAMILIES.flatMap((family) =>
+          range(ORGANELLE_LOOKS).map((look) => organelleOf(family, look, random)),
+        ),
+        ...range(ORGANELLE_LOOKS).map((look) => greenOf(look, random)),
+      ].map((one) => creature({ organelles: [one] }))
     case 'cell':
-      return range(CELL_LOOKS).map((look) =>
+      return [...range(CELL_LOOKS), GREEN].map((look, i) =>
         creature({
-          organelles: threeOf(random),
+          organelles: i < CELL_LOOKS ? threeOf(random) : withGreen(threeOf(random), random),
           cell: { look, layout: randomLayout(random), copy: 0, others: [] },
         }),
       )
     case 'organism':
-      return Object.values(FAMILIES)
-        .flat()
-        .map((family) => organismOf(family, random, creature))
+      return [
+        ...Object.values(FAMILIES)
+          .flat()
+          .map((family) => organismOf(family, threeOf(random), random, creature)),
+        organismOf('sphere', withGreen(threeOf(random), random), random, creature),
+      ]
     default:
       return FIRST_ATOMS.map((formula) => creature({ formula }))
   }
 }
 
-function organismOf(family: Family, random: Random, creature: (parts: Partial<Save>) => Save): Save {
-  const organelles = threeOf(random)
+function organismOf(
+  family: Family,
+  organelles: readonly Organelle[],
+  random: Random,
+  creature: (parts: Partial<Save>) => Save,
+): Save {
   const { look, layout, hasGuest } = bodyFor(family, random)
   const others = range(MOST_CELLS - 1).map((i): CellBody => {
     const isGuest = hasGuest && i === 0
@@ -87,7 +101,7 @@ function organismOf(family: Family, random: Random, creature: (parts: Partial<Sa
   })
   const cell = { look, layout, copy: 0, others }
   return creature({
-    organelles,
+    organelles: [...organelles],
     cell,
     organism: { ...createOrganism(familyOf(cell, random), random), family },
   })
@@ -96,8 +110,16 @@ function organismOf(family: Family, random: Random, creature: (parts: Partial<Sa
 /** Most of its protein is one family: this one decides the kind. */
 function organelleOf(family: AcidFamily, look: number, random: Random): Organelle {
   const chain = range(CHAIN.length).map((i) => (i % 3 === 2 ? anyAcid(random) : acidFrom(family, random)))
-  return { ...createOrganelle(chain, random), look }
+  return { kind: ORGANELLE_OF[family], look, chain }
 }
+
+/** The very rare green one is the last in each list. */
+const greenOf = (look: number, random: Random): Organelle => ({
+  ...organelleOf(anyFamily(random), look, random),
+  kind: 'chloroplast',
+})
+const withGreen = ([one, ...others]: Organelle[], random: Random): Organelle[] =>
+  one ? [greenOf(one.look, random), ...others] : []
 
 const threeOf = (random: Random): Organelle[] =>
   range(ORGANELLE.most).map(() =>

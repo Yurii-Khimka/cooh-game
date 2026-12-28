@@ -90,6 +90,8 @@ describe('other cells and organisms', () => {
     world.far = { travellers: [one], next: 1000 }
     world.strangers = [cell]
     for (let i = 0; i < 60 * 8; i++) step()
+    // The organism took it in, or both flew apart.
+    if (!world.strangers.includes(cell)) return
     expect(cell.vx).toBeLessThan(0)
     expect(one.vx).toBeGreaterThan(0)
   })

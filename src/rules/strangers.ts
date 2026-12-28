@@ -1,23 +1,12 @@
 import { anyOrganelle, type Traveller } from './far'
 import { ACID_FAMILIES, acidFrom } from './acids'
-import { CHAIN, EVOLUTION, LUCK, ORGANELLE, ORGANISM, STRANGER } from './balance'
-import { mainKindOf, randomLook, tasteColour, type Cell } from './cell'
+import { CHAIN, LUCK, ORGANELLE, ORGANISM, STRANGER } from './balance'
+import { mainKindOf, randomLook, type Cell } from './cell'
 import { MOST_CELLS } from './cellShape'
 import { isOutside, swimIn, type Body, type Lead, type Size } from './motion'
-import { mainKinds } from './organism'
-import { strengthOfWay } from './evolution'
+import { digest, stepEaten, tryToEat, type Eaten } from './prey'
 import { createOrganelle, ORGANELLE_OF, type Organelle } from './organelles'
-import {
-  addEnergy,
-  distanceTo,
-  fit,
-  helped,
-  incomeFor,
-  isBusy,
-  priceOfWill,
-  type News,
-  type Player,
-} from './player'
+import { distanceTo, fit, helped, incomeFor, isBusy, type News, type Player } from './player'
 import { between, type Random } from './random'
 import { STEP } from './time'
 
@@ -29,8 +18,8 @@ export interface Stranger extends Body {
   away: number
   /** Seconds until it can touch the player again. */
   rest: number
-  /** An organism takes it in: seconds until it is gone. */
-  eaten?: number
+  /** An organism takes it in. */
+  eaten?: Eaten
 }
 
 /** The player is inside another cell for a few seconds. */
@@ -89,8 +78,10 @@ export function stepStrangers(
   if (player.caught) stepCaught(player, player.caught, size, random, news)
   for (const one of [...strangers]) {
     if (player.caught?.stranger === one) continue
-    if (one.eaten !== undefined) {
-      stepEaten(one, one.eaten, strangers, player, random, news)
+    if (one.eaten) {
+      if (!stepEaten(one, one.eaten)) continue
+      strangers.splice(strangers.indexOf(one), 1)
+      if (one.eaten.by === player) digest(one, player, random, news)
       continue
     }
     if (one.away > 0) {
@@ -100,7 +91,8 @@ export function stepStrangers(
     }
     one.rest = Math.max(0, one.rest - STEP)
     const distance = Math.hypot(player.x - one.x, player.y - one.y)
-    if (player.organism) meetOrganism(one, player, lead)
+    if (player.organism) meetOrganism(one, player, lead, random, news)
+    if (one.eaten) continue
     else if (one.rest === 0 && distance < STRANGER.sees + player.radius) turnTo(one, player, distance)
     one.x += one.vx * STEP
     one.y += one.vy * STEP
@@ -130,7 +122,7 @@ export function stepStrangers(
 }
 
 /** A cell does not want to be eaten: it swims away. The organism catches it on purpose or in a real crash. */
-function meetOrganism(one: Stranger, player: Player, lead: Lead): void {
+function meetOrganism(one: Stranger, player: Player, lead: Lead, random: Random, news: News[]): void {
   const { prey } = ORGANISM
   // A cell that was here before the organism was born is not bigger than it for long.
   one.radius += (prey.radius - one.radius) * STEP
@@ -138,15 +130,7 @@ function meetOrganism(one: Stranger, player: Player, lead: Lead): void {
   const distance = Math.hypot(dx, dy) || 1
   const [nx, ny] = [dx / distance, dy / distance]
   const touches = distanceTo(player, one) < one.radius
-  if (touches && one.rest === 0) {
-    const closing = (player.vx - one.vx) * nx + (player.vy - one.vy) * ny
-    const isHunt = isHunted(one, player, lead)
-    if (isHunt || closing >= prey.crash) {
-      if (isHunt) player.energy -= priceOfWill(player, prey.costs, one)
-      one.eaten = prey.swallowSeconds
-      return
-    }
-  }
+  if (touches && tryToEat(one, player, lead, random, news)) return
   if (touches) {
     // A soft touch: the two slide apart.
     one.vx = nx * STRANGER.partingSpeed
@@ -157,48 +141,6 @@ function meetOrganism(one: Stranger, player: Player, lead: Lead): void {
     slowTo(one, prey.topSpeed)
   }
 }
-
-/** The player steers right at this cell. */
-function isHunted(one: Stranger, player: Player, lead: Lead): boolean {
-  if (!lead) return false
-  if (Math.hypot(lead.x - one.x, lead.y - one.y) < one.radius) return true
-  const towards = Math.atan2(one.y - player.y, one.x - player.x)
-  const steers = Math.atan2(lead.y - player.y, lead.x - player.x)
-  return Math.cos(steers - towards) > 0.8
-}
-
-/** It melts in the middle of the organism. Its colour decides what comes out of it. */
-function stepEaten(
-  one: Stranger,
-  timeLeft: number,
-  strangers: Stranger[],
-  player: Player,
-  random: Random,
-  news: News[],
-): void {
-  const { prey } = ORGANISM
-  one.eaten = timeLeft - STEP
-  const pull = 1 - Math.exp(-STEP / 0.35)
-  one.x += (player.x - one.x) * pull
-  one.y += (player.y - one.y) * pull
-  one.vx = one.vy = 0
-  one.radius = prey.radius * (0.15 + 0.85 * Math.max(0, one.eaten / prey.swallowSeconds))
-  if (one.eaten > 0) return
-  strangers.splice(strangers.indexOf(one), 1)
-  const isOwn = isOfColour(one, player)
-  const amount = incomeFor(player) * between(isOwn ? prey.gives : prey.takes, random)
-  const energy = isOwn
-    ? addEnergy(player, amount)
-    : -Math.min(amount, player.energy * prey.mostShare) / strengthOfWay(player, 'keep')
-  if (!isOwn) player.energy += energy
-  const { ownCell, otherCell } = EVOLUTION.taste.colour
-  const way = tasteColour(player, one.organelles, isOwn ? ownCell : otherCell)
-  news.push({ type: 'ateCell', energy: Math.round(energy), isOwn, way })
-}
-
-/** True when the cell and the organism have the same colour. */
-export const isOfColour = ({ organelles }: Stranger, player: Player): boolean =>
-  mainKinds(organelles)[0] === mainKindOf(player)
 
 function slowTo(one: Stranger, topSpeed: number): void {
   const speed = Math.hypot(one.vx, one.vy)

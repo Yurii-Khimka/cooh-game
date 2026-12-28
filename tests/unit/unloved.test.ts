@@ -34,6 +34,7 @@ function play(isOrganism: boolean) {
   world.atoms = { list: [], nextArrival: Number.POSITIVE_INFINITY }
   const eat = (food: Food, led = true): News[] => {
     Object.assign(food, { x: player.x + player.radius, y: player.y, rest: 0 })
+    Object.assign(world, { molecules: [], acids: [], visitors: [], strangers: [] })
     if ('kind' in food) world.atoms.list = [food]
     else world.molecules = [food as ReturnType<typeof createWaterMolecule>]
     world.news = []

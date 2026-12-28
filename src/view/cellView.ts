@@ -1,11 +1,12 @@
 import { Container, Sprite } from 'pixi.js'
-import { CELL, ORGANISM } from '../rules/balance'
+import { CELL } from '../rules/balance'
 import { bodiesOf, type Cell, type CellBody } from '../rules/cell'
 import { bodyOf, GROUP_UNIT, groupEdge, GROUPS, type GroupShape } from '../rules/cellShape'
 import type { Division } from '../rules/division'
 import { birthPart } from '../rules/organism'
 import { ORGANELLE_RADIUS, type Organelle } from '../rules/organelles'
 import type { Player } from '../rules/player'
+import { partLeft } from '../rules/prey'
 import type { Stranger } from '../rules/strangers'
 import { CELL_PICTURE_RADIUS, drawCell, placesInCell } from './cellPicture'
 import { coloursOf } from './creatureColours'
@@ -269,8 +270,7 @@ export class StrangersView extends Container {
         one.fromY + (one.y - one.fromY) * between,
       )
       // A cell that an organism takes in melts away.
-      picture.alpha =
-        one.eaten === undefined ? 1 : Math.min(1, one.eaten / ORGANISM.prey.swallowSeconds + 0.1)
+      picture.alpha = one.eaten ? partLeft(one.eaten) : 1
       const isHolding = caught?.stranger === one
       picture.update(isHolding ? Math.max(one.radius, radius * 1.25) : one.radius, time, seconds)
     }

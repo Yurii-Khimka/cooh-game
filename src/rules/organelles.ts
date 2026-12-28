@@ -1,5 +1,5 @@
 import { ACID_FAMILIES, familyOfAcid, isAcidName, type AcidFamily, type AcidName } from './acids'
-import { ORGANISM } from './balance'
+import { ORGANELLE, ORGANISM } from './balance'
 import type { Random } from './random'
 
 /** Source: discovering/02_STAGES.md → Organelles. */
@@ -7,16 +7,20 @@ export const ORGANELLE_OF = {
   glycine: 'mitochondrion',
   alanine: 'vacuole',
   serine: 'ribosome',
-  valine: 'chloroplast',
+  valine: 'droplet',
 } as const satisfies Record<AcidFamily, string>
 
-export type OrganelleKind = (typeof ORGANELLE_OF)[AcidFamily]
+/** Each family leads to one of them. */
+export type UsualKind = (typeof ORGANELLE_OF)[AcidFamily]
+/** The green one belongs to no family: it comes only by luck, eats everything and gives its colour to the whole cell. */
+export type OrganelleKind = UsualKind | 'chloroplast'
+const KINDS: readonly unknown[] = [...Object.values(ORGANELLE_OF), 'chloroplast']
 
 /** The organelle that this amino acid leads to. */
-export const kindOfAcid = (name: AcidName): OrganelleKind => ORGANELLE_OF[familyOfAcid(name)]
-/** The family that leads to this organelle. */
-export const familyOfKind = (kind: OrganelleKind): AcidFamily =>
-  ACID_FAMILIES.find((family) => ORGANELLE_OF[family] === kind) ?? 'glycine'
+export const kindOfAcid = (name: AcidName): UsualKind => ORGANELLE_OF[familyOfAcid(name)]
+/** The family that leads to this organelle; null for the green one. */
+export const familyOfKind = (kind: OrganelleKind): AcidFamily | null =>
+  ACID_FAMILIES.find((family) => ORGANELLE_OF[family] === kind) ?? null
 
 /** Ten looks, chosen at random. A look changes no numbers. Source: discovering/11_ORGANISMS.md. */
 export const ORGANELLE_LOOKS = 10
@@ -32,7 +36,9 @@ export interface Organelle {
 
 export function createOrganelle(chain: readonly AcidName[], random: Random): Organelle {
   const main = mostCommon(chain, random)
-  return { kind: ORGANELLE_OF[main], look: Math.floor(random() * ORGANELLE_LOOKS), chain: [...chain] }
+  const look = Math.floor(random() * ORGANELLE_LOOKS)
+  const isGreen = random() >= 1 - ORGANELLE.greenChance
+  return { kind: isGreen ? 'chloroplast' : ORGANELLE_OF[main], look, chain: [...chain] }
 }
 
 /** The family that the chain has most of. If several have the same number, luck decides. */
@@ -89,7 +95,7 @@ export function readOrganelles(data: unknown, most: number): Organelle[] {
     if (typeof value !== 'object' || value === null) return false
     const { kind, look, chain } = value as Record<string, unknown>
     return (
-      Object.values<unknown>(ORGANELLE_OF).includes(kind) &&
+      KINDS.includes(kind) &&
       Number.isInteger(look) &&
       Number(look) >= 0 &&
       Number(look) < ORGANELLE_LOOKS &&

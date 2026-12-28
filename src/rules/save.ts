@@ -1,12 +1,12 @@
 import { isAcidName, type AcidName } from './acids'
-import { copiesOf, readBodies, readCell, type Cell } from './cell'
+import { copiesOf, readBodies, readCell, type Cell, type CellBody } from './cell'
 import { createStranger, type Stranger } from './strangers'
 import { CHAIN, FAR, ORGANELLE, SPACE, STRANGER } from './balance'
 import { MOLECULE_TABLE } from './moleculeTable'
 import { copyOf } from './evolution'
 import { noGuests } from './guests'
 import { readOrganism, type Organism } from './organism'
-import { readOrganelles, type Organelle } from './organelles'
+import { readOrganelles, type Organelle, type OrganelleKind } from './organelles'
 import { readPath, type Path } from './path'
 import { become, extendChain, fit, storeFor } from './player'
 import { between, type Random } from './random'
@@ -17,10 +17,13 @@ import { createWaterMolecule } from './waterMolecules'
 import type { World } from './world'
 
 export const VERSION = 1
+/** The second set of colours: each one is the colour of the atom that it loves, and green is very rare. */
+export const COLOURS = 2
 
 /** Everything that is kept between two visits. The water is new each time. */
 export interface Save {
   version: typeof VERSION
+  colours: typeof COLOURS
   /** Milliseconds, as in Date.now(). */
   savedAt: number
   time: number
@@ -54,6 +57,7 @@ export function saveOf(
   const paid = (attempt?.spent ?? 0) + (bonding?.spent ?? 0) + visits
   return {
     version: VERSION,
+    colours: COLOURS,
     savedAt: now,
     time,
     formula: molecule.formula,
@@ -87,6 +91,7 @@ export function readSave(data: unknown): Save | null {
   if (typeof data !== 'object' || data === null) return null
   const {
     version,
+    colours,
     savedAt,
     time,
     formula,
@@ -114,10 +119,15 @@ export function readSave(data: unknown): Save | null {
   // The first saves had no chain and no amino acids in the water.
   const names = (value: unknown, most: number): AcidName[] =>
     Array.isArray(value) ? value.filter(isAcidName).slice(0, most) : []
-  const finished = readOrganelles(organelles, ORGANELLE.most)
-  const goodCell = finished.length === ORGANELLE.most ? readCell(cell) : null
+  const own = readOrganelles(organelles, ORGANELLE.most)
+  const oldCell = own.length === ORGANELLE.most ? readCell(cell) : null
+  const isOld = colours !== COLOURS
+  const keepsGreen = !isOld || wasGreen([...own, ...(oldCell?.others.flatMap((one) => one.organelles) ?? [])])
+  const finished = keepsGreen ? own : own.map(withoutGreen)
+  const goodCell = oldCell && { ...oldCell, others: keepsGreen ? oldCell.others : oldCell.others.map(paler) }
   return {
     version,
+    colours: COLOURS,
     savedAt,
     time,
     formula,
@@ -130,14 +140,26 @@ export function readSave(data: unknown): Save | null {
     organelles: finished,
     acids: names(acids, ACID_LIFE.most),
     molecules: Array.isArray(molecules) ? molecules.filter(isFormula).slice(0, SPACE.molecule.most) : [],
-    visitors: readVisitors(visitors),
+    visitors: isOld ? readVisitors(visitors).map(ordinary) : readVisitors(visitors),
     spaceLevel: isAmount(spaceLevel) ? Math.min(TOP_LEVEL, Math.floor(spaceLevel)) : 0,
     cell: goodCell,
-    strangers: readBodies(strangers, STRANGER.most),
+    strangers: readBodies(strangers, STRANGER.most).map((one) => (isOld ? paler(one) : one)),
     organism: goodCell && copiesOf(goodCell) === 0 ? readOrganism(organism) : null,
     path: readPath(path),
   }
 }
+
+/** Before the second set of colours green was as common as the others. A creature that was green stays green; in the others fat droplets take the place. */
+function wasGreen(organelles: readonly Organelle[]): boolean {
+  const count = (kind: OrganelleKind): number => organelles.filter((one) => one.kind === kind).length
+  const green = count('chloroplast')
+  return green > 0 && organelles.every(({ kind }) => kind === 'chloroplast' || count(kind) < green)
+}
+const withoutGreen = (one: Organelle): Organelle =>
+  one.kind === 'chloroplast' ? { ...one, kind: 'droplet' } : one
+const paler = (one: CellBody): CellBody => ({ ...one, organelles: one.organelles.map(withoutGreen) })
+const ordinary = (one: Brings): Brings =>
+  one.type === 'organelle' ? { ...one, organelle: withoutGreen(one.organelle) } : one
 
 function readVisitors(data: unknown): Brings[] {
   const all = Array.isArray(data) ? data.map(readBrings) : []

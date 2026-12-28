@@ -6,7 +6,7 @@ import { lovesOf } from './loves'
 import { changesOf } from '../rules/evolution'
 import type { Organism } from '../rules/organism'
 import type { Stage } from '../rules/molecules'
-import { LOVED_ATOM } from '../rules/organism'
+import { lovedAtom } from '../rules/organism'
 import { incomeFor, isAminoAcid, playerStage, storeFor, type Player } from '../rules/player'
 import { texts } from '../texts/en'
 import { coloursOf } from '../view/creatureColours'
@@ -201,8 +201,10 @@ export class Hud {
       }),
     )
     this.ways.hidden = isReady
-    const loved = [...new Set(organelles.map(({ kind }) => LOVED_ATOM[kind]))]
-    const eats = texts.eats(loved.map((kind) => texts.atoms[kind]))
+    const loved = [...new Set(organelles.map(({ kind }) => lovedAtom(kind)))]
+    const eats = loved.includes(null)
+      ? texts.eatsAll
+      : texts.eats(loved.flatMap((kind) => (kind ? [texts.atoms[kind]] : [])))
     // An organelle joins only another organelle.
     const isOpen = [true, spaceLevel >= 3, spaceLevel >= 4 && organelles.length > 0]
     const { acid, protein, organelle } = texts.ways

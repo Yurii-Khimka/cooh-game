@@ -1,3 +1,4 @@
+import { stepCollisions } from './collisions'
 import { stepCrowd } from './crowd'
 import { stepElders } from './elders'
 import { createAtom, createAtoms, stepAtoms, type AtomKind, type Atoms } from './atoms'
@@ -159,7 +160,7 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   stepArrivals(world, random)
   // Before the far world: there the two only bounce.
   stepRivals(far, guests, player, lead, random, news)
-  stepFar(far, player, levelOf(player), size, random, news)
+  stepFar(far, player, levelOf(player), size, random, news, lead)
   stepGuests(guests, player, lead, size, random, news)
   // Before the others: what an organelle eats does not bounce off.
   stepGrazing(world, lead, random)
@@ -175,6 +176,7 @@ export function stepWorld(world: World, lead: Lead, random: Random): void {
   stepEvolution(player, isBall(player.organism?.family), random, news)
   stepMolecules(molecules, player, atoms, size, random, news)
   stepCrowd(world, random)
+  stepCollisions(world)
   stepElders(world)
   // The player may have grown right at the edge.
   keepInside(player, size)

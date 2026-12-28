@@ -3,11 +3,14 @@ import { CELL, FAR, ORGANISM } from './balance'
 import { typeOf, type Food } from './cell'
 import { bodyOf, GROUP_UNIT } from './cellShape'
 import { organismBody } from './organismShape'
-import type { Kind } from './far'
+import type { Kind, Traveller } from './far'
 import type { Body } from './motion'
-import { mainKinds, thrownOut, UNLOVED_ATOM } from './organism'
+import { cellsIn, chanceToEat } from './prey'
+import type { Stranger } from './strangers'
+import { isGreen, mainKinds, thrownOut, unlovedAtom } from './organism'
 import { isHeld } from './player'
 import type { Random } from './random'
+
 import { STEP } from './time'
 import { scatter, type WaterMolecule } from './waterMolecules'
 import type { World } from './world'
@@ -33,7 +36,7 @@ export interface Swallowed {
 }
 
 interface Big {
-  body: Body
+  body: Stranger | Traveller
   /** The atom that a cell throws out. An organism eats everything. */
   out: AtomKind | null
   edge: (angle: number) => number
@@ -48,6 +51,8 @@ function edgeOf(kind: Kind, { radius }: Body, size: number): Big['edge'] {
   return (angle) => (edge(angle) * FAR.cellUnit * size) / GROUP_UNIT
 }
 
+export const farEdge = (one: Traveller): Big['edge'] => edgeOf(one.kind, one, one.size)
+
 /** Pushes `one` away from the other body, if they are not parting already. Returns true when they came together. */
 export function bounceOff(one: Body, from: Body, parting: number = CROWD.parting): boolean {
   const [dx, dy] = [one.x - from.x, one.y - from.y]
@@ -60,15 +65,16 @@ export function bounceOff(one: Body, from: Body, parting: number = CROWD.parting
   return speed < 0
 }
 
-/** Both bodies fly apart, each by a half of the push. */
-export function bounceBoth(a: Body, b: Body): void {
+/** Both bodies fly apart, each by a half of the push. Returns true when they came together. */
+export function bounceBoth(a: Body, b: Body, parting: number = CROWD.parting): boolean {
   const [ax, ay] = [a.vx, a.vy]
-  bounceOff(a, b, CROWD.parting)
+  const isHit = bounceOff(a, b, parting)
   const [dx, dy] = [(a.vx - ax) / 2, (a.vy - ay) / 2]
   a.vx -= dx
   a.vy -= dy
   b.vx -= dx
   b.vy -= dy
+  return isHit
 }
 
 /** The atom that it throws out of a molecule. */
@@ -76,7 +82,7 @@ function outOf(kind: Kind): AtomKind | null {
   if (kind.type === 'cells') return thrownOut(kind.organelles)
   if (kind.type !== 'organism') return null
   const [main] = mainKinds(kind.organelles)
-  return main ? UNLOVED_ATOM[main] : null
+  return main ? unlovedAtom(main) : null
 }
 
 export function stepCrowd(world: World, random: Random): void {
@@ -84,19 +90,17 @@ export function stepCrowd(world: World, random: Random): void {
   const small: Food[] = [...atoms.list, ...molecules, ...acids, ...visitors]
   for (const food of small) if (food.swallowed) stepSwallowed(world, food, food.swallowed)
 
-  const all: Big[] = far.travellers.map((body) => ({
-    body,
-    edge: edgeOf(body.kind, body, body.size),
-    out: outOf(body.kind),
-  }))
+  const all: Big[] = far.travellers
+    .filter(({ eaten }) => !eaten)
+    .map((body) => ({ body, edge: farEdge(body), out: outOf(body.kind) }))
   if (guests.now)
     all.push({
       body: guests.now,
-      edge: edgeOf(guests.now.kind, guests.now, guests.now.size),
+      edge: farEdge(guests.now),
       out: outOf(guests.now.kind),
     })
   for (const body of strangers) {
-    if (body.away <= 0 && body.eaten === undefined)
+    if (body.away <= 0 && !body.eaten)
       all.push({ body, edge: () => body.radius, out: thrownOut(body.organelles) })
   }
   const touches = ({ body, edge }: Big, { x, y }: Body, radius: number): boolean =>
@@ -106,10 +110,10 @@ export function stepCrowd(world: World, random: Random): void {
     for (const other of all.slice(i + 1)) {
       const angle = Math.atan2(big.body.y - other.body.y, big.body.x - other.body.x)
       if (!touches(big, other.body, other.edge(angle))) continue
-      bounceBoth(big.body, other.body)
+      if (!bounceBoth(big.body, other.body)) continue
+      if (!eatsCells(big.body, other.body, random)) eatsCells(other.body, big.body, random)
     }
-    const eats = !('kind' in big.body) || ['cells', 'organism'].includes((big.body.kind as Kind).type)
-    if (!eats) return
+    const eats = !('kind' in big.body) || ['cells', 'organism'].includes(big.body.kind.type)
     for (const food of small) {
       if (food.swallowed || isHeld(player, food) || player.hook?.partner === food) continue
       if ('away' in food && food.away > 0) continue
@@ -119,7 +123,7 @@ export function stepCrowd(world: World, random: Random): void {
       const isPair = 'kind' in food && (food.held || food.pair !== null)
       const moves =
         'kind' in food && food.held ? (atoms.list.find((a) => a.pair?.partner === food) ?? food) : food
-      if (!bounceOff(moves, big.body, CROWD.small) || isPair) continue
+      if (!bounceOff(moves, big.body, CROWD.small) || isPair || !eats) continue
       if (random() >= CELL.tries[typeOf(food)].chance) continue
       if ('kind' in food && food.kind === big.out) continue
       if ('molecule' in food && food.molecule.atoms.every((kind) => kind === big.out)) continue
@@ -128,6 +132,15 @@ export function stepCrowd(world: World, random: Random): void {
       } else swallow(food, big.body)
     }
   })
+}
+
+/** Another organism takes in cells too, by the same luck as the player's. */
+function eatsCells(one: Big['body'], other: Big['body'], random: Random): boolean {
+  if (!('kind' in one) || one.kind.type !== 'organism') return false
+  const cells = cellsIn(other)
+  if (cells === 0 || random() >= chanceToEat(cells, isGreen(mainKinds(one.kind.organelles)[0]))) return false
+  other.eaten = { by: one, timeLeft: ORGANISM.prey.swallowSeconds, radius: other.radius }
+  return true
 }
 
 function swallow(food: Food, by: Body): void {

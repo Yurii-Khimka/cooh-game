@@ -19,7 +19,10 @@ The **family** that the chain has most of decides the organelle. If several have
 | glycine | Mitochondrion | more energy per second |
 | alanine | Vacuole | a bigger energy store |
 | serine | Ribosome | a higher chance to join |
-| valine | Chloroplast | more energy from big sparks |
+| valine | Fat droplet | more energy from big sparks |
+| anything, very rarely | Chloroplast, green | more energy from big sparks, and it eats every atom |
+
+**The green one comes only by luck** (D-104): about one chain in fifty folds into it, whatever it is made of. It gives its colour to the whole cell, so about one cell in seventeen is green.
 
 The numbers: `06_ENERGY_MATH.md` → *Organelles*. The look is random and does not depend on the kind: `11_ORGANISMS.md`.
 
@@ -29,9 +32,9 @@ There are 18 kinds: all of life's twenty that are made of C, H, N and O (D-73). 
 | Family | Members |
 |---|---|
 | glycine, blue | glycine, aspartic acid, glutamic acid, glutamine, proline |
-| alanine, orange | alanine, lysine, arginine, histidine |
+| alanine, white | alanine, lysine, arginine, histidine |
 | serine, violet | serine, threonine, asparagine, tyrosine |
-| valine, green | valine, leucine, isoleucine, phenylalanine, tryptophan |
+| valine, orange | valine, leucine, isoleucine, phenylalanine, tryptophan |
 
 The families are made for the game. The molecules inside the balls are real.
 

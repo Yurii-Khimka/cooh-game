@@ -131,7 +131,7 @@ describe('what an organelle eats', () => {
   })
 
   it('gives something from every amino acid to every kind', () => {
-    for (const kind of ['mitochondrion', 'vacuole', 'ribosome', 'chloroplast'] as const) {
+    for (const kind of ['mitochondrion', 'vacuole', 'ribosome', 'droplet'] as const) {
       const { player } = play(kind)
       expect(ACIDS.every((name) => forecastGrazing(player, createAcid(name, 0, 0)))).toBe(true)
     }

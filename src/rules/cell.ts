@@ -7,7 +7,7 @@ import { LAYOUTS, MOST_CELLS, type CellPlace, type Layout } from './cellShape'
 import { drawCloser, type Lead } from './motion'
 import { FEEDS, strengthOfWay, taste, type Way } from './evolution'
 import { kindOfAcid, readOrganelles, type Organelle, type OrganelleKind } from './organelles'
-import { LOVED_ATOM, mainKinds, thrownOut, UNLOVED_ATOM } from './organism'
+import { isGreen, lovedAtom, mainKinds, thrownOut, unlovedAtom } from './organism'
 import {
   addEnergy,
   bodyOfCreature,
@@ -132,7 +132,7 @@ export function rejectedBy(player: Player, food: Food): AtomKind[] {
   const type = typeOf(food)
   if (!player.cell || (type !== 'molecule' && type !== 'atom')) return []
   if (player.organism && type === 'atom') return []
-  const out = player.organism ? UNLOVED_ATOM[mainKindOf(player)] : thrownOut(allOrganelles(player))
+  const out = player.organism ? unlovedAtom(mainKindOf(player)) : thrownOut(allOrganelles(player))
   return atomsOf(food).filter((kind) => kind === out)
 }
 
@@ -144,7 +144,7 @@ export function takenBy(player: Player, food: Food): AtomKind[] {
 
 /** A single atom that the organism does not use. It may eat it, but not too many. */
 export const isUnloved = (player: Player, food: Food): boolean =>
-  player.organism !== null && 'kind' in food && food.kind === UNLOVED_ATOM[mainKindOf(player)]
+  player.organism !== null && 'kind' in food && food.kind === unlovedAtom(mainKindOf(player))
 
 /** How much material it gives, in atoms. */
 export function materialOf(food: Food): number {
@@ -175,10 +175,12 @@ export function ownAcids(player: Player): AcidName[] {
 }
 
 /** The atoms that the cell loves: each of its organelles loves one kind. */
-const ownAtoms = (player: Player): AtomKind[] => allOrganelles(player).map(({ kind }) => LOVED_ATOM[kind])
+const ownAtoms = (player: Player): (AtomKind | null)[] =>
+  allOrganelles(player).map(({ kind }) => lovedAtom(kind))
 
 /** Which part of the food the cell knows, from 0 to 1. */
 export function knownShare(player: Player, food: Food): number {
+  if (isGreen(mainKindOf(player))) return CELL.greenKnows
   if ('molecule' in food) {
     const own = ownAtoms(player)
     const { atoms } = food.molecule
@@ -202,9 +204,10 @@ export const mainKindOf = (player: Pick<Player, 'organelles' | 'cell'>): Organel
 /** Which part of the food has the colour of the organism, from 0 to 1. */
 export function lovedShare(player: Player, food: Food): number {
   const kind = mainKindOf(player)
+  if (isGreen(kind)) return ORGANISM.green
   const share = <T>(all: readonly T[], isLoved: (one: T) => boolean): number =>
     all.filter(isLoved).length / all.length
-  const isAtom = (atom: AtomKind): boolean => atom === LOVED_ATOM[kind]
+  const isAtom = (atom: AtomKind): boolean => atom === lovedAtom(kind)
   const isAcid = (name: AcidName): boolean => kindOfAcid(name) === kind
   if ('molecule' in food) return share(food.molecule.atoms, isAtom)
   if ('name' in food) return share([food.name], isAcid)
@@ -450,17 +453,20 @@ function feelUnwell(player: Player, random: Random, news: News[]): void {
   const loss = Math.min(incomeFor(player) * takes * between(LUCK, random), player.energy * mostShare)
   const energy = Math.round(loss / strengthOfWay(player, 'keep'))
   player.energy -= energy
-  news.push({ type: 'unwell', energy, kind: UNLOVED_ATOM[mainKindOf(player)] })
+  const kind = unlovedAtom(mainKindOf(player))
+  if (kind) news.push({ type: 'unwell', energy, kind })
 }
 
-/** Each colour has its way of evolution: the one of the atom that it loves. */
-export const wayOfColour = (organelles: readonly Organelle[]): Way =>
-  FEEDS[LOVED_ATOM[mainKinds(organelles)[0] ?? 'mitochondrion']]
+/** Each colour has its way of evolution: the one of the atom that it loves. Green pulls nowhere. */
+export function wayOfColour(organelles: readonly Organelle[]): Way | null {
+  const atom = lovedAtom(mainKinds(organelles)[0] ?? 'mitochondrion')
+  return atom && FEEDS[atom]
+}
 
 /** Another creature pulls the next mutation to the way of its colour. */
-export function tasteColour(player: Player, organelles: readonly Organelle[], points: number): Way {
-  const kind = mainKinds(organelles)[0] ?? 'mitochondrion'
-  if (player.organism) taste(player.organism.evolution, [LOVED_ATOM[kind]], points)
+export function tasteColour(player: Player, organelles: readonly Organelle[], points: number): Way | null {
+  const atom = lovedAtom(mainKinds(organelles)[0] ?? 'mitochondrion')
+  if (player.organism && atom) taste(player.organism.evolution, [atom], points)
   return wayOfColour(organelles)
 }
 
