@@ -1,7 +1,7 @@
 import { anyOrganelle, type Traveller } from './far'
 import { ACID_FAMILIES, acidFrom } from './acids'
-import { CHAIN, LUCK, ORGANELLE, ORGANISM, STRANGER } from './balance'
-import { mainKindOf, randomLook, type Cell } from './cell'
+import { CHAIN, EVOLUTION, LUCK, ORGANELLE, ORGANISM, STRANGER } from './balance'
+import { mainKindOf, randomLook, tasteColour, type Cell } from './cell'
 import { MOST_CELLS } from './cellShape'
 import { isOutside, swimIn, type Body, type Lead, type Size } from './motion'
 import { mainKinds } from './organism'
@@ -191,7 +191,9 @@ function stepEaten(
     ? addEnergy(player, amount)
     : -Math.min(amount, player.energy * prey.mostShare) / strengthOfWay(player, 'keep')
   if (!isOwn) player.energy += energy
-  news.push({ type: 'ateCell', energy: Math.round(energy), isOwn })
+  const { ownCell, otherCell } = EVOLUTION.taste.colour
+  const way = tasteColour(player, one.organelles, isOwn ? ownCell : otherCell)
+  news.push({ type: 'ateCell', energy: Math.round(energy), isOwn, way })
 }
 
 /** True when the cell and the organism have the same colour. */

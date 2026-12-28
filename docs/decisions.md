@@ -408,6 +408,11 @@ Signing in is never forced and never offered by itself. Nothing is lost when two
 A page `cooh.space/privacy.html` in simple words, linked from the card of the account. Deleting the account removes the player from the server and keeps the creatures in the browser. Players write to `sayhi.source@gmail.com`.
 **Owner about the address:** «нехай пишуть на sayhi.source@gmail.com, не потрібно іншої вказувати»
 
+### D-103 · Other creatures pull the next mutation — `CONFIRMED` 2026-12-28
+**Owner:** «якщо я з'їм, наприклад, клітину іншого кольору, то в мене енергії забереться, але мутація збільшиться до цього кольору більше, ніж якби я їв відповідний колір … якщо я перемагаю організм іншого кольору, то так само мені додається до очків мутації відповідного кольору» · «Так, роби»
+**Means:** `03_MECHANICS.md` → *Evolution*. Points: a cell of the own colour 5, of another colour 15, a won meeting 25; an atom is 1. The owner saw the numbers before the work.
+**Changes:** D-77, "other cells do not count".
+
 ### D-102 · The next mutation is seen under the mouse — `CONFIRMED` 2026-12-28
 **Owner:** «при наведенні на speed, або recovery, або store, або protection у нас оце з'являється next mutation з градацією … Мені не подобається, що ця картка стала занадто великою» · «Роби варіант A»
 **Means:** the card has only the four signs. Each sign opens what it gives, the chance of the next mutation and four lines for which one. `03_MECHANICS.md` → *Evolution*.

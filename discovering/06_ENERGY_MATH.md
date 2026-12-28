@@ -227,6 +227,8 @@ In these games the space had its first amino acid after 1–1.5 hours, its first
 | Recovery | the chance of a mutation × (1 + all its percent) |
 | One meal, in points | an atom 1, a molecule 2, an amino acid 2, a protein or an organelle 3 |
 | A point is divided between the atoms of the meal | each atom counts as 1 / how common it is: H 44, O 29, C 19, N 8 |
+| Another creature, in points to the way of its colour | a cell of the own colour 5, of another colour 15, a won meeting 25 |
+| The chance of that way after one, two, three of them, from 25% | own cell 28, 31, 33%; other cell 33, 40, 46%; win 38, 47, 53% |
 | Memory | about the last 600 points; each way begins with 40 (before D-100: 60 and 3) |
 | One loved atom after another, from 25% | 4: 27%, 20: 35%, 80: 53%, 300: 66%. A bot that hunts them eats about 80 in an hour |
 | Chance of a way | 10% + 60% × its points² / the sum of all points² |

@@ -96,6 +96,9 @@ export const texts = {
     },
     gain: (name: string, part: number) => `${name} +${part}%`,
     eat: (atom: string) => `Eat ${atom.toLowerCase()} for it.`,
+    /** Another creature pulls the next mutation to the way of its colour. */
+    pullsTo: (name: string) => `pulls to ${name}`,
+    winPulls: (name: string) => `A win pulls to ${name}`,
     /** How soon the next mutation may come. */
     next: 'Next mutation',
     whenNow: (chance: number) => `${chance}% every hour`,
@@ -455,7 +458,10 @@ export const texts = {
           'It loves its colour',
           'Food of its colour gives twice as much energy. One atom it does not use: ten of them in a row take energy away.',
         ],
-        ['Catch a cell', 'It flees, so steer right at it. Your colour gives energy, another takes some.'],
+        [
+          'Catch a cell',
+          'It flees, so steer right at it. Your colour gives energy. Another takes some, but pulls more to its mutation.',
+        ],
         ['Let it sleep', 'Begin a new life at any time. The old one waits in its shell and never dies.'],
       ],
       [
@@ -469,7 +475,7 @@ export const texts = {
         ],
         [
           'Guests come for light',
-          'The more energy you have, the better you hold your place. Push away one of your colour.',
+          'The more energy you have, the better you hold your place. A win pulls to the mutation of its colour.',
         ],
       ],
     ],

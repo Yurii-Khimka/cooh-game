@@ -1,6 +1,6 @@
 import { knockBack } from './elders'
-import { FAR, GUEST, LUCK } from './balance'
-import { mainKindOf } from './cell'
+import { EVOLUTION, FAR, GUEST, LUCK } from './balance'
+import { mainKindOf, tasteColour } from './cell'
 import { changesOf, strengthOfWay } from './evolution'
 import { createTraveller, type FarWorld, type Traveller } from './far'
 import { isOutside, keepInside, swimIn, type Lead, type Size } from './motion'
@@ -236,6 +236,10 @@ function turnTogether(one: Guest, player: Player, size: Size): void {
 function decide(one: Guest, player: Player, random: Random, news: News[]): void {
   const income = incomeFor(player)
   if (random() < chanceAgainst(one, player)) {
+    if (one.kind.type === 'organism') {
+      const way = tasteColour(player, one.kind.organelles, EVOLUTION.taste.colour.won)
+      news.push({ type: 'pulled', way })
+    }
     // Energy comes only from the first meeting: a second try just gives the light back.
     if (one.hasWon) news.push({ type: 'guestLeft', isPushed: true })
     else {

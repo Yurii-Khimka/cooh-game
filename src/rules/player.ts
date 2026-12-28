@@ -136,7 +136,9 @@ export type News =
   | { type: 'ate'; x: number; y: number; material: number; isBig: boolean }
   | { type: 'fed'; x: number; y: number; energy: number; isBig: boolean; isLoved: boolean; row: number }
   | { type: 'unwell'; energy: number; kind: AtomKind }
-  | { type: 'ateCell'; energy: number; isOwn: boolean }
+  | { type: 'ateCell'; energy: number; isOwn: boolean; way: Way }
+  /** A won meeting pulls the next mutation. */
+  | { type: 'pulled'; way: Way }
   | { type: 'guestHolds' }
   | { type: 'guestStays' }
   | { type: 'guestGave'; energy: number }

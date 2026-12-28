@@ -60,7 +60,9 @@ An organism mutates little by little, without an end (D-68, D-74, D-76). It happ
 
 **What else takes energy:** to hunt a cell, to go to a guest or to push it. Food and defence are free. The energy that is left is the strength against guests. The card of the organism stays small: four signs show what the mutations gave. Nothing more is on the card (D-102). Under the mouse each sign opens the same small card: what this way gives, how likely the next mutation is in an hour, and four lines that show which one it may be. The more of an atom the organism ate, the longer is its line.
 
-**The food turns the luck.** Each atom pulls the next mutation its own way. Atoms, molecules, amino acids and everything made of them count by the atoms inside; rare atoms count for more. **It grows slowly** (D-100): the first bites are almost not seen, a long time of the same food brings it near 70%. It is only a chance, never a promise: every way always keeps at least 10%. After a mutation the count begins again. The food itself does not make mutations more frequent; only Recovery does. Other cells do not count.
+**The food turns the luck.** Each atom pulls the next mutation its own way. Atoms, molecules, amino acids and everything made of them count by the atoms inside; rare atoms count for more. **It grows slowly** (D-100): the first bites are almost not seen, a long time of the same food brings it near 70%. It is only a chance, never a promise: every way always keeps at least 10%. After a mutation the count begins again. The food itself does not make mutations more frequent; only Recovery does.
+
+**Other creatures pull too** (D-103). Each colour has the way of the atom that it loves: blue Recovery, green Store, violet Protection, orange Speed. A cell of another colour takes energy, but pulls three times more than one of the organism's own colour; a won meeting with an organism pulls the most. So the player can give some energy to turn the luck. A lost meeting pulls nowhere. In a creature of several colours the main one counts. The card of a cell or an organism says where it pulls, before the player goes to it.
 
 | Atom | Way |
 |---|---|
@@ -89,7 +91,7 @@ Only an organism meets them (D-48, D-75). The game leads the guests; real player
 
 | Who | What happens |
 |---|---|
-| The player is stronger | The guest leaves some energy and swims away |
+| The player is stronger | The guest leaves some energy and swims away. The win pulls the next mutation to the way of its colour, also at a second try (D-103) |
 | The guest is stronger | It always takes a part of the energy at once. Then it stays for 2–4 minutes and takes half of the light from the source |
 | The guest has the player's colour | It comes in peace, does not hold on and takes no energy. It swims near and takes half of the light. The player pushes it off the screen by steering at it; this always works |
 

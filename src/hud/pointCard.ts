@@ -1,4 +1,5 @@
 import { pullsOf, WAYS } from '../rules/evolution'
+import { isOfColour, type Stranger } from '../rules/strangers'
 import type { Atom, AtomKind } from '../rules/atoms'
 import { forecastGrazing } from '../rules/grazing'
 import { JOINING, MEETING, ORGANELLE, ORGANISM } from '../rules/balance'
@@ -13,7 +14,7 @@ import { canAbsorb, energyOf, powerOf, type WaterMolecule } from '../rules/water
 import type { Traveller } from '../rules/far'
 import { forecastVisitor, takenFrom, type Visitor } from '../rules/visitors'
 import { asAcids } from './hud'
-import { forecastFood, isUnloved, rejectedBy, takenBy, type Food } from '../rules/cell'
+import { forecastFood, isUnloved, rejectedBy, takenBy, wayOfColour, type Food } from '../rules/cell'
 import { texts } from '../texts/en'
 import { theme } from '../view/theme'
 import { element, setText } from './dom'
@@ -113,7 +114,10 @@ export class PointCard {
     for (const line of [this.gives, this.result, this.chance]) setText(line, '')
     const isDanger = kind.type === 'organism' && player.cell && !player.organism
     const power = rivalPower(traveller, player)
-    if (power !== null) setText(this.gives, texts.guest.strength(chanceAgainst({ power }, player)))
+    if (power !== null) {
+      setText(this.gives, texts.guest.strength(chanceAgainst({ power }, player)))
+      setText(this.chance, winOver(traveller))
+    }
     setText(this.note, power !== null ? texts.guest.rival : isDanger ? texts.card.stranger.takes : note)
     this.place(cursor, screen)
   }
@@ -125,18 +129,20 @@ export class PointCard {
     this.name.style.color = guest.isOwn ? theme.joy.gold : theme.meeting.colour
     setText(this.gives, guest.isOwn ? peace : strength(chanceAgainst(guest, player)))
     setText(this.result, guest.mood === 'stays' ? takesLight : '')
-    setText(this.chance, '')
+    setText(this.chance, guest.isOwn ? '' : winOver(guest))
     setText(this.note, guestNote(guest))
     this.place(cursor, screen)
   }
 
   /** A cell that swims away from an organism. */
-  showPrey(isOwn: boolean, cursor: Point, screen: Size): void {
+  showPrey(stranger: Stranger, player: Player, cursor: Point, screen: Size): void {
+    const isOwn = isOfColour(stranger, player)
+    const { names, pullsTo } = texts.evolution
     const { own, other, gives, takes, flees } = texts.prey
     setText(this.name, isOwn ? own : other)
     this.name.style.color = isOwn ? theme.joy.gold : theme.meeting.colour
     setText(this.gives, isOwn ? gives : takes)
-    setText(this.result, '')
+    setText(this.result, pullsTo(names[wayOfColour(stranger.organelles)]))
     setText(this.chance, '')
     setText(this.note, flees)
     this.place(cursor, screen)
@@ -259,6 +265,12 @@ export class PointCard {
 export function countAtoms(atoms: readonly AtomKind[]): string {
   const count = (kind: AtomKind): number => atoms.filter((one) => one === kind).length
   return [...new Set(atoms)].map((kind) => (count(kind) > 1 ? `${kind} × ${count(kind)}` : kind)).join(', ')
+}
+
+/** What a win over this organism does. */
+function winOver({ kind }: Traveller): string {
+  const { names, winPulls } = texts.evolution
+  return kind.type === 'organism' ? winPulls(names[wayOfColour(kind.organelles)]) : ''
 }
 
 /** What the player can do about a guest now. */

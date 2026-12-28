@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-28 — feat(evolution): other creatures pull the next mutation
+
+- An eaten cell and a won meeting pull the next mutation to the way of their colour; another colour pulls more (D-103).
+- The cards of cells and organisms say where they pull.
+
 ## 2026-12-28 — feat(hud): a lower card of the organism
 
 - The next mutation is seen when the mouse is on one of the four signs, not on the card itself (D-102).

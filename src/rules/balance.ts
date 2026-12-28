@@ -381,6 +381,8 @@ export const EVOLUTION = {
     least: 0.1,
     /** One meal, in points. They are divided between its atoms. */
     points: { atom: 1, molecule: 2, acid: 2, protein: 3, organelle: 3 },
+    /** A whole cell of the organism's colour or of another one, and a won meeting: all of it pulls to the way of that colour. */
+    colour: { ownCell: 5, otherCell: 15, won: 25 },
     /** Each way begins with so many points, so the first bites do not decide everything. */
     before: 40,
     /** It remembers about so many last points. */

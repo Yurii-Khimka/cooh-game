@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { ACIDS, type AcidName } from '../../src/rules/acids'
-import { CHAIN, ORGANELLE, ORGANISM } from '../../src/rules/balance'
+import { CHAIN, EVOLUTION, ORGANELLE, ORGANISM } from '../../src/rules/balance'
 import { createAtom, type AtomKind } from '../../src/rules/atoms'
-import { forecastFood, mainKindOf, type Cell } from '../../src/rules/cell'
+import { forecastFood, mainKindOf, wayOfColour, type Cell } from '../../src/rules/cell'
 import { LAYOUTS, type Layout } from '../../src/rules/cellShape'
 import { cleanName, FAMILIES, familyOf, mainKinds, readOrganism, type Family } from '../../src/rules/organism'
 import { createOrganelle, type Organelle } from '../../src/rules/organelles'
@@ -193,12 +193,18 @@ describe('the food of an organism', () => {
   it('catches a cell on purpose: its own colour gives energy, another one takes some', () => {
     for (const isOwn of [true, false]) {
       const world = grown()
-      preyOf(world, isOwn)
+      const one = preyOf(world, isOwn)
       const eaten = ateIn(world, 20, true)
       expect(eaten).toMatchObject({ isOwn })
       expect(Math.sign(eaten?.energy ?? 0)).toBe(isOwn ? 1 : -1)
       expect(world.player.energy).toBeGreaterThan(0)
       expect(world.strangers).toHaveLength(0)
+      // It pulls the next mutation to the way of its colour, another colour more than the own one.
+      expect(eaten?.way).toBe(wayOfColour(one.organelles))
+      const { ownCell, otherCell } = EVOLUTION.taste.colour
+      const { tastes } = world.player.organism?.evolution ?? noEvolution()
+      expect(tastes[eaten?.way ?? 'collect']).toBeGreaterThan((isOwn ? ownCell : otherCell) * 0.97)
+      if (isOwn) expect(tastes[eaten?.way ?? 'collect']).toBeLessThan(otherCell)
     }
   })
 

@@ -5,7 +5,7 @@ import { BONDING, letGo } from './bonding'
 import { isCalmReady, restCalmly } from './calm'
 import { LAYOUTS, MOST_CELLS, type CellPlace, type Layout } from './cellShape'
 import { drawCloser, type Lead } from './motion'
-import { strengthOfWay, taste } from './evolution'
+import { FEEDS, strengthOfWay, taste, type Way } from './evolution'
 import { kindOfAcid, readOrganelles, type Organelle, type OrganelleKind } from './organelles'
 import { LOVED_ATOM, mainKinds, thrownOut, UNLOVED_ATOM } from './organism'
 import {
@@ -451,6 +451,17 @@ function feelUnwell(player: Player, random: Random, news: News[]): void {
   const energy = Math.round(loss / strengthOfWay(player, 'keep'))
   player.energy -= energy
   news.push({ type: 'unwell', energy, kind: UNLOVED_ATOM[mainKindOf(player)] })
+}
+
+/** Each colour has its way of evolution: the one of the atom that it loves. */
+export const wayOfColour = (organelles: readonly Organelle[]): Way =>
+  FEEDS[LOVED_ATOM[mainKinds(organelles)[0] ?? 'mitochondrion']]
+
+/** Another creature pulls the next mutation to the way of its colour. */
+export function tasteColour(player: Player, organelles: readonly Organelle[], points: number): Way {
+  const kind = mainKinds(organelles)[0] ?? 'mitochondrion'
+  if (player.organism) taste(player.organism.evolution, [LOVED_ATOM[kind]], points)
+  return wayOfColour(organelles)
 }
 
 /** The path of the creature remembers what it ate. */

@@ -56,6 +56,7 @@ import {
   type Food,
 } from '../rules/cell'
 import { coloursOf } from '../view/creatureColours'
+import { atomOfWay, type Way } from '../rules/evolution'
 import { looksOf } from '../view/evolutionMarks'
 import { OrganismView } from '../view/organismView'
 import { FAMILIES, UNLOVED_ATOM } from '../rules/organism'
@@ -1195,7 +1196,10 @@ export class Game {
       case 'guestLeft':
         return this.tellGuest(news)
       case 'ateCell':
+        this.tellPull(news.way)
         return this.tellAteCell(news.energy, news.isOwn)
+      case 'pulled':
+        return this.tellPull(news.way)
       case 'refused':
         return news.isBig ? this.whispers.say(texts.refused, news.x, news.y - 40, quiet) : undefined
       case 'foodTooDear':
@@ -1365,6 +1369,11 @@ export class Game {
     if (isOwn) this.joyView.celebrate(this.shown.x, this.shown.y, this.colour, false)
     const note = energy > 0 ? texts.grownAway(energy) : isOwn ? full : `−${-energy} energy`
     this.report({ sign: '○', colour, title: isOwn ? ate : ateOther, note })
+  }
+
+  private tellPull(way: Way): void {
+    const { names, pullsTo } = texts.evolution
+    this.sayAbove(pullsTo(names[way]), theme.atoms[atomOfWay(way)])
   }
 
   private unlovedName(): string {
@@ -1537,7 +1546,7 @@ export class Game {
     const guest = this.guestAt(hover)
     if (guest) return this.card.showGuest(guest, player, hover, size)
     const stranger = this.strangerAt(hover)
-    if (stranger && player.organism) return this.card.showPrey(isOfColour(stranger, player), hover, size)
+    if (stranger && player.organism) return this.card.showPrey(stranger, player, hover, size)
     if (stranger) return this.card.showStranger(hover, size)
     const food = player.cell && this.foodAt(hover)
     if (food) return this.card.showFood(food, titleOf(food), player, hover, size)
