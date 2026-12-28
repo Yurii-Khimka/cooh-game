@@ -12,3 +12,6 @@ _Date: 2026-12-28_
 
 ## Checks
 - `npm run check`, `npm run test:browser`: no problems.
+
+## Owner's answer
+«Так, зливай» (2026-12-28)
