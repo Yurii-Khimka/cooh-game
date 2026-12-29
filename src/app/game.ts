@@ -17,7 +17,15 @@ import { lovesOf } from '../hud/loves'
 import { asAcids, Hud } from '../hud/hud'
 import { Intro } from '../hud/intro'
 import { Notices, type Bubble } from '../hud/notices'
-import { countAtoms, PointCard, preyTitle, visitorNeeds, visitorPlan, guestNote } from '../hud/pointCard'
+import {
+  countAtoms,
+  PointCard,
+  preyTitle,
+  visitorNeeds,
+  visitorPlan,
+  guestNote,
+  stakes,
+} from '../hud/pointCard'
 import { emptyDiary, writeDown } from '../rules/diary'
 import { ACID_FAMILIES, anyAcid, type AcidName } from '../rules/acids'
 import type { Atom } from '../rules/atoms'
@@ -60,7 +68,7 @@ import { atomOfWay, type Way } from '../rules/evolution'
 import { looksOf } from '../view/evolutionMarks'
 import { OrganismView } from '../view/organismView'
 import { FAMILIES, isGreen, unlovedAtom } from '../rules/organism'
-import { cellsIn, forecastPrey } from '../rules/prey'
+import { cellsIn, forecastPrey, priceOfHunt } from '../rules/prey'
 import { createOrganelle, type Organelle, ORGANELLE_OF, familyOfKind } from '../rules/organelles'
 import { isRare } from '../rules/path'
 import { createRandom } from '../rules/random'
@@ -1363,8 +1371,7 @@ export class Game {
     if (news.type === 'guestLeft') {
       return say(news.isPushed ? words.pushed : words.left, words.leftNote, theme.joy.gold)
     }
-    if (news.energy > 0) return say(words.took, words.tookNote(news.energy), theme.meeting.colour)
-    return say(words.still, words.stillNote, theme.meeting.colour)
+    return say(words.took, words.tookNote(news.energy), theme.meeting.colour)
   }
 
   private tellAteCell(energy: number, isOwn: boolean): void {
@@ -1440,7 +1447,7 @@ export class Game {
         target: guest,
         chance,
         title: guest.isOwn ? own : strength(chance),
-        note: guestNote(guest) + this.costOf(GUEST.costs, guest),
+        note: guest.isOwn ? guestNote(guest) + this.costOf(GUEST.costs, guest) : stakes(player),
       }
     }
     const rival =
@@ -1449,28 +1456,28 @@ export class Game {
       far.travellers.find((one) => Math.hypot(one.x - lead.x, one.y - lead.y) < one.radius)
     const power = rival ? rivalPower(rival, player) : null
     if (rival && power !== null) {
-      const { strength, rival: note } = texts.guest
+      const { strength } = texts.guest
       const chance = chanceAgainst({ power }, player)
-      return { target: rival, chance, title: strength(chance), note: note + this.costOf(GUEST.costs, rival) }
+      return { target: rival, chance, title: strength(chance), note: stakes(player) }
     }
     const prey = lead && player.organism ? this.preyAt(lead) : undefined
     const hunt = prey && forecastPrey(player, prey)
     if (prey && hunt) {
       const { gives, takes } = texts.prey
-      const note = (hunt.isGood ? gives : takes)(hunt.cells) + this.costOf(ORGANISM.prey.costs, prey)
+      const note = (hunt.isGood ? gives : takes)(hunt.cells) + this.costOf(priceOfHunt(hunt.cells), prey)
       return { target: prey, chance: hunt.chance, title: preyTitle(hunt), note }
     }
     const target = lead && this.foodAt(lead)
     const plan = target && forecastFood(player, target)
     if (!target || !plan) return null
     const { material, energy, chance, price, isEnough } = plan
-    if (player.organism) return { target, chance, note: texts.fedPlan(energy) }
-    const note = isEnough ? texts.foodPlan(asAcids(material), price) : texts.foodPoor(price)
+    const gives = player.organism ? texts.fedPlan(energy, price) : texts.foodPlan(asAcids(material), price)
+    const note = isEnough ? gives : texts.foodPoor(price)
     return { target, chance, note }
   }
 
-  private costOf(seconds: number, one: Body): string {
-    return texts.guest.costs(priceOfWill(this.world.player, seconds, one))
+  private costOf(price: number, one: Body): string {
+    return texts.guest.costs(priceOfWill(this.world.player, price, one))
   }
 
   private isInOrganism(): boolean {

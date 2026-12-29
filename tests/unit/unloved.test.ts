@@ -90,9 +90,9 @@ describe('loved and unloved atoms', () => {
   it('give an organism the least energy, but always something', () => {
     const { player, atom } = play(true)
     const energy = (kind: AtomKind) => forecastFood(player, atom(kind))?.energy ?? 0
-    expect(energy('H')).toBe(Math.round(incomeFor(player) * 20))
-    expect(energy('O')).toBe(Math.round(incomeFor(player) * 10))
-    expect(energy('N')).toBe(Math.round(incomeFor(player) * 5))
+    expect(energy('H')).toBe(Math.round(incomeFor(player) * 40))
+    expect(energy('O')).toBe(Math.round(incomeFor(player) * 20))
+    expect(energy('N')).toBe(Math.round(incomeFor(player) * 10))
   })
 
   it('ten in a row make an organism unwell, and something loved begins the row again', () => {

@@ -408,6 +408,15 @@ Signing in is never forced and never offered by itself. Nothing is lost when two
 A page `cooh.space/privacy.html` in simple words, linked from the card of the account. Deleting the account removes the player from the server and keeps the creatures in the browser. Players write to `sayhi.source@gmail.com`.
 **Owner about the address:** «нехай пишуть на sayhi.source@gmail.com, не потрібно іншої вказувати»
 
+### D-109 · A fight is a decision: much can be lost — `PROPOSED` 2026-12-29
+**Owner:** «Бійка має забирати дуже багато енергії … щоб мені варто подумати, чи варто лізти в бійку» · «Там має бути щонайменше 10 тисяч витрати» · «якщо я спробував атакувати і програв, то в мене має забрати досить багато енергії»
+**Means:** `03_MECHANICS.md` → *Meetings with other organisms*. Replaces the small price of a try of D-76.
+**Added by the Planner:** a win gives as much as a loss takes; who only defends itself risks little; a fight begins only when the player points right at the other one, never by accident; below 10,000 energy it is not possible.
+
+### D-108 · The energy comes and goes — `PROPOSED` 2026-12-29
+**Owner:** «енергію заповнити повністю було можливо, але вона постійно кудись витрачається і постійно приходить» · «Я б робив варіант Г помірно» (of four tested ways: a price for every try, energy for life itself, and mutations a little more often)
+**Means:** `03_MECHANICS.md` → *Evolution*, `06_ENERGY_MATH.md` → *The organism eats*. Food of an organism is no longer free (D-50, D-76).
+
 ### D-107 · Other organisms live as the player's does — `CONFIRMED` 2026-12-28
 **Owner:** «інші організми можуть з'їдати все ж те саме, що і мій організм. І поведінка у них має бути така ж сама» · «дуже рідко, але я думаю, буде з'являтися два організми, які між собою зцепилися і будуть іще й битися. Один із них відлетить, інший залишиться, і потім я полечу битися»
 **Means:** `03_MECHANICS.md` → *Meetings with other organisms*, *Nobody swims through others*.

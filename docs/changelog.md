@@ -1,6 +1,11 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-29 — feat(organism): the energy comes and goes, fights are a decision
+
+- Life itself and every try to eat take energy; food gives twice as much. Mutations are cheaper and come a little more often (D-108).
+- To go at another organism can win or lose 10,000–14,000 energy. The card shows it before (D-109).
+
 ## 2026-12-29 — fix(view): the shell of an organism is not cut off
 
 - The shell and the cloud of evolution are drawn whole on long forms too: jellyfish, caterpillar, sprout, bells, spiral, wanderer, aurora.

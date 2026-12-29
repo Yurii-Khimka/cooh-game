@@ -20,6 +20,7 @@ import { keepInside, stepPlayer, type Body, type Lead, type Size } from './motio
 import {
   addEnergy,
   incomeFor,
+  lifeOf,
   SINGLE_ATOM_RADIUS,
   sparkFor,
   storeFor,
@@ -233,6 +234,7 @@ export function resizeWorld(world: World, size: Size): void {
 function earn(world: World): void {
   const { player, guests } = world
   world.quietIncome += addEnergy(player, incomeFor(player) * (1 - lightTaken(guests, player)) * STEP)
+  player.energy -= lifeOf(player) * STEP
   world.sinceIncomeNews += STEP
   const whole = Math.floor(world.quietIncome + 1e-9)
   if (whole < 1 || world.sinceIncomeNews < INCOME_NEWS_EVERY) return

@@ -7,7 +7,7 @@ import { changesOf } from '../rules/evolution'
 import type { Organism } from '../rules/organism'
 import type { Stage } from '../rules/molecules'
 import { lovedAtom } from '../rules/organism'
-import { incomeFor, isAminoAcid, playerStage, storeFor, type Player } from '../rules/player'
+import { incomeFor, isAminoAcid, lifeOf, playerStage, storeFor, type Player } from '../rules/player'
 import { texts } from '../texts/en'
 import { coloursOf } from '../view/creatureColours'
 import { theme } from '../view/theme'
@@ -154,11 +154,13 @@ export class Hud {
     const full = Math.ceil(player.fullLeft)
     setText(this.full, full > 0 ? texts.door.fullLeft(full) : '')
 
-    const now = `${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence} ${spaceLevel} ${player.cell?.copy ?? -1} ${player.cell?.others.length ?? 0} ${player.organism?.name ?? ''} ${player.organism ? changesOf(player.organism.evolution) : ''} ${taken}`
+    const life = lifeOf(player).toFixed(1)
+    const now = `${life} ${player.molecule.formula} ${player.chain.join()} ${player.organelles.length} ${player.defence} ${spaceLevel} ${player.cell?.copy ?? -1} ${player.cell?.others.length ?? 0} ${player.organism?.name ?? ''} ${player.organism ? changesOf(player.organism.evolution) : ''} ${taken}`
     if (now === this.shownPlayer) return
     this.shownPlayer = now
     const income = texts.income(incomeFor(player) * (1 - taken))
     if (taken > 0) setText(this.income, `${income} · ${texts.guest.shared}`)
+    else if (player.organism) setText(this.income, `${income} · ${texts.life(life)}`)
     else setText(this.income, player.defence > 0 ? `${income} · ${texts.defence(player.defence)}` : income)
     this.showStage(STAGES.indexOf(playerStage(player)))
     this.slots.hidden = false

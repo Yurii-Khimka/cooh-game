@@ -14,6 +14,7 @@ const clock = (seconds: number): string =>
 export const texts = {
   energy: 'Energy',
   income: (perSecond: number) => `+${Number(perSecond.toFixed(2))} per second`,
+  life: (perSecond: string) => `life −${perSecond}`,
   gained: (energy: number) => `+${energy}`,
   chance: (chance: number) => `Chance ${Math.round(chance * 100)}%`,
   joinPlan: (from: string, to: string, price: number) => `${from} → ${to} · costs ${price} energy`,
@@ -66,7 +67,7 @@ export const texts = {
   ate: (material: string) => `+${material}`,
   strength: (strength: number) => `strength ${strength}`,
   refused: 'not let in',
-  fedPlan: (energy: number) => `+${energy} energy · a try is free`,
+  fedPlan: (energy: number, price: number) => `+${energy} energy · costs ${price}`,
   fed: (energy: number, isLoved: boolean) =>
     energy === 0 ? 'full of energy' : `+${energy}${isLoved ? ' · it loves this' : ''}`,
   /** How many in a row: N 6 of 10. */
@@ -95,7 +96,7 @@ export const texts = {
       collect: 'It collects more energy from everything.',
       recover: 'It rests faster after a mutation, so the next one comes sooner.',
       hold: 'More energy fits in. A fuller store is stronger against guests.',
-      keep: 'It loses less energy to cells of another colour and in anabiosis.',
+      keep: 'It loses less energy in fights, to cells of another colour and in anabiosis.',
     },
     gain: (name: string, part: number) => `${name} +${part}%`,
     eat: (atom: string) => `Eat ${atom.toLowerCase()} for it.`,
@@ -149,12 +150,13 @@ export const texts = {
       energy > 0 ? `The other organism left you ${energy} energy` : 'You are full of energy already',
     took: 'It was stronger',
     tookNote: (energy: number) => `−${energy} energy. It stays for a while and takes half of the light`,
-    still: 'It is still stronger',
-    stillNote: 'It took nothing more. It will leave by itself',
     pushed: 'You pushed it away',
     left: 'It swam on',
     leftNote: 'All the light is yours again',
     shared: 'half of the light',
+    stakes: (gives: number, takes: number) =>
+      `win ~${Math.round(gives / 100) * 100} · lose ~${Math.round(takes / 100) * 100}`,
+    tooWeak: (energy: number) => `a fight needs ${energy} energy`,
     costs: (energy: number) => ` · costs ${energy} energy`,
   },
   traveller: {
@@ -477,7 +479,7 @@ export const texts = {
       [
         [
           'It mutates by itself',
-          'It needs energy and luck. A full store gives the best chance, also while you are away.',
+          'It needs energy and luck: the more energy, the better the chance, also while you are away. Life itself takes energy all the time.',
         ],
         [
           'Food turns the luck',
@@ -485,7 +487,7 @@ export const texts = {
         ],
         [
           'Guests come for light',
-          'The more energy you have, the better you hold your place. A win pulls to the mutation of its colour.',
+          'More energy, better chance. Point right at it to fight: you can win or lose a lot. A win pulls to the mutation of its colour.',
         ],
       ],
     ],

@@ -9,6 +9,7 @@ import {
   lightTaken,
   nextGuest,
   rivalPower,
+  stakesOf,
   type Guest,
 } from '../../src/rules/guests'
 import { createTraveller } from '../../src/rules/far'
@@ -51,12 +52,12 @@ function play(world: World, random: Random, seconds: number, lead: () => Lead = 
 }
 
 /** The first seed with this answer of luck. */
-function meeting(isOwn: boolean, power: number, answer: News['type']) {
+function meeting(isOwn: boolean, power: number, answer: News['type'], attacks = true) {
   for (let seed = 1; seed < 60; seed++) {
     const { world, random } = organism(seed)
     const guest = call(world, random, isOwn, power)
     const before = world.player.energy
-    const to = (): Lead => (guest.mood === 'comes' ? { x: guest.x, y: guest.y } : null)
+    const to = (): Lead => (attacks && guest.mood === 'comes' ? { x: guest.x, y: guest.y } : null)
     let news: News[] = []
     for (let i = 0; i < 30 && !news.some(({ type }) => type === answer); i++) {
       news = [...news, ...play(world, random, 1, to)]
@@ -106,8 +107,20 @@ describe('meetings with other organisms', () => {
     expect(world.guests.now).toBeNull()
   })
 
+  it('the player went at it and lost: it costs a lot', () => {
+    const { player } = organism(1).world
+    const { takes, needs } = GUEST.fight
+    expect(stakesOf(player)).toEqual({ gives: 12000, takes: 12000, isEnough: true })
+    const { news, before } = meeting(false, 3, 'guestTook')
+    const took = news.find((item) => item.type === 'guestTook')
+    expect(took?.energy).toBeGreaterThanOrEqual(takes.from)
+    expect(took?.energy).toBeLessThanOrEqual(Math.min(before, takes.to))
+    player.energy = needs - 1
+    expect(stakesOf(player).isEnough).toBe(false)
+  })
+
   it('the guest is stronger: it takes energy at once, then half of the light for some minutes', () => {
-    const { world, random, guest, before, news } = meeting(false, 3, 'guestTook')
+    const { world, random, guest, before, news } = meeting(false, 3, 'guestTook', false)
     const { player } = world
     const took = news.find((item) => item.type === 'guestTook')
     expect(took?.energy).toBeGreaterThan(0)
@@ -123,7 +136,7 @@ describe('meetings with other organisms', () => {
     expect(lightTaken(world.guests, player)).toBe(0)
   })
 
-  it('a second try can send it away, but gives and takes no energy', () => {
+  it('a second try can send it away, and it is a fight too', () => {
     const answers = new Set<string>()
     for (let i = 0; i < 6; i++) {
       const { world, random, guest } = meeting(false, 0.9, 'guestTook')
@@ -132,13 +145,11 @@ describe('meetings with other organisms', () => {
       guest.power = 1
       const news = play(world, random, 60, () => (guest.mood === 'stays' ? { x: guest.x, y: guest.y } : null))
       for (const item of news) {
-        expect(item.type).not.toBe('guestGave')
-        if (item.type === 'guestTook') expect(item.energy).toBe(0)
         answers.add(item.type)
       }
     }
     expect(answers).toContain('guestHolds')
-    expect(answers).toContain('guestLeft')
+    expect(answers).toContain('guestGave')
   }, 20000)
 
   it('of the same colour come in peace, and the player pushes them away', () => {
@@ -202,7 +213,7 @@ describe('meetings with other organisms', () => {
           expect(pulled).toEqual({ type: 'pulled', way })
           const { tastes } = world.player.organism?.evolution ?? noEvolution()
           expect(tastes[way ?? 'collect']).toBeGreaterThan(EVOLUTION.taste.colour.won * 0.95)
-          expect(gave.energy).toBeLessThanOrEqual(incomeFor(world.player) * GUEST.gives * LUCK.to + 1)
+          expect(gave.energy).toBeLessThanOrEqual(GUEST.fight.gives.to)
         }
         // The next guest is not later because of it.
         expect(world.guests.next).toBeGreaterThan(9900)

@@ -193,9 +193,13 @@ export function addEnergy(player: Player, energy: number): number {
   return player.energy - before
 }
 
-/** What the player does by its own will takes a little energy: some seconds of income. */
-export const priceOfWill = (player: Player, seconds: number, { luck = 1 }: Pick<Body, 'luck'>): number =>
-  Math.round(Math.min(player.energy, incomeFor(player) * seconds * luck))
+/** What the player does by its own will takes energy: the same from everybody. */
+export const priceOfWill = (player: Player, price: number, { luck = 1 }: Pick<Body, 'luck'>): number =>
+  Math.round(Math.min(player.energy, price * luck))
+
+/** What the life of an organism takes in a second. The fuller the store, the more. */
+export const lifeOf = (player: Player): number =>
+  player.organism ? (ORGANISM.life * player.energy) / storeFor(player) : 0
 
 export function become(player: Player, formula: string): void {
   player.molecule = moleculeOf(formula)

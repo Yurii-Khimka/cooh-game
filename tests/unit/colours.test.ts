@@ -92,7 +92,7 @@ describe('a green creature', () => {
     expect(news[0]).toMatchObject({ type: 'ateCell', isOwn: true, way: 'keep' })
     const [first] = news
     expect(first?.type === 'ateCell' && first.energy).toBe(
-      Math.round(incomeFor(player) * 600 * ORGANISM.prey.green.gives),
+      Math.round(incomeFor(player) * 800 * ORGANISM.prey.green.gives),
     )
   })
 })

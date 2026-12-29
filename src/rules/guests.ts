@@ -37,6 +37,8 @@ export interface Guest extends Traveller {
   rest: number
   /** It has already pushed the player away once. */
   hasWon: boolean
+  /** The player went at it by its own will: much can be lost and won. */
+  isAttacked: boolean
   /** It only swam by; the player went to it. */
   isTraveller: boolean
 }
@@ -69,6 +71,20 @@ export function chanceAgainst({ power }: Pick<Guest, 'power'>, { energy }: Pick<
   return Math.min(to, Math.max(from, energy ** 2 / (energy ** 2 + power ** 2)))
 }
 
+/** A fight is never by accident: the player points right at the other one. */
+const isAimedAt = (one: Traveller, lead: Lead): boolean =>
+  lead !== null && Math.hypot(lead.x - one.x, lead.y - one.y) < one.radius
+
+/** What the player risks when it goes at another organism. On average; Protection makes the loss smaller. */
+export function stakesOf(player: Player): { gives: number; takes: number; isEnough: boolean } {
+  const { needs, gives, takes } = GUEST.fight
+  return {
+    gives: (gives.from + gives.to) / 2,
+    takes: (takes.from + takes.to) / 2 / strengthOfWay(player, 'keep'),
+    isEnough: player.energy >= needs,
+  }
+}
+
 /** The part of the income that a guest takes now. */
 export const lightTaken = ({ now }: Guests, player: Player): number =>
   now?.mood === 'stays' ? GUEST.light / strengthOfWay(player, 'keep') : 0
@@ -91,6 +107,7 @@ function asGuest(one: Traveller, player: Player, isTraveller: boolean): Guest {
     stayLeft: 0,
     rest: 0,
     hasWon: false,
+    isAttacked: false,
   }
 }
 
@@ -113,22 +130,19 @@ export function stepRivals(
   random: Random,
   news: News[],
 ): void {
-  if (!lead || guests.now || isBusy(player)) return
+  if (!lead || guests.now || isBusy(player) || !stakesOf(player).isEnough) return
   for (const one of travellers) {
     if (one.duel || rivalPower(one, player) === null || distanceTo(player, one) >= one.radius) continue
-    const towards = Math.atan2(one.y - player.y, one.x - player.x)
-    const steers = Math.atan2(lead.y - player.y, lead.x - player.x)
-    const isOnIt = Math.hypot(lead.x - one.x, lead.y - one.y) < one.radius
-    if (!isOnIt && Math.cos(steers - towards) < GUEST.aims) continue
+    if (!isAimedAt(one, lead)) continue
     travellers.splice(travellers.indexOf(one), 1)
     guests.now = asGuest(one, player, true)
-    player.energy -= priceOfWill(player, GUEST.costs, one)
-    hold(guests.now, random, news)
+    hold(guests.now, true, random, news)
     return
   }
 }
 
-function hold(one: Guest, random: Random, news: News[]): void {
+function hold(one: Guest, isAttacked: boolean, random: Random, news: News[]): void {
+  one.isAttacked = isAttacked
   one.stayLeft = one.timeLeft
   one.mood = 'holds'
   one.timeLeft = between(GUEST.holds, random)
@@ -195,10 +209,10 @@ function meet(one: Guest, player: Player, lead: Lead, size: Size, random: Random
       leave(one, player)
       return
     }
-    if (!one.isOwn && one.rest === 0 && (one.mood === 'comes' || lead) && !isBusy(player)) {
-      // To defend is free.
-      if (lead) player.energy -= priceOfWill(player, GUEST.costs, one)
-      hold(one, random, news)
+    // Who steers somewhere else only defends itself: that is free, and little can be lost.
+    const isAttacked = isAimedAt(one, lead) && stakesOf(player).isEnough
+    if (!one.isOwn && one.rest === 0 && (one.mood === 'comes' || isAttacked) && !isBusy(player)) {
+      hold(one, isAttacked, random, news)
       return
     }
     // Who has won is stronger: it does not give way.
@@ -240,23 +254,20 @@ function decide(one: Guest, player: Player, random: Random, news: News[]): void 
       const way = tasteColour(player, one.kind.organelles, EVOLUTION.taste.colour.won)
       if (way) news.push({ type: 'pulled', way })
     }
-    // Energy comes only from the first meeting: a second try just gives the light back.
-    if (one.hasWon) news.push({ type: 'guestLeft', isPushed: true })
-    else {
-      const energy = addEnergy(player, income * GUEST.gives * between(LUCK, random))
-      news.push({ type: 'guestGave', energy: Math.round(energy) })
-    }
+    const gives = one.isAttacked
+      ? between(GUEST.fight.gives, random)
+      : income * GUEST.gives * between(LUCK, random)
+    news.push({ type: 'guestGave', energy: Math.round(addEnergy(player, gives)) })
     leave(one, player)
     return
   }
-  let energy = 0
-  if (!one.hasWon) {
-    energy =
-      Math.min(income * GUEST.takes * between(LUCK, random), player.energy * GUEST.mostShare) /
-      strengthOfWay(player, 'keep')
-    player.energy -= energy
-    stay(one, random)
-  } else {
+  const loss = one.isAttacked
+    ? between(GUEST.fight.takes, random)
+    : Math.min(income * GUEST.takes * between(LUCK, random), player.energy * GUEST.mostShare)
+  const energy = Math.min(player.energy, loss / strengthOfWay(player, 'keep'))
+  player.energy -= energy
+  if (!one.hasWon) stay(one, random)
+  else {
     one.mood = 'stays'
     // It does not stay longer because of the try, but the player sees the answer.
     one.timeLeft = Math.max(GUEST.leastStay, one.stayLeft)

@@ -6,7 +6,7 @@ import { forecastFood, mainKindOf, wayOfColour, type Cell } from '../../src/rule
 import { LAYOUTS, type Layout } from '../../src/rules/cellShape'
 import { cleanName, FAMILIES, familyOf, mainKinds, readOrganism, type Family } from '../../src/rules/organism'
 import { createOrganelle, type Organelle } from '../../src/rules/organelles'
-import { become, fit, incomeFor, playerStage, type News, storeFor } from '../../src/rules/player'
+import { become, fit, incomeFor, lifeOf, playerStage, type News, storeFor } from '../../src/rules/player'
 import { noEvolution } from '../../src/rules/evolution'
 import { forecastPrey } from '../../src/rules/prey'
 import { createRandom } from '../../src/rules/random'
@@ -149,11 +149,14 @@ describe('the food of an organism', () => {
   const energyOf = (world: World, kind: AtomKind): number =>
     forecastFood(world.player, createAtom(kind, 0, 0))?.energy ?? 0
 
-  it('gives energy for free, and twice as much for the loved atom', () => {
+  it('gives energy, twice as much for the loved atom, and every try has the same price', () => {
     const world = grown()
     expect(energyOf(world, 'H')).toBe(Math.round(incomeFor(world.player) * ORGANISM.food.atom))
     expect(energyOf(world, 'O') / energyOf(world, 'H')).toBeCloseTo(2, 1)
-    expect(forecastFood(world.player, createAtom('O', 0, 0))?.price).toBe(0)
+    const price = (kind: AtomKind) => forecastFood(world.player, createAtom(kind, 0, 0))?.price
+    expect([price('O'), price('H')]).toEqual([ORGANISM.prices.atom, ORGANISM.prices.atom])
+    world.player.energy = ORGANISM.prices.atom - 1
+    expect(forecastFood(world.player, createAtom('O', 0, 0))?.isEnough).toBe(false)
   })
 
   it('eats some of the atoms that it meets', () => {
@@ -237,5 +240,20 @@ describe('the food of an organism', () => {
     }
     const [chance = 0] = ORGANISM.prey.chance
     expect(Math.abs(caught / 40 - chance)).toBeLessThan(0.25)
+  })
+})
+
+describe('the energy of an organism', () => {
+  it('its life takes energy: without the player the store stays about half full', () => {
+    const world = creature(4)
+    live(world, ORGANISM.waits + ORGANISM.birthSeconds + 5)
+    const { player } = world
+    const balance = (part: number): number => {
+      player.energy = storeFor(player) * part
+      return incomeFor(player) - lifeOf(player)
+    }
+    expect(balance(0)).toBeGreaterThan(0)
+    expect(balance(0.4)).toBeGreaterThan(0)
+    expect(balance(0.8)).toBeLessThan(0)
   })
 })

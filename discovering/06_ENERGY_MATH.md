@@ -220,9 +220,9 @@ In these games the space had its first amino acid after 1–1.5 hours, its first
 ### Evolution
 | What | Value |
 |---|---|
-| A mutation spends | 22,800 energy, a half of the usual store; with less there is no chance |
-| With a full store it comes on average after | 1.5 hours the first time, and 2.5 hours more after each one |
-| With just enough energy | a tenth of that chance; it grows with the square of what is above the price |
+| A mutation spends | 15,000 energy, a third of the usual store; with less there is no chance |
+| With a full store it comes on average after | 0.7 hours the first time, and 0.9 hours more after each one (before D-108: 1.5 and 2.5) |
+| With just enough energy | 15% of that chance; it grows with the square of what is above the price |
 | One mutation | 3–7%; Recovery 9–21%, because it gives no energy |
 | Recovery | the chance of a mutation × (1 + all its percent) |
 | One meal, in points | an atom 1, a molecule 2, an amino acid 2, a protein or an organelle 3 |
@@ -239,11 +239,15 @@ The time while the game is closed counts as a half, for at most 8 hours in a row
 
 **Check with the real rules of energy and luck** (2026-12-26, 40 lives each; food is a constant from the measured hours; on average, and from the least to the most):
 
+These are the numbers before D-108:
+
 | Mutations after | A day | A week | A month | 3 months | A year |
 |---|---|---|---|---|---|
 | A quarter of an hour a day | 1.0 (0–2) | 4.3 (2–8) | 10 (5–17) | 21 | 50 |
 | An hour a day | 1.3 (0–3) | 4.8 (3–8) | 11 (6–17) | 22 | 55 |
 | Open for 8 hours a day, nobody steers | 2.5 (1–5) | 8.4 (4–13) | 20 (13–26) | 39 | 103 |
+
+With D-108, by the same calculation with a simple model of energy: an hour a day gives about 6 in a week, 14 in a month, 33 in three months and 109 in a year (the same model gives 6, 13, 24 and 60 for the old numbers).
 
 Without Recovery it would be 10 in a month and 38 in a year with an hour a day.
 
@@ -265,11 +269,13 @@ After ten minutes of hunting the chance is already 33–42%.
 | A guest comes | 15 min on average, by pure luck, and 90 s of rest after the last one: about 3 in an hour |
 | Its energy | 40–120% of the store of a usual organism with as many changes as the player's |
 | Chance of the player | own² / (own² + guest²), from 20% to 80% |
-| The player gets | 6 min of income |
-| The guest takes at once | 4 min of income, never more than 10% of the energy; *Protection* makes it smaller |
+| Defence: the player gets | 6 min of income |
+| Defence: the guest takes | 4 min of income, never more than 10% of the energy; *Protection* makes it smaller |
+| A fight by the player's own will needs | 10,000 energy |
+| A fight: a win gives, a loss takes | 10,000–14,000 each; *Protection* makes the loss smaller |
 | It stays | 2–4 min and takes half of the income; *Protection* makes it smaller |
 | A new try | after 30 s |
-| To go to a guest by one's own will, a try or a push | 1 min of income; defence is free |
+| To push away one of the own colour | 600 energy |
 | Light holds the two together | 4–6 s, they almost touch |
 | Speed of a guest | 36 px/s at most (a player who steers: about 104) |
 
@@ -368,8 +374,10 @@ Untouched it is more than two times slower.
 ### The organism eats
 | What | Value |
 |---|---|
-| Energy of an atom, molecule, amino acid, protein, organelle | 10 s, 30 s, 1 min, 5 min, 10 min of income |
-| Chance | as for a cell; a try is free |
+| Energy of an atom, molecule, amino acid, protein, organelle | 20 s, 1 min, 2 min, 10 min, 20 min of income |
+| A try costs | 25, 70, 100, 300, 500 energy |
+| Chance | as for a cell |
+| Life takes | 11 energy a second with a full store, a half of it with a half |
 | Food of its colour | up to × 2 |
 | All food of a green organism | × 1.25 |
 | A green cell | knows everything by a half: the chance × 1.25 |
@@ -380,11 +388,11 @@ Untouched it is more than two times slower.
 | Rest after a try without the player | 20–40 s |
 | A new cell comes | about once in 5 minutes (D-70); half of them have the organism's colour |
 | A cell flees at | 50 px/s at most (a player who steers: about 104) |
-| A hunt costs | 30 s of income; a crash without steering is free |
+| A hunt costs | 1,000, 1,500, 2,000, 2,500 energy for one to four cells; a crash without steering is free |
 | The chance to take in one, two, three, four cells | 60, 35, 20, 10%; for a green organism 40, 23, 13, 7% |
 | After a cell got away | 4 s until the next try |
 | A crash without steering | the two come closer at 45 px/s or faster |
-| A cell of its own colour gives | 5–15 min of income for each cell; to a green organism any cell gives a quarter of it |
+| A cell of its own colour gives | 7–20 min of income for each cell; to a green organism any cell gives a quarter of it |
 | A cell of another colour takes | 1–4 min of income for each cell, never more than 20% of the energy |
 
 **Check with the real rules** (bots, 2026-12-26): in an hour of active play food gives about 14,500 energy next to an income of 23,200. Without the player about 2,400. Hunting right at a cell succeeds in 77% of cases; without steering 0 of 60 were caught.
@@ -404,6 +412,19 @@ Untouched it is more than two times slower.
 Green against blue, both eat all that is good for them, 11–12 hours each: with a half for each cell green got 24% more in all (6,380 and 5,150 seconds of income an hour), so it gets a quarter: measured 5,280, about the same as blue.
 
 Two others fight about two or three times in an hour.
+
+**The energy comes and goes** (D-108, D-109), bots with the real rules, 2026-12-29, 3–9 hours each; all have 8 changes:
+
+| Player | Energy on average | The store is full |
+|---|---|---|
+| Before, every way of playing | 99% | 80–91% of the time |
+| Does nothing | 54% | never |
+| Steers to loved food half of the time | 69% | 7% |
+| Hunts all the time, fights when it is at least as strong | 67% | 8% |
+| The same, with Speed +60% | 83% | 38% |
+| Fights with everybody | 22% | never |
+
+A price for tries alone did not work: small prices left the store full, big ones took everything from a player who plays and nothing from one who does not.
 
 ### Anabiosis
 The rules: `03_MECHANICS.md` → *Anabiosis*. A sleeping cell or organism spends 1% of the energy it fell asleep with each day, and stops at 50%, so after 50 days. No income.

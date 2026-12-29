@@ -41,6 +41,10 @@ export function chanceToEat(cells: number, isGreenEater: boolean): number {
   return isGreenEater ? usual * green.chance : usual
 }
 
+/** What a hunt takes. */
+export const priceOfHunt = (cells: number): number =>
+  ORGANISM.prey.costs[Math.min(cells, ORGANISM.prey.costs.length) - 1] ?? 0
+
 export interface PreyPlan {
   cells: number
   chance: number
@@ -83,7 +87,7 @@ export function tryToEat(one: Prey, player: Player, lead: Lead, random: Random, 
   const isHunt = isHunted(one, player, lead)
   const { prey } = ORGANISM
   if (!isHunt && closing < prey.crash) return false
-  if (isHunt) player.energy -= priceOfWill(player, prey.costs, one)
+  if (isHunt) player.energy -= priceOfWill(player, priceOfHunt(plan.cells), one)
   if (random() < plan.chance) {
     one.eaten = { by: player, timeLeft: prey.swallowSeconds, radius: one.radius }
   } else {

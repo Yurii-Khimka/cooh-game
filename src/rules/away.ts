@@ -6,7 +6,16 @@ import { fitsCalmly } from './calm'
 import { chanceOf, priceOf } from './energy'
 import { mutates } from './evolution'
 import { reactionOf, type Molecule } from './molecules'
-import { addEnergy, become, extendChain, incomeFor, isAminoAcid, storeFor, type Player } from './player'
+import {
+  addEnergy,
+  become,
+  extendChain,
+  incomeFor,
+  isAminoAcid,
+  lifeOf,
+  storeFor,
+  type Player,
+} from './player'
 import { between, type Random } from './random'
 import { forecastAcid } from './waterAcids'
 
@@ -44,16 +53,19 @@ export function liveAway(player: Player, awayMs: number, random: Random): AwaySt
   return story
 }
 
-/** An organism also mutates by itself. Returns the energy that it collected. `time`: seconds of play. */
+/** An organism also mutates by itself, and its life takes energy. Returns how much more energy it has, without the mutations. `time`: seconds of play. */
 function liveOn(player: Player, time: number, random: Random): number {
   const step = 60
-  let collected = 0
+  const before = player.energy
+  let spent = 0
   for (let left = time; left > 0; left -= step) {
     const seconds = Math.min(step, left)
-    collected += addEnergy(player, incomeFor(player) * seconds)
-    if (player.organism && mutates(player, seconds, random)) player.organism.evolution.waiting += 1
+    addEnergy(player, (incomeFor(player) - lifeOf(player)) * seconds)
+    const taken = mutates(player, seconds, random)
+    spent += taken
+    if (player.organism && taken > 0) player.organism.evolution.waiting += 1
   }
-  return collected
+  return Math.max(0, player.energy + spent - before)
 }
 
 /** `time`: seconds of play that this absence is worth. */
