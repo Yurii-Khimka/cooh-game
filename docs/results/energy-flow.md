@@ -19,3 +19,6 @@ The tables are in `06_ENERGY_MATH.md` → *The organism eats*, *Evolution*, *Mee
 
 ## Checks
 - `npm run check`, `npm run test:browser`: no problems.
+
+## Owner's answer
+«Так, зливай» (2026-12-29)
