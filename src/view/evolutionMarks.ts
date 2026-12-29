@@ -58,6 +58,21 @@ function placesOf(count: number, seed: number, isBack: boolean): { angle: number
   })
 }
 
+const thickOf = (count: number): number => 0.045 + 0.016 * count
+
+/** How far the picture reaches with these marks, so that nothing is cut off at its edge. */
+export function reachOf(marks: readonly { mark: Mark; count: number }[], around: Edge): number {
+  const widest = Math.max(...Array.from({ length: ANGLES }, (_, i) => around((i / ANGLES) * FULL)))
+  return Math.max(
+    PAINTER_REACH,
+    ...marks.map(({ mark, count }) => {
+      if (mark === 'shell') return widest * 1.09 + thickOf(count) + 0.03
+      if (mark === 'cloud') return widest * 1.28 + 0.06
+      return LONG.includes(mark) ? LONG_REACH : PAINTER_REACH
+    }),
+  )
+}
+
 const PAINT: Record<Mark, (scene: Scene) => void> = {
   feelers({ ctx, edge, hasLegs, colour, time, count, seed }) {
     for (const { angle, a, b } of placesOf(4 + count, seed, hasLegs)) {
@@ -161,7 +176,7 @@ const PAINT: Record<Mark, (scene: Scene) => void> = {
   },
   /** One layer that becomes thicker. */
   shell({ ctx, around, colour, time, count }) {
-    const thick = 0.045 + 0.016 * count
+    const thick = thickOf(count)
     const middle = Array.from({ length: 121 }, (_, i) => {
       const angle = (i / 120) * FULL
       return { angle, distance: around(angle) * (1.08 + 0.01 * Math.sin(3 * angle + time * 0.8)) + thick / 2 }
@@ -258,7 +273,7 @@ export function createEvolvedPainter(
     body(ctx, now, time)
     add(false)
   }
-  return { paint, reach: marks.some(({ mark }) => LONG.includes(mark)) ? LONG_REACH : PAINTER_REACH }
+  return { paint, reach: reachOf(marks, edges.around) }
 }
 
 /** The look changes only when this does. */
