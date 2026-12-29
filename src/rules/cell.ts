@@ -241,6 +241,7 @@ export interface FoodPlan {
 export function forecastFood(player: Player, food: Food): FoodPlan | null {
   if (player.organism) {
     const type = typeOf(food)
+    const price = Math.round(ORGANISM.prices[type] * worthOf(food))
     const loved = lovedShare(player, food)
     const taken = takenBy(player, food).length / atomsOf(food).length
     if (taken === 0) return null
@@ -250,8 +251,8 @@ export function forecastFood(player: Player, food: Food): FoodPlan | null {
       material: 0,
       energy: Math.round(incomeFor(player) * ORGANISM.food[type] * worth * worthOf(food)),
       chance: helped(player, CELL.tries[type].chance),
-      price: 0,
-      isEnough: true,
+      price,
+      isEnough: player.energy >= price,
       isOwn: loved >= 0.5,
     }
   }

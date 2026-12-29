@@ -58,7 +58,12 @@ An organism mutates little by little, without an end (D-68, D-74, D-76). It happ
 5. It also happens while the game is closed. The player sees such mutations one by one after coming back.
 6. Luck chooses one of four ways. The player presses nothing, but **the food turns the luck** (D-77).
 
-**What else takes energy:** to hunt a cell, to go to a guest or to push it. Food and defence are free. The energy that is left is the strength against guests. The card of the organism stays small: four signs show what the mutations gave. Nothing more is on the card (D-102). Under the mouse each sign opens the same small card: what this way gives, how likely the next mutation is in an hour, and four lines that show which one it may be. The more of an atom the organism ate, the longer is its line.
+**The energy comes and goes all the time** (D-108). Three things take it besides mutations:
+- **Life itself:** a little every second, and more with a fuller store. Without the player the store stays about half full; food lifts it. It is never empty for long.
+- **Every try** to eat or to hunt. The price is the same for everybody, so Speed makes it easier to pay.
+- **A fight** by the player's own will: a lot (*Meetings with other organisms*).
+
+The energy that is left is the strength against others. The card of the organism stays small: four signs show what the mutations gave. Nothing more is on the card (D-102). Under the mouse each sign opens the same small card: what this way gives, how likely the next mutation is in an hour, and four lines that show which one it may be. The more of an atom the organism ate, the longer is its line.
 
 **The food turns the luck.** Each atom pulls the next mutation its own way. Atoms, molecules, amino acids and everything made of them count by the atoms inside; rare atoms count for more. **It grows slowly** (D-100): the first bites are almost not seen, a long time of the same food brings it near 70%. It is only a chance, never a promise: every way always keeps at least 10%. After a mutation the count begins again. The food itself does not make mutations more frequent; only Recovery does.
 
@@ -75,15 +80,15 @@ An organism mutates little by little, without an end (D-68, D-74, D-76). It happ
 |---|---|---|
 | Speed | more energy from everything | feelers, cilia, long tendrils |
 | Recovery | it rests faster after a mutation, so the next one comes sooner (D-79) | bubbles of breath, threads of light |
-| Store | a bigger store: more strength against guests, and more is left after a mutation | a golden necklace, an inner light, golden bubbles |
-| Protection | loses less to cells of another colour and in anabiosis | a clear shell that becomes thicker, a cloud of grains (a ball always has the cloud) |
+| Store | a bigger store, and more energy stays in it: more strength against guests, and more is left after a mutation | a golden necklace, an inner light, golden bubbles |
+| Protection | loses less in fights, to cells of another colour and in anabiosis | a clear shell that becomes thicker, a cloud of grains (a ball always has the cloud) |
 
 The drawings follow the real edge of the form. On a form with legs or threads they grow from its back. After eight changes of one way its drawing does not get bigger; the numbers still grow. Organisms that swim by have their own changes.
 
 Numbers: `06_ENERGY_MATH.md` → *Evolution*.
 
 ## Meetings with other organisms
-Only an organism meets them (D-48, D-75). The game leads the guests; real players come later (D-63). There are no fights: energy decides, always with luck.
+Only an organism meets them (D-48, D-75). The game leads the guests; real players come later (D-63). Energy decides, always with luck. Losing is never death.
 
 1. **A guest comes** about three times in an hour, at random moments: sometimes two soon one after another, sometimes nobody for an hour. Very rare forms never come. While the game is closed, nobody comes.
 2. **Its glow shows its energy:** a bright one is strong, a pale one is weak. An organism without a glow is a traveller: it never begins a meeting itself (*Travellers*, below).
@@ -96,8 +101,10 @@ Only an organism meets them (D-48, D-75). The game leads the guests; real player
 | The guest has the player's colour | It comes in peace, does not hold on and takes no energy. It swims near and takes half of the light. The player pushes it off the screen by steering at it; this always works |
 
 - While a guest takes the light, a stream of light goes to it, and the number *per second* shows the half. Food stays with the player.
-- The player can try again to send a stronger guest away. For a second try the guest gives and takes nothing; it only leaves or stays.
-- **Travellers** (D-98): an organism of another colour that only swims by can be met too, but only when the player steers right at it. Then it follows the same rules, and the try has its price. Its card shows how strong it is. One of the player's colour only bounces off, and so does one that the player touches without steering at it. Everything about guests that come by themselves stays the same.
+- **To go at another organism is a decision** (D-109). Who points right at it and touches it begins a fight: a win gives a lot of energy, a loss takes a lot. The card shows both before. With too little energy a fight is not possible, and the two only bounce. *Protection* makes the loss smaller.
+- **Who only defends itself risks little:** a guest that comes by itself, while the player steers somewhere else or not at all, gives and takes only a little.
+- The player can try again to send a stronger guest away. This is a fight too.
+- **Travellers** (D-98): an organism of another colour that only swims by can be met too, but only when the player points right at it. This is always a fight. Its card shows how strong it is. One of the player's colour only bounces off, and so does one that the player touches without steering at it. Everything about guests that come by themselves stays the same.
 - **Two others meet** (D-107): to an organism two travellers of different colours sometimes come together. They hold each other with the same whiskers of light, turn around for some seconds, and energy and luck decide. One flies away, the other one stays for about a minute, and the player can go to it. Each does it once. Nobody can part them, and the player loses nothing by looking.
 - The organism never dies and never loses its changes or the energy for the next one.
 
@@ -262,7 +269,7 @@ When the space has three organelles, they become a cell too. When the player has
 **An organism from far away** can also take in a cell, or a creature of two to four cells (D-94). It is rare: 15% of first touches, at most once in a visit. It holds the player for 3.5–6 seconds, keeps a part of the energy, as another cell does, and lets go. It never keeps a cell, material or amino acids. Mostly the player just bounces off.
 
 ## The food of an organism
-An organism needs no material any more. **It makes energy from everything it eats** (D-50): atoms, molecules, amino acids, proteins, organelles. Things hold on to its edge, then dive in or swim away, like with a cell. The bigger the food, the smaller the chance and the bigger the gain. A try is free.
+An organism needs no material any more. **It makes energy from everything it eats** (D-50): atoms, molecules, amino acids, proteins, organelles. Things hold on to its edge, then dive in or swim away, like with a cell. The bigger the food, the smaller the chance, the bigger the gain and the price of a try (D-108). Loved food pays back more than it costs, on average; the rest mostly does not.
 
 **It loves the food of its own colour**, which gives twice as much; a part of its colour gives a part of that. A single unloved atom gives a half of a usual one. So a molecule is worth its size and what is in it.
 
@@ -302,7 +309,7 @@ Every colour also has one atom that it does not use (D-99). The biology is simpl
 **Other cells do not want to be eaten.** They are a little smaller than the organism and swim away when they see it.
 - The player tries to take one in only by steering at it, or in a real crash. After a soft touch the two slide apart.
 - **It is never sure** (D-105): one cell mostly goes in, but the more cells live together, the more rarely. If it fails, they bounce off, the price is lost, and after some seconds the player can try again.
-- Two to four cells that swim by together are food too. All that they give, take and pull is so many times bigger.
+- Two to four cells that swim by together are food too. All that they give, take and pull is so many times bigger, and the hunt costs more.
 - A cell of the organism's colour gives some energy. A cell of another colour takes some. How much is luck.
 - Half of the cells that come have the organism's colour. Pointing at a cell shows which one it is.
 
@@ -312,7 +319,7 @@ Numbers: `06_ENERGY_MATH.md` → *The organism eats*.
 The world stops. Pointing at anything shows its price, the chance and what it gives.
 
 ## While the game is closed
-1. **The first 8 hours:** only energy grows, at half of the normal speed.
+1. **The first 8 hours:** only energy grows, at half of the normal speed. The life of an organism takes its part, as in play.
 2. **After that** the creature slowly lives on: the same tries, prices and chances as in play, but 16 times slower. A day away is worth about one hour of play.
 3. **It stops at a full chain.** The birth of an organelle waits until the player can see it. So one absence gives at most one organelle, however long it is.
 4. When the player is back, one message says what happened, and the diary keeps it.

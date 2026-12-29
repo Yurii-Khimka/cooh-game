@@ -3,8 +3,8 @@ import { forecastPrey, organellesOf, type PreyPlan } from '../rules/prey'
 import type { Stranger } from '../rules/strangers'
 import type { Atom, AtomKind } from '../rules/atoms'
 import { forecastGrazing } from '../rules/grazing'
-import { JOINING, MEETING, ORGANELLE, ORGANISM } from '../rules/balance'
-import { chanceAgainst, rivalPower, type Guest } from '../rules/guests'
+import { GUEST, JOINING, MEETING, ORGANELLE, ORGANISM } from '../rules/balance'
+import { chanceAgainst, rivalPower, stakesOf, type Guest } from '../rules/guests'
 import { forecast } from '../rules/joining'
 import { stageOf } from '../rules/molecules'
 import type { Size } from '../rules/motion'
@@ -30,6 +30,12 @@ const GAP = 18
 const HINT_ROOM = 72
 /** The card is never wider or higher than this; the same as in style.css. */
 const CARD: Size = { width: 260, height: 150 }
+
+/** What a fight can give and take, or how much energy it needs. */
+export function stakes(player: Player): string {
+  const { gives, takes, isEnough } = stakesOf(player)
+  return isEnough ? texts.guest.stakes(gives, takes) : texts.guest.tooWeak(GUEST.fight.needs)
+}
 
 /** A small card about the thing under the cursor. */
 export class PointCard {
@@ -72,7 +78,7 @@ export class PointCard {
           ? notUsed(body)
           : full
         : player.organism
-          ? texts.fedPlan(plan.energy)
+          ? texts.fedPlan(plan.energy, plan.price)
           : texts.foodPlan(asAcids(plan.material), plan.price),
     )
     setText(
@@ -117,6 +123,7 @@ export class PointCard {
     const power = rivalPower(traveller, player)
     if (power !== null) {
       setText(this.gives, texts.guest.strength(chanceAgainst({ power }, player)))
+      setText(this.result, stakes(player))
       setText(this.chance, winOver(traveller))
     }
     const { fights } = texts.traveller
@@ -131,7 +138,7 @@ export class PointCard {
     setText(this.name, guest.isOwn ? own : name)
     this.name.style.color = guest.isOwn ? theme.joy.gold : theme.meeting.colour
     setText(this.gives, guest.isOwn ? peace : strength(chanceAgainst(guest, player)))
-    setText(this.result, guest.mood === 'stays' ? takesLight : '')
+    setText(this.result, guest.isOwn ? (guest.mood === 'stays' ? takesLight : '') : stakes(player))
     setText(this.chance, guest.isOwn ? '' : winOver(guest))
     setText(this.note, guestNote(guest))
     this.place(cursor, screen)

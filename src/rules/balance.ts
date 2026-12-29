@@ -215,11 +215,11 @@ export const GUEST = {
   leastStay: 5,
   /** Seconds between two tries. */
   tryAgain: 30,
-  /** To go to a guest by one's own will, for a try or a push: seconds of income. */
-  costs: 60,
+  /** To push away one that came in peace. */
+  costs: 600,
+  /** The player goes at another organism by its own will: a lot can be lost and won. With less energy it cannot. */
+  fight: { needs: 10000, takes: { from: 10000, to: 14000 }, gives: { from: 10000, to: 14000 } },
   holds: { from: 4, to: 6 },
-  /** The player steers at a traveller when the cosine of the angle is above this. */
-  aims: 0.8,
   /** Whiskers of light hold the two together; they almost touch, in pixels. */
   holdGap: 6,
   /** It looks for the player so long, then it swims on. */
@@ -286,8 +286,12 @@ export const ORGANISM = {
   waits: 6,
   birthSeconds: 12,
   radius: 90,
-  /** Food becomes energy: so many seconds of the usual income. The chance is the same as for a cell, a try costs nothing. */
-  food: { atom: 10, molecule: 30, acid: 60, protein: 300, organelle: 600 },
+  /** Food becomes energy: so many seconds of the usual income. The chance is the same as for a cell. */
+  food: { atom: 20, molecule: 60, acid: 120, protein: 600, organelle: 1200 },
+  /** A try takes energy, and the same from everybody: who collects more pays it more easily. */
+  prices: { atom: 25, molecule: 70, acid: 100, protein: 300, organelle: 500 },
+  /** It lives, and that takes energy every second: so much with a full store, and less with less. */
+  life: 11,
   /** Food of its own colour gives so much more. */
   loves: 1,
   /** A green one eats everything, and everything gives it so much more; nothing gives it twice as much. */
@@ -311,8 +315,8 @@ export const ORGANISM = {
     ownColour: 0.5,
     /** Without steering at it, only a real crash is a catch: the two come closer so fast, in pixels per second. */
     crash: 45,
-    /** A hunt, in seconds of income. A crash without steering is free. */
-    costs: 30,
+    /** A hunt takes so much energy: for one cell, and for two, three or four. A crash without steering is free. */
+    costs: [1000, 1500, 2000, 2500],
     swallowSeconds: 2.2,
     /** Nothing is sure: the chance to take in one cell, and two, three or four that live together. */
     chance: [0.6, 0.35, 0.2, 0.1],
@@ -322,7 +326,7 @@ export const ORGANISM = {
     /** A green organism eats any cell, but more rarely, and gets less from it. */
     green: { chance: 2 / 3, gives: 0.25 },
     /** In seconds of income, for each cell: one of its own colour gives, another one takes. */
-    gives: { from: 300, to: 900 },
+    gives: { from: 400, to: 1200 },
     takes: { from: 60, to: 240 },
     /** It never takes more than this share of the energy. */
     mostShare: 0.2,
@@ -385,11 +389,11 @@ export const STRANGER = {
 /** An organism changes without an end. Source: 06_ENERGY_MATH.md → Evolution. */
 export const EVOLUTION = {
   /** A mutation takes this energy out of the store. Below it there is no chance. */
-  price: 22800,
+  price: 15000,
   /** With a full store: hours until a mutation, on average. Each one makes the next wait longer. */
-  wait: { first: 1.5, more: 2.5 },
+  wait: { first: 0.7, more: 0.9 },
   /** With just enough energy the chance is this part of the full one. */
-  least: 0.1,
+  least: 0.15,
   gain: { from: 0.03, to: 0.07 },
   /** Recovery only makes the next mutation come sooner, so one mutation of it gives so many times more. */
   recovery: 3,

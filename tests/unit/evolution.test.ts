@@ -43,8 +43,8 @@ describe('evolution', () => {
     expect(rates.slice(0, 2)).toEqual([0, 0])
     expect(rates[2]).toBeGreaterThan(0)
     expect(rates[3]).toBeGreaterThan(rates[2] ?? 0)
-    // A full store: ten times more than with just enough.
-    expect((rates[4] ?? 0) / (rates[2] ?? 1)).toBeCloseTo(10)
+    // A full store: much more than with just enough.
+    expect((rates[4] ?? 0) / (rates[2] ?? 1)).toBeCloseTo(1 / EVOLUTION.least)
     player.energy = storeFor(player) - 100
     expect(addEnergy(player, 1000)).toBe(100)
     expect(player.energy).toBe(storeFor(player))
@@ -94,7 +94,7 @@ describe('evolution', () => {
     const first = mutationRate(player)
     for (let i = 0; i < 4; i++) change(evolution, false, random)
     player.energy = storeFor(player)
-    expect(mutationRate(player)).toBeLessThan(first / 5)
+    expect(mutationRate(player)).toBeLessThan(first / 3)
   })
 
   it('goes on while the game is closed, and the player sees the mutations one by one', () => {
@@ -106,8 +106,8 @@ describe('evolution', () => {
       expect(player.energy).toBeLessThanOrEqual(storeFor(player))
       expect(changesOf(evolution)).toBe(0)
     }
-    expect(all / 60).toBeGreaterThan(0.7)
-    expect(all / 60).toBeLessThan(2.5)
+    expect(all / 60).toBeGreaterThan(0.4)
+    expect(all / 60).toBeLessThan(2)
 
     const { world, random, evolution } = organism()
     evolution.waiting = 2
