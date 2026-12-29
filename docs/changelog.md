@@ -1,6 +1,10 @@
 # COOH — Changelog
 <!-- Append only. Never overwrite. Newest entry at top. -->
 
+## 2026-12-29 — fix(view): the shell of an organism is not cut off
+
+- The shell and the cloud of evolution are drawn whole on long forms too: jellyfish, caterpillar, sprout, bells, spiral, wanderer, aurora.
+
 ## 2026-12-28 — feat(world): new colours, chances with cells, hits, fights of others
 
 - Every colour is the colour of the atom that it loves: white, blue, orange, violet. Green is very rare and eats everything (D-104).
